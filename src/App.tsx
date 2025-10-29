@@ -10,6 +10,9 @@ import Campervans from "./pages/Campervans";
 import CampervanDetail from "./pages/CampervanDetail";
 import MyBookings from "./pages/MyBookings";
 import BookingDetail from "./pages/BookingDetail";
+import Itineraries from "./pages/Itineraries";
+import ItineraryDetail from "./pages/ItineraryDetail";
+import CreateItinerary from "./pages/CreateItinerary";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +31,9 @@ const App = () => (
           <Route path="/campervans/:id" element={<CampervanDetail />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="/bookings/:id" element={<BookingDetail />} />
+          <Route path="/itineraries" element={<Itineraries />} />
+          <Route path="/itineraries/create" element={<CreateItinerary />} />
+          <Route path="/itineraries/:id" element={<ItineraryDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

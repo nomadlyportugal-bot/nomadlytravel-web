@@ -19,10 +19,10 @@ const Navbar = () => {
   }, []);
 
   const navLinks = [
-    { href: "#campervans", label: "Camping-Cars" },
-    { href: "#itineraries", label: "Itinéraires" },
+    { href: "/campervans", label: "Camping-Cars" },
+    { href: "/itineraries", label: "Itinéraires" },
     { href: "#community", label: "La Tribu" },
-    { href: "#about", label: "À Propos" },
+    { href: "/dashboard", label: "Mon Compte" },
   ];
 
   return (
@@ -40,12 +40,21 @@ const Navbar = () => {
         <ul className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <li key={link.href}>
-              <a
-                href={link.href}
-                className="text-foreground/80 hover:text-primary font-medium transition-colors"
-              >
-                {link.label}
-              </a>
+              {link.href.startsWith("#") ? (
+                <a
+                  href={link.href}
+                  className="text-foreground/80 hover:text-primary font-medium transition-colors"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  to={link.href}
+                  className="text-foreground/80 hover:text-primary font-medium transition-colors"
+                >
+                  {link.label}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -87,13 +96,23 @@ const Navbar = () => {
           <ul className="container mx-auto px-4 py-6 space-y-4">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="block text-foreground/80 hover:text-primary font-medium transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </a>
+                {link.href.startsWith("#") ? (
+                  <a
+                    href={link.href}
+                    className="block text-foreground/80 hover:text-primary font-medium transition-colors"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    to={link.href}
+                    className="block text-foreground/80 hover:text-primary font-medium transition-colors"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
             <li className="pt-4 space-y-3">

@@ -1,0 +1,253 @@
+import { useParams, useNavigate } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useItinerary } from "@/hooks/useItineraries";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import {
+  ArrowLeft,
+  MapPin,
+  Calendar,
+  TrendingUp,
+  Clock,
+  Heart,
+  Share2,
+} from "lucide-react";
+import { getDifficultyColor, getDifficultyLabel } from "@/lib/itinerary-utils";
+
+const ItineraryDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data: itinerary, isLoading } = useItinerary(id || "");
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-20">
+          <div className="container mx-auto px-4 py-12">
+            <Skeleton className="h-96 w-full mb-8" />
+            <div className="space-y-4">
+              <Skeleton className="h-12 w-3/4" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!itinerary) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-20">
+          <div className="container mx-auto px-4 py-12 text-center">
+            <h1 className="mb-4">Itinéraire non trouvé</h1>
+            <Button onClick={() => navigate("/itineraries")}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Retour aux itinéraires
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 pt-20">
+        {/* Hero */}
+        <section className="relative h-96 bg-gradient-to-br from-primary/20 to-primary/5">
+          {itinerary.cover_photo_url ? (
+            <img
+              src={itinerary.cover_photo_url}
+              alt={itinerary.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <MapPin className="h-24 w-24 text-primary/40" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+          <Button
+            variant="secondary"
+            size="sm"
+            className="absolute top-4 left-4"
+            onClick={() => navigate("/itineraries")}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Retour
+          </Button>
+          <div className="absolute top-4 right-4 flex gap-2">
+            <Button variant="secondary" size="icon">
+              <Heart className="h-4 w-4" />
+            </Button>
+            <Button variant="secondary" size="icon">
+              <Share2 className="h-4 w-4" />
+            </Button>
+          </div>
+        </section>
+
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Header */}
+              <div>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <Badge variant="outline" className={getDifficultyColor(itinerary.difficulty)}>
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    {getDifficultyLabel(itinerary.difficulty)}
+                  </Badge>
+                  <Badge variant="outline">
+                    <Calendar className="h-3 w-3 mr-1" />
+                    {itinerary.duration_days} jours
+                  </Badge>
+                  <Badge variant="outline">
+                    <MapPin className="h-3 w-3 mr-1" />
+                    {itinerary.stops?.length || 0} étapes
+                  </Badge>
+                  {itinerary.is_featured && (
+                    <Badge className="bg-primary">⭐ Recommandé</Badge>
+                  )}
+                </div>
+
+                <h1 className="mb-4">{itinerary.title}</h1>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  {itinerary.description}
+                </p>
+
+                {itinerary.tags && itinerary.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-6">
+                    {itinerary.tags.map((tag, idx) => (
+                      <Badge key={idx} variant="secondary">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Stops */}
+              <div>
+                <h2 className="text-2xl font-bold mb-6">Étapes de l'itinéraire</h2>
+                <div className="space-y-6">
+                  {itinerary.stops?.map((stop, index) => (
+                    <Card key={stop.id} className="p-6">
+                      <div className="flex gap-4">
+                        <div className="flex-shrink-0">
+                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                            <span className="text-lg font-bold text-primary">
+                              {index + 1}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold mb-2">{stop.place_name}</h3>
+                          <p className="text-muted-foreground mb-4">{stop.description}</p>
+
+                          {stop.suggested_duration_hours && (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                              <Clock className="h-4 w-4" />
+                              <span>Durée suggérée: {stop.suggested_duration_hours}h</span>
+                            </div>
+                          )}
+
+                          {stop.activities && stop.activities.length > 0 && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Activités suggérées:</p>
+                              <div className="flex flex-wrap gap-2">
+                                {stop.activities.map((activity, idx) => (
+                                  <Badge key={idx} variant="outline">
+                                    {activity}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Map Placeholder */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Carte de l'itinéraire</h2>
+                <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
+                  <div className="text-center">
+                    <MapPin className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-muted-foreground">
+                      Carte interactive à venir prochainement
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            {/* Sidebar */}
+            <div className="lg:col-span-1">
+              <Card className="p-6 sticky top-24 space-y-6">
+                <div>
+                  <h3 className="text-lg font-bold mb-4">Informations</h3>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Durée</span>
+                      <span className="font-medium">{itinerary.duration_days} jours</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Étapes</span>
+                      <span className="font-medium">{itinerary.stops?.length || 0}</span>
+                    </div>
+                    {itinerary.total_distance_km && (
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Distance</span>
+                        <span className="font-medium">{itinerary.total_distance_km} km</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Difficulté</span>
+                      <span className="font-medium">
+                        {getDifficultyLabel(itinerary.difficulty)}
+                      </span>
+                    </div>
+                    {itinerary.eco_score && (
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Score éco</span>
+                        <span className="font-medium">{itinerary.eco_score}/10</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-3">
+                  <Button className="w-full" size="lg">
+                    <Heart className="mr-2 h-4 w-4" />
+                    Sauvegarder
+                  </Button>
+                  <Button variant="outline" className="w-full" size="lg">
+                    Voir les camping-cars
+                  </Button>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default ItineraryDetail;
