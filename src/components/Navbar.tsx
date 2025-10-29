@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Menu, X, LogOut, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 const Navbar = () => {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -48,8 +51,24 @@ const Navbar = () => {
         </ul>
 
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="ghost">Connexion</Button>
-          <Button>Commencer</Button>
+          {user ? (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => navigate("/profile")}>
+                <User className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" onClick={() => signOut()}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Déconnexion
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => navigate("/auth")}>
+                Connexion
+              </Button>
+              <Button onClick={() => navigate("/auth")}>Commencer</Button>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -78,10 +97,27 @@ const Navbar = () => {
               </li>
             ))}
             <li className="pt-4 space-y-3">
-              <Button variant="ghost" className="w-full">
-                Connexion
-              </Button>
-              <Button className="w-full">Commencer</Button>
+              {user ? (
+                <>
+                  <Button variant="ghost" className="w-full" onClick={() => navigate("/profile")}>
+                    <User className="h-4 w-4 mr-2" />
+                    Mon profil
+                  </Button>
+                  <Button variant="ghost" className="w-full" onClick={() => signOut()}>
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Déconnexion
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" className="w-full" onClick={() => navigate("/auth")}>
+                    Connexion
+                  </Button>
+                  <Button className="w-full" onClick={() => navigate("/auth")}>
+                    Commencer
+                  </Button>
+                </>
+              )}
             </li>
           </ul>
         </div>
