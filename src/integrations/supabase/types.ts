@@ -14,16 +14,1014 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          end_date: string
+          id: string
+          notes: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["booking_status"] | null
+          total_price: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          end_date: string
+          id?: string
+          notes?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_price: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          end_date?: string
+          id?: string
+          notes?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["booking_status"] | null
+          total_price?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campervan_availability: {
+        Row: {
+          campervan_id: string
+          end_date: string
+          id: string
+          is_available: boolean | null
+          start_date: string
+        }
+        Insert: {
+          campervan_id: string
+          end_date: string
+          id?: string
+          is_available?: boolean | null
+          start_date: string
+        }
+        Update: {
+          campervan_id?: string
+          end_date?: string
+          id?: string
+          is_available?: boolean | null
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_availability_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campervan_features: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          feature_name: string
+          feature_value: string | null
+          id: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          feature_name: string
+          feature_value?: string | null
+          id?: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          feature_name?: string
+          feature_value?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_features_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campervan_photos: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          display_order: number | null
+          id: string
+          photo_url: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          photo_url: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          display_order?: number | null
+          id?: string
+          photo_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_photos_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campervans: {
+        Row: {
+          brand: string
+          capacity: number
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          latitude: number | null
+          license_plate: string
+          location_city: string
+          location_country: string | null
+          longitude: number | null
+          main_photo_url: string | null
+          model: string
+          name: string
+          owner_id: string
+          price_per_day: number
+          updated_at: string | null
+          year: number
+        }
+        Insert: {
+          brand: string
+          capacity: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          latitude?: number | null
+          license_plate: string
+          location_city: string
+          location_country?: string | null
+          longitude?: number | null
+          main_photo_url?: string | null
+          model: string
+          name: string
+          owner_id: string
+          price_per_day: number
+          updated_at?: string | null
+          year: number
+        }
+        Update: {
+          brand?: string
+          capacity?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          latitude?: number | null
+          license_plate?: string
+          location_city?: string
+          location_country?: string | null
+          longitude?: number | null
+          main_photo_url?: string | null
+          model?: string
+          name?: string
+          owner_id?: string
+          price_per_day?: number
+          updated_at?: string | null
+          year?: number
+        }
+        Relationships: []
+      }
+      check_ins: {
+        Row: {
+          booking_id: string
+          check_in_date: string | null
+          created_at: string | null
+          fuel_level_start: number | null
+          id: string
+          mileage_start: number
+          performed_by: string | null
+          photos_urls: string[] | null
+          vehicle_condition_notes: string | null
+        }
+        Insert: {
+          booking_id: string
+          check_in_date?: string | null
+          created_at?: string | null
+          fuel_level_start?: number | null
+          id?: string
+          mileage_start: number
+          performed_by?: string | null
+          photos_urls?: string[] | null
+          vehicle_condition_notes?: string | null
+        }
+        Update: {
+          booking_id?: string
+          check_in_date?: string | null
+          created_at?: string | null
+          fuel_level_start?: number | null
+          id?: string
+          mileage_start?: number
+          performed_by?: string | null
+          photos_urls?: string[] | null
+          vehicle_condition_notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      check_outs: {
+        Row: {
+          booking_id: string
+          check_out_date: string | null
+          created_at: string | null
+          damage_description: string | null
+          damage_reported: boolean | null
+          fuel_level_end: number | null
+          id: string
+          mileage_end: number
+          performed_by: string | null
+          photos_urls: string[] | null
+          vehicle_condition_notes: string | null
+        }
+        Insert: {
+          booking_id: string
+          check_out_date?: string | null
+          created_at?: string | null
+          damage_description?: string | null
+          damage_reported?: boolean | null
+          fuel_level_end?: number | null
+          id?: string
+          mileage_end: number
+          performed_by?: string | null
+          photos_urls?: string[] | null
+          vehicle_condition_notes?: string | null
+        }
+        Update: {
+          booking_id?: string
+          check_out_date?: string | null
+          created_at?: string | null
+          damage_description?: string | null
+          damage_reported?: boolean | null
+          fuel_level_end?: number | null
+          id?: string
+          mileage_end?: number
+          performed_by?: string | null
+          photos_urls?: string[] | null
+          vehicle_condition_notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_outs_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_flagged: boolean | null
+          is_moderated: boolean | null
+          photos_urls: string[] | null
+          post_type: Database["public"]["Enums"]["post_type"] | null
+          tags: string[] | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_flagged?: boolean | null
+          is_moderated?: boolean | null
+          photos_urls?: string[] | null
+          post_type?: Database["public"]["Enums"]["post_type"] | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_flagged?: boolean | null
+          is_moderated?: boolean | null
+          photos_urls?: string[] | null
+          post_type?: Database["public"]["Enums"]["post_type"] | null
+          tags?: string[] | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      itineraries: {
+        Row: {
+          cover_photo_url: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          difficulty: Database["public"]["Enums"]["difficulty_level"] | null
+          duration_days: number
+          eco_score: number | null
+          id: string
+          is_featured: boolean | null
+          is_public: boolean | null
+          tags: string[] | null
+          title: string
+          total_distance_km: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          cover_photo_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          duration_days: number
+          eco_score?: number | null
+          id?: string
+          is_featured?: boolean | null
+          is_public?: boolean | null
+          tags?: string[] | null
+          title: string
+          total_distance_km?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          cover_photo_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          duration_days?: number
+          eco_score?: number | null
+          id?: string
+          is_featured?: boolean | null
+          is_public?: boolean | null
+          tags?: string[] | null
+          title?: string
+          total_distance_km?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      itinerary_stops: {
+        Row: {
+          activities: string[] | null
+          created_at: string | null
+          description: string | null
+          id: string
+          itinerary_id: string
+          latitude: number
+          longitude: number
+          photos_urls: string[] | null
+          place_name: string
+          stop_order: number
+          suggested_duration_hours: number | null
+        }
+        Insert: {
+          activities?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          itinerary_id: string
+          latitude: number
+          longitude: number
+          photos_urls?: string[] | null
+          place_name: string
+          stop_order: number
+          suggested_duration_hours?: number | null
+        }
+        Update: {
+          activities?: string[] | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          itinerary_id?: string
+          latitude?: number
+          longitude?: number
+          photos_urls?: string[] | null
+          place_name?: string
+          stop_order?: number
+          suggested_duration_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itinerary_stops_itinerary_id_fkey"
+            columns: ["itinerary_id"]
+            isOneToOne: false
+            referencedRelation: "itineraries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_actions: {
+        Row: {
+          action: string
+          content_id: string
+          content_type: string
+          created_at: string | null
+          id: string
+          moderator_id: string
+          reason: string | null
+        }
+        Insert: {
+          action: string
+          content_id: string
+          content_type: string
+          created_at?: string | null
+          id?: string
+          moderator_id: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          content_id?: string
+          content_type?: string
+          created_at?: string | null
+          id?: string
+          moderator_id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      owner_reviews: {
+        Row: {
+          booking_id: string
+          comment: string | null
+          created_at: string | null
+          id: string
+          owner_id: string
+          rating: number
+          reviewer_id: string
+        }
+        Insert: {
+          booking_id: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          owner_id: string
+          rating: number
+          reviewer_id: string
+        }
+        Update: {
+          booking_id?: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          owner_id?: string
+          rating?: number
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          booking_id: string
+          created_at: string | null
+          id: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          status: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          booking_id: string
+          created_at?: string | null
+          id?: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          created_at?: string | null
+          id?: string
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_moderated: boolean | null
+          post_id: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_moderated?: boolean | null
+          post_id: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_moderated?: boolean | null
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_likes: {
+        Row: {
+          created_at: string | null
+          id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          first_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          preferred_currency: string | null
+          preferred_language: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          first_name?: string | null
+          id: string
+          last_name?: string | null
+          phone?: string | null
+          preferred_currency?: string | null
+          preferred_language?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          preferred_currency?: string | null
+          preferred_language?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      refunds: {
+        Row: {
+          amount: number
+          created_at: string | null
+          id: string
+          payment_id: string
+          reason: string | null
+          refund_transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          id?: string
+          payment_id: string
+          reason?: string | null
+          refund_transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          id?: string
+          payment_id?: string
+          reason?: string | null
+          refund_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rental_contracts: {
+        Row: {
+          booking_id: string
+          caution_amount: number | null
+          contract_pdf_url: string | null
+          created_at: string | null
+          id: string
+          insurance_company: string | null
+          insurance_policy_number: string | null
+          owner_signature: string | null
+          owner_signed_at: string | null
+          renter_signature: string | null
+          renter_signed_at: string | null
+          status: Database["public"]["Enums"]["contract_status"] | null
+          terms_and_conditions: string
+        }
+        Insert: {
+          booking_id: string
+          caution_amount?: number | null
+          contract_pdf_url?: string | null
+          created_at?: string | null
+          id?: string
+          insurance_company?: string | null
+          insurance_policy_number?: string | null
+          owner_signature?: string | null
+          owner_signed_at?: string | null
+          renter_signature?: string | null
+          renter_signed_at?: string | null
+          status?: Database["public"]["Enums"]["contract_status"] | null
+          terms_and_conditions: string
+        }
+        Update: {
+          booking_id?: string
+          caution_amount?: number | null
+          contract_pdf_url?: string | null
+          created_at?: string | null
+          id?: string
+          insurance_company?: string | null
+          insurance_policy_number?: string | null
+          owner_signature?: string | null
+          owner_signed_at?: string | null
+          renter_signature?: string | null
+          renter_signed_at?: string | null
+          status?: Database["public"]["Enums"]["contract_status"] | null
+          terms_and_conditions?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rental_contracts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reported_content: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string | null
+          id: string
+          is_reviewed: boolean | null
+          reason: string
+          reporter_id: string
+        }
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string | null
+          id?: string
+          is_reviewed?: boolean | null
+          reason: string
+          reporter_id: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string | null
+          id?: string
+          is_reviewed?: boolean | null
+          reason?: string
+          reporter_id?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          booking_id: string
+          campervan_id: string
+          comment: string | null
+          created_at: string | null
+          id: string
+          is_verified: boolean | null
+          photos_urls: string[] | null
+          rating: number
+          reviewer_id: string
+        }
+        Insert: {
+          booking_id: string
+          campervan_id: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          is_verified?: boolean | null
+          photos_urls?: string[] | null
+          rating: number
+          reviewer_id: string
+        }
+        Update: {
+          booking_id?: string
+          campervan_id?: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          is_verified?: boolean | null
+          photos_urls?: string[] | null
+          rating?: number
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_metadata: {
+        Row: {
+          canonical_url: string | null
+          created_at: string | null
+          id: string
+          keywords: string[] | null
+          meta_description: string
+          meta_title: string
+          og_image_url: string | null
+          page_id: string
+          page_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          canonical_url?: string | null
+          created_at?: string | null
+          id?: string
+          keywords?: string[] | null
+          meta_description: string
+          meta_title: string
+          og_image_url?: string | null
+          page_id: string
+          page_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          canonical_url?: string | null
+          created_at?: string | null
+          id?: string
+          keywords?: string[] | null
+          meta_description?: string
+          meta_title?: string
+          og_image_url?: string | null
+          page_id?: string
+          page_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          created_at: string | null
+          description: string
+          id: string
+          status: Database["public"]["Enums"]["ticket_status"] | null
+          subject: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string | null
+          description: string
+          id?: string
+          status?: Database["public"]["Enums"]["ticket_status"] | null
+          subject: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string | null
+          description?: string
+          id?: string
+          status?: Database["public"]["Enums"]["ticket_status"] | null
+          subject?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_follows: {
+        Row: {
+          created_at: string | null
+          follower_id: string
+          following_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string | null
+          follower_id: string
+          following_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string | null
+          follower_id?: string
+          following_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      user_itineraries: {
+        Row: {
+          completed: boolean | null
+          created_at: string | null
+          id: string
+          is_favorite: boolean | null
+          itinerary_id: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean | null
+          created_at?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          itinerary_id: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          completed?: boolean | null
+          created_at?: string | null
+          id?: string
+          is_favorite?: boolean | null
+          itinerary_id?: string
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_itineraries_itinerary_id_fkey"
+            columns: ["itinerary_id"]
+            isOneToOne: false
+            referencedRelation: "itineraries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      booking_status:
+        | "pending"
+        | "confirmed"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+      contract_status:
+        | "draft"
+        | "signed"
+        | "active"
+        | "completed"
+        | "terminated"
+      difficulty_level: "easy" | "moderate" | "hard"
+      payment_method: "card" | "bank_transfer" | "paypal" | "other"
+      payment_status: "pending" | "completed" | "failed" | "refunded"
+      post_type: "advice" | "experience" | "question" | "photo"
+      ticket_status: "open" | "in_progress" | "resolved" | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +1148,21 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      booking_status: [
+        "pending",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
+      contract_status: ["draft", "signed", "active", "completed", "terminated"],
+      difficulty_level: ["easy", "moderate", "hard"],
+      payment_method: ["card", "bank_transfer", "paypal", "other"],
+      payment_status: ["pending", "completed", "failed", "refunded"],
+      post_type: ["advice", "experience", "question", "photo"],
+      ticket_status: ["open", "in_progress", "resolved", "closed"],
+    },
   },
 } as const
