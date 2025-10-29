@@ -1,0 +1,304 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useCampervan } from "@/hooks/useCampervans";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  MapPin,
+  Users,
+  Calendar as CalendarIcon,
+  Star,
+  ArrowLeft,
+  Shield,
+  Fuel,
+  Gauge,
+} from "lucide-react";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { DateRange } from "react-day-picker";
+
+const CampervanDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data: campervan, isLoading, error } = useCampervan(id || "");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
+
+  const calculateTotalPrice = () => {
+    if (!dateRange?.from || !dateRange?.to || !campervan) return 0;
+    const days = Math.ceil(
+      (dateRange.to.getTime() - dateRange.from.getTime()) / (1000 * 60 * 60 * 24)
+    );
+    return days * campervan.price_per_day;
+  };
+
+  const handleBooking = () => {
+    if (!dateRange?.from || !dateRange?.to) {
+      alert("Veuillez sélectionner des dates");
+      return;
+    }
+    // TODO: Implémenter la création de réservation
+    console.log("Booking:", { campervan_id: id, dateRange });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-20">
+          <div className="container mx-auto px-4 py-12">
+            <Skeleton className="h-96 w-full mb-8" />
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                <Skeleton className="h-12 w-3/4" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-64 w-full" />
+              </div>
+              <div className="lg:col-span-1">
+                <Skeleton className="h-96 w-full" />
+              </div>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !campervan) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-20">
+          <div className="container mx-auto px-4 py-12">
+            <div className="text-center">
+              <h1 className="mb-4">Camping-car non trouvé</h1>
+              <p className="text-muted-foreground mb-8">
+                Ce camping-car n'existe pas ou n'est plus disponible.
+              </p>
+              <Button onClick={() => navigate("/campervans")}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Retour au catalogue
+              </Button>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 pt-20">
+        {/* Hero Image */}
+        <section className="relative h-96 bg-muted">
+          {campervan.main_photo_url ? (
+            <img
+              src={campervan.main_photo_url}
+              alt={campervan.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-muted">
+              <p className="text-muted-foreground">Aucune image disponible</p>
+            </div>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            className="absolute top-4 left-4"
+            onClick={() => navigate("/campervans")}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Retour
+          </Button>
+        </section>
+
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Header */}
+              <div>
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h1 className="mb-2">{campervan.name}</h1>
+                    <p className="text-muted-foreground">
+                      {campervan.brand} {campervan.model} • {campervan.year}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold text-primary">
+                      {campervan.price_per_day}€
+                    </p>
+                    <p className="text-sm text-muted-foreground">par jour</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    {campervan.location_city}, {campervan.location_country}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4" />
+                    {campervan.capacity} personnes
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    4.8 (12 avis)
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Description</h2>
+                <p className="text-muted-foreground leading-relaxed">
+                  {campervan.description ||
+                    "Découvrez ce magnifique camping-car, parfait pour vos aventures au Portugal. Entièrement équipé et prêt à partir pour votre prochaine escapade."}
+                </p>
+              </Card>
+
+              {/* Features */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Équipements</h2>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Shield className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Assurance complète</p>
+                      <p className="text-sm text-muted-foreground">Incluse</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Fuel className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Carburant</p>
+                      <p className="text-sm text-muted-foreground">Diesel</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Gauge className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Kilométrage</p>
+                      <p className="text-sm text-muted-foreground">Illimité</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Users className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Couchages</p>
+                      <p className="text-sm text-muted-foreground">
+                        {campervan.capacity} personnes
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Reviews Section Placeholder */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Avis des voyageurs</h2>
+                <div className="text-center py-8 text-muted-foreground">
+                  <Star className="h-12 w-12 mx-auto mb-4 text-muted" />
+                  <p>Les avis seront disponibles prochainement</p>
+                </div>
+              </Card>
+            </div>
+
+            {/* Booking Sidebar */}
+            <div className="lg:col-span-1">
+              <Card className="p-6 sticky top-24">
+                <h3 className="text-xl font-bold mb-4">Réserver ce véhicule</h3>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">
+                      Dates de location
+                    </label>
+                    <Calendar
+                      mode="range"
+                      selected={dateRange}
+                      onSelect={setDateRange}
+                      numberOfMonths={1}
+                      locale={fr}
+                      disabled={{ before: new Date() }}
+                      className="rounded-md border"
+                    />
+                  </div>
+
+                  {dateRange?.from && dateRange?.to && (
+                    <div className="space-y-2 pt-4 border-t">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Du</span>
+                        <span className="font-medium">
+                          {format(dateRange.from, "dd MMM yyyy", { locale: fr })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Au</span>
+                        <span className="font-medium">
+                          {format(dateRange.to, "dd MMM yyyy", { locale: fr })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm pt-2">
+                        <span className="text-muted-foreground">
+                          {Math.ceil(
+                            (dateRange.to.getTime() - dateRange.from.getTime()) /
+                              (1000 * 60 * 60 * 24)
+                          )}{" "}
+                          jours × {campervan.price_per_day}€
+                        </span>
+                        <span className="font-medium">
+                          {calculateTotalPrice()}€
+                        </span>
+                      </div>
+                      <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                        <span>Total</span>
+                        <span className="text-primary">
+                          {calculateTotalPrice()}€
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    onClick={handleBooking}
+                    disabled={!dateRange?.from || !dateRange?.to}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    Réserver maintenant
+                  </Button>
+
+                  <p className="text-xs text-muted-foreground text-center">
+                    Vous ne serez pas débité pour le moment
+                  </p>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default CampervanDetail;
