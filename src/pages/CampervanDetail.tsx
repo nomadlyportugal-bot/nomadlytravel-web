@@ -3,6 +3,8 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampervan } from "@/hooks/useCampervans";
+import { useCreateBooking } from "@/hooks/useCreateBooking";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -25,7 +27,9 @@ import { DateRange } from "react-day-picker";
 const CampervanDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { data: campervan, isLoading, error } = useCampervan(id || "");
+  const { mutate: createBooking, isPending } = useCreateBooking();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
 
   const calculateTotalPrice = () => {
@@ -37,12 +41,21 @@ const CampervanDetail = () => {
   };
 
   const handleBooking = () => {
-    if (!dateRange?.from || !dateRange?.to) {
-      alert("Veuillez sélectionner des dates");
+    if (!user) {
+      navigate("/auth");
       return;
     }
-    // TODO: Implémenter la création de réservation
-    console.log("Booking:", { campervan_id: id, dateRange });
+
+    if (!dateRange?.from || !dateRange?.to || !id || !campervan) {
+      return;
+    }
+
+    createBooking({
+      campervan_id: id,
+      start_date: dateRange.from.toISOString().split("T")[0],
+      end_date: dateRange.to.toISOString().split("T")[0],
+      total_price: calculateTotalPrice(),
+    });
   };
 
   if (isLoading) {
@@ -281,10 +294,10 @@ const CampervanDetail = () => {
                     className="w-full"
                     size="lg"
                     onClick={handleBooking}
-                    disabled={!dateRange?.from || !dateRange?.to}
+                    disabled={!dateRange?.from || !dateRange?.to || isPending}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    Réserver maintenant
+                    {isPending ? "Réservation..." : "Réserver maintenant"}
                   </Button>
 
                   <p className="text-xs text-muted-foreground text-center">
