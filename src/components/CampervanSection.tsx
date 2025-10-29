@@ -31,6 +31,12 @@ const CampervanSection = () => {
               </div>
             ))}
           </div>
+        ) : displayedCampervans.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground text-lg">
+              Aucun camping-car disponible pour le moment.
+            </p>
+          </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {displayedCampervans.map((campervan, index) => (
