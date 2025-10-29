@@ -4,14 +4,14 @@ import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 const Footer = () => {
   const footerLinks = {
     platform: [
-      { label: "Louer un camping-car", href: "#campervans" },
-      { label: "Découvrir les itinéraires", href: "#itineraries" },
+      { label: "Louer un camping-car", href: "/campervans" },
+      { label: "Découvrir les itinéraires", href: "/itineraries" },
       { label: "Rejoindre la Tribu", href: "#community" },
       { label: "Devenir loueur", href: "#" },
     ],
     company: [
       { label: "À propos", href: "#about" },
-      { label: "Blog", href: "#" },
+      { label: "Guides & Conseils", href: "/guides" },
       { label: "Carrières", href: "#" },
       { label: "Presse", href: "#" },
     ],

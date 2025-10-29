@@ -21,6 +21,7 @@ const Navbar = () => {
   const navLinks = [
     { href: "/campervans", label: "Camping-Cars" },
     { href: "/itineraries", label: "Itinéraires" },
+    { href: "/guides", label: "Guides" },
     { href: "#community", label: "La Tribu" },
     { href: "/dashboard", label: "Mon Compte" },
   ];

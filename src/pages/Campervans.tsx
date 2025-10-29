@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CampervanCard from "@/components/CampervanCard";
 import CampervanFilters from "@/components/CampervanFilters";
+import SEOHead from "@/components/SEOHead";
 import { useCampervans } from "@/hooks/useCampervans";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -65,16 +66,55 @@ const Campervans = () => {
     return filtered;
   }, [campervans, searchTerm, minPrice, maxPrice, capacity, sortBy]);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Location de Camping-Cars au Portugal",
+    "description": "Trouvez et louez le camping-car parfait pour votre aventure au Portugal",
+    "numberOfItems": filteredAndSortedCampervans.length,
+    "itemListElement": filteredAndSortedCampervans.slice(0, 10).map((campervan, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "Vehicle",
+        "@id": `https://nomadly.lovable.app/campervans/${campervan.id}`,
+        "name": campervan.name,
+        "brand": { "@type": "Brand", "name": campervan.brand },
+        "model": campervan.model,
+        "vehicleSeatingCapacity": campervan.capacity,
+        "offers": {
+          "@type": "Offer",
+          "price": campervan.price_per_day,
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/InStock",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": campervan.price_per_day,
+            "priceCurrency": "EUR",
+            "unitText": "DAY"
+          }
+        }
+      }
+    }))
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Location Camping-Car Portugal - Notre Flotte Complète"
+        description={`Découvrez notre sélection de ${campervans?.length || 0} camping-cars à louer au Portugal. Vans aménagés, camping-cars familiaux, prix de 75€ à 145€/jour. Réservation en ligne simple et sécurisée.`}
+        keywords="location camping-car Portugal, louer van aménagé, camping-car Lisbonne, camping-car Porto, location camping-car pas cher, prix location camping-car, camping-car 2 personnes, camping-car familial"
+        canonicalUrl="/campervans"
+        structuredData={structuredData}
+      />
       <Navbar />
       <main className="flex-1 pt-20">
         <section className="py-12 bg-muted/30">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12 animate-fade-in">
-              <h1 className="mb-4">Notre Flotte de Camping-Cars</h1>
+              <h1 className="mb-4">Location Camping-Car Portugal : Notre Flotte Complète</h1>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-                Découvrez tous nos véhicules disponibles pour votre prochaine aventure au Portugal.
+                Découvrez tous nos camping-cars et vans aménagés disponibles à la location pour votre prochaine aventure au Portugal. Prix compétitifs, assurance incluse.
               </p>
             </div>
 

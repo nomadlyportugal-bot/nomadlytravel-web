@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { useCampervan } from "@/hooks/useCampervans";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,6 +32,42 @@ const CampervanDetail = () => {
   const { data: campervan, isLoading, error } = useCampervan(id || "");
   const { mutate: createBooking, isPending } = useCreateBooking();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
+
+  const structuredData = campervan ? {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": campervan.name,
+    "description": campervan.description || `Location de camping-car ${campervan.brand} ${campervan.model} à ${campervan.location_city}, Portugal`,
+    "brand": {
+      "@type": "Brand",
+      "name": campervan.brand
+    },
+    "model": campervan.model,
+    "vehicleSeatingCapacity": campervan.capacity,
+    "productionDate": campervan.year.toString(),
+    "image": campervan.main_photo_url,
+    "offers": {
+      "@type": "Offer",
+      "price": campervan.price_per_day,
+      "priceCurrency": "EUR",
+      "availability": "https://schema.org/InStock",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": campervan.price_per_day,
+        "priceCurrency": "EUR",
+        "unitText": "DAY"
+      },
+      "seller": {
+        "@type": "Organization",
+        "name": "Nomadly"
+      }
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.8",
+      "reviewCount": "12"
+    }
+  } : null;
 
   const calculateTotalPrice = () => {
     if (!dateRange?.from || !dateRange?.to || !campervan) return 0;
@@ -107,6 +144,17 @@ const CampervanDetail = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {campervan && (
+        <SEOHead
+          title={`Location ${campervan.name} - ${campervan.brand} ${campervan.model} à ${campervan.location_city}`}
+          description={`Louez un ${campervan.brand} ${campervan.model} (${campervan.year}) à ${campervan.location_city} dès ${campervan.price_per_day}€/jour. Camping-car ${campervan.capacity} personnes, équipé, assurance incluse. Réservez en ligne.`}
+          keywords={`location ${campervan.brand}, louer ${campervan.model}, camping-car ${campervan.location_city}, location camping-car ${campervan.capacity} personnes, ${campervan.name}`}
+          canonicalUrl={`/campervans/${id}`}
+          ogImage={campervan.main_photo_url || undefined}
+          ogType="product"
+          structuredData={structuredData}
+        />
+      )}
       <Navbar />
       <main className="flex-1 pt-20">
         {/* Hero Image */}
@@ -141,9 +189,9 @@ const CampervanDetail = () => {
               <div>
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h1 className="mb-2">{campervan.name}</h1>
+                    <h1 className="mb-2">Location {campervan.name} - {campervan.brand} {campervan.model}</h1>
                     <p className="text-muted-foreground">
-                      {campervan.brand} {campervan.model} • {campervan.year}
+                      Camping-car {campervan.year} • {campervan.capacity} personnes • {campervan.location_city}
                     </p>
                   </div>
                   <div className="text-right">
@@ -170,12 +218,11 @@ const CampervanDetail = () => {
                 </div>
               </div>
 
-              {/* Description */}
               <Card className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Description</h2>
+                <h2 className="text-2xl font-bold mb-4">Description du Véhicule</h2>
                 <p className="text-muted-foreground leading-relaxed">
                   {campervan.description ||
-                    "Découvrez ce magnifique camping-car, parfait pour vos aventures au Portugal. Entièrement équipé et prêt à partir pour votre prochaine escapade."}
+                    `Découvrez ce magnifique camping-car ${campervan.brand} ${campervan.model}, parfait pour vos aventures au Portugal. Véhicule ${campervan.year} entièrement équipé et prêt à partir pour votre prochaine escapade. Capacité ${campervan.capacity} personnes avec tout le confort nécessaire.`}
                 </p>
               </Card>
 

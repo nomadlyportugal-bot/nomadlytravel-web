@@ -13,6 +13,7 @@ import BookingDetail from "./pages/BookingDetail";
 import Itineraries from "./pages/Itineraries";
 import ItineraryDetail from "./pages/ItineraryDetail";
 import CreateItinerary from "./pages/CreateItinerary";
+import Guides from "./pages/Guides";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/itineraries" element={<Itineraries />} />
           <Route path="/itineraries/create" element={<CreateItinerary />} />
           <Route path="/itineraries/:id" element={<ItineraryDetail />} />
+          <Route path="/guides" element={<Guides />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
