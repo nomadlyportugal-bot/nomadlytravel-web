@@ -1,0 +1,58 @@
+import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
+import heroImage from "@/assets/hero-campervan.jpg";
+
+const Hero = () => {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background Image with Overlay */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src={heroImage}
+          alt="Camping-car moderne au coucher de soleil sur la côte portugaise"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-transparent" />
+      </div>
+
+      {/* Content */}
+      <div className="container mx-auto px-4 z-10 pt-20">
+        <div className="max-w-2xl animate-slide-up">
+          <h1 className="text-balance mb-6 text-foreground">
+            Vivez l'Aventure en Camping-Car
+          </h1>
+          <p className="text-xl md:text-2xl text-muted-foreground mb-8 text-balance">
+            Louez le camping-car parfait, planifiez des itinéraires inoubliables et rejoignez une communauté passionnée d'écotourisme.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 mb-12">
+            <Button size="lg" className="text-lg px-8 hover:shadow-lg transition-all">
+              <Search className="mr-2" size={20} />
+              Trouver un Camping-Car
+            </Button>
+            <Button size="lg" variant="outline" className="text-lg px-8 bg-background/50 backdrop-blur-sm hover:bg-background/80">
+              Découvrir les Itinéraires
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap gap-8 text-sm text-muted-foreground">
+            <div>
+              <p className="text-3xl font-bold text-primary">500+</p>
+              <p>Camping-Cars disponibles</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold text-primary">150+</p>
+              <p>Itinéraires thématiques</p>
+            </div>
+            <div>
+              <p className="text-3xl font-bold text-primary">10k+</p>
+              <p>Voyageurs actifs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Hero;
