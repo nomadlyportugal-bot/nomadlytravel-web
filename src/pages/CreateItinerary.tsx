@@ -81,7 +81,13 @@ const CreateItinerary = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("generate-itinerary", {
-        body: aiPreferences,
+        body: {
+          preferences: {
+            duration_days: aiPreferences.duration,
+            interests: aiPreferences.interests,
+            difficulty: aiPreferences.difficulty,
+          },
+        },
       });
 
       if (error) throw error;
