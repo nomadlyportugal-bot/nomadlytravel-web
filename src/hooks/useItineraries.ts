@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 import { Database } from "@/integrations/supabase/types";
 
 type Itinerary = Database["public"]["Tables"]["itineraries"]["Row"];
@@ -81,6 +82,7 @@ export const useItinerary = (id: string) => {
 export const useCreateItinerary = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: async (itineraryData: {
@@ -137,12 +139,13 @@ export const useCreateItinerary = () => {
 
       return itinerary;
     },
-    onSuccess: () => {
+    onSuccess: (itinerary) => {
       queryClient.invalidateQueries({ queryKey: ["itineraries"] });
       toast({
         title: "Itinéraire créé !",
         description: "Votre itinéraire a été créé avec succès.",
       });
+      navigate(`/itineraries/${itinerary.id}`);
     },
     onError: (error: Error) => {
       toast({

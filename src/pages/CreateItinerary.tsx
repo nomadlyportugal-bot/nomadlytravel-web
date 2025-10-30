@@ -49,6 +49,9 @@ const CreateItinerary = () => {
     }>,
   });
 
+  const [newTag, setNewTag] = useState("");
+  const [newActivity, setNewActivity] = useState<{ [key: number]: string }>({});
+
   const [aiPreferences, setAiPreferences] = useState({
     duration_days: 7,
     interests: [] as string[],
@@ -109,14 +112,29 @@ const CreateItinerary = () => {
       });
     } catch (error: any) {
       console.error("Error generating itinerary:", error);
+      
+      let errorMessage = error.message || "Impossible de générer l'itinéraire";
+      
+      // Handle specific error codes from Lovable AI
+      if (error.message?.includes("429") || error.message?.includes("rate limit")) {
+        errorMessage = "Trop de requêtes. Veuillez réessayer dans quelques instants.";
+      } else if (error.message?.includes("402") || error.message?.includes("credit")) {
+        errorMessage = "Crédit insuffisant. Veuillez ajouter des crédits à votre compte.";
+      }
+      
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: error.message || "Impossible de générer l'itinéraire",
+        description: errorMessage,
       });
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const validateGPS = (lat: number, lon: number): boolean => {
+    // Portugal bounds: lat 36.96-42.15, lon -9.5 to -6.18
+    return lat >= 36.96 && lat <= 42.15 && lon >= -9.5 && lon <= -6.18;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -140,6 +158,38 @@ const CreateItinerary = () => {
       return;
     }
 
+    // Validate all stops have required data
+    for (let i = 0; i < formData.stops.length; i++) {
+      const stop = formData.stops[i];
+      
+      if (!stop.place_name || !stop.description) {
+        toast({
+          variant: "destructive",
+          title: "Étape incomplète",
+          description: `L'étape ${i + 1} doit avoir un nom et une description`,
+        });
+        return;
+      }
+
+      if (!validateGPS(stop.latitude, stop.longitude)) {
+        toast({
+          variant: "destructive",
+          title: "Coordonnées GPS invalides",
+          description: `L'étape ${i + 1} doit avoir des coordonnées GPS valides au Portugal`,
+        });
+        return;
+      }
+
+      if (stop.activities.length === 0) {
+        toast({
+          variant: "destructive",
+          title: "Activités manquantes",
+          description: `L'étape ${i + 1} doit avoir au moins une activité`,
+        });
+        return;
+      }
+    }
+
     createItinerary(formData);
   };
 
@@ -151,14 +201,49 @@ const CreateItinerary = () => {
         {
           place_name: "",
           description: "",
-          latitude: 0,
-          longitude: 0,
+          latitude: 39.5, // Center of Portugal as default
+          longitude: -8.0,
           stop_order: prev.stops.length + 1,
           suggested_duration_hours: 2,
           activities: [],
         },
       ],
     }));
+  };
+
+  const addTag = () => {
+    if (newTag.trim() && !formData.tags.includes(newTag.trim())) {
+      setFormData((prev) => ({
+        ...prev,
+        tags: [...prev.tags, newTag.trim()],
+      }));
+      setNewTag("");
+    }
+  };
+
+  const removeTag = (tag: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((t) => t !== tag),
+    }));
+  };
+
+  const addActivityToStop = (stopIndex: number) => {
+    const activity = newActivity[stopIndex]?.trim();
+    if (activity) {
+      const newStops = [...formData.stops];
+      newStops[stopIndex].activities = [...newStops[stopIndex].activities, activity];
+      setFormData((prev) => ({ ...prev, stops: newStops }));
+      setNewActivity((prev) => ({ ...prev, [stopIndex]: "" }));
+    }
+  };
+
+  const removeActivityFromStop = (stopIndex: number, activityIndex: number) => {
+    const newStops = [...formData.stops];
+    newStops[stopIndex].activities = newStops[stopIndex].activities.filter(
+      (_, i) => i !== activityIndex
+    );
+    setFormData((prev) => ({ ...prev, stops: newStops }));
   };
 
   const removeStop = (index: number) => {
@@ -361,6 +446,44 @@ const CreateItinerary = () => {
                   </div>
                 </div>
 
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Tags</label>
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <Input
+                        value={newTag}
+                        onChange={(e) => setNewTag(e.target.value)}
+                        placeholder="Ex: Nature, Plage, Culture..."
+                        onKeyPress={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addTag();
+                          }
+                        }}
+                      />
+                      <Button type="button" onClick={addTag} size="sm">
+                        Ajouter
+                      </Button>
+                    </div>
+                    {formData.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {formData.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary">
+                            {tag}
+                            <button
+                              type="button"
+                              onClick={() => removeTag(tag)}
+                              className="ml-2 hover:text-destructive"
+                            >
+                              ×
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="is_public"
@@ -403,16 +526,17 @@ const CreateItinerary = () => {
                       </div>
                       <div className="space-y-3">
                         <Input
-                          placeholder="Nom du lieu"
+                          placeholder="Nom du lieu *"
                           value={stop.place_name}
                           onChange={(e) => {
                             const newStops = [...formData.stops];
                             newStops[index].place_name = e.target.value;
                             setFormData((prev) => ({ ...prev, stops: newStops }));
                           }}
+                          required
                         />
                         <Textarea
-                          placeholder="Description"
+                          placeholder="Description *"
                           value={stop.description}
                           onChange={(e) => {
                             const newStops = [...formData.stops];
@@ -420,7 +544,126 @@ const CreateItinerary = () => {
                             setFormData((prev) => ({ ...prev, stops: newStops }));
                           }}
                           rows={2}
+                          required
                         />
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-xs text-muted-foreground mb-1 block">
+                              Latitude * (36.96-42.15)
+                            </label>
+                            <Input
+                              type="number"
+                              step="0.000001"
+                              placeholder="Ex: 39.557191"
+                              value={stop.latitude}
+                              onChange={(e) => {
+                                const newStops = [...formData.stops];
+                                newStops[index].latitude = parseFloat(e.target.value) || 0;
+                                setFormData((prev) => ({ ...prev, stops: newStops }));
+                              }}
+                              min="36.96"
+                              max="42.15"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-muted-foreground mb-1 block">
+                              Longitude * (-9.5 à -6.18)
+                            </label>
+                            <Input
+                              type="number"
+                              step="0.000001"
+                              placeholder="Ex: -8.840735"
+                              value={stop.longitude}
+                              onChange={(e) => {
+                                const newStops = [...formData.stops];
+                                newStops[index].longitude = parseFloat(e.target.value) || 0;
+                                setFormData((prev) => ({ ...prev, stops: newStops }));
+                              }}
+                              min="-9.5"
+                              max="-6.18"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-muted-foreground mb-1 block">
+                            Durée suggérée (heures) *
+                          </label>
+                          <Input
+                            type="number"
+                            min="0.5"
+                            step="0.5"
+                            value={stop.suggested_duration_hours}
+                            onChange={(e) => {
+                              const newStops = [...formData.stops];
+                              newStops[index].suggested_duration_hours = parseFloat(e.target.value) || 2;
+                              setFormData((prev) => ({ ...prev, stops: newStops }));
+                            }}
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-muted-foreground mb-1 block">
+                            Activités *
+                          </label>
+                          <div className="space-y-2">
+                            <div className="flex gap-2">
+                              <Input
+                                placeholder="Ex: Randonnée, Visite..."
+                                value={newActivity[index] || ""}
+                                onChange={(e) =>
+                                  setNewActivity((prev) => ({ ...prev, [index]: e.target.value }))
+                                }
+                                onKeyPress={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    addActivityToStop(index);
+                                  }
+                                }}
+                              />
+                              <Button
+                                type="button"
+                                onClick={() => addActivityToStop(index)}
+                                size="sm"
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
+                            {stop.activities.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {stop.activities.map((activity, actIndex) => (
+                                  <Badge key={actIndex} variant="outline">
+                                    {activity}
+                                    <button
+                                      type="button"
+                                      onClick={() => removeActivityFromStop(index, actIndex)}
+                                      className="ml-2 hover:text-destructive"
+                                    >
+                                      ×
+                                    </button>
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">
+                          💡 Astuce : Obtenez les coordonnées GPS sur{" "}
+                          <a
+                            href="https://www.google.com/maps"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            Google Maps
+                          </a>
+                          {" "}en cliquant droit sur un lieu
+                        </p>
                       </div>
                     </Card>
                   ))}
