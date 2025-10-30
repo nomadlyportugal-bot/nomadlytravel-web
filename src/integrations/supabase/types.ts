@@ -626,6 +626,42 @@ export type Database = {
           },
         ]
       }
+      platform_stats: {
+        Row: {
+          average_occupancy_rate: number | null
+          average_owner_rating: number | null
+          average_price_per_day: number | null
+          created_at: string | null
+          date: string
+          id: string
+          total_bookings: number | null
+          total_campervans: number | null
+          total_revenue_paid: number | null
+        }
+        Insert: {
+          average_occupancy_rate?: number | null
+          average_owner_rating?: number | null
+          average_price_per_day?: number | null
+          created_at?: string | null
+          date: string
+          id?: string
+          total_bookings?: number | null
+          total_campervans?: number | null
+          total_revenue_paid?: number | null
+        }
+        Update: {
+          average_occupancy_rate?: number | null
+          average_owner_rating?: number | null
+          average_price_per_day?: number | null
+          created_at?: string | null
+          date?: string
+          id?: string
+          total_bookings?: number | null
+          total_campervans?: number | null
+          total_revenue_paid?: number | null
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           author_id: string
@@ -1062,6 +1098,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      update_platform_stats: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "owner"

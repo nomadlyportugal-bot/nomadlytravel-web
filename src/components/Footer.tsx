@@ -7,7 +7,7 @@ const Footer = () => {
       { label: "Louer un camping-car", href: "/campervans" },
       { label: "Découvrir les itinéraires", href: "/itineraries" },
       { label: "Rejoindre la Tribu", href: "#community" },
-      { label: "Devenir loueur", href: "#" },
+      { label: "Devenir loueur", href: "/become-owner" },
     ],
     company: [
       { label: "À propos", href: "#about" },
