@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 const CreateItinerary = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { toast } = useToast();
   const { mutate: createItinerary, isPending } = useCreateItinerary();
 
@@ -61,10 +61,10 @@ const CreateItinerary = () => {
   const availableInterests = ["Nature", "Culture", "Plage", "Montagne", "Gastronomie", "Aventure"];
 
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       navigate("/auth");
     }
-  }, [user, navigate]);
+  }, [user, loading, navigate]);
 
   const toggleInterest = (interest: string) => {
     setAiPreferences((prev) => ({
@@ -256,6 +256,7 @@ const CreateItinerary = () => {
     }));
   };
 
+  if (loading) return null;
   if (!user) return null;
 
   if (useAI) {
