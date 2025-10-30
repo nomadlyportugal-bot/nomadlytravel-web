@@ -9,12 +9,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Plus, X, Sparkles, MapPin, Clock, Tag, Map } from "lucide-react";
+import { Loader2, Plus, X, Sparkles, MapPin, Clock, Tag, Map, Navigation } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MapItineraryCreator from "@/components/MapItineraryCreator";
+import LocationSearch from "@/components/LocationSearch";
+import { Switch } from "@/components/ui/switch";
 
 const CreateItinerary = () => {
   const navigate = useNavigate();
@@ -29,6 +31,9 @@ const CreateItinerary = () => {
     duration: 7,
     interests: [] as string[],
     difficulty: "easy" as "easy" | "medium" | "hard",
+    startLocation: "",
+    endLocation: "",
+    isRoundTrip: true,
   });
   const [formData, setFormData] = useState({
     title: "",
@@ -86,6 +91,9 @@ const CreateItinerary = () => {
             duration_days: aiPreferences.duration,
             interests: aiPreferences.interests,
             difficulty: aiPreferences.difficulty,
+            start_location: aiPreferences.startLocation || undefined,
+            end_location: aiPreferences.endLocation || undefined,
+            is_round_trip: aiPreferences.isRoundTrip,
           },
         },
       });
@@ -300,6 +308,57 @@ const CreateItinerary = () => {
             </div>
 
             <Card className="p-6 space-y-6 border-primary/20 shadow-xl">
+              {/* Section Itinéraire */}
+              <div className="space-y-4 p-4 bg-accent/30 rounded-lg border border-border">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Navigation className="h-5 w-5 text-primary" />
+                    <label className="text-sm font-medium">Type d'itinéraire</label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm text-muted-foreground">
+                      {aiPreferences.isRoundTrip ? "Aller-retour" : "Trajet linéaire"}
+                    </label>
+                    <Switch
+                      checked={aiPreferences.isRoundTrip}
+                      onCheckedChange={(checked) =>
+                        setAiPreferences({ ...aiPreferences, isRoundTrip: checked })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">
+                      {aiPreferences.isRoundTrip ? "Point de départ et d'arrivée" : "Point de départ"}
+                    </label>
+                    <LocationSearch
+                      value={aiPreferences.startLocation}
+                      onChange={(value) =>
+                        setAiPreferences({ ...aiPreferences, startLocation: value })
+                      }
+                      placeholder="Rechercher un lieu au Portugal"
+                    />
+                  </div>
+
+                  {!aiPreferences.isRoundTrip && (
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">
+                        Point d'arrivée
+                      </label>
+                      <LocationSearch
+                        value={aiPreferences.endLocation}
+                        onChange={(value) =>
+                          setAiPreferences({ ...aiPreferences, endLocation: value })
+                        }
+                        placeholder="Rechercher un lieu au Portugal"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="space-y-2">
                 <Label>Durée du voyage (jours)</Label>
                 <Input

@@ -11,6 +11,9 @@ interface GenerateItineraryRequest {
     interests: string[];
     difficulty: string;
     budget?: string;
+    start_location?: string;
+    end_location?: string;
+    is_round_trip?: boolean;
   };
 }
 
@@ -28,28 +31,40 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY not configured");
     }
 
-    const systemPrompt = `Tu es un expert en voyages au Portugal spécialisé dans la création d'itinéraires de camping-car.
-Ton objectif est de créer des itinéraires détaillés et personnalisés en fonction des préférences de l'utilisateur.
+    const systemPrompt = `Tu es un expert en voyages au Portugal, spécialisé dans la création d'itinéraires de road trip en camping-car.
+Ton rôle est de générer des itinéraires détaillés avec des étapes précises, des coordonnées GPS exactes, et des recommandations d'activités.
 
-IMPORTANT: Tu dois retourner un itinéraire complet avec au moins 5 étapes détaillées.
-Chaque étape doit avoir:
-- Un nom de lieu spécifique et réel au Portugal
-- Des coordonnées GPS précises
-- Une description engageante (2-3 phrases)
-- Des activités suggérées
-- Une durée de visite recommandée
+RÈGLES IMPORTANTES:
+- Toutes les coordonnées GPS doivent être AU PORTUGAL uniquement (latitude entre 37° et 42°N, longitude entre -9.5° et -6°W)
+- Chaque étape doit avoir un nom de lieu réel et précis
+- Les distances entre étapes doivent être raisonnables (max 200km par jour en général)
+- Priorise des lieux adaptés aux camping-cars
+- Suggère des durées réalistes pour chaque étape (en heures)
+- Les activités doivent être concrètes et réalisables
+- Si un point de départ est spécifié, la première étape DOIT être proche de ce lieu (dans un rayon de 20km)
+- Si un point d'arrivée est spécifié, la dernière étape DOIT être proche de ce lieu
+- Si c'est un aller-retour, la dernière étape doit être proche du point de départ
+- Assure-toi que le trajet suit une logique géographique cohérente entre le départ et l'arrivée
 
-Assure-toi que:
-- Les lieux sont dans un ordre géographique logique
-- La distance entre les étapes est raisonnable pour du camping-car
-- Les activités correspondent aux intérêts mentionnés`;
+Format de réponse: Utilise UNIQUEMENT l'outil create_itinerary pour structurer ta réponse.`;
 
     const userPrompt = `Crée un itinéraire de ${preferences.duration_days} jours au Portugal avec les caractéristiques suivantes:
 - Intérêts: ${preferences.interests.join(", ")}
 - Difficulté: ${preferences.difficulty}
+${preferences.start_location ? `- Point de départ: ${preferences.start_location}` : ""}
+${preferences.end_location ? `- Point d'arrivée: ${preferences.end_location}` : ""}
+${preferences.is_round_trip ? "- Type: Aller-retour (boucle)" : "- Type: Trajet linéaire"}
 ${preferences.budget ? `- Budget: ${preferences.budget}` : ""}
 
-Inclus des lieux variés et authentiques, en privilégiant les régions moins touristiques si possible.`;
+IMPORTANT: 
+- La première étape doit être à proximité de ${preferences.start_location || "n'importe où au Portugal"}
+${
+  preferences.is_round_trip
+    ? `- La dernière étape doit ramener vers ${preferences.start_location}`
+    : `- La dernière étape doit être proche de ${preferences.end_location || "n'importe où"}`
+}
+
+Crée un trajet logique et fluide entre ces points.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
