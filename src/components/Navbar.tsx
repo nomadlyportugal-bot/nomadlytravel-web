@@ -40,9 +40,9 @@ const Navbar = () => {
   const navLinks = [
     { href: "/campervans", label: "Camping-Cars" },
     { href: "/itineraries", label: "Itinéraires" },
+    { href: "/community", label: "La Tribu" },
     { href: "/guides", label: "Guides" },
     { href: "/become-owner", label: "Devenir Loueur" },
-    { href: "#community", label: "La Tribu" },
     { href: "/dashboard", label: "Mon Compte" },
   ];
 
