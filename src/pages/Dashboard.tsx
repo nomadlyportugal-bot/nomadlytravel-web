@@ -98,6 +98,10 @@ export default function Dashboard() {
                   <Car className="mr-2 h-4 w-4" />
                   Explorer les camping-cars
                 </Button>
+                <Button variant="outline" onClick={() => navigate("/add-campervan")}>
+                  <Car className="mr-2 h-4 w-4" />
+                  Devenir propriétaire
+                </Button>
                 <Button variant="outline" onClick={() => navigate("/profile/edit")}>
                   <User className="mr-2 h-4 w-4" />
                   Modifier mon profil
@@ -273,10 +277,16 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-center mb-6 max-w-md">
                 Commencez votre aventure en explorant notre catalogue de camping-cars disponibles à la location.
               </p>
-              <Button onClick={() => navigate("/campervans")} size="lg">
-                <Car className="mr-2 h-5 w-5" />
-                Explorer les camping-cars
-              </Button>
+              <div className="flex gap-3">
+                <Button onClick={() => navigate("/campervans")} size="lg">
+                  <Car className="mr-2 h-5 w-5" />
+                  Explorer les camping-cars
+                </Button>
+                <Button onClick={() => navigate("/add-campervan")} variant="outline" size="lg">
+                  <Car className="mr-2 h-5 w-5" />
+                  Devenir propriétaire
+                </Button>
+              </div>
             </CardContent>
           </Card>
         )}
