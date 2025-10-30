@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+import { MapContainer, TileLayer, Marker, Polyline, useMapEvents, Popup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "../styles/leaflet-custom.css";
 
 interface Stop {
   place_name: string;
@@ -16,233 +16,125 @@ interface Stop {
 interface MapItineraryCreatorProps {
   stops: Stop[];
   onStopsChange: (stops: Stop[]) => void;
-  mapboxToken?: string;
-  onTokenChange?: (token: string) => void;
 }
 
-const MapItineraryCreator = ({
-  stops,
-  onStopsChange,
-  mapboxToken,
-  onTokenChange,
-}: MapItineraryCreatorProps) => {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<mapboxgl.Map | null>(null);
-  const markers = useRef<mapboxgl.Marker[]>([]);
-  const [localToken, setLocalToken] = useState(mapboxToken || "");
-  const [isMapReady, setIsMapReady] = useState(false);
+// Composant pour gérer les événements de clic sur la carte
+function MapClickHandler({ onMapClick }: { onMapClick: (lat: number, lng: number) => void }) {
+  useMapEvents({
+    click: (e) => {
+      onMapClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+}
 
-  // Initialize map
-  useEffect(() => {
-    if (!mapContainer.current || !localToken || map.current) return;
+// Créer une icône de marqueur numéroté personnalisée
+const createNumberedIcon = (number: number) => {
+  return L.divIcon({
+    className: "custom-marker",
+    html: `<div class="marker-content">${number}</div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    popupAnchor: [0, -20],
+  });
+};
 
-    try {
-      mapboxgl.accessToken = localToken;
+const MapItineraryCreator = ({ stops, onStopsChange }: MapItineraryCreatorProps) => {
+  const mapRef = useRef<L.Map | null>(null);
+  const [map, setMap] = useState<L.Map | null>(null);
 
-      map.current = new mapboxgl.Map({
-        container: mapContainer.current,
-        style: "mapbox://styles/mapbox/outdoors-v12",
-        center: [-8.0, 39.5], // Portugal center
-        zoom: 6,
-      });
-
-      map.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-      // Add click handler to add stops
-      map.current.on("click", (e) => {
-        const newStop: Stop = {
-          place_name: `Étape ${stops.length + 1}`,
-          latitude: e.lngLat.lat,
-          longitude: e.lngLat.lng,
-          suggested_duration_hours: 2,
-          activities: [],
-        };
-        onStopsChange([...stops, newStop]);
-      });
-
-      map.current.on("load", () => {
-        setIsMapReady(true);
-      });
-    } catch (error) {
-      console.error("Erreur initialisation Mapbox:", error);
-    }
-
-    return () => {
-      markers.current.forEach((marker) => marker.remove());
-      markers.current = [];
-      if (map.current) {
-        map.current.remove();
-        map.current = null;
-      }
+  // Gérer le clic sur la carte pour ajouter une étape
+  const handleMapClick = (lat: number, lng: number) => {
+    const newStop: Stop = {
+      place_name: `Étape ${stops.length + 1}`,
+      latitude: lat,
+      longitude: lng,
+      suggested_duration_hours: 2,
+      activities: [],
     };
-  }, [localToken]);
-
-  // Update markers and route when stops change
-  useEffect(() => {
-    if (!map.current || !isMapReady) return;
-
-    // Clear existing markers
-    markers.current.forEach((marker) => marker.remove());
-    markers.current = [];
-
-    // Add markers for each stop
-    stops.forEach((stop, index) => {
-      const el = document.createElement("div");
-      el.className = "marker";
-      el.style.backgroundColor = "hsl(var(--primary))";
-      el.style.width = "32px";
-      el.style.height = "32px";
-      el.style.borderRadius = "50%";
-      el.style.border = "3px solid white";
-      el.style.boxShadow = "0 2px 8px rgba(0,0,0,0.3)";
-      el.style.display = "flex";
-      el.style.alignItems = "center";
-      el.style.justifyContent = "center";
-      el.style.color = "white";
-      el.style.fontWeight = "bold";
-      el.style.fontSize = "14px";
-      el.style.cursor = "pointer";
-      el.textContent = `${index + 1}`;
-
-      const marker = new mapboxgl.Marker({
-        element: el,
-        draggable: true,
-      })
-        .setLngLat([stop.longitude, stop.latitude])
-        .setPopup(
-          new mapboxgl.Popup({ offset: 25 }).setHTML(
-            `<div style="padding: 8px;">
-              <strong>${stop.place_name}</strong>
-              ${stop.description ? `<p style="margin: 4px 0 0 0; font-size: 12px;">${stop.description}</p>` : ""}
-            </div>`
-          )
-        )
-        .addTo(map.current!);
-
-      // Handle marker drag
-      marker.on("dragend", () => {
-        const lngLat = marker.getLngLat();
-        const updatedStops = [...stops];
-        updatedStops[index] = {
-          ...updatedStops[index],
-          latitude: lngLat.lat,
-          longitude: lngLat.lng,
-        };
-        onStopsChange(updatedStops);
-      });
-
-      markers.current.push(marker);
-    });
-
-    // Draw route line
-    if (stops.length > 1) {
-      const coordinates = stops.map((stop) => [stop.longitude, stop.latitude]);
-
-      if (map.current!.getSource("route")) {
-        (map.current!.getSource("route") as mapboxgl.GeoJSONSource).setData({
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "LineString",
-            coordinates: coordinates,
-          },
-        });
-      } else {
-        map.current!.addSource("route", {
-          type: "geojson",
-          data: {
-            type: "Feature",
-            properties: {},
-            geometry: {
-              type: "LineString",
-              coordinates: coordinates,
-            },
-          },
-        });
-
-        map.current!.addLayer({
-          id: "route",
-          type: "line",
-          source: "route",
-          layout: {
-            "line-join": "round",
-            "line-cap": "round",
-          },
-          paint: {
-            "line-color": "hsl(var(--primary))",
-            "line-width": 3,
-            "line-opacity": 0.8,
-          },
-        });
-      }
-
-      // Fit map to show all stops
-      if (stops.length > 0) {
-        const bounds = new mapboxgl.LngLatBounds();
-        stops.forEach((stop) => {
-          bounds.extend([stop.longitude, stop.latitude]);
-        });
-        map.current!.fitBounds(bounds, { padding: 50 });
-      }
-    } else if (map.current!.getLayer("route")) {
-      map.current!.removeLayer("route");
-      map.current!.removeSource("route");
-    }
-  }, [stops, isMapReady]);
-
-  const handleTokenSubmit = () => {
-    if (onTokenChange) {
-      onTokenChange(localToken);
-    }
+    onStopsChange([...stops, newStop]);
   };
 
-  if (!mapboxToken && !localToken) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full gap-4 p-6 bg-muted/30 rounded-lg border border-border">
-        <div className="text-center space-y-2">
-          <h3 className="text-lg font-semibold">Configuration Mapbox</h3>
-          <p className="text-sm text-muted-foreground max-w-md">
-            Pour activer la carte interactive, entrez votre token public Mapbox.
-            <br />
-            Obtenez-le gratuitement sur{" "}
-            <a
-              href="https://account.mapbox.com/access-tokens/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              mapbox.com
-            </a>
-          </p>
-        </div>
-        <div className="w-full max-w-md space-y-2">
-          <Label htmlFor="mapbox-token">Token Mapbox</Label>
-          <div className="flex gap-2">
-            <Input
-              id="mapbox-token"
-              type="text"
-              placeholder="pk.eyJ1..."
-              value={localToken}
-              onChange={(e) => setLocalToken(e.target.value)}
-              className="flex-1"
-            />
-            <button
-              onClick={handleTokenSubmit}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
-            >
-              Activer
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Gérer le drag d'un marqueur
+  const handleMarkerDrag = (index: number, e: L.DragEndEvent) => {
+    const marker = e.target;
+    const position = marker.getLatLng();
+    const updatedStops = [...stops];
+    updatedStops[index] = {
+      ...updatedStops[index],
+      latitude: position.lat,
+      longitude: position.lng,
+    };
+    onStopsChange(updatedStops);
+  };
+
+  // Ajuster la vue pour afficher toutes les étapes
+  useEffect(() => {
+    if (map && stops.length > 0) {
+      const bounds = L.latLngBounds(stops.map((stop) => [stop.latitude, stop.longitude]));
+      map.fitBounds(bounds, { padding: [50, 50] });
+    }
+  }, [stops, map]);
+
+  // Préparer les coordonnées pour la polyline
+  const polylinePositions: [number, number][] = stops.map((stop) => [
+    stop.latitude,
+    stop.longitude,
+  ]);
 
   return (
     <div className="relative w-full h-full">
-      <div ref={mapContainer} className="absolute inset-0 rounded-lg overflow-hidden" />
-      {stops.length === 0 && isMapReady && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg border border-border z-10">
+      <MapContainer
+        center={[39.5, -8.0]}
+        zoom={6}
+        className="absolute inset-0 rounded-lg overflow-hidden"
+        ref={setMap}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+
+        <MapClickHandler onMapClick={handleMapClick} />
+
+        {/* Marqueurs pour chaque étape */}
+        {stops.map((stop, index) => (
+          <Marker
+            key={`${stop.latitude}-${stop.longitude}-${index}`}
+            position={[stop.latitude, stop.longitude]}
+            icon={createNumberedIcon(index + 1)}
+            draggable={true}
+            eventHandlers={{
+              dragend: (e) => handleMarkerDrag(index, e),
+            }}
+          >
+            <Popup>
+              <div className="p-2">
+                <strong className="text-sm font-semibold">{stop.place_name}</strong>
+                {stop.description && (
+                  <p className="text-xs mt-1 text-muted-foreground">{stop.description}</p>
+                )}
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+
+        {/* Ligne de trajet entre les étapes */}
+        {stops.length > 1 && (
+          <Polyline
+            positions={polylinePositions}
+            pathOptions={{
+              color: "hsl(var(--primary))",
+              weight: 3,
+              opacity: 0.8,
+            }}
+          />
+        )}
+      </MapContainer>
+
+      {/* Message d'aide si aucune étape */}
+      {stops.length === 0 && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-lg shadow-lg border border-border z-[1000]">
           <p className="text-sm font-medium">
             🗺️ Cliquez sur la carte pour ajouter des étapes
           </p>

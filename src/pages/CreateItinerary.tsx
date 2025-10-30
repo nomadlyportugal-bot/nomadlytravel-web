@@ -30,7 +30,6 @@ const CreateItinerary = () => {
     interests: [] as string[],
     difficulty: "easy" as "easy" | "medium" | "hard",
   });
-  const [mapboxToken, setMapboxToken] = useState<string>("");
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -415,12 +414,10 @@ const CreateItinerary = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="h-[calc(100%-88px)]">
-                  <MapItineraryCreator
-                    stops={formData.stops}
-                    onStopsChange={handleMapStopsChange}
-                    mapboxToken={mapboxToken}
-                    onTokenChange={setMapboxToken}
-                  />
+              <MapItineraryCreator
+                stops={formData.stops}
+                onStopsChange={handleMapStopsChange}
+              />
                 </CardContent>
               </Card>
 
