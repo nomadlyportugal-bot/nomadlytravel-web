@@ -225,33 +225,45 @@ export type Database = {
           booking_id: string
           check_in_date: string | null
           created_at: string | null
+          equipment_checklist: Json | null
+          exterior_condition: Json | null
           fuel_level_start: number | null
           id: string
+          interior_condition: Json | null
           mileage_start: number
           performed_by: string | null
           photos_urls: string[] | null
+          signature_url: string | null
           vehicle_condition_notes: string | null
         }
         Insert: {
           booking_id: string
           check_in_date?: string | null
           created_at?: string | null
+          equipment_checklist?: Json | null
+          exterior_condition?: Json | null
           fuel_level_start?: number | null
           id?: string
+          interior_condition?: Json | null
           mileage_start: number
           performed_by?: string | null
           photos_urls?: string[] | null
+          signature_url?: string | null
           vehicle_condition_notes?: string | null
         }
         Update: {
           booking_id?: string
           check_in_date?: string | null
           created_at?: string | null
+          equipment_checklist?: Json | null
+          exterior_condition?: Json | null
           fuel_level_start?: number | null
           id?: string
+          interior_condition?: Json | null
           mileage_start?: number
           performed_by?: string | null
           photos_urls?: string[] | null
+          signature_url?: string | null
           vehicle_condition_notes?: string | null
         }
         Relationships: [
@@ -271,11 +283,15 @@ export type Database = {
           created_at: string | null
           damage_description: string | null
           damage_reported: boolean | null
+          equipment_checklist: Json | null
+          exterior_condition: Json | null
           fuel_level_end: number | null
           id: string
+          interior_condition: Json | null
           mileage_end: number
           performed_by: string | null
           photos_urls: string[] | null
+          signature_url: string | null
           vehicle_condition_notes: string | null
         }
         Insert: {
@@ -284,11 +300,15 @@ export type Database = {
           created_at?: string | null
           damage_description?: string | null
           damage_reported?: boolean | null
+          equipment_checklist?: Json | null
+          exterior_condition?: Json | null
           fuel_level_end?: number | null
           id?: string
+          interior_condition?: Json | null
           mileage_end: number
           performed_by?: string | null
           photos_urls?: string[] | null
+          signature_url?: string | null
           vehicle_condition_notes?: string | null
         }
         Update: {
@@ -297,11 +317,15 @@ export type Database = {
           created_at?: string | null
           damage_description?: string | null
           damage_reported?: boolean | null
+          equipment_checklist?: Json | null
+          exterior_condition?: Json | null
           fuel_level_end?: number | null
           id?: string
+          interior_condition?: Json | null
           mileage_end?: number
           performed_by?: string | null
           photos_urls?: string[] | null
+          signature_url?: string | null
           vehicle_condition_notes?: string | null
         }
         Relationships: [
@@ -352,6 +376,42 @@ export type Database = {
           post_type?: Database["public"]["Enums"]["post_type"] | null
           tags?: string[] | null
           title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      contract_templates: {
+        Row: {
+          country_code: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          language: string
+          legal_clauses: Json
+          mandatory_fields: string[] | null
+          template_name: string
+          updated_at: string | null
+        }
+        Insert: {
+          country_code: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          language?: string
+          legal_clauses?: Json
+          mandatory_fields?: string[] | null
+          template_name: string
+          updated_at?: string | null
+        }
+        Update: {
+          country_code?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          language?: string
+          legal_clauses?: Json
+          mandatory_fields?: string[] | null
+          template_name?: string
           updated_at?: string | null
         }
         Relationships: []
@@ -1004,7 +1064,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "owner"
       booking_status:
         | "pending"
         | "confirmed"
@@ -1149,7 +1209,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "owner"],
       booking_status: [
         "pending",
         "confirmed",
