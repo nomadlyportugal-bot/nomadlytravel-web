@@ -55,7 +55,16 @@ const CreateItinerary = () => {
 
   const [newTag, setNewTag] = useState("");
 
-  const availableInterests = ["Nature", "Culture", "Plage", "Montagne", "Gastronomie", "Aventure"];
+  const availableInterests = [
+    { label: "Nature", icon: "🌿" },
+    { label: "Culture", icon: "🏛️" },
+    { label: "Plage", icon: "🏖️" },
+    { label: "Montagne", icon: "⛰️" },
+    { label: "Gastronomie", icon: "🍽️" },
+    { label: "Aventure", icon: "🧗" },
+    { label: "Route des vins", icon: "🍷" },
+    { label: "En famille", icon: "👨‍👩‍👧‍👦" },
+  ];
 
   useEffect(() => {
     if (!loading && !user) {
@@ -301,9 +310,9 @@ const CreateItinerary = () => {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
                 <Sparkles className="h-8 w-8 text-primary" />
               </div>
-              <h1 className="text-3xl font-bold mb-2">Générer avec l'IA</h1>
+              <h1 className="text-3xl font-bold mb-2">Générer avec l'IA - Itinéraire Europe</h1>
               <p className="text-muted-foreground">
-                Décrivez vos préférences et laissez l'IA créer votre itinéraire
+                Décrivez vos préférences et laissez l'IA créer votre itinéraire à travers l'Europe
               </p>
             </div>
 
@@ -338,7 +347,7 @@ const CreateItinerary = () => {
                       onChange={(value) =>
                         setAiPreferences({ ...aiPreferences, startLocation: value })
                       }
-                      placeholder="Rechercher un lieu au Portugal"
+                      placeholder="Rechercher un lieu en Europe"
                     />
                   </div>
 
@@ -352,7 +361,7 @@ const CreateItinerary = () => {
                         onChange={(value) =>
                           setAiPreferences({ ...aiPreferences, endLocation: value })
                         }
-                        placeholder="Rechercher un lieu au Portugal"
+                        placeholder="Rechercher un lieu en Europe"
                       />
                     </div>
                   )}
@@ -380,12 +389,13 @@ const CreateItinerary = () => {
                 <div className="flex flex-wrap gap-2">
                   {availableInterests.map((interest) => (
                     <Badge
-                      key={interest}
-                      variant={aiPreferences.interests.includes(interest) ? "default" : "outline"}
+                      key={interest.label}
+                      variant={aiPreferences.interests.includes(interest.label) ? "default" : "outline"}
                       className="cursor-pointer"
-                      onClick={() => toggleInterest(interest)}
+                      onClick={() => toggleInterest(interest.label)}
                     >
-                      {interest}
+                      <span className="mr-1">{interest.icon}</span>
+                      {interest.label}
                     </Badge>
                   ))}
                 </div>

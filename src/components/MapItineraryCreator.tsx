@@ -85,8 +85,8 @@ const MapItineraryCreator = ({ stops, onStopsChange }: MapItineraryCreatorProps)
   return (
     <div className="relative w-full h-full">
       <MapContainer
-        center={[39.5, -8.0]}
-        zoom={6}
+        center={[48.8566, 2.3522]}
+        zoom={5}
         className="absolute inset-0 rounded-lg overflow-hidden"
         ref={setMap}
       >

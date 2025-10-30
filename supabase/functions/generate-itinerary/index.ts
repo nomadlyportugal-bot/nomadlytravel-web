@@ -31,24 +31,43 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY not configured");
     }
 
-    const systemPrompt = `Tu es un expert en voyages au Portugal, spécialisé dans la création d'itinéraires de road trip en camping-car.
+    const systemPrompt = `Tu es un expert en voyages en EUROPE, spécialisé dans la création d'itinéraires de road trip en camping-car à travers tous les pays européens.
 Ton rôle est de générer des itinéraires détaillés avec des étapes précises, des coordonnées GPS exactes, et des recommandations d'activités.
 
 RÈGLES IMPORTANTES:
-- Toutes les coordonnées GPS doivent être AU PORTUGAL uniquement (latitude entre 37° et 42°N, longitude entre -9.5° et -6°W)
-- Chaque étape doit avoir un nom de lieu réel et précis
-- Les distances entre étapes doivent être raisonnables (max 200km par jour en général)
-- Priorise des lieux adaptés aux camping-cars
+- Les coordonnées GPS doivent être EN EUROPE (latitude entre 35° et 71°N, longitude entre -10° et 40°E)
+- Chaque étape doit avoir un nom de lieu réel et précis avec le PAYS clairement indiqué
+- Les distances entre étapes doivent être raisonnables pour un camping-car (max 300km par jour)
+- Priorise des lieux adaptés aux camping-cars et aux aires de stationnement autorisées
 - Suggère des durées réalistes pour chaque étape (en heures)
 - Les activités doivent être concrètes et réalisables
-- Si un point de départ est spécifié, la première étape DOIT être proche de ce lieu (dans un rayon de 20km)
+- IMPORTANT: Considère les règles de circulation transfrontalières (Schengen, autoroutes à péage, vignettes, etc.)
+- Si un point de départ est spécifié, la première étape DOIT être proche de ce lieu (dans un rayon de 30km)
 - Si un point d'arrivée est spécifié, la dernière étape DOIT être proche de ce lieu
 - Si c'est un aller-retour, la dernière étape doit être proche du point de départ
 - Assure-toi que le trajet suit une logique géographique cohérente entre le départ et l'arrivée
+- Pour les trajets transfrontaliers, mentionne les formalités et conseils pratiques
+
+CENTRES D'INTÉRÊT:
+- Nature: Parcs nationaux, réserves naturelles, lacs, montagnes
+- Culture: Monuments historiques, musées, sites UNESCO, centres historiques
+- Plage: Côtes, plages, activités nautiques (Méditerranée, Atlantique, Mer du Nord, etc.)
+- Montagne: Alpes, Pyrénées, Dolomites, massifs montagneux
+- Gastronomie: Spécialités locales, marchés, restaurants typiques
+- Aventure: Randonnées, sports outdoor, via ferrata
+- Route des vins: Régions viticoles (Bordeaux, Toscane, Douro, Moselle, Rioja, etc.)
+- En famille: Activités pour enfants, parcs d'attractions, zoos, plages familiales
+
+CONSEILS TRANSFRONTALIERS:
+- Schengen: Pas de contrôle entre la plupart des pays européens
+- Vignettes autoroutières: Suisse, Autriche, Slovénie, République Tchèque
+- Péages: France, Italie, Espagne, Portugal
+- Limitations camping-car: Certains centres-villes interdits aux véhicules >3.5T
+- Aires de camping-car: Mentionne les applications utiles (Park4Night, Campercontact)
 
 Format de réponse: Utilise UNIQUEMENT l'outil create_itinerary pour structurer ta réponse.`;
 
-    const userPrompt = `Crée un itinéraire de ${preferences.duration_days} jours au Portugal avec les caractéristiques suivantes:
+    const userPrompt = `Crée un itinéraire de ${preferences.duration_days} jours en EUROPE avec les caractéristiques suivantes:
 - Intérêts: ${preferences.interests.join(", ")}
 - Difficulté: ${preferences.difficulty}
 ${preferences.start_location ? `- Point de départ: ${preferences.start_location}` : ""}
@@ -57,14 +76,16 @@ ${preferences.is_round_trip ? "- Type: Aller-retour (boucle)" : "- Type: Trajet 
 ${preferences.budget ? `- Budget: ${preferences.budget}` : ""}
 
 IMPORTANT: 
-- La première étape doit être à proximité de ${preferences.start_location || "n'importe où au Portugal"}
+- La première étape doit être à proximité de ${preferences.start_location || "n'importe où en Europe"}
 ${
   preferences.is_round_trip
     ? `- La dernière étape doit ramener vers ${preferences.start_location}`
-    : `- La dernière étape doit être proche de ${preferences.end_location || "n'importe où"}`
+    : `- La dernière étape doit être proche de ${preferences.end_location || "n'importe où en Europe"}`
 }
+- Si le trajet traverse plusieurs pays, mentionne-le dans la description
+- Pour chaque étape, indique clairement le PAYS et la région
 
-Crée un trajet logique et fluide entre ces points.`;
+Crée un trajet logique et fluide entre ces points, en considérant les distances réalistes pour un camping-car.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -111,7 +132,11 @@ Crée un trajet logique et fluide entre ces points.`;
                       properties: {
                         place_name: {
                           type: "string",
-                          description: "Nom du lieu",
+                          description: "Nom du lieu avec le pays (ex: Lyon, France)",
+                        },
+                        country: {
+                          type: "string",
+                          description: "Pays de l'étape (ex: France, Espagne, Italie)",
                         },
                         description: {
                           type: "string",
@@ -135,7 +160,7 @@ Crée un trajet logique et fluide entre ces points.`;
                           description: "Activités suggérées",
                         },
                       },
-                      required: ["place_name", "description", "latitude", "longitude", "suggested_duration_hours", "activities"],
+                      required: ["place_name", "country", "description", "latitude", "longitude", "suggested_duration_hours", "activities"],
                     },
                     description: "Liste des étapes de l'itinéraire (minimum 5)",
                   },

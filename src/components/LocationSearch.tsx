@@ -17,13 +17,27 @@ interface NominatimResult {
 }
 
 const POPULAR_LOCATIONS = [
-  { name: "Lisbonne", icon: "🏛️" },
-  { name: "Porto", icon: "🍷" },
-  { name: "Algarve", icon: "🏖️" },
-  { name: "Coimbra", icon: "📚" },
-  { name: "Évora", icon: "🏰" },
-  { name: "Serra da Estrela", icon: "🏔️" },
-  { name: "Nazaré", icon: "🌊" },
+  // France
+  { name: "Paris, France", icon: "🗼" },
+  { name: "Lyon, France", icon: "🍽️" },
+  { name: "Côte d'Azur, France", icon: "🏖️" },
+  { name: "Bordeaux, France", icon: "🍷" },
+  // Espagne
+  { name: "Barcelona, Espagne", icon: "🏛️" },
+  { name: "Madrid, Espagne", icon: "👑" },
+  { name: "Séville, Espagne", icon: "💃" },
+  // Italie
+  { name: "Rome, Italie", icon: "🏛️" },
+  { name: "Toscane, Italie", icon: "🍷" },
+  { name: "Venise, Italie", icon: "🚤" },
+  // Portugal
+  { name: "Lisbonne, Portugal", icon: "🏛️" },
+  { name: "Porto, Portugal", icon: "🍷" },
+  // Autres
+  { name: "Amsterdam, Pays-Bas", icon: "🚲" },
+  { name: "Munich, Allemagne", icon: "🍺" },
+  { name: "Prague, République Tchèque", icon: "🏰" },
+  { name: "Vienne, Autriche", icon: "🎻" },
 ];
 
 const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }: LocationSearchProps) => {
@@ -48,7 +62,7 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
             searchTerm
-          )},Portugal&limit=5&accept-language=fr`
+          )}&countrycodes=eu&limit=8&accept-language=fr`
         );
         const data = await response.json();
         setResults(data);
