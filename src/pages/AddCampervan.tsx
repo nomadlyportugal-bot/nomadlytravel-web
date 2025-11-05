@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,9 @@ import { PricingPeriodCard } from "@/components/campervans/PricingPeriodCard";
 import { OptionSelector } from "@/components/campervans/OptionSelector";
 import { PricingPeriod } from "@/hooks/useCampervanPricing";
 import { validatePeriodOverlap } from "@/hooks/useCampervanPricing";
+import { InlineAuthForm } from "@/components/campervans/InlineAuthForm";
+import { useAuth } from "@/hooks/useAuth";
+import { useFormPersistence } from "@/hooks/useFormPersistence";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -60,6 +63,8 @@ const AddCampervan = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const createCampervan = useCreateCampervan();
+  const { user, loading: authLoading } = useAuth();
+  const { saveFormData, loadFormData, clearFormData } = useFormPersistence();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
@@ -89,6 +94,53 @@ const AddCampervan = () => {
     },
   });
 
+  // Load draft on mount
+  useEffect(() => {
+    const draft = loadFormData();
+    if (draft) {
+      // Restore form values
+      Object.keys(draft.formValues).forEach((key) => {
+        form.setValue(key as keyof FormValues, draft.formValues[key]);
+      });
+      
+      // Restore photos (convert back to File objects)
+      const restoredPhotos = draft.photos.map((p, index) => ({
+        file: new File([], p.name, { type: p.type }),
+        preview: p.preview,
+        order: index,
+      }));
+      setPhotos(restoredPhotos);
+      
+      // Restore pricing periods and options
+      setPricingPeriods(draft.pricingPeriods);
+      setSelectedOptions(draft.selectedOptions);
+      setCurrentStep(draft.currentStep);
+    }
+  }, []);
+
+  // Auto-save after each step change
+  useEffect(() => {
+    if (currentStep > 1) {
+      const formValues = form.getValues();
+      const photosData = photos.map(p => ({
+        preview: p.preview,
+        order: p.order,
+        name: p.file.name,
+        size: p.file.size,
+        type: p.file.type,
+      }));
+
+      saveFormData({
+        formValues,
+        photos: photosData,
+        pricingPeriods,
+        selectedOptions,
+        currentStep,
+        timestamp: Date.now(),
+      });
+    }
+  }, [currentStep, pricingPeriods, selectedOptions]);
+
   const validateStep = async (step: number): Promise<boolean> => {
     let fields: (keyof FormValues)[] = [];
     
@@ -117,8 +169,21 @@ const AddCampervan = () => {
   const nextStep = async () => {
     const isValid = await validateStep(currentStep);
     if (isValid && currentStep < steps.length) {
-      setCurrentStep(currentStep + 1);
+      // Check if user is authenticated at step 5
+      if (currentStep === 4 && !user) {
+        // User is not authenticated, but still move to step 5 where they'll see auth form
+        setCurrentStep(currentStep + 1);
+      } else {
+        setCurrentStep(currentStep + 1);
+      }
     }
+  };
+
+  const handleAuthSuccess = () => {
+    toast({
+      title: "Bienvenue !",
+      description: "Vous pouvez maintenant publier votre annonce.",
+    });
   };
 
   const prevStep = () => {
@@ -220,6 +285,9 @@ const AddCampervan = () => {
       }
 
       setUploadProgress(100);
+      
+      // Clear draft after successful submission
+      clearFormData();
       
       toast({
         title: "Succès !",
@@ -665,6 +733,13 @@ const AddCampervan = () => {
                           selectedOptions={selectedOptions}
                           onOptionsChange={setSelectedOptions}
                         />
+
+                        {/* Inline Auth Form if user is not authenticated */}
+                        {!user && !authLoading && (
+                          <div className="mt-8">
+                            <InlineAuthForm onSuccess={handleAuthSuccess} />
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -704,7 +779,7 @@ const AddCampervan = () => {
                           Suivant
                           <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>
-                      ) : (
+                      ) : user ? (
                         <Button
                           type="submit"
                           disabled={isSubmitting}
@@ -721,7 +796,7 @@ const AddCampervan = () => {
                             </>
                           )}
                         </Button>
-                      )}
+                      ) : null}
                     </div>
                   </form>
                 </Form>
