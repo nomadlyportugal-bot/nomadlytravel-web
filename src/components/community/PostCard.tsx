@@ -23,10 +23,30 @@ interface PostCardProps {
 }
 
 const POST_TYPE_CONFIG = {
-  experience: { label: "Expérience", color: "bg-primary" },
-  question: { label: "Question", color: "bg-orange-500" },
-  advice: { label: "Astuce", color: "bg-green-500" },
-  photo: { label: "Photo", color: "bg-purple-500" },
+  experience: { 
+    label: "Expérience", 
+    icon: "🌍",
+    badgeClass: "bg-blue-500/10 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-600",
+    borderClass: "border-l-4 border-l-blue-500"
+  },
+  question: { 
+    label: "Question", 
+    icon: "❓",
+    badgeClass: "bg-orange-500/10 text-orange-700 border-orange-300 dark:bg-orange-500/20 dark:text-orange-400 dark:border-orange-600",
+    borderClass: "border-l-4 border-l-orange-500"
+  },
+  advice: { 
+    label: "Astuce", 
+    icon: "💡",
+    badgeClass: "bg-green-500/10 text-green-700 border-green-300 dark:bg-green-500/20 dark:text-green-400 dark:border-green-600",
+    borderClass: "border-l-4 border-l-green-500"
+  },
+  photo: { 
+    label: "Photo", 
+    icon: "📸",
+    badgeClass: "bg-purple-500/10 text-purple-700 border-purple-300 dark:bg-purple-500/20 dark:text-purple-400 dark:border-purple-600",
+    borderClass: "border-l-4 border-l-purple-500"
+  },
 };
 
 export const PostCard = ({ post }: PostCardProps) => {
@@ -59,26 +79,26 @@ export const PostCard = ({ post }: PostCardProps) => {
   const typeConfig = POST_TYPE_CONFIG[post.post_type];
 
   return (
-    <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate(`/community/posts/${post.id}`)}>
+    <Card className={`cursor-pointer hover:shadow-hover transition-all ${typeConfig.borderClass}`} onClick={() => navigate(`/community/posts/${post.id}`)}>
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <Avatar className="cursor-pointer" onClick={(e) => {
+            <Avatar className="cursor-pointer h-12 w-12" onClick={(e) => {
               e.stopPropagation();
               navigate(`/community/profile/${post.author_id}`);
             }}>
               <AvatarImage src={post.author?.avatar_url} />
-              <AvatarFallback>
+              <AvatarFallback className="bg-primary/10 text-primary">
                 {post.author?.first_name?.[0]}{post.author?.last_name?.[0]}
               </AvatarFallback>
             </Avatar>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <p className="font-semibold">
                   {post.author?.first_name} {post.author?.last_name}
                 </p>
-                <Badge variant="secondary" className={`${typeConfig.color} text-white`}>
-                  {typeConfig.label}
+                <Badge variant="outline" className={typeConfig.badgeClass}>
+                  {typeConfig.icon} {typeConfig.label}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -110,18 +130,26 @@ export const PostCard = ({ post }: PostCardProps) => {
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3">
-        {post.title && <h3 className="text-xl font-bold">{post.title}</h3>}
-        <p className="whitespace-pre-wrap">{post.content}</p>
+      <CardContent className="space-y-4">
+        {post.title && (
+          <h3 className="text-xl font-bold text-foreground">{post.title}</h3>
+        )}
+        <p className="whitespace-pre-wrap text-foreground/90 leading-relaxed">
+          {post.content}
+        </p>
 
         {post.photos_urls && post.photos_urls.length > 0 && (
-          <div className="grid grid-cols-2 gap-2">
+          <div className={`grid gap-2 ${
+            post.photos_urls.length === 1 ? 'grid-cols-1' : 
+            post.photos_urls.length === 2 ? 'grid-cols-2' :
+            'grid-cols-2'
+          }`}>
             {post.photos_urls.slice(0, 4).map((url, index) => (
               <img
                 key={index}
                 src={url}
                 alt={`Photo ${index + 1}`}
-                className="rounded-lg object-cover w-full h-48"
+                className="rounded-lg object-cover w-full h-48 hover:opacity-90 transition-opacity"
               />
             ))}
           </div>
@@ -130,28 +158,34 @@ export const PostCard = ({ post }: PostCardProps) => {
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {post.tags.map((tag, index) => (
-              <Badge key={index} variant="outline">#{tag}</Badge>
+              <Badge 
+                key={index} 
+                variant="secondary"
+                className="cursor-pointer hover:bg-secondary-hover transition-colors"
+              >
+                #{tag}
+              </Badge>
             ))}
           </div>
         )}
       </CardContent>
 
-      <CardFooter className="flex gap-4">
+      <CardFooter className="flex gap-2 pt-4 border-t">
         <Button
           variant="ghost"
           size="sm"
-          className={post.is_liked ? "text-red-500" : ""}
+          className={post.is_liked ? "text-red-500 hover:text-red-600" : "hover:text-red-500"}
           onClick={handleLike}
         >
-          <Heart className={`h-4 w-4 mr-2 ${post.is_liked ? "fill-current" : ""}`} />
-          {post.likes_count || 0}
+          <Heart className={`h-5 w-5 mr-1.5 ${post.is_liked ? "fill-current" : ""}`} />
+          <span className="font-medium">{post.likes_count || 0}</span>
         </Button>
-        <Button variant="ghost" size="sm">
-          <MessageCircle className="h-4 w-4 mr-2" />
-          {post.comments_count || 0}
+        <Button variant="ghost" size="sm" className="hover:text-primary">
+          <MessageCircle className="h-5 w-5 mr-1.5" />
+          <span className="font-medium">{post.comments_count || 0}</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleShare}>
-          <Share2 className="h-4 w-4 mr-2" />
+        <Button variant="ghost" size="sm" onClick={handleShare} className="hover:text-primary ml-auto">
+          <Share2 className="h-4 w-4 mr-1.5" />
           Partager
         </Button>
       </CardFooter>
