@@ -12,13 +12,18 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateCampervan } from "@/hooks/useOwnerCampervans";
-import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package } from "lucide-react";
 import { PhotoUploader } from "@/components/campervans/PhotoUploader";
 import { uploadMultipleCampervanPhotos } from "@/lib/storage-utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { PeriodPricingDialog } from "@/components/campervans/PeriodPricingDialog";
+import { PricingPeriodCard } from "@/components/campervans/PricingPeriodCard";
+import { OptionSelector } from "@/components/campervans/OptionSelector";
+import { PricingPeriod } from "@/hooks/useCampervanPricing";
+import { validatePeriodOverlap } from "@/hooks/useCampervanPricing";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -48,6 +53,7 @@ const steps = [
   { id: 2, title: "Localisation", icon: MapPin },
   { id: 3, title: "Photos", icon: ImageIcon },
   { id: 4, title: "Prix", icon: Euro },
+  { id: 5, title: "Options", icon: Package },
 ];
 
 const AddCampervan = () => {
@@ -58,6 +64,14 @@ const AddCampervan = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [pricingPeriods, setPricingPeriods] = useState<Omit<PricingPeriod, "id" | "campervan_id">[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<Array<{
+    name: string;
+    icon: string;
+    isPaid: boolean;
+    price: number;
+  }>>([]);
+  const [periodDialogOpen, setPeriodDialogOpen] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -91,6 +105,9 @@ const AddCampervan = () => {
       case 4:
         fields = ["price_per_day"];
         break;
+      case 5:
+        // Options are optional
+        return true;
     }
 
     const result = await form.trigger(fields);
@@ -115,6 +132,10 @@ const AddCampervan = () => {
     setUploadProgress(10);
     
     try {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Vous devez être connecté");
+
       // Step 1: Create the campervan first
       setUploadProgress(20);
       const campervan = await createCampervan.mutateAsync({
@@ -138,11 +159,11 @@ const AddCampervan = () => {
       if (photos.length > 0) {
         setUploadProgress(40);
         const photoFiles = photos.map(p => p.file);
-        const photoUrls = await uploadMultipleCampervanPhotos(photoFiles, campervan.id);
+        const photoUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, campervan.id);
         
-        setUploadProgress(70);
+        setUploadProgress(60);
         
-        // Step 3: Insert photo records in campervan_photos table
+        // Insert photo records in campervan_photos table
         const photoRecords = photoUrls.map((url, index) => ({
           campervan_id: campervan.id,
           photo_url: url,
@@ -155,8 +176,7 @@ const AddCampervan = () => {
 
         if (photosError) throw photosError;
 
-        // Step 4: Update main_photo_url with first photo
-        setUploadProgress(90);
+        // Update main_photo_url with first photo
         const { error: updateError } = await supabase
           .from('campervans')
           .update({ main_photo_url: photoUrls[0] })
@@ -165,11 +185,45 @@ const AddCampervan = () => {
         if (updateError) throw updateError;
       }
 
+      // Step 3: Insert pricing periods if any
+      if (pricingPeriods.length > 0) {
+        setUploadProgress(75);
+        const periodsWithCampervanId = pricingPeriods.map(period => ({
+          ...period,
+          campervan_id: campervan.id
+        }));
+
+        const { error: periodsError } = await supabase
+          .from('campervan_pricing_periods')
+          .insert(periodsWithCampervanId);
+
+        if (periodsError) throw periodsError;
+      }
+
+      // Step 4: Insert options if any
+      if (selectedOptions.length > 0) {
+        setUploadProgress(85);
+        const optionsRecords = selectedOptions.map(opt => ({
+          campervan_id: campervan.id,
+          feature_name: opt.name,
+          feature_value: "",
+          is_paid: opt.isPaid,
+          price_per_day: opt.price,
+          icon: opt.icon
+        }));
+
+        const { error: optionsError } = await supabase
+          .from('campervan_features')
+          .insert(optionsRecords);
+
+        if (optionsError) throw optionsError;
+      }
+
       setUploadProgress(100);
       
       toast({
         title: "Succès !",
-        description: `Votre camping-car "${values.name}" a été ajouté avec ${photos.length} photo(s).`,
+        description: `Votre camping-car "${values.name}" a été créé avec succès !`,
       });
 
       setTimeout(() => {
@@ -187,6 +241,27 @@ const AddCampervan = () => {
       setIsSubmitting(false);
       setUploadProgress(0);
     }
+  };
+
+  const handleAddPeriod = (period: Omit<PricingPeriod, "id" | "campervan_id">) => {
+    const validation = validatePeriodOverlap(period as PricingPeriod, pricingPeriods as PricingPeriod[]);
+    if (!validation.valid) {
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: validation.error,
+      });
+      return;
+    }
+    setPricingPeriods([...pricingPeriods, period]);
+    toast({
+      title: "Période ajoutée !",
+      description: `"${period.period_name}" a été ajoutée.`,
+    });
+  };
+
+  const handleRemovePeriod = (index: number) => {
+    setPricingPeriods(pricingPeriods.filter((_, i) => i !== index));
   };
 
   const progress = (currentStep / steps.length) * 100;
@@ -518,72 +593,78 @@ const AddCampervan = () => {
                     {/* Step 4: Prix */}
                     {currentStep === 4 && (
                       <div className="space-y-6 animate-fade-in">
-                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <p className="text-sm text-muted-foreground">
-                            <Euro className="inline h-4 w-4 mr-2 text-primary" />
-                            Définissez un prix compétitif pour maximiser vos réservations
-                          </p>
-                        </div>
-
                         <FormField
                           control={form.control}
                           name="price_per_day"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Prix par jour *</FormLabel>
+                              <FormLabel>💰 Prix de base par nuit *</FormLabel>
                               <FormControl>
                                 <div className="relative">
                                   <Input 
                                     type="number" 
                                     min="10" 
-                                    className="text-2xl font-bold pr-12"
+                                    className="text-4xl font-bold text-center pr-16"
                                     {...field} 
                                   />
-                                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-muted-foreground">
+                                  <span className="absolute right-6 top-1/2 -translate-y-1/2 text-4xl font-bold text-muted-foreground">
                                     €
                                   </span>
                                 </div>
                               </FormControl>
-                              <FormDescription>
-                                Prix minimum: 10€ • Tarif suggéré: 50-150€/jour
+                              <FormDescription className="text-center">
+                                Ce prix s'applique par défaut
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
 
-                        {/* Summary */}
-                        <div className="mt-8 p-6 bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl border border-primary/20">
-                          <h3 className="text-lg font-semibold mb-4">Récapitulatif</h3>
-                          <div className="space-y-3">
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Camping-car:</span>
-                              <span className="font-medium">{form.getValues("name") || "-"}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Véhicule:</span>
-                              <span className="font-medium">
-                                {form.getValues("brand")} {form.getValues("model")} ({form.getValues("year")})
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Localisation:</span>
-                              <span className="font-medium">
-                                {form.getValues("location_city")}, {form.getValues("location_country")}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Photos:</span>
-                              <span className="font-medium">{photos.length} photo(s)</span>
-                            </div>
-                            <div className="flex justify-between pt-3 border-t">
-                              <span className="font-semibold">Prix par jour:</span>
-                              <span className="text-2xl font-bold text-primary">
-                                {form.getValues("price_per_day")}€
-                              </span>
-                            </div>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <h3 className="font-semibold">🌟 Périodes spéciales (optionnel)</h3>
+                            {pricingPeriods.length > 0 && <Badge>{pricingPeriods.length}</Badge>}
                           </div>
+                          <p className="text-sm text-muted-foreground">
+                            Exemple: Augmentez vos prix en été !
+                          </p>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setPeriodDialogOpen(true)}
+                            className="w-full"
+                          >
+                            + Ajouter une période spéciale
+                          </Button>
+
+                          {pricingPeriods.length > 0 && (
+                            <div className="grid gap-3">
+                              {pricingPeriods.map((period, index) => (
+                                <PricingPeriodCard
+                                  key={index}
+                                  period={period as PricingPeriod}
+                                  onRemove={() => handleRemovePeriod(index)}
+                                />
+                              ))}
+                            </div>
+                          )}
                         </div>
+
+                        <PeriodPricingDialog
+                          open={periodDialogOpen}
+                          onOpenChange={setPeriodDialogOpen}
+                          onAddPeriod={handleAddPeriod}
+                        />
+                      </div>
+                    )}
+
+                    {/* Step 5: Options */}
+                    {currentStep === 5 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <OptionSelector
+                          selectedOptions={selectedOptions}
+                          onOptionsChange={setSelectedOptions}
+                        />
                       </div>
                     )}
 

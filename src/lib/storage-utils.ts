@@ -62,12 +62,13 @@ export async function uploadMultipleCommunityPhotos(
 // Campervan photos functions
 export async function uploadCampervanPhoto(
   file: File,
+  userId: string,
   campervanId: string
 ): Promise<string> {
   // Generate unique filename
   const fileExt = file.name.split('.').pop();
   const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-  const filePath = `${campervanId}/${fileName}`;
+  const filePath = `${userId}/${campervanId}/${fileName}`;
 
   // Upload to storage
   const { error, data } = await supabase.storage
@@ -91,9 +92,10 @@ export async function uploadCampervanPhoto(
 
 export async function uploadMultipleCampervanPhotos(
   files: File[],
+  userId: string,
   campervanId: string
 ): Promise<string[]> {
-  const uploadPromises = files.map(file => uploadCampervanPhoto(file, campervanId));
+  const uploadPromises = files.map(file => uploadCampervanPhoto(file, userId, campervanId));
   return Promise.all(uploadPromises);
 }
 

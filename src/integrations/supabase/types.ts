@@ -99,21 +99,30 @@ export type Database = {
           created_at: string | null
           feature_name: string
           feature_value: string | null
+          icon: string | null
           id: string
+          is_paid: boolean | null
+          price_per_day: number | null
         }
         Insert: {
           campervan_id: string
           created_at?: string | null
           feature_name: string
           feature_value?: string | null
+          icon?: string | null
           id?: string
+          is_paid?: boolean | null
+          price_per_day?: number | null
         }
         Update: {
           campervan_id?: string
           created_at?: string | null
           feature_name?: string
           feature_value?: string | null
+          icon?: string | null
           id?: string
+          is_paid?: boolean | null
+          price_per_day?: number | null
         }
         Relationships: [
           {
@@ -150,6 +159,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "campervan_photos_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campervan_pricing_periods: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          end_date: string
+          id: string
+          period_name: string
+          price_per_day: number
+          start_date: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          end_date: string
+          id?: string
+          period_name: string
+          price_per_day: number
+          start_date: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          end_date?: string
+          id?: string
+          period_name?: string
+          price_per_day?: number
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_pricing_periods_campervan_id_fkey"
             columns: ["campervan_id"]
             isOneToOne: false
             referencedRelation: "campervans"
@@ -1148,6 +1195,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_campervan_price: {
+        Args: { p_campervan_id: string; p_date: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
