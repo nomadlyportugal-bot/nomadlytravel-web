@@ -188,11 +188,10 @@ const AddCampervan = () => {
     });
   };
 
-  // Detect when authentication is complete and transition to next step
+  // Detect when authentication is complete
   useEffect(() => {
     if (isAuthenticating && user && currentStep === 5) {
       setIsAuthenticating(false);
-      setCurrentStep(6);
       toast({
         title: "Bienvenue !",
         description: "Vous pouvez maintenant publier votre annonce.",
@@ -795,17 +794,7 @@ const AddCampervan = () => {
                         </Button>
                       )}
                       
-                      {currentStep < steps.length && currentStep !== 5 ? (
-                        <Button
-                          type="button"
-                          onClick={nextStep}
-                          disabled={isSubmitting}
-                          className="flex-1"
-                        >
-                          Suivant
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
-                      ) : currentStep === 5 && user ? (
+                      {currentStep < steps.length ? (
                         <Button
                           type="button"
                           onClick={nextStep}
