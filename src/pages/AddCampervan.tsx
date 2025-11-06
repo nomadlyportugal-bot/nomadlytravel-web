@@ -67,6 +67,7 @@ const AddCampervan = () => {
   const { saveFormData, loadFormData, clearFormData } = useFormPersistence();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [pricingPeriods, setPricingPeriods] = useState<Omit<PricingPeriod, "id" | "campervan_id">[]>([]);
@@ -180,11 +181,24 @@ const AddCampervan = () => {
   };
 
   const handleAuthSuccess = () => {
+    setIsAuthenticating(true);
     toast({
-      title: "Bienvenue !",
-      description: "Vous pouvez maintenant publier votre annonce.",
+      title: "Connexion réussie !",
+      description: "Préparation de votre annonce...",
     });
   };
+
+  // Detect when authentication is complete and transition to next step
+  useEffect(() => {
+    if (isAuthenticating && user && currentStep === 5) {
+      setIsAuthenticating(false);
+      setCurrentStep(6);
+      toast({
+        title: "Bienvenue !",
+        description: "Vous pouvez maintenant publier votre annonce.",
+      });
+    }
+  }, [user, isAuthenticating, currentStep]);
 
   const prevStep = () => {
     if (currentStep > 1) {
@@ -734,11 +748,23 @@ const AddCampervan = () => {
                           onOptionsChange={setSelectedOptions}
                         />
 
-                        {/* Inline Auth Form if user is not authenticated */}
-                        {!user && !authLoading && (
+                        {/* Show authentication UI if user is not authenticated */}
+                        {!user && !authLoading && !isAuthenticating && (
                           <div className="mt-8">
                             <InlineAuthForm onSuccess={handleAuthSuccess} />
                           </div>
+                        )}
+
+                        {/* Show loading state during authentication */}
+                        {isAuthenticating && (
+                          <Card className="border-2 border-primary/20 mt-8">
+                            <CardContent className="py-8 text-center">
+                              <div className="flex flex-col items-center gap-4">
+                                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                                <p className="text-lg font-medium">Connexion en cours...</p>
+                              </div>
+                            </CardContent>
+                          </Card>
                         )}
                       </div>
                     )}
@@ -769,7 +795,7 @@ const AddCampervan = () => {
                         </Button>
                       )}
                       
-                      {currentStep < steps.length ? (
+                      {currentStep < steps.length && currentStep !== 5 ? (
                         <Button
                           type="button"
                           onClick={nextStep}
@@ -779,7 +805,17 @@ const AddCampervan = () => {
                           Suivant
                           <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>
-                      ) : user ? (
+                      ) : currentStep === 5 && user ? (
+                        <Button
+                          type="button"
+                          onClick={nextStep}
+                          disabled={isSubmitting}
+                          className="flex-1"
+                        >
+                          Suivant
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      ) : currentStep === steps.length && user ? (
                         <Button
                           type="submit"
                           disabled={isSubmitting}
