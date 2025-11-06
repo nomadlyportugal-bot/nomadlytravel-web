@@ -1,0 +1,150 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, MapPin, User, FileText, LogIn, LogOut } from "lucide-react";
+import { format, differenceInDays, isAfter, isBefore, addHours } from "date-fns";
+import { fr } from "date-fns/locale";
+
+interface BookingActionCardProps {
+  booking: {
+    id: string;
+    start_date: string;
+    end_date: string;
+    status: string;
+    total_price: string;
+    campervan: {
+      name: string;
+      location_city: string;
+    };
+    renter: {
+      first_name: string;
+      last_name: string;
+    };
+  };
+  hasContract: boolean;
+  hasCheckIn: boolean;
+  hasCheckOut: boolean;
+  onGenerateContract?: () => void;
+  onCheckIn?: () => void;
+  onCheckOut?: () => void;
+  onViewDetails?: () => void;
+}
+
+export const BookingActionCard = ({
+  booking,
+  hasContract,
+  hasCheckIn,
+  hasCheckOut,
+  onGenerateContract,
+  onCheckIn,
+  onCheckOut,
+  onViewDetails,
+}: BookingActionCardProps) => {
+  const startDate = new Date(booking.start_date);
+  const endDate = new Date(booking.end_date);
+  const now = new Date();
+  const durationDays = differenceInDays(endDate, startDate);
+
+  const canCheckIn = isAfter(now, addHours(startDate, -2)) && isBefore(now, endDate);
+  const canCheckOut = isAfter(now, startDate) && isBefore(now, addHours(endDate, 24));
+
+  const getStatusBadge = () => {
+    switch (booking.status) {
+      case "pending":
+        return <Badge variant="secondary">En attente</Badge>;
+      case "confirmed":
+        return <Badge variant="default">Confirmée</Badge>;
+      case "active":
+        return <Badge className="bg-green-600">En cours</Badge>;
+      case "completed":
+        return <Badge variant="outline">Terminée</Badge>;
+      case "cancelled":
+        return <Badge variant="destructive">Annulée</Badge>;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <CardTitle className="text-lg">{booking.campervan.name}</CardTitle>
+          {getStatusBadge()}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2 text-sm">
+          <div className="flex items-center gap-2">
+            <User className="h-4 w-4 text-muted-foreground" />
+            <span>
+              {booking.renter.first_name} {booking.renter.last_name}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <span>
+              {format(startDate, "d MMM", { locale: fr })} -{" "}
+              {format(endDate, "d MMM yyyy", { locale: fr })} ({durationDays}{" "}
+              jours)
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-muted-foreground" />
+            <span>{booking.campervan.location_city}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t">
+          <span className="font-semibold">{booking.total_price} €</span>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-wrap gap-2">
+          {booking.status === "confirmed" && !hasContract && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onGenerateContract}
+              className="flex-1"
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              Générer contrat
+            </Button>
+          )}
+
+          {booking.status === "confirmed" && canCheckIn && !hasCheckIn && (
+            <Button
+              size="sm"
+              onClick={onCheckIn}
+              className="flex-1"
+            >
+              <LogIn className="h-4 w-4 mr-2" />
+              Check-in
+            </Button>
+          )}
+
+          {booking.status === "active" && canCheckOut && !hasCheckOut && (
+            <Button
+              size="sm"
+              onClick={onCheckOut}
+              className="flex-1"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Check-out
+            </Button>
+          )}
+
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={onViewDetails}
+            className="flex-1"
+          >
+            Voir détails
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
