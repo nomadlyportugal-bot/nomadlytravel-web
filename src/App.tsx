@@ -18,6 +18,8 @@ import CreateItinerary from "./pages/CreateItinerary";
 import Guides from "./pages/Guides";
 import BecomeOwner from "./pages/BecomeOwner";
 import Community from "./pages/Community";
+import CommunityProfile from "./pages/CommunityProfile";
+import PostDetail from "./pages/PostDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +46,8 @@ const App = () => (
           <Route path="/guides" element={<Guides />} />
           <Route path="/become-owner" element={<BecomeOwner />} />
           <Route path="/community" element={<Community />} />
+          <Route path="/community/profile/:id" element={<CommunityProfile />} />
+          <Route path="/community/posts/:id" element={<PostDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

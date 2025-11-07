@@ -102,10 +102,6 @@ export default function Dashboard() {
                   <Car className="mr-2 h-4 w-4" />
                   Devenir propriétaire
                 </Button>
-                <Button variant="outline" onClick={() => navigate("/profile/edit")}>
-                  <User className="mr-2 h-4 w-4" />
-                  Modifier mon profil
-                </Button>
               </div>
             </div>
           </div>
