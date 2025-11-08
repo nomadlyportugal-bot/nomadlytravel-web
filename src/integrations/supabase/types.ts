@@ -221,7 +221,9 @@ export type Database = {
           model: string
           name: string
           owner_id: string
+          owner_verified: boolean | null
           price_per_day: number
+          terms_accepted_at: string | null
           updated_at: string | null
           year: number
         }
@@ -241,7 +243,9 @@ export type Database = {
           model: string
           name: string
           owner_id: string
+          owner_verified?: boolean | null
           price_per_day: number
+          terms_accepted_at?: string | null
           updated_at?: string | null
           year: number
         }
@@ -261,7 +265,9 @@ export type Database = {
           model?: string
           name?: string
           owner_id?: string
+          owner_verified?: boolean | null
           price_per_day?: number
+          terms_accepted_at?: string | null
           updated_at?: string | null
           year?: number
         }
@@ -624,6 +630,42 @@ export type Database = {
           title?: string
           type?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      owner_documents: {
+        Row: {
+          document_type: string
+          document_url: string
+          id: string
+          owner_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          uploaded_at: string | null
+        }
+        Insert: {
+          document_type: string
+          document_url: string
+          id?: string
+          owner_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          uploaded_at?: string | null
+        }
+        Update: {
+          document_type?: string
+          document_url?: string
+          id?: string
+          owner_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          uploaded_at?: string | null
         }
         Relationships: []
       }
@@ -1085,6 +1127,33 @@ export type Database = {
           status?: Database["public"]["Enums"]["ticket_status"] | null
           subject?: string
           updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      terms_acceptance: {
+        Row: {
+          accepted_at: string | null
+          id: string
+          ip_address: unknown
+          terms_version: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          id?: string
+          ip_address?: unknown
+          terms_version?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          id?: string
+          ip_address?: unknown
+          terms_version?: string
+          user_agent?: string | null
           user_id?: string
         }
         Relationships: []

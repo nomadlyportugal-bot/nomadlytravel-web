@@ -65,6 +65,7 @@ const AddCampervan = () => {
   const createCampervan = useCreateCampervan();
   const { user, loading: authLoading } = useAuth();
   const { saveFormData, loadFormData, clearFormData } = useFormPersistence();
+  const [verificationChecked, setVerificationChecked] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -94,6 +95,45 @@ const AddCampervan = () => {
       description: "",
     },
   });
+
+  // Check verification status on mount
+  useEffect(() => {
+    const checkVerification = async () => {
+      if (!user) return;
+
+      // Check documents
+      const { data: docs } = await supabase
+        .from('owner_documents')
+        .select('status')
+        .eq('owner_id', user.id)
+        .eq('status', 'approved');
+
+      // Check terms
+      const { data: terms } = await supabase
+        .from('terms_acceptance')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      const isVerified = docs && docs.length >= 2 && !!terms;
+
+      if (!isVerified) {
+        toast({
+          title: "Vérification requise",
+          description: "Vous devez être vérifié avant d'ajouter un camping-car",
+          variant: "destructive"
+        });
+        navigate('/dashboard?tab=verification');
+        return;
+      }
+      
+      setVerificationChecked(true);
+    };
+    
+    if (user && !authLoading) {
+      checkVerification();
+    }
+  }, [user, authLoading, navigate, toast]);
 
   // Load draft on mount
   useEffect(() => {
@@ -227,7 +267,9 @@ const AddCampervan = () => {
         location_city: values.location_city,
         location_country: values.location_country,
         description: values.description,
-        is_active: true,
+        is_active: false, // Désactivé par défaut
+        owner_verified: true, // Car vérifié avant
+        terms_accepted_at: new Date().toISOString(),
         latitude: values.latitude || null,
         longitude: values.longitude || null,
         main_photo_url: null,
@@ -308,7 +350,7 @@ const AddCampervan = () => {
       });
 
       setTimeout(() => {
-        navigate("/owner-dashboard");
+        navigate("/dashboard");
       }, 500);
       
     } catch (error: any) {
@@ -346,6 +388,26 @@ const AddCampervan = () => {
   };
 
   const progress = (currentStep / steps.length) * 100;
+
+  // Show loader while checking verification or auth
+  if (authLoading || (user && !verificationChecked)) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <SEOHead
+          title="Ajouter un camping-car - Nomadly"
+          description="Louez votre camping-car sur Nomadly"
+        />
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Vérification de votre compte...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">

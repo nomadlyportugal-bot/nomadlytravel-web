@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import OwnerDashboard from "./pages/OwnerDashboard";
+import UnifiedDashboard from "./pages/UnifiedDashboard";
+import SuperAdmin from "./pages/SuperAdmin";
 import AddCampervan from "./pages/AddCampervan";
 import Campervans from "./pages/Campervans";
 import CampervanDetail from "./pages/CampervanDetail";
@@ -33,8 +33,8 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+          <Route path="/dashboard" element={<UnifiedDashboard />} />
+          <Route path="/super-admin" element={<SuperAdmin />} />
           <Route path="/add-campervan" element={<AddCampervan />} />
           <Route path="/campervans" element={<Campervans />} />
           <Route path="/campervans/:id" element={<CampervanDetail />} />
