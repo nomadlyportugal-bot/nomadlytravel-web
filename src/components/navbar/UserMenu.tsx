@@ -16,6 +16,7 @@ export const UserMenu = ({ user, isOwner, isMobile = false, onActionClick }: Use
   const { signOut } = useAuth();
 
   const handleAction = (action: () => void) => {
+    console.log("UserMenu - handleAction called");
     action();
     onActionClick?.();
   };
@@ -45,7 +46,13 @@ export const UserMenu = ({ user, isOwner, isMobile = false, onActionClick }: Use
       <Button 
         variant="ghost"
         className={isMobile ? "w-full" : ""}
-        onClick={() => handleAction(() => navigate("/dashboard"))}
+        onClick={() => {
+          console.log("UserMenu - Dashboard button clicked, user:", user, "isOwner:", isOwner);
+          handleAction(() => {
+            console.log("UserMenu - Navigating to /dashboard");
+            navigate("/dashboard");
+          });
+        }}
       >
         <LayoutDashboard className="h-4 w-4 mr-2" />
         {isOwner ? "Mon Espace" : "Mon Compte"}
