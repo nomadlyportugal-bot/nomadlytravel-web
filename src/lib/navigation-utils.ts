@@ -17,11 +17,6 @@ export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean): NavLink
       label: "Devenir Loueur",
       hideForOwners: true,
     },
-    { 
-      href: "/dashboard", 
-      label: "Mon Compte",
-      requiresAuth: true,
-    },
   ];
 
   return allLinks.filter(link => {
