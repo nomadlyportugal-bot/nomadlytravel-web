@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const UnifiedDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { data: userRole, isLoading: roleLoading } = useUserRole(user?.id);
   const isOwner = userRole?.isOwner || false;
   const [searchParams] = useSearchParams();
@@ -41,10 +41,10 @@ const UnifiedDashboard = () => {
   });
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       navigate("/auth");
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   useEffect(() => {
     if (profile) {
@@ -62,7 +62,7 @@ const UnifiedDashboard = () => {
     updateProfile(formData);
   };
 
-  if (!user || roleLoading) {
+  if (authLoading || roleLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
