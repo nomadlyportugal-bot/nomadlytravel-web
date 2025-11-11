@@ -8,6 +8,7 @@ import Auth from "./pages/Auth";
 import UnifiedDashboard from "./pages/UnifiedDashboard";
 import SuperAdmin from "./pages/SuperAdmin";
 import AddCampervan from "./pages/AddCampervan";
+import EditCampervan from "./pages/EditCampervan";
 import Campervans from "./pages/Campervans";
 import CampervanDetail from "./pages/CampervanDetail";
 import MyBookings from "./pages/MyBookings";
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/dashboard" element={<UnifiedDashboard />} />
           <Route path="/super-admin" element={<SuperAdmin />} />
           <Route path="/add-campervan" element={<AddCampervan />} />
+          <Route path="/edit-campervan/:id" element={<EditCampervan />} />
           <Route path="/campervans" element={<Campervans />} />
           <Route path="/campervans/:id" element={<CampervanDetail />} />
           <Route path="/bookings" element={<MyBookings />} />

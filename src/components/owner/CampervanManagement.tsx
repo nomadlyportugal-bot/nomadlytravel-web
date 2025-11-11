@@ -38,13 +38,11 @@ const CampervanManagement = ({ campervans }: CampervanManagementProps) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {campervans.map((campervan) => (
             <Card key={campervan.id} className="overflow-hidden">
-              {campervan.main_photo_url && (
-                <img
-                  src={campervan.main_photo_url}
-                  alt={campervan.name}
-                  className="w-full h-48 object-cover"
-                />
-              )}
+              <img
+                src={campervan.main_photo_url || "/placeholder.svg"}
+                alt={campervan.name}
+                className="w-full h-48 object-cover"
+              />
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
