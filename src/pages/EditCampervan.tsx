@@ -41,6 +41,8 @@ const formSchema = z.object({
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
   description: z.string().min(20, "La description doit contenir au moins 20 caractères"),
+  video_url: z.string().url("Lien invalide").optional().or(z.literal("")),
+  virtual_tour_url: z.string().url("Lien invalide").optional().or(z.literal("")),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -94,6 +96,8 @@ const EditCampervan = () => {
       location_city: "",
       location_country: "France",
       description: "",
+      video_url: "",
+      virtual_tour_url: "",
     },
   });
 
@@ -143,6 +147,8 @@ const EditCampervan = () => {
         latitude: campervan.latitude || undefined,
         longitude: campervan.longitude || undefined,
         description: campervan.description || "",
+        video_url: campervan.video_url || "",
+        virtual_tour_url: campervan.virtual_tour_url || "",
       });
 
       // Load existing photos
@@ -261,6 +267,8 @@ const EditCampervan = () => {
           description: values.description,
           latitude: values.latitude || null,
           longitude: values.longitude || null,
+          video_url: values.video_url || null,
+          virtual_tour_url: values.virtual_tour_url || null,
         }
       });
 
@@ -632,6 +640,51 @@ const EditCampervan = () => {
                             </FormItem>
                           )}
                         />
+
+                        <div className="space-y-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                          <h3 className="font-semibold text-sm">Médias (optionnel)</h3>
+                          <FormField
+                            control={form.control}
+                            name="video_url"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Vidéo YouTube</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="https://www.youtube.com/watch?v=..."
+                                    type="url"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormDescription>
+                                  Ajoutez une vidéo de présentation
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={form.control}
+                            name="virtual_tour_url"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Tour virtuel 360°</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="https://..."
+                                    type="url"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormDescription>
+                                  Lien vers un tour virtuel du véhicule
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
                       </div>
                     )}
 

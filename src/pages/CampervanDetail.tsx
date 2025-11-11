@@ -226,6 +226,41 @@ const CampervanDetail = () => {
                 </p>
               </Card>
 
+              {/* Video et Tour virtuel */}
+              {(campervan.video_url || campervan.virtual_tour_url) && (
+                <Card className="p-6">
+                  <h2 className="text-2xl font-bold mb-4">Découvrez le véhicule</h2>
+                  <div className="space-y-6">
+                    {campervan.video_url && (
+                      <div>
+                        <h3 className="font-semibold mb-3">Vidéo de présentation</h3>
+                        <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                          <iframe
+                            src={campervan.video_url.replace("watch?v=", "embed/")}
+                            className="w-full h-full"
+                            allowFullScreen
+                            title="Vidéo du camping-car"
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {campervan.virtual_tour_url && (
+                      <div>
+                        <h3 className="font-semibold mb-3">Tour virtuel 360°</h3>
+                        <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                          <iframe
+                            src={campervan.virtual_tour_url}
+                            className="w-full h-full"
+                            allowFullScreen
+                            title="Tour virtuel du camping-car"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              )}
+
               {/* Features */}
               <Card className="p-6">
                 <h2 className="text-2xl font-bold mb-4">Équipements</h2>

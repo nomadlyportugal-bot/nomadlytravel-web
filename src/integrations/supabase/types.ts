@@ -225,6 +225,8 @@ export type Database = {
           price_per_day: number
           terms_accepted_at: string | null
           updated_at: string | null
+          video_url: string | null
+          virtual_tour_url: string | null
           year: number
         }
         Insert: {
@@ -247,6 +249,8 @@ export type Database = {
           price_per_day: number
           terms_accepted_at?: string | null
           updated_at?: string | null
+          video_url?: string | null
+          virtual_tour_url?: string | null
           year: number
         }
         Update: {
@@ -269,6 +273,8 @@ export type Database = {
           price_per_day?: number
           terms_accepted_at?: string | null
           updated_at?: string | null
+          video_url?: string | null
+          virtual_tour_url?: string | null
           year?: number
         }
         Relationships: []
