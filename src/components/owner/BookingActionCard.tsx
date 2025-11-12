@@ -11,7 +11,7 @@ interface BookingActionCardProps {
     start_date: string;
     end_date: string;
     status: string;
-    total_price: string;
+    total_price: string | number;
     campervan: {
       name: string;
       location_city: string;

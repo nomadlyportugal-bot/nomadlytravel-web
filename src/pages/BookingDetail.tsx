@@ -8,14 +8,18 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { BookingTimeline } from "@/components/owner/BookingTimeline";
+import { ContractViewer } from "@/components/owner/ContractViewer";
+import { useRentalContracts } from "@/hooks/useRentalContracts";
+import { useCheckIns } from "@/hooks/useCheckIns";
+import { useCheckOuts } from "@/hooks/useCheckOuts";
 import {
   Calendar,
   MapPin,
   Euro,
   ArrowLeft,
-  User,
-  Phone,
-  Mail,
+  FileText,
+  ImageIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -43,6 +47,14 @@ const BookingDetail = () => {
     },
     enabled: !!id,
   });
+
+  const { data: contracts } = useRentalContracts(id);
+  const { data: checkIns } = useCheckIns(id);
+  const { data: checkOuts } = useCheckOuts(id);
+
+  const contract = contracts?.[0];
+  const checkIn = checkIns?.[0];
+  const checkOut = checkOuts?.[0];
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", label: string }> = {
@@ -193,17 +205,141 @@ const BookingDetail = () => {
                   </div>
                 </Card>
 
-                {/* Actions */}
-                {booking.status === "confirmed" && (
+                {/* Timeline */}
+                <BookingTimeline
+                  status={booking.status}
+                  createdAt={booking.created_at}
+                  contractGenerated={!!contract}
+                  contractSignedOwner={contract?.owner_signed_at}
+                  contractSignedRenter={contract?.renter_signed_at}
+                  checkInDate={checkIn?.check_in_date}
+                  checkOutDate={checkOut?.check_out_date}
+                />
+
+                {/* Contract */}
+                {contract && (
+                  <ContractViewer
+                    contract={contract}
+                    onDownload={() => {
+                      if (contract.contract_pdf_url) {
+                        window.open(contract.contract_pdf_url, '_blank');
+                      }
+                    }}
+                  />
+                )}
+
+                {/* Check-in Details */}
+                {checkIn && (
                   <Card className="p-6">
-                    <h2 className="text-xl font-bold mb-4">Actions disponibles</h2>
-                    <div className="flex gap-4">
-                      <Button variant="outline" className="flex-1">
-                        Check-in
-                      </Button>
-                      <Button variant="outline" className="flex-1">
-                        Contacter le propriétaire
-                      </Button>
+                    <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                      <FileText className="h-5 w-5" />
+                      Check-in
+                    </h2>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Date</p>
+                        <p className="font-medium">
+                          {format(new Date(checkIn.check_in_date), "d MMMM yyyy à HH:mm", { locale: fr })}
+                        </p>
+                      </div>
+                      <Separator />
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Kilométrage départ</p>
+                          <p className="font-medium">{checkIn.mileage_start} km</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Niveau carburant</p>
+                          <p className="font-medium">{checkIn.fuel_level_start}%</p>
+                        </div>
+                      </div>
+                      {checkIn.photos_urls && checkIn.photos_urls.length > 0 && (
+                        <>
+                          <Separator />
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
+                              <ImageIcon className="h-4 w-4" />
+                              Photos du véhicule
+                            </p>
+                            <div className="grid grid-cols-3 gap-2">
+                              {checkIn.photos_urls.map((url: string, i: number) => (
+                                <img
+                                  key={i}
+                                  src={url}
+                                  alt={`Check-in ${i + 1}`}
+                                  className="w-full aspect-square object-cover rounded border"
+                                  onClick={() => window.open(url, '_blank')}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </Card>
+                )}
+
+                {/* Check-out Details */}
+                {checkOut && (
+                  <Card className="p-6">
+                    <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                      <FileText className="h-5 w-5" />
+                      Check-out
+                    </h2>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Date</p>
+                        <p className="font-medium">
+                          {format(new Date(checkOut.check_out_date), "d MMMM yyyy à HH:mm", { locale: fr })}
+                        </p>
+                      </div>
+                      <Separator />
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Kilométrage retour</p>
+                          <p className="font-medium">{checkOut.mileage_end} km</p>
+                          {checkIn && (
+                            <p className="text-xs text-green-600">
+                              +{checkOut.mileage_end - checkIn.mileage_start} km
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Niveau carburant</p>
+                          <p className="font-medium">{checkOut.fuel_level_end}%</p>
+                        </div>
+                      </div>
+                      {checkOut.damage_reported && (
+                        <>
+                          <Separator />
+                          <div className="bg-destructive/10 border border-destructive/20 rounded p-3">
+                            <p className="text-sm font-medium text-destructive mb-1">Dommages signalés</p>
+                            <p className="text-sm">{checkOut.damage_description}</p>
+                          </div>
+                        </>
+                      )}
+                      {checkOut.photos_urls && checkOut.photos_urls.length > 0 && (
+                        <>
+                          <Separator />
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
+                              <ImageIcon className="h-4 w-4" />
+                              Photos du véhicule
+                            </p>
+                            <div className="grid grid-cols-3 gap-2">
+                              {checkOut.photos_urls.map((url: string, i: number) => (
+                                <img
+                                  key={i}
+                                  src={url}
+                                  alt={`Check-out ${i + 1}`}
+                                  className="w-full aspect-square object-cover rounded border"
+                                  onClick={() => window.open(url, '_blank')}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </Card>
                 )}
