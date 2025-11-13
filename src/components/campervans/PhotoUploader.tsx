@@ -33,6 +33,11 @@ export const PhotoUploader = ({
 
     const newPhotos: PhotoFile[] = filesToAdd
       .filter(file => {
+        // Check if file is empty
+        if (file.size === 0) {
+          console.warn(`File ${file.name} is empty (0 bytes)`);
+          return false;
+        }
         if (!file.type.startsWith('image/')) {
           console.warn(`File ${file.name} is not an image`);
           return false;

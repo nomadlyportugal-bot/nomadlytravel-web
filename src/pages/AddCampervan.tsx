@@ -283,12 +283,43 @@ const AddCampervan = () => {
 
       // Step 2: Upload photos if any
       if (photos.length > 0) {
+        console.log(`Uploading ${photos.length} photos...`);
         setUploadProgress(40);
-        const photoFiles = photos.map(p => p.file);
-        console.log('Uploading photos:', photoFiles.length);
         
+        // Validate all photos before uploading
+        const validPhotos = photos.filter(p => {
+          if (p.file.size === 0) {
+            console.error(`Photo ${p.file.name} is empty (0 bytes)`);
+            toast({
+              variant: "destructive",
+              title: "Fichier vide",
+              description: `${p.file.name} est vide et sera ignoré`,
+            });
+            return false;
+          }
+          return true;
+        });
+
+        if (validPhotos.length === 0) {
+          throw new Error("Aucune photo valide à uploader");
+        }
+
+        const photoFiles = validPhotos.map(p => p.file);
         const photoUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, campervan.id);
         console.log('Photos uploaded successfully:', photoUrls);
+        
+        // Verify all uploaded photos are accessible
+        for (const url of photoUrls) {
+          try {
+            const response = await fetch(url, { method: 'HEAD' });
+            const contentLength = response.headers.get('content-length');
+            if (!response.ok || contentLength === '0') {
+              console.error(`Uploaded photo is not accessible or empty: ${url}`);
+            }
+          } catch (error) {
+            console.error(`Error verifying photo ${url}:`, error);
+          }
+        }
         
         setUploadProgress(60);
         

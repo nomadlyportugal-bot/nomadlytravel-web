@@ -23,6 +23,9 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
         <img
           src={campervan.main_photo_url || "/placeholder.svg"}
           alt={`${campervan.brand} ${campervan.model}`}
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder.svg";
+          }}
           className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
           loading="lazy"
         />

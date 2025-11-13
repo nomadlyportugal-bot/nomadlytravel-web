@@ -151,7 +151,7 @@ const EditCampervan = () => {
         virtual_tour_url: campervan.virtual_tour_url || "",
       });
 
-      // Load existing photos
+      // Load existing photos and check main photo
       const { data: existingPhotos } = await supabase
         .from('campervan_photos')
         .select('*')
@@ -165,6 +165,22 @@ const EditCampervan = () => {
           order: index,
         }));
         setPhotos(photoFiles);
+      }
+
+      // Check if main photo is accessible
+      if (campervan.main_photo_url) {
+        try {
+          const response = await fetch(campervan.main_photo_url, { method: 'HEAD' });
+          if (!response.ok || response.headers.get('content-length') === '0') {
+            toast({
+              variant: "destructive",
+              title: "Photo principale inaccessible",
+              description: "La photo principale ne peut pas être chargée. Ajoutez une nouvelle photo.",
+            });
+          }
+        } catch (error) {
+          console.error("Error checking main photo:", error);
+        }
       }
 
       // Load pricing periods
