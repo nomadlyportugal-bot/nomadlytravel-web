@@ -285,7 +285,10 @@ const AddCampervan = () => {
       if (photos.length > 0) {
         setUploadProgress(40);
         const photoFiles = photos.map(p => p.file);
+        console.log('Uploading photos:', photoFiles.length);
+        
         const photoUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, campervan.id);
+        console.log('Photos uploaded successfully:', photoUrls);
         
         setUploadProgress(60);
         
@@ -300,15 +303,27 @@ const AddCampervan = () => {
           .from('campervan_photos')
           .insert(photoRecords);
 
-        if (photosError) throw photosError;
+        if (photosError) {
+          console.error('Error inserting photo records:', photosError);
+          throw photosError;
+        }
 
         // Update main_photo_url with first photo
+        console.log('Setting main_photo_url to:', photoUrls[0]);
         const { error: updateError } = await supabase
           .from('campervans')
           .update({ main_photo_url: photoUrls[0] })
           .eq('id', campervan.id);
 
-        if (updateError) throw updateError;
+        if (updateError) {
+          console.error('Error updating main_photo_url:', updateError);
+          throw updateError;
+        }
+        
+        toast({
+          title: "Photos téléchargées",
+          description: `${photoUrls.length} photo(s) téléchargée(s) avec succès`,
+        });
       }
 
       // Step 3: Insert pricing periods if any

@@ -29,6 +29,15 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
   const [selectedBookingForContract, setSelectedBookingForContract] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckIn, setSelectedBookingForCheckIn] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckOut, setSelectedBookingForCheckOut] = useState<BookingWithDetails | null>(null);
+  const [contractDialogOpen, setContractDialogOpen] = useState(false);
+  const [checkInDialogOpen, setCheckInDialogOpen] = useState(false);
+  const [checkOutDialogOpen, setCheckOutDialogOpen] = useState(false);
+  
+  // Fetch data for all active bookings at once
+  const allBookingIds = activeBookings.map(b => b.id);
+  const contractsData = allBookingIds.map(id => useRentalContracts(id));
+  const checkInsData = allBookingIds.map(id => useCheckIns(id));
+  const checkOutsData = allBookingIds.map(id => useCheckOuts(id));
 
   const handleAccept = (bookingId: string) => {
     updateStatus.mutate({ bookingId, status: "confirmed" });
@@ -137,67 +146,89 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
       {/* Réservations confirmées et actives */}
       <div>
         <h3 className="text-xl font-bold mb-4">
-          Réservations confirmées ({activeBookings.length})
+          Réservations confirmées et actives ({activeBookings.length})
         </h3>
         {activeBookings.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
-              Aucune réservation confirmée
+              Aucune réservation confirmée ou active
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-4">
-            {activeBookings.map((booking) => {
-              const BookingStatus = ({ booking }: { booking: BookingWithDetails }) => {
-                const { data: contracts } = useRentalContracts(booking.id);
-                const { data: checkIns } = useCheckIns(booking.id);
-                const { data: checkOuts } = useCheckOuts(booking.id);
-                
-                const hasContract = contracts && contracts.length > 0;
-                const hasCheckIn = checkIns && checkIns.length > 0;
-                const hasCheckOut = checkOuts && checkOuts.length > 0;
-                
-                return (
-                  <BookingActionCard
-                    booking={booking}
-                    hasContract={hasContract}
-                    hasCheckIn={hasCheckIn}
-                    hasCheckOut={hasCheckOut}
-                    onGenerateContract={() => setSelectedBookingForContract(booking)}
-                    onCheckIn={() => setSelectedBookingForCheckIn(booking)}
-                    onCheckOut={() => setSelectedBookingForCheckOut(booking)}
-                    onViewDetails={() => navigate(`/booking/${booking.id}`)}
-                  />
-                );
-              };
+            {activeBookings.map((booking, index) => {
+              const contracts = contractsData[index]?.data;
+              const checkIns = checkInsData[index]?.data;
+              const checkOuts = checkOutsData[index]?.data;
               
-              return <BookingStatus key={booking.id} booking={booking} />;
+              const hasContract = contracts && contracts.length > 0;
+              const hasCheckIn = checkIns && checkIns.length > 0;
+              const hasCheckOut = checkOuts && checkOuts.length > 0;
+              
+              return (
+                <BookingActionCard
+                  key={booking.id}
+                  booking={booking}
+                  hasContract={hasContract}
+                  hasCheckIn={hasCheckIn}
+                  hasCheckOut={hasCheckOut}
+                  onGenerateContract={() => {
+                    setSelectedBookingForContract(booking);
+                    setContractDialogOpen(true);
+                  }}
+                  onCheckIn={() => {
+                    setSelectedBookingForCheckIn(booking);
+                    setCheckInDialogOpen(true);
+                  }}
+                  onCheckOut={() => {
+                    setSelectedBookingForCheckOut(booking);
+                    setCheckOutDialogOpen(true);
+                  }}
+                  onViewDetails={() => navigate(`/bookings/${booking.id}`)}
+                />
+              );
             })}
           </div>
         )}
       </div>
 
       {/* Dialogs */}
-      <ContractGenerationDialog
-        open={!!selectedBookingForContract}
-        onOpenChange={(open) => !open && setSelectedBookingForContract(null)}
-        booking={selectedBookingForContract}
-      />
+      {selectedBookingForContract && (
+        <ContractGenerationDialog
+          open={contractDialogOpen}
+          onOpenChange={(open) => {
+            setContractDialogOpen(open);
+            if (!open) setSelectedBookingForContract(null);
+          }}
+          booking={selectedBookingForContract}
+        />
+      )}
       
-      <CheckInDialog
-        open={!!selectedBookingForCheckIn}
-        onOpenChange={(open) => !open && setSelectedBookingForCheckIn(null)}
-        booking={selectedBookingForCheckIn}
-      />
+      {selectedBookingForCheckIn && (
+        <CheckInDialog
+          open={checkInDialogOpen}
+          onOpenChange={(open) => {
+            setCheckInDialogOpen(open);
+            if (!open) setSelectedBookingForCheckIn(null);
+          }}
+          booking={selectedBookingForCheckIn}
+        />
+      )}
       
       {selectedBookingForCheckOut && (
         <CheckOutDialog
-          open={!!selectedBookingForCheckOut}
-          onOpenChange={(open) => !open && setSelectedBookingForCheckOut(null)}
+          open={checkOutDialogOpen}
+          onOpenChange={(open) => {
+            setCheckOutDialogOpen(open);
+            if (!open) setSelectedBookingForCheckOut(null);
+          }}
           booking={selectedBookingForCheckOut}
           checkIn={(() => {
-            const { data: checkIns } = useCheckIns(selectedBookingForCheckOut.id);
-            return checkIns?.[0];
+            const bookingIndex = activeBookings.findIndex(b => b.id === selectedBookingForCheckOut.id);
+            if (bookingIndex >= 0) {
+              return checkInsData[bookingIndex]?.data?.[0];
+            }
+            return undefined;
           })()}
         />
       )}

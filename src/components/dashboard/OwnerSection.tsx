@@ -67,7 +67,10 @@ export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) =
         <TabsContent value="bookings" className="space-y-4">
           <BookingRequests 
             pendingBookings={ownerBookings.filter(b => b.status === 'pending')}
-            activeBookings={ownerBookings.filter(b => b.status === 'in_progress')}
+            activeBookings={ownerBookings.filter(b => 
+              b.status === 'confirmed' || 
+              b.status === 'in_progress'
+            )}
           />
         </TabsContent>
       </Tabs>

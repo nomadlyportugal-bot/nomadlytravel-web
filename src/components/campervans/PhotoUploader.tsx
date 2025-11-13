@@ -29,13 +29,29 @@ export const PhotoUploader = ({
     const remainingSlots = maxPhotos - photos.length;
     const filesToAdd = Array.from(files).slice(0, remainingSlots);
 
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
     const newPhotos: PhotoFile[] = filesToAdd
-      .filter(file => file.type.startsWith('image/'))
+      .filter(file => {
+        if (!file.type.startsWith('image/')) {
+          console.warn(`File ${file.name} is not an image`);
+          return false;
+        }
+        if (file.size > MAX_FILE_SIZE) {
+          console.warn(`File ${file.name} is too large (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
+          return false;
+        }
+        return true;
+      })
       .map((file, index) => ({
         file,
         preview: URL.createObjectURL(file),
         order: photos.length + index
       }));
+
+    if (newPhotos.length < filesToAdd.length) {
+      console.warn(`Some files were skipped (format or size issues)`);
+    }
 
     onPhotosChange([...photos, ...newPhotos]);
   }, [photos, maxPhotos, onPhotosChange]);

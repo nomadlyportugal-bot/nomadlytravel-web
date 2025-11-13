@@ -42,6 +42,9 @@ const CampervanManagement = ({ campervans }: CampervanManagementProps) => {
                 src={campervan.main_photo_url || "/placeholder.svg"}
                 alt={campervan.name}
                 className="w-full h-48 object-cover"
+                onError={(e) => {
+                  e.currentTarget.src = "/placeholder.svg";
+                }}
               />
               <CardHeader>
                 <div className="flex justify-between items-start">
