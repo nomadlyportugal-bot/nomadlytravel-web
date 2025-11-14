@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_options: {
+        Row: {
+          booking_id: string
+          created_at: string | null
+          feature_id: string
+          id: string
+          price_per_day: number
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string | null
+          feature_id: string
+          id?: string
+          price_per_day: number
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string | null
+          feature_id?: string
+          id?: string
+          price_per_day?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_options_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_options_feature_id_fkey"
+            columns: ["feature_id"]
+            isOneToOne: false
+            referencedRelation: "campervan_features"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           campervan_id: string
@@ -208,6 +247,7 @@ export type Database = {
         Row: {
           brand: string
           capacity: number
+          contract_optional: boolean | null
           created_at: string | null
           description: string | null
           id: string
@@ -232,6 +272,7 @@ export type Database = {
         Insert: {
           brand: string
           capacity: number
+          contract_optional?: boolean | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -256,6 +297,7 @@ export type Database = {
         Update: {
           brand?: string
           capacity?: number
+          contract_optional?: boolean | null
           created_at?: string | null
           description?: string | null
           id?: string

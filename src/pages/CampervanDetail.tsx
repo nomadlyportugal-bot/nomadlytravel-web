@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useCampervan } from "@/hooks/useCampervans";
+import { useCampervanOptions } from "@/hooks/useCampervanOptions";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   MapPin,
   Users,
@@ -30,8 +32,10 @@ const CampervanDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: campervan, isLoading, error } = useCampervan(id || "");
+  const { options, isLoading: optionsLoading } = useCampervanOptions(id);
   const { mutate: createBooking, isPending } = useCreateBooking();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
 
   const structuredData = campervan ? {
     "@context": "https://schema.org",
@@ -74,7 +78,12 @@ const CampervanDetail = () => {
     const days = Math.ceil(
       (dateRange.to.getTime() - dateRange.from.getTime()) / (1000 * 60 * 60 * 24)
     );
-    return days * campervan.price_per_day;
+    const basePrice = days * campervan.price_per_day;
+    const optionsPrice = selectedOptions.reduce((sum, optionId) => {
+      const option = options.find(o => o.id === optionId);
+      return sum + (option?.is_paid ? (option.price_per_day * days) : 0);
+    }, 0);
+    return basePrice + optionsPrice;
   };
 
   const handleBooking = () => {
@@ -92,6 +101,7 @@ const CampervanDetail = () => {
       start_date: dateRange.from.toISOString().split("T")[0],
       end_date: dateRange.to.toISOString().split("T")[0],
       total_price: calculateTotalPrice(),
+      selected_options: selectedOptions,
     });
   };
 
@@ -221,10 +231,52 @@ const CampervanDetail = () => {
               <Card className="p-6">
                 <h2 className="text-2xl font-bold mb-4">Description du Véhicule</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  {campervan.description ||
+              {campervan.description ||
                     `Découvrez ce magnifique camping-car ${campervan.brand} ${campervan.model}, parfait pour vos aventures au Portugal. Véhicule ${campervan.year} entièrement équipé et prêt à partir pour votre prochaine escapade. Capacité ${campervan.capacity} personnes avec tout le confort nécessaire.`}
                 </p>
               </Card>
+
+              {/* Options disponibles */}
+              {options.length > 0 && (
+                <Card className="p-6">
+                  <h2 className="text-2xl font-bold mb-4">Options disponibles</h2>
+                  <div className="space-y-4">
+                    {options.map((option) => (
+                      <div key={option.id} className="flex items-start space-x-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                        <Checkbox
+                          id={option.id}
+                          checked={selectedOptions.includes(option.id!)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedOptions([...selectedOptions, option.id!]);
+                            } else {
+                              setSelectedOptions(selectedOptions.filter(id => id !== option.id));
+                            }
+                          }}
+                        />
+                        <div className="flex-1">
+                          <label
+                            htmlFor={option.id}
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                          >
+                            {option.feature_name}
+                          </label>
+                          {option.feature_value && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {option.feature_value}
+                            </p>
+                          )}
+                          {option.is_paid && (
+                            <Badge variant="secondary" className="mt-2">
+                              +{option.price_per_day}€/jour
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              )}
 
               {/* Video et Tour virtuel */}
               {(campervan.video_url || campervan.virtual_tour_url) && (

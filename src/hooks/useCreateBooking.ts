@@ -9,6 +9,7 @@ interface CreateBookingData {
   end_date: string;
   total_price: number;
   notes?: string;
+  selected_options?: string[];
 }
 
 export const useCreateBooking = () => {
@@ -24,10 +25,12 @@ export const useCreateBooking = () => {
         throw new Error("Vous devez être connecté pour réserver");
       }
 
+      const { selected_options, ...bookingFields } = bookingData;
+
       const { data, error } = await supabase
         .from("bookings")
         .insert({
-          ...bookingData,
+          ...bookingFields,
           user_id: user.id,
           status: "pending",
         })
@@ -35,6 +38,31 @@ export const useCreateBooking = () => {
         .single();
 
       if (error) throw error;
+
+      // Insert selected options if any
+      if (selected_options && selected_options.length > 0) {
+        const { data: featuresData } = await supabase
+          .from("campervan_features")
+          .select("id, price_per_day")
+          .in("id", selected_options);
+
+        if (featuresData && featuresData.length > 0) {
+          const optionsToInsert = featuresData.map(feature => ({
+            booking_id: data.id,
+            feature_id: feature.id,
+            price_per_day: feature.price_per_day,
+          }));
+
+          const { error: optionsError } = await supabase
+            .from("booking_options")
+            .insert(optionsToInsert);
+
+          if (optionsError) {
+            console.error("Error inserting booking options:", optionsError);
+          }
+        }
+      }
+
       return data;
     },
     onSuccess: (data) => {

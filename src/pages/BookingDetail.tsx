@@ -52,6 +52,23 @@ const BookingDetail = () => {
   const { data: checkIns } = useCheckIns(id);
   const { data: checkOuts } = useCheckOuts(id);
 
+  const { data: bookingOptions } = useQuery({
+    queryKey: ["booking-options", id],
+    queryFn: async () => {
+      if (!id) return [];
+      const { data, error } = await supabase
+        .from("booking_options")
+        .select(`
+          *,
+          feature:campervan_features(*)
+        `)
+        .eq("booking_id", id);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!id,
+  });
+
   const contract = contracts?.[0];
   const checkIn = checkIns?.[0];
   const checkOut = checkOuts?.[0];
@@ -192,6 +209,33 @@ const BookingDetail = () => {
                         </p>
                       </div>
                     </div>
+
+                    {/* Options sélectionnées */}
+                    {bookingOptions && bookingOptions.length > 0 && (
+                      <>
+                        <Separator />
+                        <div>
+                          <p className="font-medium mb-3">Options sélectionnées</p>
+                          <div className="space-y-2">
+                            {bookingOptions.map((option: any) => (
+                              <div key={option.id} className="flex items-center justify-between text-sm">
+                                <div>
+                                  <p className="font-medium">{option.feature.feature_name}</p>
+                                  {option.feature.feature_value && (
+                                    <p className="text-muted-foreground text-xs">
+                                      {option.feature.feature_value}
+                                    </p>
+                                  )}
+                                </div>
+                                <Badge variant="secondary">
+                                  {option.price_per_day}€/jour
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    )}
 
                     {booking.notes && (
                       <>

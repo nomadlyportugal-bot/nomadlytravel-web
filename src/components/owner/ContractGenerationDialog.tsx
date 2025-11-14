@@ -29,6 +29,10 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
   const [insurancePolicyNumber, setInsurancePolicyNumber] = useState('');
   const [additionalTerms, setAdditionalTerms] = useState('');
   const [ownerSignature, setOwnerSignature] = useState('');
+  const [ownerAddress, setOwnerAddress] = useState('');
+  const [ownerNif, setOwnerNif] = useState('');
+  const [renterAddress, setRenterAddress] = useState('');
+  const [renterNif, setRenterNif] = useState('');
 
   const handleGenerate = async () => {
     if (!booking || !user || !ownerSignature) {
@@ -44,11 +48,21 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         return;
       }
 
+      // Validate required fields
+      if (!ownerAddress || !ownerNif || !renterAddress || !renterNif) {
+        toast.error("Veuillez remplir tous les champs obligatoires (adresses et NIF)");
+        return;
+      }
+
       // Prepare contract data
       const contractData = {
         booking_id: booking.id,
         owner_name: `${booking.campervan.owner.first_name} ${booking.campervan.owner.last_name}`,
+        owner_address: ownerAddress,
+        owner_nif: ownerNif,
         renter_name: `${booking.renter.first_name} ${booking.renter.last_name}`,
+        renter_address: renterAddress,
+        renter_nif: renterNif,
         campervan_name: booking.campervan.name,
         campervan_plate: booking.campervan.license_plate,
         start_date: booking.start_date,
@@ -98,15 +112,60 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Générer le contrat de location</DialogTitle>
+          <DialogTitle>Générer le contrat de location (optionnel)</DialogTitle>
           <DialogDescription>
-            {booking?.campervan?.name} - Réservation #{booking?.id?.slice(0, 8).toUpperCase()}
+            Ce contrat est optionnel. Vous pouvez choisir de gérer vos contrats en dehors de la plateforme.
+            Le contrat inclut une clause d'exonération de responsabilité pour Nomadly.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="ownerAddress">Adresse du propriétaire *</Label>
+              <Textarea
+                id="ownerAddress"
+                value={ownerAddress}
+                onChange={(e) => setOwnerAddress(e.target.value)}
+                placeholder="Adresse complète"
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ownerNif">NIF du propriétaire *</Label>
+              <Input
+                id="ownerNif"
+                value={ownerNif}
+                onChange={(e) => setOwnerNif(e.target.value)}
+                placeholder="Numéro fiscal"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="renterAddress">Adresse du locataire *</Label>
+              <Textarea
+                id="renterAddress"
+                value={renterAddress}
+                onChange={(e) => setRenterAddress(e.target.value)}
+                placeholder="Adresse complète"
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="renterNif">NIF du locataire *</Label>
+              <Input
+                id="renterNif"
+                value={renterNif}
+                onChange={(e) => setRenterNif(e.target.value)}
+                placeholder="Numéro fiscal"
+              />
+            </div>
+          </div>
+
           {/* Caution */}
           <div>
             <Label htmlFor="caution">Montant de la caution (€) *</Label>
