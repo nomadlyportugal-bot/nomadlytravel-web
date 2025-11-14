@@ -100,49 +100,63 @@ export const BookingActionCard = ({
         </div>
 
         {/* Actions */}
-        <div className="flex flex-wrap gap-2">
+        <div className="space-y-2">
+          {/* Contract Status */}
           {booking.status === "confirmed" && !hasContract && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onGenerateContract}
-              className="flex-1"
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              Générer contrat
-            </Button>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Badge variant="outline" className="bg-yellow-50">
+                Contrat optionnel non généré
+              </Badge>
+            </div>
           )}
 
-          {booking.status === "confirmed" && canCheckIn && !hasCheckIn && (
-            <Button
-              size="sm"
-              onClick={onCheckIn}
-              className="flex-1"
-            >
-              <LogIn className="h-4 w-4 mr-2" />
-              Check-in
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {booking.status === "confirmed" && !hasContract && onGenerateContract && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={onGenerateContract}
+                className="flex-1"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Générer contrat (optionnel)
+              </Button>
+            )}
 
-          {booking.status === "active" && canCheckOut && !hasCheckOut && (
-            <Button
-              size="sm"
-              onClick={onCheckOut}
-              className="flex-1"
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Check-out
-            </Button>
-          )}
+            {booking.status === "confirmed" && canCheckIn && !hasCheckIn && onCheckIn && (
+              <Button
+                size="sm"
+                onClick={onCheckIn}
+                className="flex-1"
+              >
+                <LogIn className="h-4 w-4 mr-2" />
+                Check-in
+              </Button>
+            )}
 
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={onViewDetails}
-            className="flex-1"
-          >
-            Voir détails
-          </Button>
+            {(booking.status === "confirmed" || booking.status === "in_progress") && 
+             canCheckOut && !hasCheckOut && hasCheckIn && onCheckOut && (
+              <Button
+                size="sm"
+                onClick={onCheckOut}
+                className="flex-1"
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Check-out
+              </Button>
+            )}
+
+            {onViewDetails && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={onViewDetails}
+                className="flex-1"
+              >
+                Voir détails
+              </Button>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
