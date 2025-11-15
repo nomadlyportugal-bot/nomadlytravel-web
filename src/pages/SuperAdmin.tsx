@@ -18,10 +18,13 @@ const SuperAdmin = () => {
   const isAdmin = userRole?.isAdmin || false;
 
   useEffect(() => {
-    if (!user) {
-      navigate("/auth");
-    } else if (!roleLoading && !isAdmin) {
-      navigate("/dashboard");
+    // Ne rediriger que si on est sûr de l'état
+    if (!roleLoading) {
+      if (!user) {
+        navigate("/auth");
+      } else if (!isAdmin) {
+        navigate("/");
+      }
     }
   }, [user, isAdmin, roleLoading, navigate]);
 
