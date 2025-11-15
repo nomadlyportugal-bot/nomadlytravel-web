@@ -9,12 +9,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileCheck, Car, Users, TrendingUp, Loader2, Shield } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AdminDocumentValidation } from "@/components/admin/AdminDocumentValidation";
 
 const SuperAdmin = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: userRole, isLoading: roleLoading } = useUserRole(user?.id);
-  const isAdmin = userRole?.roles?.includes('admin') || false;
+  const isAdmin = userRole?.isAdmin || false;
 
   useEffect(() => {
     if (!user) {
@@ -92,9 +93,7 @@ const SuperAdmin = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground">
-                    Interface de validation des documents à implémenter...
-                  </p>
+                  <AdminDocumentValidation />
                 </CardContent>
               </Card>
             </TabsContent>

@@ -14,6 +14,7 @@ export const useUserRole = (userId: string | undefined) => {
       
       return {
         isOwner: roles?.some(r => r.role === "owner") || false,
+        isAdmin: roles?.some(r => r.role === "admin") || false,
         roles: roles?.map(r => r.role) || [],
       };
     },

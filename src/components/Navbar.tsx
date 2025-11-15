@@ -11,12 +11,13 @@ const Navbar = () => {
   const { user } = useAuth();
   const { data: userRole } = useUserRole(user?.id);
   const isOwner = userRole?.isOwner || false;
+  const isAdmin = userRole?.isAdmin || false;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = useMemo(
-    () => getNavLinks(!!user, isOwner),
-    [user, isOwner]
+    () => getNavLinks(!!user, isOwner, isAdmin),
+    [user, isOwner, isAdmin]
   );
 
   useEffect(() => {
