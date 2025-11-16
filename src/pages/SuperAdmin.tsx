@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FileCheck, Car, Users, TrendingUp, Loader2, Shield, DollarSign, Star, Calendar } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AdminDocumentValidation } from "@/components/admin/AdminDocumentValidation";
+import { AdminCampervanModeration } from "@/components/admin/AdminCampervanModeration";
 import { Badge } from "@/components/ui/badge";
 
 const SuperAdmin = () => {
@@ -199,7 +200,7 @@ const SuperAdmin = () => {
                     Modération des camping-cars
                   </CardTitle>
                   <CardDescription>
-                    Gérez les camping-cars publiés sur la plateforme
+                    Gérez et modérez les camping-cars publiés sur la plateforme
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -212,9 +213,7 @@ const SuperAdmin = () => {
                         Prix moyen: {stats?.average_price_per_day?.toFixed(0) || 0}€/jour
                       </AlertDescription>
                     </Alert>
-                    <p className="text-muted-foreground text-sm">
-                      Fonctionnalités de modération à venir...
-                    </p>
+                    <AdminCampervanModeration />
                   </div>
                 </CardContent>
               </Card>
