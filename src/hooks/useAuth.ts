@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     // Set up auth state listener
@@ -88,6 +90,9 @@ export const useAuth = () => {
         title: "Connexion réussie !",
         description: "Bon retour parmi nous",
       });
+
+      // Invalider le cache des rôles pour forcer un rechargement
+      await queryClient.invalidateQueries({ queryKey: ["userRole"] });
 
       return { data, error: null };
     } catch (error: any) {

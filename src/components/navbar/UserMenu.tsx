@@ -43,6 +43,11 @@ export const UserMenu = ({ user, isOwner, isMobile = false, onActionClick }: Use
 
   return (
     <>
+      <div className={isMobile ? "w-full px-4 py-2" : "flex items-center gap-2"}>
+        <span className="text-xs text-muted-foreground">
+          {user?.email}
+        </span>
+      </div>
       <Button 
         variant="ghost"
         className={isMobile ? "w-full" : ""}

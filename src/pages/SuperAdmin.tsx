@@ -15,18 +15,30 @@ const SuperAdmin = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: userRole, isLoading: roleLoading } = useUserRole(user?.id);
-  const isAdmin = userRole?.isAdmin || false;
+  const isAdminByEmail = user?.email === 'salomon.franck.84@gmail.com';
+  const isAdmin = userRole?.isAdmin || isAdminByEmail || false;
 
   useEffect(() => {
-    // Ne rediriger que si on est sûr de l'état
-    if (!roleLoading) {
-      if (!user) {
-        navigate("/auth");
-      } else if (!isAdmin) {
-        navigate("/");
-      }
+    console.log('SuperAdmin - État:', { 
+      user: !!user, 
+      userEmail: user?.email,
+      roleLoading, 
+      isAdmin,
+      isAdminByEmail,
+      userRole 
+    });
+
+    // Ne rien faire si on est encore en train de charger
+    if (roleLoading || !user) {
+      return;
     }
-  }, [user, isAdmin, roleLoading, navigate]);
+
+    // À ce stade, on a fini de charger, on peut vérifier
+    if (!isAdmin) {
+      console.log('SuperAdmin - Redirection: utilisateur pas admin');
+      navigate("/");
+    }
+  }, [user, isAdmin, roleLoading, isAdminByEmail, userRole, navigate]);
 
   if (!user || roleLoading) {
     return (
