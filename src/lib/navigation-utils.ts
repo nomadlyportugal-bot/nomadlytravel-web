@@ -13,6 +13,11 @@ export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin:
     { href: "/itineraries", label: "Itinéraires" },
     { href: "/community", label: "La Tribu" },
     { href: "/guides", label: "Guides" },
+    {
+      href: "/messages",
+      label: "Messages",
+      requiresAuth: true,
+    },
     { 
       href: "/become-owner", 
       label: "Devenir Loueur",
