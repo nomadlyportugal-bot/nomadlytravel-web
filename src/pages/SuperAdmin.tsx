@@ -12,6 +12,7 @@ import { FileCheck, Car, Users, TrendingUp, Loader2, Shield, DollarSign, Star, C
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AdminDocumentValidation } from "@/components/admin/AdminDocumentValidation";
 import { AdminCampervanModeration } from "@/components/admin/AdminCampervanModeration";
+import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 import { Badge } from "@/components/ui/badge";
 
 const SuperAdmin = () => {
@@ -220,31 +221,7 @@ const SuperAdmin = () => {
             </TabsContent>
 
             <TabsContent value="users" className="space-y-4">
-              <Card className="border-primary/20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-primary" />
-                    Gestion des utilisateurs
-                  </CardTitle>
-                  <CardDescription>
-                    Gérez les rôles et permissions des utilisateurs
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <Alert>
-                      <Shield className="h-4 w-4" />
-                      <AlertTitle>Sécurité</AlertTitle>
-                      <AlertDescription>
-                        Seul salomon.franck.84@gmail.com peut avoir le rôle admin
-                      </AlertDescription>
-                    </Alert>
-                    <p className="text-muted-foreground text-sm">
-                      Fonctionnalités de gestion à venir...
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+              <AdminUserManagement />
             </TabsContent>
 
             <TabsContent value="stats" className="space-y-4">
