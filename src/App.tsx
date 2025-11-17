@@ -21,6 +21,8 @@ import BecomeOwner from "./pages/BecomeOwner";
 import Community from "./pages/Community";
 import CommunityProfile from "./pages/CommunityProfile";
 import PostDetail from "./pages/PostDetail";
+import Messages from "./pages/Messages";
+import NewConversation from "./pages/NewConversation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -50,6 +52,8 @@ const App = () => (
           <Route path="/community" element={<Community />} />
           <Route path="/community/profile/:id" element={<CommunityProfile />} />
           <Route path="/community/posts/:id" element={<PostDetail />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/messages/new" element={<NewConversation />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
