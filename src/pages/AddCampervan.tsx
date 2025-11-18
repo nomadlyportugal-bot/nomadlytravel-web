@@ -27,6 +27,7 @@ import { validatePeriodOverlap } from "@/hooks/useCampervanPricing";
 import { InlineAuthForm } from "@/components/campervans/InlineAuthForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useFormPersistence } from "@/hooks/useFormPersistence";
+import LocationSearch from "@/components/LocationSearch";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -238,8 +239,8 @@ const AddCampervan = () => {
 
   const handleAuthSuccess = () => {
     console.log("Auth success - user should stay on step 5");
-    setIsAuthenticating(true);
-    // The useEffect above will handle keeping the user on step 5 after page reload
+    setIsAuthenticating(false);
+    // User is now authenticated, they can proceed with step 5
   };
 
   // Detect when authentication is complete
@@ -735,7 +736,34 @@ const AddCampervan = () => {
                           </p>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormItem>
+                          <FormLabel>Localisation du camping-car *</FormLabel>
+                          <FormControl>
+                            <LocationSearch
+                              value={form.watch("location_city")}
+                              onChange={(displayName, location) => {
+                                if (location) {
+                                  // Parse the location string to extract city and country
+                                  const parts = location.display_name.split(',').map(p => p.trim());
+                                  const city = parts[0] || '';
+                                  const country = parts[parts.length - 1] || 'France';
+                                  
+                                  form.setValue("location_city", city);
+                                  form.setValue("location_country", country);
+                                  form.setValue("latitude", parseFloat(location.lat));
+                                  form.setValue("longitude", parseFloat(location.lon));
+                                }
+                              }}
+                              placeholder="Recherchez une ville ou une adresse..."
+                            />
+                          </FormControl>
+                          <FormDescription>
+                            Commencez à taper pour rechercher une localisation
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                           <FormField
                             control={form.control}
                             name="location_city"
@@ -743,7 +771,7 @@ const AddCampervan = () => {
                               <FormItem>
                                 <FormLabel>Ville *</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Paris" {...field} />
+                                  <Input placeholder="Paris" {...field} readOnly />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -757,7 +785,7 @@ const AddCampervan = () => {
                               <FormItem>
                                 <FormLabel>Pays *</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="France" {...field} />
+                                  <Input placeholder="France" {...field} readOnly />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>

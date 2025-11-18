@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 interface LocationSearchProps {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, location?: NominatimResult) => void;
   placeholder?: string;
 }
 
@@ -78,16 +78,29 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
 
-  const handleSelect = (locationName: string) => {
-    onChange(locationName);
-    setSearchTerm(locationName);
+  const handleSelect = (result: NominatimResult) => {
+    onChange(result.display_name, result);
+    setSearchTerm(result.display_name);
     setShowDropdown(false);
   };
 
-  const handlePopularSelect = (name: string) => {
+  const handlePopularSelect = async (name: string) => {
     onChange(name);
     setSearchTerm(name);
     setShowDropdown(false);
+    
+    // Fetch coordinates for popular location
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&limit=1`
+      );
+      const data = await response.json();
+      if (data && data.length > 0) {
+        onChange(name, data[0]);
+      }
+    } catch (error) {
+      console.error("Error fetching popular location:", error);
+    }
   };
 
   return (
@@ -137,7 +150,7 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
                 "w-full px-4 py-3 text-left hover:bg-accent transition-colors flex items-start gap-2",
                 index !== results.length - 1 && "border-b border-border"
               )}
-              onClick={() => handleSelect(result.display_name)}
+              onClick={() => handleSelect(result)}
             >
               <MapPin className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <span className="text-sm">{result.display_name}</span>
