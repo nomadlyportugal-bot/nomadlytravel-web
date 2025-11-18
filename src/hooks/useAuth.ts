@@ -70,7 +70,7 @@ export const useAuth = () => {
     }
   };
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, skipRoleRefresh = false) => {
     try {
       const { error, data } = await supabase.auth.signInWithPassword({
         email,
@@ -91,8 +91,10 @@ export const useAuth = () => {
         description: "Bon retour parmi nous",
       });
 
-      // Invalider le cache des rôles pour forcer un rechargement
-      await queryClient.invalidateQueries({ queryKey: ["userRole"] });
+      // Invalider le cache des rôles uniquement si pas en mode skip
+      if (!skipRoleRefresh) {
+        await queryClient.invalidateQueries({ queryKey: ["userRole"] });
+      }
 
       return { data, error: null };
     } catch (error: any) {

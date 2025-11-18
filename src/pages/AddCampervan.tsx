@@ -105,6 +105,18 @@ const AddCampervan = () => {
     const checkVerification = async () => {
       if (!user) return;
 
+      // Check if we just authenticated from this page
+      const wasAuthenticating = sessionStorage.getItem('isAddingCampervan');
+      if (wasAuthenticating === 'true') {
+        sessionStorage.removeItem('isAddingCampervan');
+        // Keep user on step 5 after authentication
+        if (currentStep < 5) {
+          setCurrentStep(5);
+        }
+        setIsAuthenticating(false);
+        return;
+      }
+
       // Check documents
       const { data: docs } = await supabase
         .from('owner_documents')
@@ -137,7 +149,7 @@ const AddCampervan = () => {
     if (user && !authLoading) {
       checkVerification();
     }
-  }, [user, authLoading, navigate, toast]);
+  }, [user, authLoading, navigate, toast, currentStep]);
 
   // Load draft on mount
   useEffect(() => {
@@ -225,11 +237,9 @@ const AddCampervan = () => {
   };
 
   const handleAuthSuccess = () => {
+    console.log("Auth success - user should stay on step 5");
     setIsAuthenticating(true);
-    toast({
-      title: "Connexion réussie !",
-      description: "Préparation de votre annonce...",
-    });
+    // The useEffect above will handle keeping the user on step 5 after page reload
   };
 
   // Detect when authentication is complete
