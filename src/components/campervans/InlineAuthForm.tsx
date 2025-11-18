@@ -58,9 +58,14 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
   const onSignup = async (values: SignupFormValues) => {
     setIsLoading(true);
     try {
+      // Set flag to indicate we're adding a campervan
+      sessionStorage.setItem('isAddingCampervan', 'true');
+      
       const result = await signUp(values.email, values.password, values.firstName, values.lastName);
       if (!result.error) {
         onSuccess();
+      } else {
+        sessionStorage.removeItem('isAddingCampervan');
       }
     } finally {
       setIsLoading(false);
@@ -70,9 +75,14 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
   const onLogin = async (values: LoginFormValues) => {
     setIsLoading(true);
     try {
-      const result = await signIn(values.email, values.password);
+      // Set flag to indicate we're adding a campervan
+      sessionStorage.setItem('isAddingCampervan', 'true');
+      
+      const result = await signIn(values.email, values.password, true);
       if (!result.error) {
         onSuccess();
+      } else {
+        sessionStorage.removeItem('isAddingCampervan');
       }
     } finally {
       setIsLoading(false);

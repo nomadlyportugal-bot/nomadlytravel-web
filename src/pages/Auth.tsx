@@ -24,7 +24,19 @@ const Auth = () => {
   // Redirect if already logged in
   useEffect(() => {
     if (user && !loading) {
-      navigate("/");
+      // Check for returnTo parameter or sessionStorage flag
+      const params = new URLSearchParams(window.location.search);
+      const returnTo = params.get('returnTo');
+      const isAddingCampervan = sessionStorage.getItem('isAddingCampervan');
+      
+      if (isAddingCampervan === 'true') {
+        // Don't remove flag here - let AddCampervan handle it
+        navigate('/add-campervan');
+      } else if (returnTo) {
+        navigate(returnTo);
+      } else {
+        navigate("/");
+      }
     }
   }, [user, loading, navigate]);
 
