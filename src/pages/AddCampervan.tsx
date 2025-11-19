@@ -561,247 +561,222 @@ const AddCampervan = () => {
               </CardHeader>
               
               <CardContent>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    {/* Step 1: Informations */}
-                    {currentStep === 1 && (
-                      <div className="space-y-6 animate-fade-in">
-                        <FormField
-                          control={form.control}
-                          name="name"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Nom du camping-car *</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="Ex: Camping-car familial 6 places" 
-                                  className="text-lg"
-                                  {...field} 
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Un nom attractif qui donnera envie
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {currentStep <= 4 ? (
+                  /* Steps 1-4: Inside Form */
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      {/* Step 1: Informations */}
+                      {currentStep === 1 && (
+                        <div className="space-y-6 animate-fade-in">
                           <FormField
                             control={form.control}
-                            name="brand"
+                            name="name"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Marque *</FormLabel>
+                                <FormLabel>Nom du camping-car *</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Volkswagen" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="model"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Modèle *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="California Ocean" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="year"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Année *</FormLabel>
-                                <FormControl>
-                                  <Input type="number" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <FormField
-                            control={form.control}
-                            name="license_plate"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Plaque d'immatriculation *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="AB-123-CD" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="capacity"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Capacité (personnes) *</FormLabel>
-                                <FormControl>
-                                  <Input type="number" min="1" max="10" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <FormField
-                          control={form.control}
-                          name="description"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Description *</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  placeholder="Décrivez votre camping-car, ses équipements, ses particularités..."
-                                  className="min-h-32 resize-none"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Min. 20 caractères • {field.value.length}/500
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <div className="space-y-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <h3 className="font-semibold text-sm">Médias (optionnel)</h3>
-                          <FormField
-                            control={form.control}
-                            name="video_url"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Vidéo YouTube</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="https://www.youtube.com/watch?v=..."
-                                    type="url"
-                                    {...field}
+                                  <Input 
+                                    placeholder="Ex: Camping-car familial 6 places" 
+                                    className="text-lg"
+                                    {...field} 
                                   />
                                 </FormControl>
                                 <FormDescription>
-                                  Ajoutez une vidéo de présentation
+                                  Un nom attractif qui donnera envie
                                 </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
                           />
 
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <FormField
+                              control={form.control}
+                              name="brand"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Marque *</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="Volkswagen" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={form.control}
+                              name="model"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Modèle *</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="California Ocean" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={form.control}
+                              name="year"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Année *</FormLabel>
+                                  <FormControl>
+                                    <Input type="number" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <FormField
+                              control={form.control}
+                              name="license_plate"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Plaque d'immatriculation *</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="AB-123-CD" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={form.control}
+                              name="capacity"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Capacité (personnes) *</FormLabel>
+                                  <FormControl>
+                                    <Input type="number" min="1" max="10" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+
                           <FormField
                             control={form.control}
-                            name="virtual_tour_url"
+                            name="description"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Tour virtuel 360°</FormLabel>
+                                <FormLabel>Description *</FormLabel>
                                 <FormControl>
-                                  <Input
-                                    placeholder="https://..."
-                                    type="url"
+                                  <Textarea
+                                    placeholder="Décrivez votre camping-car..."
+                                    className="min-h-[120px] text-base"
                                     {...field}
                                   />
                                 </FormControl>
                                 <FormDescription>
-                                  Lien vers un tour virtuel du véhicule
+                                  Minimum 20 caractères
                                 </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
                           />
-                        </div>
-                      </div>
-                    )}
 
-                    {/* Step 2: Localisation */}
-                    {currentStep === 2 && (
-                      <div className="space-y-6 animate-fade-in">
-                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <p className="text-sm text-muted-foreground">
-                            <MapPin className="inline h-4 w-4 mr-2 text-primary" />
-                            Indiquez où se trouve votre camping-car pour faciliter les réservations
-                          </p>
-                        </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <FormField
+                              control={form.control}
+                              name="video_url"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Lien vidéo (optionnel)</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="https://youtube.com/..." {...field} />
+                                  </FormControl>
+                                  <FormDescription>
+                                    YouTube, Vimeo, etc.
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
 
-                        <FormItem>
-                          <FormLabel>Localisation du camping-car *</FormLabel>
-                          <FormControl>
+                            <FormField
+                              control={form.control}
+                              name="virtual_tour_url"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Visite virtuelle (optionnel)</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="https://..." {...field} />
+                                  </FormControl>
+                                  <FormDescription>
+                                    Lien 360° ou visite 3D
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Step 2: Localisation */}
+                      {currentStep === 2 && (
+                        <div className="space-y-6 animate-fade-in">
+                          <div className="mb-6">
+                            <label className="block text-sm font-medium mb-2">
+                              Rechercher une adresse *
+                            </label>
                             <LocationSearch
-                              value={form.watch("location_city")}
-                              onChange={(displayName, location) => {
-                                if (location) {
-                                  // Parse the location string to extract city and country
-                                  const parts = location.display_name.split(',').map(p => p.trim());
+                              value={form.watch('location_city') || ''}
+                              placeholder="Entrez une ville ou une adresse..."
+                              onChange={(displayName, result) => {
+                                if (result) {
+                                  const parts = result.display_name.split(', ');
                                   const city = parts[0] || '';
                                   const country = parts[parts.length - 1] || 'France';
                                   
-                                  form.setValue("location_city", city);
-                                  form.setValue("location_country", country);
-                                  form.setValue("latitude", parseFloat(location.lat));
-                                  form.setValue("longitude", parseFloat(location.lon));
+                                  form.setValue('location_city', city);
+                                  form.setValue('location_country', country);
+                                  form.setValue('latitude', parseFloat(result.lat));
+                                  form.setValue('longitude', parseFloat(result.lon));
                                 }
                               }}
-                              placeholder="Recherchez une ville ou une adresse..."
                             />
-                          </FormControl>
-                          <FormDescription>
-                            Commencez à taper pour rechercher une localisation
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
+                          </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                          <FormField
-                            control={form.control}
-                            name="location_city"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Ville *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Paris" {...field} readOnly />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <FormField
+                              control={form.control}
+                              name="location_city"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Ville *</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} readOnly className="bg-muted" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
 
-                          <FormField
-                            control={form.control}
-                            name="location_country"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Pays *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="France" {...field} readOnly />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+                            <FormField
+                              control={form.control}
+                              name="location_country"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Pays *</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} readOnly className="bg-muted" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
 
-                        <div className="p-4 bg-muted/50 rounded-lg">
-                          <h4 className="font-medium mb-3 flex items-center gap-2">
-                            <Badge variant="secondary">Optionnel</Badge>
-                            Coordonnées GPS
-                          </h4>
-                          
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <FormField
                               control={form.control}
@@ -810,12 +785,7 @@ const AddCampervan = () => {
                                 <FormItem>
                                   <FormLabel>Latitude</FormLabel>
                                   <FormControl>
-                                    <Input 
-                                      type="number" 
-                                      step="0.000001" 
-                                      placeholder="48.8566" 
-                                      {...field} 
-                                    />
+                                    <Input type="number" step="any" {...field} readOnly className="bg-muted" />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -829,12 +799,7 @@ const AddCampervan = () => {
                                 <FormItem>
                                   <FormLabel>Longitude</FormLabel>
                                   <FormControl>
-                                    <Input 
-                                      type="number" 
-                                      step="0.000001" 
-                                      placeholder="2.3522" 
-                                      {...field} 
-                                    />
+                                    <Input type="number" step="any" {...field} readOnly className="bg-muted" />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -842,130 +807,144 @@ const AddCampervan = () => {
                             />
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Step 3: Photos */}
-                    {currentStep === 3 && (
-                      <div className="space-y-6 animate-fade-in">
-                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <p className="text-sm text-muted-foreground">
-                            <ImageIcon className="inline h-4 w-4 mr-2 text-primary" />
-                            Les annonces avec photos reçoivent 3x plus de réservations !
-                          </p>
-                        </div>
-
-                        <PhotoUploader 
-                          photos={photos} 
-                          onPhotosChange={setPhotos}
-                          maxPhotos={15}
-                        />
-
-                        {photos.length === 0 && (
-                          <div className="text-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
-                            <p className="text-muted-foreground">
-                              Vous pourrez ajouter des photos plus tard depuis votre tableau de bord
+                      {/* Step 3: Photos */}
+                      {currentStep === 3 && (
+                        <div className="space-y-6 animate-fade-in">
+                          <div>
+                            <h3 className="font-semibold mb-2">Téléchargez vos photos *</h3>
+                            <p className="text-sm text-muted-foreground mb-4">
+                              Minimum 3 photos de qualité
                             </p>
+                            <PhotoUploader
+                              photos={photos}
+                              onPhotosChange={setPhotos}
+                              maxPhotos={10}
+                            />
                           </div>
-                        )}
-                      </div>
-                    )}
+                        </div>
+                      )}
 
-                    {/* Step 4: Prix */}
-                    {currentStep === 4 && (
-                      <div className="space-y-6 animate-fade-in">
-                        <FormField
-                          control={form.control}
-                          name="price_per_day"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>💰 Prix de base par nuit *</FormLabel>
-                              <FormControl>
-                                <div className="relative">
-                                  <Input 
-                                    type="number" 
-                                    min="10" 
-                                    className="text-4xl font-bold text-center pr-16"
-                                    {...field} 
+                      {/* Step 4: Prix */}
+                      {currentStep === 4 && (
+                        <div className="space-y-6 animate-fade-in">
+                          <FormField
+                            control={form.control}
+                            name="price_per_day"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Prix de base par jour (€) *</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    min="10"
+                                    step="1"
+                                    placeholder="Ex: 80"
+                                    className="text-lg"
+                                    {...field}
                                   />
-                                  <span className="absolute right-6 top-1/2 -translate-y-1/2 text-4xl font-bold text-muted-foreground">
-                                    €
-                                  </span>
-                                </div>
-                              </FormControl>
-                              <FormDescription className="text-center">
-                                Ce prix s'applique par défaut
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                                </FormControl>
+                                <FormDescription>
+                                  Prix minimum: 10€
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <h3 className="font-semibold">🌟 Périodes spéciales (optionnel)</h3>
-                            {pricingPeriods.length > 0 && <Badge>{pricingPeriods.length}</Badge>}
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-semibold">🌟 Périodes spéciales (optionnel)</h3>
+                              {pricingPeriods.length > 0 && <Badge>{pricingPeriods.length}</Badge>}
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              Exemple: Augmentez vos prix en été !
+                            </p>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => setPeriodDialogOpen(true)}
+                              className="w-full"
+                            >
+                              + Ajouter une période spéciale
+                            </Button>
+
+                            {pricingPeriods.length > 0 && (
+                              <div className="grid gap-3">
+                                {pricingPeriods.map((period, index) => (
+                                  <PricingPeriodCard
+                                    key={index}
+                                    period={period as PricingPeriod}
+                                    onRemove={() => handleRemovePeriod(index)}
+                                  />
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            Exemple: Augmentez vos prix en été !
-                          </p>
+
+                          <PeriodPricingDialog
+                            open={periodDialogOpen}
+                            onOpenChange={setPeriodDialogOpen}
+                            onAddPeriod={handleAddPeriod}
+                          />
+                        </div>
+                      )}
+
+                      {/* Navigation Buttons for Steps 1-4 */}
+                      <div className="flex gap-4 pt-6">
+                        {currentStep > 1 && (
                           <Button
                             type="button"
                             variant="outline"
-                            onClick={() => setPeriodDialogOpen(true)}
-                            className="w-full"
+                            onClick={prevStep}
+                            disabled={isSubmitting}
+                            className="flex-1"
                           >
-                            + Ajouter une période spéciale
+                            <ArrowLeft className="w-4 h-4 mr-2" />
+                            Précédent
                           </Button>
+                        )}
+                        
+                        {currentStep < steps.length && (
+                          <Button
+                            type="button"
+                            onClick={nextStep}
+                            disabled={isSubmitting}
+                            className="flex-1"
+                          >
+                            Suivant
+                            <ArrowRight className="w-4 h-4 ml-2" />
+                          </Button>
+                        )}
+                      </div>
+                    </form>
+                  </Form>
+                ) : (
+                  /* Step 5: Outside Form to avoid nested forms */
+                  <div className="space-y-6 animate-fade-in">
+                    <OptionSelector
+                      selectedOptions={selectedOptions}
+                      onOptionsChange={setSelectedOptions}
+                    />
 
-                          {pricingPeriods.length > 0 && (
-                            <div className="grid gap-3">
-                              {pricingPeriods.map((period, index) => (
-                                <PricingPeriodCard
-                                  key={index}
-                                  period={period as PricingPeriod}
-                                  onRemove={() => handleRemovePeriod(index)}
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <PeriodPricingDialog
-                          open={periodDialogOpen}
-                          onOpenChange={setPeriodDialogOpen}
-                          onAddPeriod={handleAddPeriod}
-                        />
+                    {/* Show authentication UI if user is not authenticated */}
+                    {!user && !authLoading && !isAuthenticating && (
+                      <div className="mt-8">
+                        <InlineAuthForm onSuccess={handleAuthSuccess} />
                       </div>
                     )}
 
-                    {/* Step 5: Options */}
-                    {currentStep === 5 && (
-                      <div className="space-y-6 animate-fade-in">
-                        <OptionSelector
-                          selectedOptions={selectedOptions}
-                          onOptionsChange={setSelectedOptions}
-                        />
-
-                        {/* Show authentication UI if user is not authenticated */}
-                        {!user && !authLoading && !isAuthenticating && (
-                          <div className="mt-8">
-                            <InlineAuthForm onSuccess={handleAuthSuccess} />
+                    {/* Show loading state during authentication */}
+                    {isAuthenticating && (
+                      <Card className="border-2 border-primary/20 mt-8">
+                        <CardContent className="py-8 text-center">
+                          <div className="flex flex-col items-center gap-4">
+                            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                            <p className="text-lg font-medium">Connexion en cours...</p>
                           </div>
-                        )}
-
-                        {/* Show loading state during authentication */}
-                        {isAuthenticating && (
-                          <Card className="border-2 border-primary/20 mt-8">
-                            <CardContent className="py-8 text-center">
-                              <div className="flex flex-col items-center gap-4">
-                                <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                                <p className="text-lg font-medium">Connexion en cours...</p>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        )}
-                      </div>
+                        </CardContent>
+                      </Card>
                     )}
 
                     {/* Upload Progress */}
@@ -979,34 +958,26 @@ const AddCampervan = () => {
                       </div>
                     )}
 
-                    {/* Navigation Buttons */}
+                    {/* Navigation Buttons for Step 5 */}
                     <div className="flex gap-4 pt-6">
-                      {currentStep > 1 && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={prevStep}
-                          disabled={isSubmitting}
-                          className="flex-1"
-                        >
-                          <ArrowLeft className="w-4 h-4 mr-2" />
-                          Précédent
-                        </Button>
-                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={prevStep}
+                        disabled={isSubmitting}
+                        className="flex-1"
+                      >
+                        <ArrowLeft className="w-4 h-4 mr-2" />
+                        Précédent
+                      </Button>
                       
-                      {currentStep < steps.length ? (
+                      {user && (
                         <Button
                           type="button"
-                          onClick={nextStep}
-                          disabled={isSubmitting}
-                          className="flex-1"
-                        >
-                          Suivant
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
-                      ) : currentStep === steps.length && user ? (
-                        <Button
-                          type="submit"
+                          onClick={() => {
+                            const values = form.getValues();
+                            onSubmit(values);
+                          }}
                           disabled={isSubmitting}
                           className="flex-1"
                         >
@@ -1021,10 +992,10 @@ const AddCampervan = () => {
                             </>
                           )}
                         </Button>
-                      ) : null}
+                      )}
                     </div>
-                  </form>
-                </Form>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
