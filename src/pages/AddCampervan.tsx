@@ -110,14 +110,17 @@ const AddCampervan = () => {
       const wasAuthenticating = sessionStorage.getItem('isAddingCampervan');
       if (wasAuthenticating === 'true') {
         sessionStorage.removeItem('isAddingCampervan');
-        // Keep user on step 5 after authentication
+        // Keep user on step 5 after authentication - DO NOT verify yet
         if (currentStep < 5) {
           setCurrentStep(5);
         }
         setIsAuthenticating(false);
+        // Don't check verification for newly registered users
+        // They will see the message at step 5
         return;
       }
 
+      // Only check verification if not coming from auth flow
       // Check documents
       const { data: docs } = await supabase
         .from('owner_documents')
