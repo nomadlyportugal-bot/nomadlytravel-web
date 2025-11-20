@@ -41,10 +41,6 @@ export const useAdminUsers = (searchQuery: string = "", roleFilter: string = "al
 
       if (rolesError) throw rolesError;
 
-      // Fetch auth users to get emails
-      const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers();
-      if (authError) throw authError;
-
       // Fetch campervans count per owner
       const { data: campervans, error: campervansError } = await supabase
         .from("campervans")
@@ -69,7 +65,6 @@ export const useAdminUsers = (searchQuery: string = "", roleFilter: string = "al
       // Build users data
       const users: AdminUser[] = (profiles || []).map((profile) => {
         const userRoles = allRoles?.filter((r) => r.user_id === profile.id).map((r) => r.role as string) || [];
-        const authUser = authUsers?.users?.find((u: any) => u.id === profile.id);
         const userCampervans = (campervans || []).filter((c: any) => c.owner_id === profile.id).length;
         const userBookings = (bookings || []).filter((b: any) => b.user_id === profile.id);
         const completedBookings = userBookings.filter((b: any) => b.status === "completed");
@@ -87,7 +82,7 @@ export const useAdminUsers = (searchQuery: string = "", roleFilter: string = "al
           preferred_currency: profile.preferred_currency,
           created_at: profile.created_at,
           roles: userRoles,
-          email: authUser?.email,
+          email: profile.email,
           campervansCount: userCampervans,
           bookingsCount: userBookings.length,
           totalRevenue,
