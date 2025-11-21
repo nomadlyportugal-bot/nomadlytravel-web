@@ -1,13 +1,30 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminUser } from "@/hooks/useAdminUsers";
 import { UserRoleManager } from "./UserRoleManager";
 import { UserActivityTimeline } from "./UserActivityTimeline";
+import { EditUserDialog } from "./EditUserDialog";
+import { UserPostsList } from "./UserPostsList";
+import { UserAnalyticsTab } from "./UserAnalyticsTab";
+import { useDeleteUser } from "@/hooks/useDeleteUser";
+import { useSuspendUser } from "@/hooks/useSuspendUser";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Mail, Phone, Globe, DollarSign, Calendar, Home, BookOpen, MessageSquare, Star } from "lucide-react";
+import { Mail, Phone, Globe, DollarSign, Calendar, Home, BookOpen, MessageSquare, Star, Edit, Trash2, Ban, CheckCircle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface UserDetailDialogProps {
   user: AdminUser | null;
@@ -16,6 +33,11 @@ interface UserDetailDialogProps {
 }
 
 export const UserDetailDialog = ({ user, isOpen, onClose }: UserDetailDialogProps) => {
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const { mutate: deleteUser } = useDeleteUser();
+  const { mutate: suspendUser } = useSuspendUser();
+
   if (!user) return null;
 
   const getRoleBadgeVariant = (role: string) => {
@@ -40,6 +62,19 @@ export const UserDetailDialog = ({ user, isOpen, onClose }: UserDetailDialogProp
       description: "Inscription sur la plateforme",
     },
   ];
+
+  const handleDelete = () => {
+    deleteUser(user.id, {
+      onSuccess: () => {
+        setDeleteDialogOpen(false);
+        onClose();
+      },
+    });
+  };
+
+  const handleSuspend = () => {
+    suspendUser({ userId: user.id, suspend: !user.is_suspended });
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -68,23 +103,57 @@ export const UserDetailDialog = ({ user, isOpen, onClose }: UserDetailDialogProp
                     {role}
                   </Badge>
                 ))}
+                {user.is_suspended && <Badge variant="destructive">Suspendu</Badge>}
               </div>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setEditDialogOpen(true)}>
+                <Edit className="w-4 h-4 mr-1" />
+                Modifier
+              </Button>
+              <Button
+                variant={user.is_suspended ? "default" : "outline"}
+                size="sm"
+                onClick={handleSuspend}
+              >
+                {user.is_suspended ? (
+                  <>
+                    <CheckCircle className="w-4 h-4 mr-1" />
+                    Réactiver
+                  </>
+                ) : (
+                  <>
+                    <Ban className="w-4 h-4 mr-1" />
+                    Suspendre
+                  </>
+                )}
+              </Button>
+              <Button variant="destructive" size="sm" onClick={() => setDeleteDialogOpen(true)}>
+                <Trash2 className="w-4 h-4 mr-1" />
+                Supprimer
+              </Button>
             </div>
           </div>
 
           {/* Tabs */}
           <Tabs defaultValue="info" className="w-full">
-            <TabsList className="w-full">
-              <TabsTrigger value="info" className="flex-1">
+            <TabsList className="w-full grid grid-cols-6">
+              <TabsTrigger value="info">
                 Informations
               </TabsTrigger>
-              <TabsTrigger value="roles" className="flex-1">
+              <TabsTrigger value="roles">
                 Rôles
               </TabsTrigger>
-              <TabsTrigger value="stats" className="flex-1">
+              <TabsTrigger value="stats">
                 Statistiques
               </TabsTrigger>
-              <TabsTrigger value="activity" className="flex-1">
+              <TabsTrigger value="posts">
+                Posts
+              </TabsTrigger>
+              <TabsTrigger value="analytics">
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="activity">
                 Activité
               </TabsTrigger>
             </TabsList>
@@ -189,12 +258,40 @@ export const UserDetailDialog = ({ user, isOpen, onClose }: UserDetailDialogProp
               </div>
             </TabsContent>
 
+            <TabsContent value="posts">
+              <UserPostsList userId={user.id} />
+            </TabsContent>
+
+            <TabsContent value="analytics">
+              <UserAnalyticsTab userId={user.id} />
+            </TabsContent>
+
             <TabsContent value="activity">
               <UserActivityTimeline activities={activities} />
             </TabsContent>
           </Tabs>
         </div>
       </DialogContent>
+
+      <EditUserDialog user={user} isOpen={editDialogOpen} onClose={() => setEditDialogOpen(false)} />
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+            <AlertDialogDescription>
+              Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.
+              L'utilisateur sera supprimé de manière définitive (soft delete).
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };

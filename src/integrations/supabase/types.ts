@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_actions: {
+        Row: {
+          action_type: string
+          admin_id: string | null
+          created_at: string | null
+          details: Json | null
+          id: string
+          target_user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          admin_id?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          target_user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          admin_id?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       booking_options: {
         Row: {
           booking_id: string
@@ -992,9 +1019,11 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string | null
+          deleted_at: string | null
           email: string | null
           first_name: string | null
           id: string
+          is_suspended: boolean | null
           last_name: string | null
           phone: string | null
           preferred_currency: string | null
@@ -1005,9 +1034,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
+          deleted_at?: string | null
           email?: string | null
           first_name?: string | null
           id: string
+          is_suspended?: boolean | null
           last_name?: string | null
           phone?: string | null
           preferred_currency?: string | null
@@ -1018,9 +1049,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
+          deleted_at?: string | null
           email?: string | null
           first_name?: string | null
           id?: string
+          is_suspended?: boolean | null
           last_name?: string | null
           phone?: string | null
           preferred_currency?: string | null
@@ -1297,6 +1330,45 @@ export type Database = {
           terms_version?: string
           user_agent?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      user_analytics: {
+        Row: {
+          browser: string | null
+          created_at: string | null
+          device_type: string | null
+          id: string
+          page_title: string | null
+          page_url: string
+          referrer: string | null
+          session_id: string
+          user_id: string | null
+          visit_duration: number | null
+        }
+        Insert: {
+          browser?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          id?: string
+          page_title?: string | null
+          page_url: string
+          referrer?: string | null
+          session_id: string
+          user_id?: string | null
+          visit_duration?: number | null
+        }
+        Update: {
+          browser?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          id?: string
+          page_title?: string | null
+          page_url?: string
+          referrer?: string | null
+          session_id?: string
+          user_id?: string | null
+          visit_duration?: number | null
         }
         Relationships: []
       }

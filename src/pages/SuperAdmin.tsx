@@ -13,6 +13,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AdminDocumentValidation } from "@/components/admin/AdminDocumentValidation";
 import { AdminCampervanModeration } from "@/components/admin/AdminCampervanModeration";
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
+import { UserAnalyticsDashboard } from "@/components/admin/UserAnalyticsDashboard";
+import { AdminCommunityModeration } from "@/components/admin/AdminCommunityModeration";
 import { Badge } from "@/components/ui/badge";
 
 const SuperAdmin = () => {
@@ -153,7 +155,7 @@ const SuperAdmin = () => {
           </div>
 
           <Tabs defaultValue="documents" className="space-y-6">
-            <TabsList className="grid grid-cols-4 w-full bg-muted/50">
+            <TabsList className="grid grid-cols-6 w-full bg-muted/50">
               <TabsTrigger value="documents" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <FileCheck className="mr-2 h-4 w-4" />
                 <span className="hidden sm:inline">Documents</span>
@@ -165,6 +167,14 @@ const SuperAdmin = () => {
               <TabsTrigger value="users" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Users className="mr-2 h-4 w-4" />
                 <span className="hidden sm:inline">Utilisateurs</span>
+              </TabsTrigger>
+              <TabsTrigger value="community" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Users className="mr-2 h-4 w-4" />
+                <span className="hidden sm:inline">Communauté</span>
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <TrendingUp className="mr-2 h-4 w-4" />
+                <span className="hidden sm:inline">Analytics</span>
               </TabsTrigger>
               <TabsTrigger value="stats" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <TrendingUp className="mr-2 h-4 w-4" />
@@ -222,6 +232,40 @@ const SuperAdmin = () => {
 
             <TabsContent value="users" className="space-y-4">
               <AdminUserManagement />
+            </TabsContent>
+
+            <TabsContent value="community" className="space-y-4">
+              <Card className="border-primary/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-primary" />
+                    Modération de la communauté
+                  </CardTitle>
+                  <CardDescription>
+                    Gérez et modérez les posts de la tribu
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AdminCommunityModeration />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="analytics" className="space-y-4">
+              <Card className="border-primary/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-primary" />
+                    Analytics utilisateurs
+                  </CardTitle>
+                  <CardDescription>
+                    Analysez le comportement des utilisateurs
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <UserAnalyticsDashboard />
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="stats" className="space-y-4">
