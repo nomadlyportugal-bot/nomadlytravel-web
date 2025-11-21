@@ -11,6 +11,8 @@ export interface AdminUser {
   preferred_language: string | null;
   preferred_currency: string | null;
   created_at: string | null;
+  is_suspended: boolean | null;
+  deleted_at: string | null;
   roles: string[];
   email?: string;
   campervansCount: number;
@@ -81,6 +83,8 @@ export const useAdminUsers = (searchQuery: string = "", roleFilter: string = "al
           preferred_language: profile.preferred_language,
           preferred_currency: profile.preferred_currency,
           created_at: profile.created_at,
+          is_suspended: profile.is_suspended,
+          deleted_at: profile.deleted_at,
           roles: userRoles,
           email: profile.email,
           campervansCount: userCampervans,
@@ -92,6 +96,9 @@ export const useAdminUsers = (searchQuery: string = "", roleFilter: string = "al
 
       // Apply filters
       let filteredUsers = users;
+
+      // Exclure les utilisateurs supprimés
+      filteredUsers = filteredUsers.filter((u) => !u.deleted_at);
 
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
