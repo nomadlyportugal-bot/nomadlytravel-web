@@ -72,7 +72,7 @@ const Messages = () => {
       />
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8">
+        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold">Messages</h1>
             <Button onClick={() => navigate("/messages/new")}>
