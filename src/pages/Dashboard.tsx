@@ -69,7 +69,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-12">
+      <main className="container mx-auto px-4 py-12 pt-24">
         {/* Header Section */}
         <div className="mb-8">
           <div className="flex items-start gap-6 mb-6">

@@ -483,7 +483,7 @@ const AddCampervan = () => {
       />
       <Navbar />
       
-      <div className="flex-1 bg-gradient-to-br from-background via-muted/20 to-background">
+      <div className="flex-1 bg-gradient-to-br from-background via-muted/20 to-background pt-20">
         <div className="container mx-auto px-4 py-8 md:py-16">
           <Button
             variant="ghost"

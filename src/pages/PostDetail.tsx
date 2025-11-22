@@ -94,7 +94,7 @@ export default function PostDetail() {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-12 max-w-3xl">
+      <main className="container mx-auto px-4 py-12 pt-24 max-w-3xl">
         <Button
           variant="ghost"
           className="mb-6"

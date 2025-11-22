@@ -74,7 +74,7 @@ const UnifiedDashboard = () => {
       />
       <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-muted/20">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8">
+        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
           {/* Header */}
           <div className="mb-8 animate-fade-in">
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
