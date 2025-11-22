@@ -14,7 +14,8 @@ import {
   MapPin, 
   Users, 
   Calendar,
-  AlertCircle
+  AlertCircle,
+  Star
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -121,6 +122,33 @@ export const AdminCampervanModeration = () => {
     },
   });
 
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ id, isFeatured }: { id: string; isFeatured: boolean }) => {
+      const { error } = await supabase
+        .from("campervans")
+        .update({ is_featured: !isFeatured })
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-campervans"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-campervans"] });
+      toast({
+        title: "Statut modifié",
+        description: "Le véhicule a été ajouté/retiré des véhicules mis en avant",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: error.message || "Impossible de modifier le statut",
+      });
+      console.error(error);
+    },
+  });
+
   const filteredCampervans = campervans?.filter((campervan) =>
     campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -198,6 +226,11 @@ export const AdminCampervanModeration = () => {
                           Non vérifié
                         </Badge>
                       )}
+                      {campervan.is_featured && (
+                        <Badge variant="default" className="bg-yellow-500 hover:bg-yellow-600">
+                          ⭐ Mis en avant
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -234,6 +267,19 @@ export const AdminCampervanModeration = () => {
                     onClick={() => setSelectedCampervan(campervan)}
                   >
                     <Eye className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={campervan.is_featured ? "default" : "outline"}
+                    onClick={() =>
+                      toggleFeaturedMutation.mutate({
+                        id: campervan.id,
+                        isFeatured: campervan.is_featured,
+                      })
+                    }
+                    className={campervan.is_featured ? "bg-yellow-500 hover:bg-yellow-600" : ""}
+                  >
+                    <Star className="h-4 w-4" />
                   </Button>
                   <Button
                     size="sm"
