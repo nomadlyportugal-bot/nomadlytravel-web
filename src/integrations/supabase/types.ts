@@ -279,6 +279,7 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean | null
+          is_featured: boolean | null
           latitude: number | null
           license_plate: string
           location_city: string
@@ -304,6 +305,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_featured?: boolean | null
           latitude?: number | null
           license_plate: string
           location_city: string
@@ -329,6 +331,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_featured?: boolean | null
           latitude?: number | null
           license_plate?: string
           location_city?: string

@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
-import { useCampervans } from "@/hooks/useCampervans";
+import { useFeaturedCampervans } from "@/hooks/useFeaturedCampervans";
 import CampervanCard from "./CampervanCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 
 const CampervanSection = () => {
-  const { data: campervans, isLoading } = useCampervans();
+  const { data: campervans, isLoading } = useFeaturedCampervans();
   const navigate = useNavigate();
 
-  // Afficher seulement les 3 premiers camping-cars pour la page d'accueil
-  const displayedCampervans = campervans?.slice(0, 3) || [];
+  // Afficher tous les camping-cars mis en avant
+  const displayedCampervans = campervans || [];
 
   return (
     <section id="campervans" className="py-20 bg-muted/30">
@@ -32,11 +32,7 @@ const CampervanSection = () => {
             ))}
           </div>
         ) : displayedCampervans.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg">
-              Aucun camping-car disponible pour le moment.
-            </p>
-          </div>
+          null
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             {displayedCampervans.map((campervan, index) => (
