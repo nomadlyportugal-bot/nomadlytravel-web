@@ -15,6 +15,7 @@ export interface Campervan {
   description: string | null;
   is_active: boolean;
   is_featured: boolean;
+  is_electric: boolean;
   video_url: string | null;
   virtual_tour_url: string | null;
 }

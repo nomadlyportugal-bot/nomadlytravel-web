@@ -279,6 +279,7 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean | null
+          is_electric: boolean | null
           is_featured: boolean | null
           latitude: number | null
           license_plate: string
@@ -305,6 +306,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_electric?: boolean | null
           is_featured?: boolean | null
           latitude?: number | null
           license_plate: string
@@ -331,6 +333,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_electric?: boolean | null
           is_featured?: boolean | null
           latitude?: number | null
           license_plate?: string
@@ -1377,21 +1380,36 @@ export type Database = {
       }
       user_badges: {
         Row: {
+          badge_category: Database["public"]["Enums"]["badge_category"] | null
+          badge_description: string | null
+          badge_icon: string | null
+          badge_name: string
           badge_type: string
+          criteria: Json | null
           earned_at: string | null
           id: string
           is_displayed: boolean | null
           user_id: string
         }
         Insert: {
+          badge_category?: Database["public"]["Enums"]["badge_category"] | null
+          badge_description?: string | null
+          badge_icon?: string | null
+          badge_name?: string
           badge_type: string
+          criteria?: Json | null
           earned_at?: string | null
           id?: string
           is_displayed?: boolean | null
           user_id: string
         }
         Update: {
+          badge_category?: Database["public"]["Enums"]["badge_category"] | null
+          badge_description?: string | null
+          badge_icon?: string | null
+          badge_name?: string
           badge_type?: string
+          criteria?: Json | null
           earned_at?: string | null
           id?: string
           is_displayed?: boolean | null
@@ -1496,6 +1514,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "owner"
+      badge_category: "rental" | "community" | "special"
       booking_status:
         | "pending"
         | "confirmed"
@@ -1641,6 +1660,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user", "owner"],
+      badge_category: ["rental", "community", "special"],
       booking_status: [
         "pending",
         "confirmed",

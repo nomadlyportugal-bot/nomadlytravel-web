@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, MapPin, Euro } from "lucide-react";
+import { Users, MapPin, Euro, Zap } from "lucide-react";
 import { Campervan } from "@/hooks/useCampervans";
 import { useNavigate } from "react-router-dom";
 
@@ -32,6 +32,12 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
         <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
           {campervan.year}
         </Badge>
+        {campervan.is_electric && (
+          <Badge className="absolute top-4 left-4 bg-green-500 hover:bg-green-600 text-white">
+            <Zap className="h-3 w-3 mr-1" />
+            Électrique
+          </Badge>
+        )}
       </div>
       <CardContent className="p-6">
         <h3 className="text-xl font-bold mb-2">{campervan.name}</h3>
