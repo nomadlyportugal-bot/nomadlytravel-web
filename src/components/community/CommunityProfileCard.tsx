@@ -3,6 +3,7 @@ import { useCommunityProfile } from "@/hooks/useCommunityProfile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { MessageSquare, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -65,6 +66,25 @@ export const CommunityProfileCard = () => {
             <div className="text-xs text-muted-foreground">Abonnements</div>
           </div>
         </div>
+
+        {profile?.badges && profile.badges.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-border">
+            <p className="text-xs text-muted-foreground mb-2">Badges</p>
+            <div className="flex flex-wrap gap-2">
+              {profile.badges.map((badge: any) => (
+                <Badge
+                  key={badge.id}
+                  variant="outline"
+                  className="text-xs"
+                  title={badge.badge_description}
+                >
+                  <span className="mr-1">{badge.badge_icon}</span>
+                  {badge.badge_name}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
         
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="flex-1" asChild>

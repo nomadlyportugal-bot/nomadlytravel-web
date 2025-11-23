@@ -15,6 +15,8 @@ interface CampervanFiltersProps {
   setCapacity: (value: string) => void;
   sortBy: string;
   setSortBy: (value: string) => void;
+  electricFilter: string;
+  setElectricFilter: (value: string) => void;
 }
 
 const CampervanFilters = ({
@@ -27,6 +29,8 @@ const CampervanFilters = ({
   setCapacity,
   sortBy,
   setSortBy,
+  electricFilter,
+  setElectricFilter,
 }: CampervanFiltersProps) => {
   return (
     <Card>
@@ -81,6 +85,21 @@ const CampervanFilters = ({
               <SelectItem value="2">2 personnes</SelectItem>
               <SelectItem value="4">4 personnes</SelectItem>
               <SelectItem value="6">6+ personnes</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Type de véhicule */}
+        <div className="space-y-2">
+          <Label htmlFor="electric-filter">Type de véhicule</Label>
+          <Select value={electricFilter} onValueChange={setElectricFilter}>
+            <SelectTrigger id="electric-filter">
+              <SelectValue placeholder="Tous les véhicules" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les véhicules</SelectItem>
+              <SelectItem value="electric">⚡ Électriques uniquement</SelectItem>
+              <SelectItem value="non-electric">Thermiques uniquement</SelectItem>
             </SelectContent>
           </Select>
         </div>

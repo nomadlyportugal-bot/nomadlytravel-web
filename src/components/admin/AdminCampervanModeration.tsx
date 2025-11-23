@@ -15,7 +15,8 @@ import {
   Users, 
   Calendar,
   AlertCircle,
-  Star
+  Star,
+  Zap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -149,6 +150,32 @@ export const AdminCampervanModeration = () => {
     },
   });
 
+  const toggleElectricMutation = useMutation({
+    mutationFn: async ({ id, isElectric }: { id: string; isElectric: boolean }) => {
+      const { error } = await supabase
+        .from("campervans")
+        .update({ is_electric: !isElectric })
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-campervans"] });
+      toast({
+        title: "Statut modifié",
+        description: "Le statut électrique du véhicule a été mis à jour",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: error.message || "Impossible de modifier le statut électrique",
+      });
+      console.error(error);
+    },
+  });
+
   const filteredCampervans = campervans?.filter((campervan) =>
     campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -231,6 +258,11 @@ export const AdminCampervanModeration = () => {
                           ⭐ Mis en avant
                         </Badge>
                       )}
+                      {campervan.is_electric && (
+                        <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                          ⚡ Électrique
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -280,6 +312,19 @@ export const AdminCampervanModeration = () => {
                     className={campervan.is_featured ? "bg-yellow-500 hover:bg-yellow-600" : ""}
                   >
                     <Star className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={campervan.is_electric ? "default" : "outline"}
+                    onClick={() =>
+                      toggleElectricMutation.mutate({
+                        id: campervan.id,
+                        isElectric: campervan.is_electric,
+                      })
+                    }
+                    className={campervan.is_electric ? "bg-green-500 hover:bg-green-600" : ""}
+                  >
+                    <Zap className="h-4 w-4" />
                   </Button>
                   <Button
                     size="sm"
@@ -388,6 +433,11 @@ export const AdminCampervanModeration = () => {
                 </Badge>
                 {selectedCampervan.contract_optional && (
                   <Badge variant="outline">Contrat optionnel</Badge>
+                )}
+                {selectedCampervan.is_electric && (
+                  <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                    ⚡ Électrique
+                  </Badge>
                 )}
               </div>
             </div>

@@ -14,6 +14,7 @@ const Campervans = () => {
   const [maxPrice, setMaxPrice] = useState(200);
   const [capacity, setCapacity] = useState("all");
   const [sortBy, setSortBy] = useState("recent");
+  const [electricFilter, setElectricFilter] = useState("all");
 
   const handlePriceChange = (value: number[]) => {
     setMinPrice(value[0]);
@@ -43,7 +44,13 @@ const Campervans = () => {
         (capacity === "4" && campervan.capacity <= 4) ||
         (capacity === "6" && campervan.capacity >= 6);
 
-      return matchesSearch && matchesPrice && matchesCapacity;
+      // Filtre électrique
+      const matchesElectric =
+        electricFilter === "all" ||
+        (electricFilter === "electric" && campervan.is_electric) ||
+        (electricFilter === "non-electric" && !campervan.is_electric);
+
+      return matchesSearch && matchesPrice && matchesCapacity && matchesElectric;
     });
 
     // Tri
@@ -64,7 +71,7 @@ const Campervans = () => {
     });
 
     return filtered;
-  }, [campervans, searchTerm, minPrice, maxPrice, capacity, sortBy]);
+  }, [campervans, searchTerm, minPrice, maxPrice, capacity, sortBy, electricFilter]);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -132,6 +139,8 @@ const Campervans = () => {
                     setCapacity={setCapacity}
                     sortBy={sortBy}
                     setSortBy={setSortBy}
+                    electricFilter={electricFilter}
+                    setElectricFilter={setElectricFilter}
                   />
                 </div>
               </aside>
