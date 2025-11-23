@@ -24,6 +24,7 @@ import CommunityProfile from "./pages/CommunityProfile";
 import PostDetail from "./pages/PostDetail";
 import Messages from "./pages/Messages";
 import NewConversation from "./pages/NewConversation";
+import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -53,6 +54,7 @@ const AppRoutes = () => {
           <Route path="/community/posts/:id" element={<PostDetail />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/messages/new" element={<NewConversation />} />
+          <Route path="/contact" element={<Contact />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
     </Routes>
