@@ -21,12 +21,12 @@ const Footer = () => {
       { label: "Contact", href: "/contact" },
       { label: "Assurance", href: "#" },
     ],
-    legal: [
-      { label: "CGU", href: "#" },
-      { label: "Confidentialité", href: "#" },
-      { label: "Mentions légales", href: "#" },
-      { label: "Cookies", href: "#" },
-    ],
+  legal: [
+    { label: "CGU", href: "/terms" },
+    { label: "Confidentialité", href: "/privacy" },
+    { label: "Mentions légales", href: "/legal" },
+    { label: "Cookies", href: "/cookies" },
+  ],
   };
 
   return (
