@@ -10,11 +10,33 @@ import { BookingActionCard } from "@/components/owner/BookingActionCard";
 import { ContractGenerationDialog } from "@/components/owner/ContractGenerationDialog";
 import { CheckInDialog } from "@/components/owner/CheckInDialog";
 import { CheckOutDialog } from "@/components/owner/CheckOutDialog";
-import { useRentalContracts } from "@/hooks/useRentalContracts";
 import { useCheckIns } from "@/hooks/useCheckIns";
-import { useCheckOuts } from "@/hooks/useCheckOuts";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+
+// Wrapper component to handle hooks properly
+const CheckOutDialogWrapper = ({ 
+  open, 
+  onOpenChange, 
+  booking 
+}: { 
+  open: boolean; 
+  onOpenChange: (open: boolean) => void; 
+  booking: BookingWithDetails | null;
+}) => {
+  const { data: checkIns } = useCheckIns(booking?.id || "");
+  
+  if (!booking) return null;
+  
+  return (
+    <CheckOutDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      booking={booking}
+      checkIn={checkIns?.[0]}
+    />
+  );
+};
 
 interface BookingRequestsProps {
   pendingBookings: BookingWithDetails[];
@@ -33,11 +55,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
   const [checkInDialogOpen, setCheckInDialogOpen] = useState(false);
   const [checkOutDialogOpen, setCheckOutDialogOpen] = useState(false);
   
-  // Fetch data for all active bookings at once
-  const allBookingIds = activeBookings.map(b => b.id);
-  const contractsData = allBookingIds.map(id => useRentalContracts(id));
-  const checkInsData = allBookingIds.map(id => useCheckIns(id));
-  const checkOutsData = allBookingIds.map(id => useCheckOuts(id));
+  // Hooks are now called inside BookingActionCard to avoid conditional hook calls
 
   const handleAccept = (bookingId: string) => {
     updateStatus.mutate({ bookingId, status: "confirmed" });
@@ -156,38 +174,25 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
           </Card>
         ) : (
           <div className="space-y-4">
-            {activeBookings.map((booking, index) => {
-              const contracts = contractsData[index]?.data;
-              const checkIns = checkInsData[index]?.data;
-              const checkOuts = checkOutsData[index]?.data;
-              
-              const hasContract = contracts && contracts.length > 0;
-              const hasCheckIn = checkIns && checkIns.length > 0;
-              const hasCheckOut = checkOuts && checkOuts.length > 0;
-              
-              return (
-                <BookingActionCard
-                  key={booking.id}
-                  booking={booking}
-                  hasContract={hasContract}
-                  hasCheckIn={hasCheckIn}
-                  hasCheckOut={hasCheckOut}
-                  onGenerateContract={() => {
-                    setSelectedBookingForContract(booking);
-                    setContractDialogOpen(true);
-                  }}
-                  onCheckIn={() => {
-                    setSelectedBookingForCheckIn(booking);
-                    setCheckInDialogOpen(true);
-                  }}
-                  onCheckOut={() => {
-                    setSelectedBookingForCheckOut(booking);
-                    setCheckOutDialogOpen(true);
-                  }}
-                  onViewDetails={() => navigate(`/bookings/${booking.id}`)}
-                />
-              );
-            })}
+            {activeBookings.map((booking) => (
+              <BookingActionCard
+                key={booking.id}
+                booking={booking}
+                onGenerateContract={() => {
+                  setSelectedBookingForContract(booking);
+                  setContractDialogOpen(true);
+                }}
+                onCheckIn={() => {
+                  setSelectedBookingForCheckIn(booking);
+                  setCheckInDialogOpen(true);
+                }}
+                onCheckOut={() => {
+                  setSelectedBookingForCheckOut(booking);
+                  setCheckOutDialogOpen(true);
+                }}
+                onViewDetails={() => navigate(`/bookings/${booking.id}`)}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -215,23 +220,14 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
         />
       )}
       
-      {selectedBookingForCheckOut && (
-        <CheckOutDialog
-          open={checkOutDialogOpen}
-          onOpenChange={(open) => {
-            setCheckOutDialogOpen(open);
-            if (!open) setSelectedBookingForCheckOut(null);
-          }}
-          booking={selectedBookingForCheckOut}
-          checkIn={(() => {
-            const bookingIndex = activeBookings.findIndex(b => b.id === selectedBookingForCheckOut.id);
-            if (bookingIndex >= 0) {
-              return checkInsData[bookingIndex]?.data?.[0];
-            }
-            return undefined;
-          })()}
-        />
-      )}
+      <CheckOutDialogWrapper
+        open={checkOutDialogOpen}
+        onOpenChange={(open) => {
+          setCheckOutDialogOpen(open);
+          if (!open) setSelectedBookingForCheckOut(null);
+        }}
+        booking={selectedBookingForCheckOut}
+      />
     </div>
   );
 };
