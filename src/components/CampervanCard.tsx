@@ -29,11 +29,26 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
           className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
           loading="lazy"
         />
-        <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
+        
+        {/* Badges d'urgence et statut */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          {campervan.is_featured && (
+            <Badge className="bg-destructive hover:bg-destructive/90 text-destructive-foreground shadow-md">
+              🔥 Populaire
+            </Badge>
+          )}
+          {campervan.is_active && (
+            <Badge className="bg-green-500 hover:bg-green-600 text-white shadow-md">
+              ⚡ Disponible
+            </Badge>
+          )}
+        </div>
+
+        <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
           {campervan.year}
         </Badge>
         {campervan.is_electric && (
-          <Badge className="absolute top-4 left-4 bg-green-500 hover:bg-green-600 text-white">
+          <Badge className="absolute bottom-4 left-4 bg-green-500 hover:bg-green-600 text-white">
             <Zap className="h-3 w-3 mr-1" />
             Électrique
           </Badge>

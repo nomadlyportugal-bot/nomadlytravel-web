@@ -15,9 +15,9 @@ const CampervanSection = () => {
     <section id="campervans" className="py-20 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 animate-fade-in">
-          <h2 className="mb-4 text-balance">Notre Flotte de Camping-Cars</h2>
+          <h2 className="mb-4 text-balance">Les camping-cars les plus demandés ⭐</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-            Des véhicules soigneusement sélectionnés pour garantir confort et aventure lors de vos voyages.
+            Réservez vite, ils partent comme des petits pains !
           </p>
         </div>
 
