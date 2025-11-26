@@ -4,6 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, User, FileText, LogIn, LogOut } from "lucide-react";
 import { format, differenceInDays, isAfter, isBefore, addHours } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useRentalContracts } from "@/hooks/useRentalContracts";
+import { useCheckIns } from "@/hooks/useCheckIns";
+import { useCheckOuts } from "@/hooks/useCheckOuts";
 
 interface BookingActionCardProps {
   booking: {
@@ -21,9 +24,6 @@ interface BookingActionCardProps {
       last_name: string;
     };
   };
-  hasContract: boolean;
-  hasCheckIn: boolean;
-  hasCheckOut: boolean;
   onGenerateContract?: () => void;
   onCheckIn?: () => void;
   onCheckOut?: () => void;
@@ -32,14 +32,20 @@ interface BookingActionCardProps {
 
 export const BookingActionCard = ({
   booking,
-  hasContract,
-  hasCheckIn,
-  hasCheckOut,
   onGenerateContract,
   onCheckIn,
   onCheckOut,
   onViewDetails,
 }: BookingActionCardProps) => {
+  // Fetch data for this specific booking
+  const { data: contracts } = useRentalContracts(booking.id);
+  const { data: checkIns } = useCheckIns(booking.id);
+  const { data: checkOuts } = useCheckOuts(booking.id);
+  
+  const hasContract = contracts && contracts.length > 0;
+  const hasCheckIn = checkIns && checkIns.length > 0;
+  const hasCheckOut = checkOuts && checkOuts.length > 0;
+  
   const startDate = new Date(booking.start_date);
   const endDate = new Date(booking.end_date);
   const now = new Date();
