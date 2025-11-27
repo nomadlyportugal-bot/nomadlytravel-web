@@ -123,22 +123,6 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
         )}
       </div>
 
-      {/* Suggestions populaires quand pas de recherche */}
-      {!searchTerm && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {POPULAR_LOCATIONS.map((location) => (
-            <Badge
-              key={location.name}
-              variant="outline"
-              className="cursor-pointer hover:bg-primary/10 transition-colors"
-              onClick={() => handlePopularSelect(location.name)}
-            >
-              <span className="mr-1">{location.icon}</span>
-              {location.name}
-            </Badge>
-          ))}
-        </div>
-      )}
 
       {/* Dropdown de résultats */}
       {showDropdown && results.length > 0 && (
