@@ -31,10 +31,10 @@ const HeroSearch = () => {
       {/* Content */}
       <div className="container relative z-10 text-center animate-fade-in">
         <h1 className="mb-4 text-4xl md:text-6xl font-bold">
-          Louez le camping-car parfait
+          Découvrez l'Ultime Liberté. Créez Votre Légende.
         </h1>
         <p className="mb-8 text-xl text-muted-foreground">
-          L'aventure commence ici
+          Des véhicules d'exception pour des aventures sans limites
         </p>
 
         {/* Barre de recherche simple sur une ligne */}
