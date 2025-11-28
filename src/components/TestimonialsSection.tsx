@@ -49,9 +49,14 @@ const TestimonialsSection = () => {
   ];
 
   return (
-    <section className="py-20 bg-muted/30">
+    <section className="py-20 bg-background">
       <div className="container">
-        <div className="text-center mb-12 animate-fade-in">
+        <div className="text-center mb-8 animate-fade-in">
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-6 py-3 rounded-full mb-6 text-lg font-bold">
+            <Star className="h-6 w-6 fill-primary" />
+            <span>4.8/5 basé sur 50,000+ avis certifiés</span>
+            <Star className="h-6 w-6 fill-primary" />
+          </div>
           <h2 className="mb-4">Ce que disent nos voyageurs</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Des milliers d'aventures partagées
@@ -114,6 +119,21 @@ const TestimonialsSection = () => {
             <CarouselPrevious />
             <CarouselNext />
           </Carousel>
+        </div>
+
+        {/* Logos de confiance */}
+        <div className="mt-12 text-center">
+          <p className="text-sm text-muted-foreground mb-4">Nos avis sont vérifiés par</p>
+          <div className="flex items-center justify-center gap-8 flex-wrap">
+            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+              <Star className="h-5 w-5 fill-current" />
+              <span className="font-semibold">TrustPilot</span>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+              <Star className="h-5 w-5 fill-current" />
+              <span className="font-semibold">Google Reviews</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

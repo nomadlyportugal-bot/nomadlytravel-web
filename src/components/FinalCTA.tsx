@@ -10,12 +10,13 @@ const FinalCTA = () => {
       <div className="container">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="mb-4 text-4xl md:text-5xl font-bold text-primary-foreground">
-            Prêt à partir à l'aventure ?
+            Prêt à Créer Votre Légende ?
           </h2>
-          <p className="mb-8 text-xl text-primary-foreground/90">
-            Plus de 500 camping-cars vous attendent à travers l'Europe.
-            <br />
-            Réservez maintenant et commencez votre voyage !
+          <p className="mb-4 text-xl text-primary-foreground/90">
+            Rejoignez 50,000+ aventuriers qui ont déjà vécu l'expérience
+          </p>
+          <p className="mb-8 text-lg text-primary-foreground/80">
+            Plus de 500 camping-cars vous attendent à travers l'Europe
           </p>
 
           <div className="flex flex-wrap justify-center gap-4">
