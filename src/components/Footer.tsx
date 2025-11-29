@@ -17,7 +17,7 @@ const Footer = () => {
     ],
     support: [
       { label: "Centre d'aide", href: "#" },
-      { label: "FAQ", href: "#" },
+      { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "/contact" },
       { label: "Assurance", href: "#" },
     ],

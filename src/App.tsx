@@ -25,6 +25,7 @@ import PostDetail from "./pages/PostDetail";
 import Messages from "./pages/Messages";
 import NewConversation from "./pages/NewConversation";
 import Contact from "./pages/Contact";
+import FAQ from "./pages/FAQ";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import Legal from "./pages/Legal";
@@ -59,6 +60,7 @@ const AppRoutes = () => {
           <Route path="/messages" element={<Messages />} />
           <Route path="/messages/new" element={<NewConversation />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<FAQ />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/legal" element={<Legal />} />
