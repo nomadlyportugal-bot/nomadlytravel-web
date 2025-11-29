@@ -1,15 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { useFeaturedCampervans } from "@/hooks/useFeaturedCampervans";
+import { useCampervans } from "@/hooks/useCampervans";
 import CampervanCard from "./CampervanCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 
 const CampervanSection = () => {
-  const { data: campervans, isLoading } = useFeaturedCampervans();
+  const { data: featuredCampervans, isLoading: isLoadingFeatured } = useFeaturedCampervans();
+  const { data: allCampervans, isLoading: isLoadingAll } = useCampervans();
   const navigate = useNavigate();
 
-  // Afficher tous les camping-cars mis en avant
-  const displayedCampervans = campervans || [];
+  const isLoading = isLoadingFeatured || isLoadingAll;
+
+  // Fallback automatique : afficher les 6 plus récents si aucun n'est featured
+  const displayedCampervans = (featuredCampervans && featuredCampervans.length > 0)
+    ? featuredCampervans
+    : (allCampervans?.slice(0, 6) || []);
 
   return (
     <section id="campervans" className="py-20 bg-muted/30">
