@@ -11,7 +11,11 @@ import { generateContractPDF } from "@/lib/contract-generator";
 import { uploadContractPDF } from "@/lib/contract-storage";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
+import { useEffect } from "react";
+import { AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ContractGenerationDialogProps {
   open: boolean;
@@ -24,6 +28,10 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
   const { data: templates } = useContractTemplates(booking?.campervan?.location_country || 'PT');
   const { mutate: updateContract, isPending } = useUpdateContract();
   
+  // Fetch owner and renter profiles
+  const { profile: ownerProfile } = useProfile(user?.id);
+  const { profile: renterProfile } = useProfile(booking?.user_id);
+  
   const [cautionAmount, setCautionAmount] = useState('1000');
   const [insuranceCompany, setInsuranceCompany] = useState('');
   const [insurancePolicyNumber, setInsurancePolicyNumber] = useState('');
@@ -33,6 +41,21 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
   const [ownerNif, setOwnerNif] = useState('');
   const [renterAddress, setRenterAddress] = useState('');
   const [renterNif, setRenterNif] = useState('');
+
+  // Auto-fill fields when profiles load
+  useEffect(() => {
+    if (ownerProfile) {
+      setOwnerAddress(ownerProfile.address || '');
+      setOwnerNif(ownerProfile.nif || '');
+    }
+    if (renterProfile) {
+      setRenterAddress(renterProfile.address || '');
+      setRenterNif(renterProfile.nif || '');
+    }
+  }, [ownerProfile, renterProfile]);
+
+  const isOwnerProfileIncomplete = !ownerProfile?.address || !ownerProfile?.nif;
+  const isRenterProfileIncomplete = !renterProfile?.address || !renterProfile?.nif;
 
   const handleGenerate = async () => {
     if (!booking || !user || !ownerSignature) {
@@ -122,6 +145,24 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         </DialogHeader>
 
         <div className="space-y-6">
+          {isOwnerProfileIncomplete && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                Votre profil est incomplet. Veuillez compléter votre adresse et NIF dans votre profil.
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          {isRenterProfileIncomplete && (
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                Le profil du locataire est incomplet. Certaines informations devront être saisies manuellement.
+              </AlertDescription>
+            </Alert>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="ownerAddress">Adresse du propriétaire *</Label>

@@ -1033,45 +1033,66 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
           avatar_url: string | null
           bio: string | null
           created_at: string | null
+          date_of_birth: string | null
           deleted_at: string | null
+          driving_license_country: string | null
+          driving_license_expiry: string | null
+          driving_license_number: string | null
           email: string | null
           first_name: string | null
           id: string
           is_suspended: boolean | null
           last_name: string | null
+          nationality: string | null
+          nif: string | null
           phone: string | null
           preferred_currency: string | null
           preferred_language: string | null
           updated_at: string | null
         }
         Insert: {
+          address?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
+          date_of_birth?: string | null
           deleted_at?: string | null
+          driving_license_country?: string | null
+          driving_license_expiry?: string | null
+          driving_license_number?: string | null
           email?: string | null
           first_name?: string | null
           id: string
           is_suspended?: boolean | null
           last_name?: string | null
+          nationality?: string | null
+          nif?: string | null
           phone?: string | null
           preferred_currency?: string | null
           preferred_language?: string | null
           updated_at?: string | null
         }
         Update: {
+          address?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string | null
+          date_of_birth?: string | null
           deleted_at?: string | null
+          driving_license_country?: string | null
+          driving_license_expiry?: string | null
+          driving_license_number?: string | null
           email?: string | null
           first_name?: string | null
           id?: string
           is_suspended?: boolean | null
           last_name?: string | null
+          nationality?: string | null
+          nif?: string | null
           phone?: string | null
           preferred_currency?: string | null
           preferred_language?: string | null
