@@ -16,6 +16,9 @@ import { toast } from "sonner";
 import { useEffect } from "react";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Separator } from "@/components/ui/separator";
 
 interface ContractGenerationDialogProps {
   open: boolean;
@@ -78,6 +81,70 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
 
   const isOwnerProfileIncomplete = !ownerProfile?.address || !ownerProfile?.nif;
   const isRenterProfileIncomplete = !renterProfile?.address || !renterProfile?.nif;
+
+  // Generate contract preview HTML
+  const generateContractPreview = () => {
+    if (!booking) return "";
+    
+    const ownerName = `${ownerProfile?.first_name || ''} ${ownerProfile?.last_name || ''}`.trim();
+    const renterName = `${renterProfile?.first_name || booking.renter?.first_name || ''} ${renterProfile?.last_name || booking.renter?.last_name || ''}`.trim();
+    
+    return `
+      <div class="space-y-4 text-sm">
+        <h4 class="font-bold text-base">CONTRAT DE LOCATION DE CAMPING-CAR</h4>
+        
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div>
+            <p class="font-semibold text-sm">Propriétaire:</p>
+            <p>${ownerName || 'Non renseigné'}</p>
+            <p class="text-xs opacity-70">${ownerAddress || 'Adresse non renseignée'}</p>
+            <p class="text-xs opacity-70">NIF: ${ownerNif || 'Non renseigné'}</p>
+          </div>
+          <div>
+            <p class="font-semibold text-sm">Locataire:</p>
+            <p>${renterName || 'Non renseigné'}</p>
+            <p class="text-xs opacity-70">${renterAddress || 'Adresse non renseignée'}</p>
+            <p class="text-xs opacity-70">NIF: ${renterNif || 'Non renseigné'}</p>
+          </div>
+        </div>
+        
+        <div class="border-t pt-3 mt-3">
+          <p class="font-semibold text-sm">Véhicule:</p>
+          <p>${booking.campervan.name} - ${booking.campervan.license_plate}</p>
+        </div>
+        
+        <div class="border-t pt-3 mt-3">
+          <p class="font-semibold text-sm">Période de location:</p>
+          <p>Du ${format(new Date(booking.start_date), "d MMMM yyyy", { locale: fr })} au ${format(new Date(booking.end_date), "d MMMM yyyy", { locale: fr })}</p>
+        </div>
+        
+        <div class="border-t pt-3 mt-3 grid grid-cols-2 gap-4">
+          <div>
+            <p class="font-semibold text-sm">Prix total:</p>
+            <p class="text-lg font-bold">${booking.total_price}€</p>
+          </div>
+          <div>
+            <p class="font-semibold text-sm">Caution:</p>
+            <p class="text-lg font-bold">${cautionAmount || 0}€</p>
+          </div>
+        </div>
+        
+        ${insuranceCompany && insurancePolicyNumber ? `
+          <div class="border-t pt-3 mt-3">
+            <p class="font-semibold text-sm">Assurance:</p>
+            <p>${insuranceCompany} - ${insurancePolicyNumber}</p>
+          </div>
+        ` : ''}
+        
+        ${additionalTerms ? `
+          <div class="border-t pt-3 mt-3">
+            <p class="font-semibold text-sm">Conditions particulières:</p>
+            <p class="whitespace-pre-wrap">${additionalTerms}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  };
 
   const handleGenerate = async () => {
     if (!booking || !user || !ownerSignature) {
@@ -196,7 +263,7 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Générer le contrat de location (optionnel)</DialogTitle>
           <DialogDescription>
@@ -206,6 +273,21 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Contract Preview */}
+          <div className="space-y-3">
+            <h3 className="font-semibold text-lg">📄 Prévisualisation du contrat</h3>
+            <div 
+              className="border rounded-md p-4 max-h-80 overflow-y-auto bg-muted/30"
+              dangerouslySetInnerHTML={{ __html: generateContractPreview() }}
+            />
+            <p className="text-xs text-muted-foreground flex items-center gap-2">
+              <AlertCircle className="h-3 w-3" />
+              Lisez attentivement le contrat avant de signer
+            </p>
+          </div>
+
+          <Separator />
+
           {isOwnerProfileIncomplete && (
             <Alert>
               <AlertCircle className="h-4 w-4" />

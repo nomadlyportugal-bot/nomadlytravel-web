@@ -10,6 +10,7 @@ import { BookingActionCard } from "@/components/owner/BookingActionCard";
 import { ContractGenerationDialog } from "@/components/owner/ContractGenerationDialog";
 import { CheckInDialog } from "@/components/owner/CheckInDialog";
 import { CheckOutDialog } from "@/components/owner/CheckOutDialog";
+import { ContractViewerDialog } from "@/components/owner/ContractViewerDialog";
 import { useCheckIns } from "@/hooks/useCheckIns";
 import { format, differenceInYears } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -56,9 +57,11 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
   const [selectedBookingForContract, setSelectedBookingForContract] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckIn, setSelectedBookingForCheckIn] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckOut, setSelectedBookingForCheckOut] = useState<BookingWithDetails | null>(null);
+  const [selectedBookingForView, setSelectedBookingForView] = useState<BookingWithDetails | null>(null);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [checkInDialogOpen, setCheckInDialogOpen] = useState(false);
   const [checkOutDialogOpen, setCheckOutDialogOpen] = useState(false);
+  const [viewContractDialogOpen, setViewContractDialogOpen] = useState(false);
   
   // Hooks are now called inside BookingActionCard to avoid conditional hook calls
 
@@ -245,6 +248,10 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   setSelectedBookingForCheckOut(booking);
                   setCheckOutDialogOpen(true);
                 }}
+                onViewContract={() => {
+                  setSelectedBookingForView(booking);
+                  setViewContractDialogOpen(true);
+                }}
                 onViewDetails={() => navigate(`/bookings/${booking.id}`)}
               />
             ))}
@@ -282,6 +289,15 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
           if (!open) setSelectedBookingForCheckOut(null);
         }}
         booking={selectedBookingForCheckOut}
+      />
+
+      <ContractViewerDialog
+        open={viewContractDialogOpen}
+        onOpenChange={(open) => {
+          setViewContractDialogOpen(open);
+          if (!open) setSelectedBookingForView(null);
+        }}
+        bookingId={selectedBookingForView?.id}
       />
     </div>
   );
