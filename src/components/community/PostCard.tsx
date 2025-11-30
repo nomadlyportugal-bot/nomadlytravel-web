@@ -3,7 +3,8 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Heart, MessageCircle, Share2, MoreVertical, Flag } from "lucide-react";
+import { Heart, MessageCircle, Share2, MoreVertical, Flag, MapPin, Calendar } from "lucide-react";
+import { getDifficultyLabel } from "@/lib/itinerary-utils";
 import { useToggleLike } from "@/hooks/usePostLikes";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
@@ -153,6 +154,55 @@ export const PostCard = ({ post }: PostCardProps) => {
               />
             ))}
           </div>
+        )}
+
+        {post.itinerary && (
+          <Card className="bg-gradient-to-br from-primary/5 to-accent/5 border-2 border-primary/20">
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <Badge className="bg-primary text-primary-foreground">
+                  🗺️ Itinéraire
+                </Badge>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4" />
+                  <span>{post.itinerary.duration_days} jours</span>
+                  <span className="mx-2">•</span>
+                  <span>{getDifficultyLabel(post.itinerary.difficulty)}</span>
+                </div>
+              </div>
+              
+              {post.itinerary.stops && post.itinerary.stops.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-foreground">Étapes principales :</p>
+                  <div className="flex flex-wrap gap-2">
+                    {post.itinerary.stops.slice(0, 4).map((stop, idx) => (
+                      <Badge key={idx} variant="outline" className="text-xs">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        {stop.place_name}
+                      </Badge>
+                    ))}
+                    {post.itinerary.stops.length > 4 && (
+                      <Badge variant="outline" className="text-xs">
+                        +{post.itinerary.stops.length - 4} étapes
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              <Button 
+                variant="default" 
+                size="sm" 
+                className="w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/itineraries/${post.itinerary!.id}`);
+                }}
+              >
+                Voir l'itinéraire complet
+              </Button>
+            </CardContent>
+          </Card>
         )}
 
         {post.tags && post.tags.length > 0 && (
