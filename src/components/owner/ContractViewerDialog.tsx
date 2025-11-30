@@ -24,9 +24,9 @@ export const ContractViewerDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-full sm:max-w-2xl md:max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>Contrat de location</DialogTitle>
+          <DialogTitle className="text-lg md:text-xl">Contrat de location</DialogTitle>
         </DialogHeader>
         {isLoading ? (
           <div className="py-8 text-center text-muted-foreground">
