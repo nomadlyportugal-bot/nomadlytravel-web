@@ -28,6 +28,7 @@ interface BookingActionCardProps {
   onCheckIn?: () => void;
   onCheckOut?: () => void;
   onViewDetails?: () => void;
+  onViewContract?: () => void;
 }
 
 export const BookingActionCard = ({
@@ -36,6 +37,7 @@ export const BookingActionCard = ({
   onCheckIn,
   onCheckOut,
   onViewDetails,
+  onViewContract,
 }: BookingActionCardProps) => {
   // Fetch data for this specific booking
   const { data: contracts } = useRentalContracts(booking.id);
@@ -126,6 +128,18 @@ export const BookingActionCard = ({
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Générer contrat (optionnel)
+              </Button>
+            )}
+
+            {hasContract && onViewContract && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={onViewContract}
+                className="flex-1"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Voir le contrat
               </Button>
             )}
 
