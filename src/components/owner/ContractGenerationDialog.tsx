@@ -23,9 +23,31 @@ interface ContractGenerationDialogProps {
   booking: any;
 }
 
+// Convert country names to ISO codes
+const getCountryCode = (countryName?: string): string => {
+  const countryMap: Record<string, string> = {
+    'portugal': 'PT',
+    'france': 'FR',
+    'spain': 'ES',
+    'espagne': 'ES',
+    'españa': 'ES',
+    'italy': 'IT',
+    'italie': 'IT',
+    'italia': 'IT',
+    'germany': 'DE',
+    'allemagne': 'DE',
+    'deutschland': 'DE',
+  };
+  
+  if (!countryName) return 'PT';
+  const normalized = countryName.toLowerCase().trim();
+  return countryMap[normalized] || 'PT';
+};
+
 export const ContractGenerationDialog = ({ open, onOpenChange, booking }: ContractGenerationDialogProps) => {
   const { user } = useAuth();
-  const { data: templates } = useContractTemplates(booking?.campervan?.location_country || 'PT');
+  const countryCode = getCountryCode(booking?.campervan?.location_country);
+  const { data: templates } = useContractTemplates(countryCode);
   const { mutate: updateContract, isPending } = useUpdateContract();
   
   // Fetch owner and renter profiles
