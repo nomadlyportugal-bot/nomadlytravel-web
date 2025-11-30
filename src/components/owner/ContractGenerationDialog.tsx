@@ -85,6 +85,21 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
       return;
     }
 
+    if (!ownerProfile) {
+      toast.error("Impossible de récupérer votre profil propriétaire");
+      return;
+    }
+
+    if (!renterProfile && !booking.renter) {
+      toast.error("Impossible de récupérer le profil du locataire");
+      return;
+    }
+
+    if (!cautionAmount) {
+      toast.error("Veuillez renseigner le montant de la caution");
+      return;
+    }
+
     try {
       // Get template
       const template = templates?.[0];
@@ -102,10 +117,10 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
       // Prepare contract data
       const contractData = {
         booking_id: booking.id,
-        owner_name: `${booking.campervan.owner.first_name} ${booking.campervan.owner.last_name}`,
+        owner_name: `${ownerProfile?.first_name || ''} ${ownerProfile?.last_name || ''}`.trim(),
         owner_address: ownerAddress,
         owner_nif: ownerNif,
-        renter_name: `${booking.renter.first_name} ${booking.renter.last_name}`,
+        renter_name: `${renterProfile?.first_name || booking.renter?.first_name || ''} ${renterProfile?.last_name || booking.renter?.last_name || ''}`.trim(),
         renter_address: renterAddress,
         renter_nif: renterNif,
         campervan_name: booking.campervan.name,
