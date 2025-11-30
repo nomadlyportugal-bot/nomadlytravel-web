@@ -101,17 +101,10 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(10);
   
-  const clauses = [
-    '1. Le locataire s\'engage à utiliser le véhicule conformément à sa destination.',
-    '2. Le locataire est responsable de tous dommages causés au véhicule pendant la période de location.',
-    '3. La caution sera restituée après vérification de l\'état du véhicule au retour.',
-    '4. Le locataire s\'engage à restituer le véhicule avec le même niveau de carburant qu\'au départ.',
-    '5. Toute modification des dates de location doit être convenue par écrit.',
-  ];
-
-  clauses.forEach((clause) => {
-    const lines = pdf.splitTextToSize(clause, maxWidth);
-    lines.forEach((line: string) => {
+  // Préambule
+  if (data.legal_clauses?.preambule) {
+    const preambuleLines = pdf.splitTextToSize(data.legal_clauses.preambule, maxWidth);
+    preambuleLines.forEach((line: string) => {
       if (yPosition > 270) {
         pdf.addPage();
         yPosition = 20;
@@ -119,8 +112,36 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
       pdf.text(line, margin, yPosition);
       yPosition += 5;
     });
-    yPosition += 3;
-  });
+    yPosition += 8;
+  }
+
+  // Articles du template
+  if (data.legal_clauses?.articles && Array.isArray(data.legal_clauses.articles)) {
+    data.legal_clauses.articles.forEach((article: any) => {
+      if (yPosition > 260) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'bold');
+      const articleTitle = `Article ${article.number}: ${article.title}`;
+      pdf.text(articleTitle, margin, yPosition);
+      yPosition += 7;
+      
+      pdf.setFont('helvetica', 'normal');
+      const contentLines = pdf.splitTextToSize(article.content, maxWidth);
+      contentLines.forEach((line: string) => {
+        if (yPosition > 270) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+        pdf.text(line, margin, yPosition);
+        yPosition += 5;
+      });
+      yPosition += 5;
+    });
+  }
 
   // Additional Terms
   if (data.additional_terms) {
