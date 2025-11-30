@@ -52,7 +52,7 @@ export const useOwnerBookings = (ownerId: string | undefined) => {
           
           const { data: renter } = await supabase
             .from("profiles")
-            .select("*")
+            .select("*, address, nif, date_of_birth, nationality, driving_license_number, driving_license_expiry, driving_license_country")
             .eq("id", booking.user_id)
             .single();
 

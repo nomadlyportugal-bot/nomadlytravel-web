@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, X, User, Calendar, DollarSign } from "lucide-react";
+import { Check, X, User, Calendar, DollarSign, Mail, Phone, IdCard, Cake, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,8 +11,13 @@ import { ContractGenerationDialog } from "@/components/owner/ContractGenerationD
 import { CheckInDialog } from "@/components/owner/CheckInDialog";
 import { CheckOutDialog } from "@/components/owner/CheckOutDialog";
 import { useCheckIns } from "@/hooks/useCheckIns";
-import { format } from "date-fns";
+import { format, differenceInYears } from "date-fns";
 import { fr } from "date-fns/locale";
+
+const calculateAge = (birthDate: string | null) => {
+  if (!birthDate) return null;
+  return differenceInYears(new Date(), new Date(birthDate));
+};
 
 // Wrapper component to handle hooks properly
 const CheckOutDialogWrapper = ({ 
@@ -96,16 +101,66 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium">
+                  {/* Info voyageur enrichie */}
+                  <div className="space-y-3 p-4 bg-muted/30 rounded-lg">
+                    <h4 className="font-semibold text-sm mb-3">Informations du locataire</h4>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">
                           {booking.renter.first_name} {booking.renter.last_name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Locataire</p>
+                        </span>
                       </div>
+                      
+                      {booking.renter.email && (
+                        <div className="flex items-center gap-2">
+                          <Mail className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm">{booking.renter.email}</span>
+                        </div>
+                      )}
+                      
+                      {booking.renter.phone && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm">{booking.renter.phone}</span>
+                        </div>
+                      )}
+                      
+                      {booking.renter.date_of_birth && (
+                        <div className="flex items-center gap-2">
+                          <Cake className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm">{calculateAge(booking.renter.date_of_birth)} ans</span>
+                        </div>
+                      )}
+                      
+                      {booking.renter.driving_license_number && (
+                        <div className="col-span-full">
+                          <div className="flex items-start gap-2">
+                            <IdCard className="w-4 h-4 text-muted-foreground mt-0.5" />
+                            <div className="text-sm">
+                              <span className="font-medium">Permis:</span> {booking.renter.driving_license_number}
+                              {booking.renter.driving_license_expiry && (
+                                <span className="text-xs text-muted-foreground ml-2">
+                                  (expire: {format(new Date(booking.renter.driving_license_expiry), 'MM/yyyy')})
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
+                    
+                    {(!booking.renter.driving_license_number || !booking.renter.address || !booking.renter.nif) && (
+                      <div className="flex items-center gap-2 text-orange-600 mt-2">
+                        <AlertCircle className="w-4 h-4" />
+                        <span className="text-xs">Profil incomplet - demander au locataire de compléter ses informations</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Infos réservation */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-muted-foreground" />
                       <div>

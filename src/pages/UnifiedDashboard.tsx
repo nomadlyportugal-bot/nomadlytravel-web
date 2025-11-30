@@ -32,6 +32,13 @@ const UnifiedDashboard = () => {
     last_name: "",
     phone: "",
     bio: "",
+    address: "",
+    nif: "",
+    date_of_birth: "",
+    nationality: "",
+    driving_license_number: "",
+    driving_license_expiry: "",
+    driving_license_country: "",
   });
 
   useEffect(() => {
@@ -47,6 +54,13 @@ const UnifiedDashboard = () => {
         last_name: profile.last_name || "",
         phone: profile.phone || "",
         bio: profile.bio || "",
+        address: profile.address || "",
+        nif: profile.nif || "",
+        date_of_birth: profile.date_of_birth || "",
+        nationality: profile.nationality || "",
+        driving_license_number: profile.driving_license_number || "",
+        driving_license_expiry: profile.driving_license_expiry || "",
+        driving_license_country: profile.driving_license_country || "",
       });
     }
   }, [profile]);
