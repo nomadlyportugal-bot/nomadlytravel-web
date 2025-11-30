@@ -480,6 +480,7 @@ export type Database = {
           id: string
           is_flagged: boolean | null
           is_moderated: boolean | null
+          itinerary_id: string | null
           photos_urls: string[] | null
           post_type: Database["public"]["Enums"]["post_type"] | null
           tags: string[] | null
@@ -493,6 +494,7 @@ export type Database = {
           id?: string
           is_flagged?: boolean | null
           is_moderated?: boolean | null
+          itinerary_id?: string | null
           photos_urls?: string[] | null
           post_type?: Database["public"]["Enums"]["post_type"] | null
           tags?: string[] | null
@@ -506,13 +508,22 @@ export type Database = {
           id?: string
           is_flagged?: boolean | null
           is_moderated?: boolean | null
+          itinerary_id?: string | null
           photos_urls?: string[] | null
           post_type?: Database["public"]["Enums"]["post_type"] | null
           tags?: string[] | null
           title?: string | null
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_itinerary_id_fkey"
+            columns: ["itinerary_id"]
+            isOneToOne: false
+            referencedRelation: "itineraries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contract_templates: {
         Row: {

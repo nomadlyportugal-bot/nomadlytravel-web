@@ -139,11 +139,35 @@ export const useCreateItinerary = () => {
 
       return itinerary;
     },
-    onSuccess: (itinerary) => {
+    onSuccess: async (itinerary, variables) => {
       queryClient.invalidateQueries({ queryKey: ["itineraries"] });
+      
+      // Auto-create community post
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const stopsSummary = variables.stops
+          .slice(0, 5)
+          .map((stop) => `📍 ${stop.place_name}`)
+          .join(" → ");
+        
+        const moreStops = variables.stops.length > 5 ? ` (+ ${variables.stops.length - 5} étapes)` : '';
+        
+        await supabase.from('community_posts').insert({
+          author_id: user.id,
+          post_type: 'experience',
+          title: `🗺️ ${variables.title}`,
+          content: `${variables.description}\n\n**Parcours (${variables.duration_days} jours) :**\n${stopsSummary}${moreStops}\n\n✨ Découvrez tous les détails de cet itinéraire ci-dessous !`,
+          tags: [...(variables.tags || []), 'itineraire', 'roadtrip'],
+          itinerary_id: itinerary.id,
+          photos_urls: null
+        });
+        
+        queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      }
+      
       toast({
-        title: "Itinéraire créé !",
-        description: "Votre itinéraire a été créé avec succès.",
+        title: "Itinéraire créé et publié !",
+        description: "Votre itinéraire a été créé et partagé dans la Tribu.",
       });
       navigate(`/itineraries/${itinerary.id}`);
     },

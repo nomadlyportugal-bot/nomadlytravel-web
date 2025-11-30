@@ -15,11 +15,23 @@ export interface CommunityPost {
   updated_at: string;
   is_flagged: boolean;
   is_moderated: boolean;
+  itinerary_id?: string;
   author?: {
     id: string;
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
+  };
+  itinerary?: {
+    id: string;
+    title: string;
+    duration_days: number;
+    difficulty: string;
+    cover_photo_url?: string;
+    stops?: Array<{
+      place_name: string;
+      stop_order: number;
+    }>;
   };
   likes_count?: number;
   comments_count?: number;
@@ -75,6 +87,30 @@ export const useCommunityPosts = (filters?: PostFilters) => {
             .eq('id', post.author_id)
             .single();
 
+          // Get itinerary data if linked
+          let itinerary = null;
+          if (post.itinerary_id) {
+            const { data: itineraryData } = await supabase
+              .from('itineraries')
+              .select(`
+                id,
+                title,
+                duration_days,
+                difficulty,
+                cover_photo_url,
+                stops:itinerary_stops(place_name, stop_order)
+              `)
+              .eq('id', post.itinerary_id)
+              .single();
+            
+            if (itineraryData) {
+              itinerary = {
+                ...itineraryData,
+                stops: (itineraryData.stops as any[])?.sort((a, b) => a.stop_order - b.stop_order)
+              };
+            }
+          }
+
           const { count: likesCount } = await supabase
             .from('post_likes')
             .select('*', { count: 'exact', head: true })
@@ -100,6 +136,7 @@ export const useCommunityPosts = (filters?: PostFilters) => {
           return {
             ...post,
             author,
+            itinerary,
             likes_count: likesCount || 0,
             comments_count: commentsCount || 0,
             is_liked: isLiked
