@@ -125,27 +125,51 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
       const pdfFile = new File([pdfBlob], `contract_${booking.id}.pdf`, { type: 'application/pdf' });
 
       // Upload PDF
-      const pdfUrl = await uploadContractPDF(pdfFile, booking.id, user.id);
+      let pdfUrl: string;
+      try {
+        pdfUrl = await uploadContractPDF(pdfFile, booking.id, user.id);
+      } catch (uploadError) {
+        console.error('PDF upload error:', uploadError);
+        toast.error("Erreur lors de l'upload du PDF");
+        return;
+      }
 
       // Upload signature
-      const signatureUrl = await uploadSignature(ownerSignature, booking.id, user.id, 'owner');
+      let signatureUrl: string;
+      try {
+        signatureUrl = await uploadSignature(ownerSignature, booking.id, user.id, 'owner');
+      } catch (sigError) {
+        console.error('Signature upload error:', sigError);
+        toast.error("Erreur lors de l'upload de la signature");
+        return;
+      }
 
       // Create contract in database
-      const { error: insertError } = await supabase
-        .from('rental_contracts')
-        .insert([{
-          booking_id: booking.id,
-          terms_and_conditions: JSON.stringify(contractData),
-          caution_amount: parseFloat(cautionAmount),
-          insurance_company: insuranceCompany,
-          insurance_policy_number: insurancePolicyNumber,
-          owner_signature: signatureUrl,
-          owner_signed_at: new Date().toISOString(),
-          contract_pdf_url: pdfUrl,
-          status: 'draft' as const,
-        }]);
+      try {
+        const { error: insertError } = await supabase
+          .from('rental_contracts')
+          .insert([{
+            booking_id: booking.id,
+            terms_and_conditions: JSON.stringify(contractData),
+            caution_amount: parseFloat(cautionAmount),
+            insurance_company: insuranceCompany,
+            insurance_policy_number: insurancePolicyNumber,
+            owner_signature: signatureUrl,
+            owner_signed_at: new Date().toISOString(),
+            contract_pdf_url: pdfUrl,
+            status: 'draft' as const,
+          }]);
 
-      if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Contract insert error:', insertError);
+          toast.error("Erreur lors de la sauvegarde du contrat");
+          return;
+        }
+      } catch (dbError) {
+        console.error('Database error:', dbError);
+        toast.error("Erreur de base de données");
+        return;
+      }
 
       toast.success("Contrat généré avec succès");
       onOpenChange(false);
