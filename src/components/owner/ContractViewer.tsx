@@ -163,13 +163,20 @@ export const ContractViewer = ({ contract, onDownload }: ContractViewerProps) =>
 
             <Separator />
 
+            {/* Preambule */}
+            {contractData.legal_clauses?.preambule && (
+              <div className="p-3 md:p-4 bg-muted/20 rounded-lg italic text-sm md:text-base text-muted-foreground">
+                {contractData.legal_clauses.preambule}
+              </div>
+            )}
+
             {/* Legal Articles */}
-            {contractData.articles && contractData.articles.length > 0 && (
+            {contractData.legal_clauses?.articles && contractData.legal_clauses.articles.length > 0 && (
               <div className="space-y-3">
                 <h4 className="font-semibold text-base md:text-lg">CONDITIONS GÉNÉRALES</h4>
                 <div className="space-y-3 max-h-64 md:max-h-96 overflow-y-auto pr-2">
-                  {contractData.articles.map((article: any, index: number) => (
-                    <div key={index} className="text-sm p-3 bg-muted/20 rounded-lg">
+                  {contractData.legal_clauses.articles.map((article: any, index: number) => (
+                    <div key={index} className="text-sm p-3 bg-muted/20 rounded-lg border-l-2 border-primary/30">
                       <p className="font-medium mb-1">
                         Article {article.number}: {article.title}
                       </p>

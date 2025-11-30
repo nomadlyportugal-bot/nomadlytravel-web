@@ -18,7 +18,13 @@ export const ContractViewerDialog = ({
 
   const handleDownload = () => {
     if (contract?.contract_pdf_url) {
-      window.open(contract.contract_pdf_url, '_blank');
+      const link = document.createElement('a');
+      link.href = contract.contract_pdf_url;
+      link.download = `contrat_${contract.booking_id}.pdf`;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
 
