@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import ItineraryMap from "@/components/ItineraryMap";
 import {
   ArrowLeft,
   MapPin,
@@ -180,18 +181,14 @@ const ItineraryDetail = () => {
                 </div>
               </div>
 
-              {/* Map Placeholder */}
-              <Card className="p-6">
+              {/* Interactive Map */}
+              <div>
                 <h2 className="text-2xl font-bold mb-4">Carte de l'itinéraire</h2>
-                <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                  <div className="text-center">
-                    <MapPin className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground">
-                      Carte interactive à venir prochainement
-                    </p>
-                  </div>
-                </div>
-              </Card>
+                <ItineraryMap stops={itinerary.stops || []} height="600px" />
+                <p className="text-xs text-muted-foreground mt-3 text-center">
+                  🔵 Étapes de l'itinéraire • 🚐 Aires de camping-car
+                </p>
+              </div>
             </div>
 
             {/* Sidebar */}
