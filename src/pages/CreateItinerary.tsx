@@ -91,6 +91,24 @@ const CreateItinerary = () => {
       return;
     }
 
+    if (!aiPreferences.startLocation.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Lieu de départ requis",
+        description: "Veuillez sélectionner un point de départ",
+      });
+      return;
+    }
+
+    if (!aiPreferences.isRoundTrip && !aiPreferences.endLocation.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Lieu d'arrivée requis",
+        description: "Pour un trajet linéaire, veuillez indiquer le point d'arrivée",
+      });
+      return;
+    }
+
     setAiLoading(true);
 
     try {

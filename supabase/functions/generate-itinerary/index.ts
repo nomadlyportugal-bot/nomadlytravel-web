@@ -26,6 +26,14 @@ serve(async (req) => {
     const { preferences }: GenerateItineraryRequest = await req.json();
     console.log("Generating itinerary with preferences:", preferences);
 
+    // Validation des lieux
+    if (!preferences.start_location) {
+      console.warn("⚠️ No start location provided - AI will choose freely");
+    }
+    if (!preferences.is_round_trip && !preferences.end_location) {
+      console.warn("⚠️ No end location provided for linear trip - AI will choose freely");
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY not configured");
@@ -75,13 +83,18 @@ ${preferences.end_location ? `- Point d'arrivée: ${preferences.end_location}` :
 ${preferences.is_round_trip ? "- Type: Aller-retour (boucle)" : "- Type: Trajet linéaire"}
 ${preferences.budget ? `- Budget: ${preferences.budget}` : ""}
 
-IMPORTANT: 
-- La première étape doit être à proximité de ${preferences.start_location || "n'importe où en Europe"}
+⚠️ CONTRAINTES GÉOGRAPHIQUES ABSOLUES ⚠️
+${preferences.start_location ? `- Tu DOIS ABSOLUMENT commencer l'itinéraire à ou très près de: ${preferences.start_location}` : ""}
+${preferences.start_location ? `- La première étape DOIT être dans un rayon maximum de 30km de ${preferences.start_location}` : ""}
 ${
-  preferences.is_round_trip
-    ? `- La dernière étape doit ramener vers ${preferences.start_location}`
-    : `- La dernière étape doit être proche de ${preferences.end_location || "n'importe où en Europe"}`
+  preferences.is_round_trip && preferences.start_location
+    ? `- Tu DOIS terminer l'itinéraire en revenant vers ${preferences.start_location}`
+    : preferences.end_location
+    ? `- Tu DOIS ABSOLUMENT terminer l'itinéraire à ou très près de: ${preferences.end_location}\n- La dernière étape DOIT être dans un rayon maximum de 30km de ${preferences.end_location}`
+    : ""
 }
+- NE GÉNÈRE PAS un itinéraire dans une région complètement différente!
+- Le trajet doit suivre une progression géographique logique entre le départ et l'arrivée
 - Si le trajet traverse plusieurs pays, mentionne-le dans la description
 - Pour chaque étape, indique clairement le PAYS et la région
 
