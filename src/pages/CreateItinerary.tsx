@@ -9,7 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Plus, X, Sparkles, MapPin, Clock, Tag, Map, Navigation } from "lucide-react";
+import { Loader2, Plus, X, Sparkles, MapPin, Clock, Tag, Map, Navigation, Euro } from "lucide-react";
+import { calculateItineraryCosts } from "@/lib/itinerary-cost-calculator";
+import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
@@ -43,6 +45,7 @@ const CreateItinerary = () => {
     tags: [] as string[],
     is_public: true,
     total_driving_hours: undefined as number | undefined,
+    total_distance_km: undefined as number | undefined,
     stops: [] as Array<{
       place_name: string;
       description: string;
@@ -51,6 +54,7 @@ const CreateItinerary = () => {
       stop_order: number;
       suggested_duration_hours: number;
       activities: string[];
+      country?: string;
       camping_spots?: Array<{
         name: string;
         type: string;
@@ -142,6 +146,7 @@ const CreateItinerary = () => {
           tags: data.tags || [],
           is_public: true,
           total_driving_hours: data.total_driving_hours,
+          total_distance_km: data.total_distance_km,
           stops: data.stops || [],
         });
 
@@ -597,6 +602,63 @@ const CreateItinerary = () => {
                         </div>
                       </div>
                     )}
+
+                    {/* Cost Estimate */}
+                    {formData.total_distance_km && formData.stops.length > 0 && (() => {
+                      const costs = calculateItineraryCosts(
+                        formData.total_distance_km,
+                        formData.stops,
+                        formData.duration_days
+                      );
+                      return (
+                        <Card className="border-primary/20 bg-primary/5">
+                          <CardContent className="pt-4 space-y-4">
+                            <div className="flex items-center gap-2 font-semibold">
+                              <Euro className="h-5 w-5 text-primary" />
+                              <span>Estimation des coûts</span>
+                            </div>
+                            
+                            <div className="grid grid-cols-3 gap-3">
+                              <div className="space-y-1">
+                                <div className="text-xs text-muted-foreground">Carburant</div>
+                                <div className="text-xl font-bold">{costs.fuel}€</div>
+                                <div className="text-[10px] text-muted-foreground">{costs.breakdown.fuelDetails}</div>
+                              </div>
+                              
+                              <div className="space-y-1">
+                                <div className="text-xs text-muted-foreground">Péages</div>
+                                <div className="text-xl font-bold">{costs.tolls}€</div>
+                                <div className="text-[10px] text-muted-foreground space-y-0.5">
+                                  {Object.entries(costs.breakdown.tollsByCountry).map(([country, cost]) => (
+                                    <div key={country}>{country}: {cost}€</div>
+                                  ))}
+                                  {Object.keys(costs.breakdown.tollsByCountry).length === 0 && (
+                                    <div>Gratuit</div>
+                                  )}
+                                </div>
+                              </div>
+                              
+                              <div className="space-y-1">
+                                <div className="text-xs text-muted-foreground">Aires</div>
+                                <div className="text-xl font-bold">{costs.campingSpots}€</div>
+                                <div className="text-[10px] text-muted-foreground">{costs.breakdown.campingDetails}</div>
+                              </div>
+                            </div>
+                            
+                            <Separator className="my-2" />
+                            
+                            <div className="flex justify-between items-center">
+                              <span className="font-semibold">Total estimé</span>
+                              <span className="text-2xl font-bold text-primary">{costs.total}€</span>
+                            </div>
+                            
+                            <p className="text-[10px] text-muted-foreground italic">
+                              💡 Estimation indicative basée sur des moyennes. Les coûts réels varient selon la saison et vos choix.
+                            </p>
+                          </CardContent>
+                        </Card>
+                      );
+                    })()}
 
                     <div className="space-y-2">
                       <Label>Tags</Label>
