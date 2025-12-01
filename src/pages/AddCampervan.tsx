@@ -101,59 +101,13 @@ const AddCampervan = () => {
     },
   });
 
-  // Check verification status on mount
+  // Removed verification check - users can submit campervans for review
+  // Verification will be done by admins
   useEffect(() => {
-    const checkVerification = async () => {
-      if (!user) return;
-
-      // Check if we just authenticated from this page
-      const wasAuthenticating = sessionStorage.getItem('isAddingCampervan');
-      if (wasAuthenticating === 'true') {
-        sessionStorage.removeItem('isAddingCampervan');
-        // Keep user on step 5 after authentication - DO NOT verify yet
-        if (currentStep < 5) {
-          setCurrentStep(5);
-        }
-        setIsAuthenticating(false);
-        // Don't check verification for newly registered users
-        // They will see the message at step 5
-        return;
-      }
-
-      // Only check verification if not coming from auth flow
-      // Check documents
-      const { data: docs } = await supabase
-        .from('owner_documents')
-        .select('status')
-        .eq('owner_id', user.id)
-        .eq('status', 'approved');
-
-      // Check terms
-      const { data: terms } = await supabase
-        .from('terms_acceptance')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      const isVerified = docs && docs.length >= 2 && !!terms;
-
-      if (!isVerified) {
-        toast({
-          title: "Vérification requise",
-          description: "Vous devez être vérifié avant d'ajouter un camping-car",
-          variant: "destructive"
-        });
-        navigate('/dashboard?tab=verification');
-        return;
-      }
-      
-      setVerificationChecked(true);
-    };
-    
     if (user && !authLoading) {
-      checkVerification();
+      setVerificationChecked(true);
     }
-  }, [user, authLoading, navigate, toast, currentStep]);
+  }, [user, authLoading]);
 
   // Load draft on mount
   useEffect(() => {
@@ -285,8 +239,8 @@ const AddCampervan = () => {
         location_city: values.location_city,
         location_country: values.location_country,
         description: values.description,
-        is_active: false, // Désactivé par défaut
-        owner_verified: true, // Car vérifié avant
+        is_active: false, // Inactif jusqu'à validation admin
+        owner_verified: false, // En attente de validation admin
         terms_accepted_at: new Date().toISOString(),
         latitude: values.latitude || null,
         longitude: values.longitude || null,
@@ -411,13 +365,14 @@ const AddCampervan = () => {
       clearFormData();
       
       toast({
-        title: "Succès !",
-        description: `Votre camping-car "${values.name}" a été créé avec succès !`,
+        title: "✅ Camping-car soumis avec succès !",
+        description: `Votre annonce "${values.name}" est en cours de vérification. Notre équipe l'examinera dans les plus brefs délais. Vous serez notifié une fois votre annonce validée.`,
+        duration: 6000,
       });
 
       setTimeout(() => {
         navigate("/dashboard");
-      }, 500);
+      }, 1500);
       
     } catch (error: any) {
       console.error("Error creating campervan:", error);
