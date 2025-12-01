@@ -114,7 +114,13 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
             setShowDropdown(true);
           }}
           onFocus={() => setShowDropdown(true)}
-          onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+          onBlur={() => {
+            setTimeout(() => setShowDropdown(false), 200);
+            // Transmettre la saisie au parent même si pas de sélection
+            if (searchTerm && searchTerm !== value) {
+              onChange(searchTerm);
+            }
+          }}
           placeholder={placeholder}
           className="pl-9 pr-9"
         />
