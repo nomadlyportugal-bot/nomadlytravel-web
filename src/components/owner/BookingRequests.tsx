@@ -5,12 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { BookingWithDetails, useUpdateBookingStatus } from "@/hooks/useOwnerBookings";
 import { BookingActionCard } from "@/components/owner/BookingActionCard";
 import { ContractGenerationDialog } from "@/components/owner/ContractGenerationDialog";
 import { CheckInDialog } from "@/components/owner/CheckInDialog";
 import { CheckOutDialog } from "@/components/owner/CheckOutDialog";
 import { ContractViewerDialog } from "@/components/owner/ContractViewerDialog";
+import { useCancelBooking } from "@/hooks/useCancelBooking";
 import { useCheckIns } from "@/hooks/useCheckIns";
 import { format, differenceInYears } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -52,16 +63,19 @@ interface BookingRequestsProps {
 const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsProps) => {
   const navigate = useNavigate();
   const updateStatus = useUpdateBookingStatus();
+  const cancelBooking = useCancelBooking();
   
   // Dialog states
   const [selectedBookingForContract, setSelectedBookingForContract] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckIn, setSelectedBookingForCheckIn] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForCheckOut, setSelectedBookingForCheckOut] = useState<BookingWithDetails | null>(null);
   const [selectedBookingForView, setSelectedBookingForView] = useState<BookingWithDetails | null>(null);
+  const [selectedBookingForCancel, setSelectedBookingForCancel] = useState<BookingWithDetails | null>(null);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [checkInDialogOpen, setCheckInDialogOpen] = useState(false);
   const [checkOutDialogOpen, setCheckOutDialogOpen] = useState(false);
   const [viewContractDialogOpen, setViewContractDialogOpen] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   
   // Hooks are now called inside BookingActionCard to avoid conditional hook calls
 
@@ -71,6 +85,14 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
 
   const handleReject = (bookingId: string) => {
     updateStatus.mutate({ bookingId, status: "cancelled" });
+  };
+
+  const handleCancelBooking = () => {
+    if (selectedBookingForCancel) {
+      cancelBooking.mutate(selectedBookingForCancel.id);
+      setCancelDialogOpen(false);
+      setSelectedBookingForCancel(null);
+    }
   };
 
   return (
@@ -253,6 +275,10 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   setViewContractDialogOpen(true);
                 }}
                 onViewDetails={() => navigate(`/bookings/${booking.id}`)}
+                onCancelBooking={() => {
+                  setSelectedBookingForCancel(booking);
+                  setCancelDialogOpen(true);
+                }}
               />
             ))}
           </div>
@@ -299,6 +325,32 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
         }}
         bookingId={selectedBookingForView?.id}
       />
+
+      {/* Dialog d'annulation propriétaire */}
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer l'annulation ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous êtes sur le point d'annuler la réservation de{" "}
+              <strong>
+                {selectedBookingForCancel?.renter.first_name}{" "}
+                {selectedBookingForCancel?.renter.last_name}
+              </strong>
+              . Cette action est irréversible et le locataire sera notifié.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Retour</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleCancelBooking}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Confirmer l'annulation
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

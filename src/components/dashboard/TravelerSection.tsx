@@ -57,7 +57,11 @@ export const TravelerSection = ({ bookings }: TravelerSectionProps) => {
       
       <div className="grid gap-4 md:grid-cols-2">
         {bookings.map((booking) => (
-          <Card key={booking.id} className="border-border/50 hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-card to-muted/20">
+          <Card 
+            key={booking.id} 
+            className="border-border/50 hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-card to-muted/20 cursor-pointer"
+            onClick={() => navigate(`/bookings/${booking.id}`)}
+          >
             <CardHeader>
               <CardTitle className="text-lg">{booking.campervans?.name || "Camping-car"}</CardTitle>
               <CardDescription className="flex items-center gap-1">

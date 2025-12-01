@@ -29,6 +29,7 @@ interface BookingActionCardProps {
   onCheckOut?: () => void;
   onViewDetails?: () => void;
   onViewContract?: () => void;
+  onCancelBooking?: () => void;
 }
 
 export const BookingActionCard = ({
@@ -38,6 +39,7 @@ export const BookingActionCard = ({
   onCheckOut,
   onViewDetails,
   onViewContract,
+  onCancelBooking,
 }: BookingActionCardProps) => {
   // Fetch data for this specific booking
   const { data: contracts } = useRentalContracts(booking.id);
@@ -174,6 +176,17 @@ export const BookingActionCard = ({
                 className="flex-1"
               >
                 Voir détails
+              </Button>
+            )}
+
+            {onCancelBooking && booking.status === "confirmed" && (
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={onCancelBooking}
+                className="flex-1"
+              >
+                Annuler
               </Button>
             )}
           </div>
