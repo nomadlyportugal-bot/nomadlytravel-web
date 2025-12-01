@@ -73,6 +73,16 @@ CONSEILS TRANSFRONTALIERS:
 - Limitations camping-car: Certains centres-villes interdits aux véhicules >3.5T
 - Aires de camping-car: Mentionne les applications utiles (Park4Night, Campercontact)
 
+TEMPS DE CONDUITE:
+- Calcule le temps de conduite total en heures (vitesse moyenne camping-car: 70-80 km/h)
+- Considère les arrêts, les pauses, et la fatigue du conducteur
+- Ajoute des marges pour les passages frontaliers et péages
+
+AIRES DE CAMPING-CAR:
+- Pour chaque étape, suggère 2-3 aires de camping-car ou parkings adaptés
+- Mentionne le nom, le type (gratuit/payant), et les services disponibles (eau, électricité, vidange)
+- Privilégie les aires officielles et sécurisées
+
 Format de réponse: Utilise UNIQUEMENT l'outil create_itinerary pour structurer ta réponse.`;
 
     const userPrompt = `Crée un itinéraire de ${preferences.duration_days} jours en EUROPE avec les caractéristiques suivantes:
@@ -133,6 +143,10 @@ Crée un trajet logique et fluide entre ces points, en considérant les distance
                     type: "number",
                     description: "Distance totale estimée en km",
                   },
+                  total_driving_hours: {
+                    type: "number",
+                    description: "Temps de conduite total estimé en heures (vitesse moyenne 70-80 km/h)",
+                  },
                   tags: {
                     type: "array",
                     items: { type: "string" },
@@ -172,13 +186,25 @@ Crée un trajet logique et fluide entre ces points, en considérant les distance
                           items: { type: "string" },
                           description: "Activités suggérées",
                         },
+                        camping_spots: {
+                          type: "array",
+                          items: {
+                            type: "object",
+                            properties: {
+                              name: { type: "string", description: "Nom de l'aire de camping-car" },
+                              type: { type: "string", description: "Type: gratuit, payant, camping" },
+                              services: { type: "string", description: "Services disponibles: eau, électricité, vidange, wifi" },
+                            },
+                          },
+                          description: "2-3 aires de camping-car recommandées pour cette étape",
+                        },
                       },
-                      required: ["place_name", "country", "description", "latitude", "longitude", "suggested_duration_hours", "activities"],
+                      required: ["place_name", "country", "description", "latitude", "longitude", "suggested_duration_hours", "activities", "camping_spots"],
                     },
                     description: "Liste des étapes de l'itinéraire (minimum 5)",
                   },
                 },
-                required: ["title", "description", "total_distance_km", "tags", "stops"],
+                required: ["title", "description", "total_distance_km", "total_driving_hours", "tags", "stops"],
               },
             },
           },

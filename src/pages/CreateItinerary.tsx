@@ -42,6 +42,7 @@ const CreateItinerary = () => {
     difficulty: "easy" as "easy" | "medium" | "hard",
     tags: [] as string[],
     is_public: true,
+    total_driving_hours: undefined as number | undefined,
     stops: [] as Array<{
       place_name: string;
       description: string;
@@ -50,6 +51,11 @@ const CreateItinerary = () => {
       stop_order: number;
       suggested_duration_hours: number;
       activities: string[];
+      camping_spots?: Array<{
+        name: string;
+        type: string;
+        services: string;
+      }>;
     }>,
   });
 
@@ -135,6 +141,7 @@ const CreateItinerary = () => {
           difficulty: data.difficulty || "easy",
           tags: data.tags || [],
           is_public: true,
+          total_driving_hours: data.total_driving_hours,
           stops: data.stops || [],
         });
 
@@ -578,6 +585,19 @@ const CreateItinerary = () => {
                       </div>
                     </div>
 
+                    {formData.total_driving_hours && (
+                      <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <span className="font-medium text-primary">Temps de conduite estimé:</span>
+                          <span className="font-bold">{formData.total_driving_hours}h</span>
+                          <span className="text-muted-foreground text-xs">
+                            ({Math.floor(formData.total_driving_hours / 24)}j {formData.total_driving_hours % 24}h)
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="space-y-2">
                       <Label>Tags</Label>
                       <div className="flex gap-2">
@@ -781,6 +801,32 @@ const CreateItinerary = () => {
                               </div>
                             )}
                           </div>
+
+                          {stop.camping_spots && stop.camping_spots.length > 0 && (
+                            <div className="space-y-2 pt-2 border-t border-border/30">
+                              <Label className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                                🚐 Aires de camping-car recommandées
+                              </Label>
+                              <div className="space-y-1.5">
+                                {stop.camping_spots.map((spot, spotIndex) => (
+                                  <div
+                                    key={spotIndex}
+                                    className="p-2 bg-accent/50 rounded border border-border/50 text-xs"
+                                  >
+                                    <div className="font-medium">{spot.name}</div>
+                                    <div className="text-muted-foreground mt-0.5">
+                                      <span className="inline-flex items-center gap-1">
+                                        <Badge variant="outline" className="text-[10px] h-4 px-1">
+                                          {spot.type}
+                                        </Badge>
+                                        {spot.services}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     ))}
