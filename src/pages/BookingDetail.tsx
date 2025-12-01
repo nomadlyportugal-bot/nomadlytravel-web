@@ -8,12 +8,25 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { BookingTimeline } from "@/components/owner/BookingTimeline";
 import { ContractViewer } from "@/components/owner/ContractViewer";
 import { RenterContractSignature } from "@/components/owner/RenterContractSignature";
 import { useRentalContracts } from "@/hooks/useRentalContracts";
 import { useCheckIns } from "@/hooks/useCheckIns";
 import { useCheckOuts } from "@/hooks/useCheckOuts";
+import { useCancelBooking } from "@/hooks/useCancelBooking";
+import { useAuth } from "@/hooks/useAuth";
 import {
   Calendar,
   MapPin,
@@ -21,13 +34,16 @@ import {
   ArrowLeft,
   FileText,
   ImageIcon,
+  XCircle,
 } from "lucide-react";
-import { format } from "date-fns";
+import { format, differenceInHours } from "date-fns";
 import { fr } from "date-fns/locale";
 
 const BookingDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const cancelBooking = useCancelBooking();
 
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
@@ -73,6 +89,21 @@ const BookingDetail = () => {
   const contract = contracts?.[0];
   const checkIn = checkIns?.[0];
   const checkOut = checkOuts?.[0];
+
+  const canCancel = booking && user && 
+    booking.user_id === user.id && 
+    (booking.status === "pending" || booking.status === "confirmed") &&
+    differenceInHours(new Date(booking.start_date), new Date()) > 48;
+
+  const hoursUntilStart = booking 
+    ? differenceInHours(new Date(booking.start_date), new Date())
+    : 0;
+
+  const handleCancelBooking = () => {
+    if (id) {
+      cancelBooking.mutate(id);
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", label: string }> = {
@@ -456,6 +487,38 @@ const BookingDetail = () => {
                       </div>
                     )}
                   </div>
+
+                  {/* Bouton d'annulation */}
+                  {canCancel && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive" className="w-full mt-6">
+                          <XCircle className="mr-2 h-4 w-4" />
+                          Annuler la réservation
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Confirmer l'annulation ?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Cette action est irréversible. 
+                            {hoursUntilStart > 48 
+                              ? " Vous serez remboursé intégralement selon notre politique d'annulation." 
+                              : " Des frais d'annulation peuvent s'appliquer."}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Retour</AlertDialogCancel>
+                          <AlertDialogAction 
+                            onClick={handleCancelBooking}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Confirmer l'annulation
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
                 </Card>
               </div>
             </div>
