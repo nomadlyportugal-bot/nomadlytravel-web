@@ -39,6 +39,7 @@ type CampervanWithOwner = Tables<"campervans"> & {
 export const AdminCampervanModeration = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCampervan, setSelectedCampervan] = useState<CampervanWithOwner | null>(null);
+  const [showPendingOnly, setShowPendingOnly] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -176,11 +177,17 @@ export const AdminCampervanModeration = () => {
     },
   });
 
-  const filteredCampervans = campervans?.filter((campervan) =>
-    campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    campervan.location_city.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCampervans = campervans?.filter((campervan) => {
+    const matchesSearch = campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      campervan.location_city.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesPendingFilter = !showPendingOnly || !campervan.owner_verified;
+    
+    return matchesSearch && matchesPendingFilter;
+  });
+
+  const pendingCount = campervans?.filter(c => !c.owner_verified).length || 0;
 
   if (isLoading) {
     return (
@@ -194,6 +201,32 @@ export const AdminCampervanModeration = () => {
 
   return (
     <div className="space-y-4">
+      {/* Alerte pour les camping-cars en attente */}
+      {pendingCount > 0 && (
+        <Card className="border-yellow-200 bg-yellow-50">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-yellow-600" />
+              <div className="flex-1">
+                <p className="font-semibold text-yellow-900">
+                  {pendingCount} camping-car{pendingCount > 1 ? 's' : ''} en attente de validation
+                </p>
+                <p className="text-sm text-yellow-700">
+                  {pendingCount > 1 ? 'Ces annonces nécessitent' : 'Cette annonce nécessite'} votre validation avant d'être visible publiquement
+                </p>
+              </div>
+              <Button
+                variant={showPendingOnly ? "default" : "outline"}
+                onClick={() => setShowPendingOnly(!showPendingOnly)}
+                size="sm"
+              >
+                {showPendingOnly ? "Voir tout" : "Voir en attente"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -211,7 +244,10 @@ export const AdminCampervanModeration = () => {
 
       <div className="space-y-3">
         {filteredCampervans?.map((campervan) => (
-          <Card key={campervan.id} className="hover:shadow-md transition-shadow">
+          <Card 
+            key={campervan.id} 
+            className={`hover:shadow-md transition-shadow ${!campervan.owner_verified ? 'border-yellow-300 bg-yellow-50/30' : ''}`}
+          >
             <CardContent className="p-4">
               <div className="flex gap-4">
                 {/* Image */}
