@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { BookingTimeline } from "@/components/owner/BookingTimeline";
 import { ContractViewer } from "@/components/owner/ContractViewer";
+import { RenterContractSignature } from "@/components/owner/RenterContractSignature";
 import { useRentalContracts } from "@/hooks/useRentalContracts";
 import { useCheckIns } from "@/hooks/useCheckIns";
 import { useCheckOuts } from "@/hooks/useCheckOuts";
@@ -260,13 +261,27 @@ const BookingDetail = () => {
                   checkOutDate={checkOut?.check_out_date}
                 />
 
+                {/* Signature du contrat */}
+                {contract && (
+                  <RenterContractSignature
+                    contract={contract}
+                    bookingId={booking.id}
+                  />
+                )}
+
                 {/* Contract */}
                 {contract && (
                   <ContractViewer
                     contract={contract}
                     onDownload={() => {
                       if (contract.contract_pdf_url) {
-                        window.open(contract.contract_pdf_url, '_blank');
+                        const link = document.createElement('a');
+                        link.href = contract.contract_pdf_url;
+                        link.download = `contrat_${contract.booking_id}.pdf`;
+                        link.target = '_blank';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
                       }
                     }}
                   />
