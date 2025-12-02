@@ -20,6 +20,12 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -329,63 +335,112 @@ export const AdminCampervanModeration = () => {
 
                 {/* Actions */}
                 <div className="flex flex-col gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setSelectedCampervan(campervan)}
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={campervan.is_featured ? "default" : "outline"}
-                    onClick={() =>
-                      toggleFeaturedMutation.mutate({
-                        id: campervan.id,
-                        isFeatured: campervan.is_featured,
-                      })
-                    }
-                    className={campervan.is_featured ? "bg-yellow-500 hover:bg-yellow-600" : ""}
-                  >
-                    <Star className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={campervan.is_electric ? "default" : "outline"}
-                    onClick={() =>
-                      toggleElectricMutation.mutate({
-                        id: campervan.id,
-                        isElectric: campervan.is_electric,
-                      })
-                    }
-                    className={campervan.is_electric ? "bg-green-500 hover:bg-green-600" : ""}
-                  >
-                    <Zap className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={campervan.owner_verified ? "outline" : "default"}
-                    onClick={() =>
-                      toggleVerifiedMutation.mutate({
-                        id: campervan.id,
-                        ownerVerified: campervan.owner_verified,
-                      })
-                    }
-                  >
-                    <CheckCircle className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={campervan.is_active ? "destructive" : "default"}
-                    onClick={() =>
-                      toggleActiveMutation.mutate({
-                        id: campervan.id,
-                        isActive: campervan.is_active,
-                      })
-                    }
-                  >
-                    <XCircle className="h-4 w-4" />
-                  </Button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedCampervan(campervan)}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Voir les détails</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant={campervan.is_featured ? "default" : "outline"}
+                          onClick={() =>
+                            toggleFeaturedMutation.mutate({
+                              id: campervan.id,
+                              isFeatured: campervan.is_featured,
+                            })
+                          }
+                          className={campervan.is_featured ? "bg-yellow-500 hover:bg-yellow-600" : ""}
+                        >
+                          <Star className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{campervan.is_featured ? "Retirer de la mise en avant" : "Mettre en avant sur l'accueil"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant={campervan.is_electric ? "default" : "outline"}
+                          onClick={() =>
+                            toggleElectricMutation.mutate({
+                              id: campervan.id,
+                              isElectric: campervan.is_electric,
+                            })
+                          }
+                          className={campervan.is_electric ? "bg-green-500 hover:bg-green-600" : ""}
+                        >
+                          <Zap className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{campervan.is_electric ? "Retirer le badge électrique" : "Marquer comme électrique"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant={campervan.owner_verified ? "outline" : "default"}
+                          onClick={() =>
+                            toggleVerifiedMutation.mutate({
+                              id: campervan.id,
+                              ownerVerified: campervan.owner_verified,
+                            })
+                          }
+                        >
+                          <CheckCircle className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{campervan.owner_verified ? "Retirer la vérification" : "Valider ce camping-car"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant={campervan.is_active ? "destructive" : "default"}
+                          onClick={() =>
+                            toggleActiveMutation.mutate({
+                              id: campervan.id,
+                              isActive: campervan.is_active,
+                            })
+                          }
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{campervan.is_active ? "Désactiver l'annonce" : "Activer l'annonce"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </CardContent>
