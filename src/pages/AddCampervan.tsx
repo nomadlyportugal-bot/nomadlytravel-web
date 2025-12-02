@@ -684,13 +684,16 @@ const AddCampervan = () => {
                             <label className="block text-sm font-medium mb-2">
                               Rechercher une adresse *
                             </label>
-                            <LocationSearch
-                              value={form.watch('location_city') || ''}
+                          <LocationSearch
+                              value={form.getValues('location_city') || ''}
                               placeholder="Entrez une ville ou une adresse..."
                               onChange={(displayName, result) => {
+                                // Toujours mettre à jour la ville avec ce que l'utilisateur tape
+                                form.setValue('location_city', displayName);
+                                
                                 if (result) {
                                   const parts = result.display_name.split(', ');
-                                  const city = parts[0] || '';
+                                  const city = parts[0] || displayName;
                                   const country = parts[parts.length - 1] || 'France';
                                   
                                   form.setValue('location_city', city);
