@@ -217,6 +217,18 @@ const AddCampervan = () => {
     }
   };
 
+  // Vérifier si une plaque d'immatriculation existe déjà
+  const checkLicensePlateExists = async (licensePlate: string): Promise<boolean> => {
+    const normalizedPlate = licensePlate.toUpperCase().trim().replace(/\s+/g, '');
+    const { data } = await supabase
+      .from('campervans')
+      .select('id')
+      .eq('license_plate', normalizedPlate)
+      .maybeSingle();
+    
+    return !!data;
+  };
+
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     setUploadProgress(10);
@@ -225,6 +237,19 @@ const AddCampervan = () => {
       // Get current user
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Vous devez être connecté");
+
+      // Vérifier si la plaque d'immatriculation existe déjà
+      const normalizedPlate = values.license_plate.toUpperCase().trim().replace(/\s+/g, '');
+      const plateExists = await checkLicensePlateExists(normalizedPlate);
+      if (plateExists) {
+        toast({
+          variant: "destructive",
+          title: "Plaque déjà enregistrée",
+          description: "Cette plaque d'immatriculation est déjà utilisée par un autre camping-car. Veuillez vérifier la saisie.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
 
       // Step 1: Create the campervan first
       setUploadProgress(20);
@@ -376,10 +401,24 @@ const AddCampervan = () => {
       
     } catch (error: any) {
       console.error("Error creating campervan:", error);
+      
+      // Traduction des erreurs spécifiques
+      let errorMessage = "Une erreur est survenue lors de la création";
+      
+      if (error.message?.includes('campervans_license_plate_key') || 
+          error.message?.includes('duplicate key') ||
+          error.code === '23505') {
+        errorMessage = "Cette plaque d'immatriculation est déjà enregistrée. Veuillez vérifier qu'elle est correcte ou qu'un véhicule avec cette plaque n'existe pas déjà.";
+      } else if (error.message?.includes('row-level security')) {
+        errorMessage = "Vous n'avez pas les autorisations nécessaires. Veuillez vous reconnecter.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: error.message || "Une erreur est survenue lors de la création",
+        description: errorMessage,
       });
     } finally {
       setIsSubmitting(false);
@@ -596,7 +635,11 @@ const AddCampervan = () => {
                                 <FormItem>
                                   <FormLabel>Plaque d'immatriculation *</FormLabel>
                                   <FormControl>
-                                    <Input placeholder="AB-123-CD" {...field} />
+                                    <Input 
+                                      placeholder="AB-123-CD" 
+                                      {...field}
+                                      onChange={(e) => field.onChange(e.target.value.toUpperCase().replace(/\s+/g, ''))}
+                                    />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
