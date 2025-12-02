@@ -45,10 +45,14 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
   const [results, setResults] = useState<NominatimResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
+  // Synchroniser uniquement si l'input n'est pas actif (évite de réinitialiser pendant la saisie)
   useEffect(() => {
-    setSearchTerm(value);
-  }, [value]);
+    if (!isFocused && value !== searchTerm) {
+      setSearchTerm(value);
+    }
+  }, [value, isFocused]);
 
   useEffect(() => {
     if (!searchTerm || searchTerm.length < 2) {
@@ -112,17 +116,20 @@ const LocationSearch = ({ value, onChange, placeholder = "Rechercher un lieu" }:
           onChange={(e) => {
             setSearchTerm(e.target.value);
             setShowDropdown(true);
+            // Transmettre la saisie au parent pendant la frappe
+            onChange(e.target.value);
           }}
-          onFocus={() => setShowDropdown(true)}
+          onFocus={() => {
+            setIsFocused(true);
+            setShowDropdown(true);
+          }}
           onBlur={() => {
+            setIsFocused(false);
             setTimeout(() => setShowDropdown(false), 200);
-            // Transmettre la saisie au parent même si pas de sélection
-            if (searchTerm && searchTerm !== value) {
-              onChange(searchTerm);
-            }
           }}
           placeholder={placeholder}
           className="pl-9 pr-9"
+          autoComplete="off"
         />
         {isLoading && (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
