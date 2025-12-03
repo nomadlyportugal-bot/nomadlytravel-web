@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Star, MapPin } from "lucide-react";
+import { Star, MapPin, MessageSquare } from "lucide-react";
 import {
   Carousel,
   CarouselContent,
@@ -7,59 +7,107 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+interface ReviewWithProfile {
+  id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string | null;
+  is_verified: boolean | null;
+  campervan_id: string;
+  reviewer_id: string;
+  campervans: { name: string; location_city: string } | null;
+  profile?: { id: string; first_name: string | null } | null;
+}
 
 const TestimonialsSection = () => {
-  const testimonials = [
-    {
-      name: "Marie & Pierre",
-      location: "Lyon",
-      trip: "Road trip Algarve",
-      date: "Mai 2024",
-      rating: 5,
-      comment:
-        "Expérience incroyable ! Le camping-car était impeccable et parfaitement équipé. Le propriétaire était très réactif et nous a donné de super conseils. On recommande à 100% !",
+  // Fetch real reviews from database
+  const { data: reviews, isLoading } = useQuery({
+    queryKey: ['public-reviews'],
+    queryFn: async (): Promise<ReviewWithProfile[]> => {
+      const { data, error } = await supabase
+        .from('reviews')
+        .select(`
+          id,
+          rating,
+          comment,
+          created_at,
+          is_verified,
+          campervan_id,
+          reviewer_id,
+          campervans (
+            name,
+            location_city
+          )
+        `)
+        .eq('is_verified', true)
+        .not('comment', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+      
+      // Fetch profiles separately
+      if (data && data.length > 0) {
+        const reviewerIds = data.map(r => r.reviewer_id);
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, first_name')
+          .in('id', reviewerIds);
+        
+        return data.map(review => ({
+          ...review,
+          profile: profiles?.find(p => p.id === review.reviewer_id)
+        })) as ReviewWithProfile[];
+      }
+      
+      return (data || []) as ReviewWithProfile[];
     },
-    {
-      name: "Sophie",
-      location: "Paris",
-      trip: "Côte d'Azur",
-      date: "Juillet 2024",
-      rating: 5,
-      comment:
-        "Notre premier road trip en famille et c'était magique ! Le van était spacieux, très propre et tout était parfaitement organisé. Les enfants ont adoré l'aventure !",
-    },
-    {
-      name: "Thomas & Julie",
-      location: "Bordeaux",
-      trip: "Portugal du Nord",
-      date: "Juin 2024",
-      rating: 5,
-      comment:
-        "Un voyage inoubliable ! La liberté de voyager à notre rythme avec tout le confort nécessaire. Le service client est au top, toujours à l'écoute. Nous repartons cet été !",
-    },
-    {
-      name: "Lucas",
-      location: "Marseille",
-      trip: "Andalousie",
-      date: "Avril 2024",
-      rating: 5,
-      comment:
-        "Parfait pour découvrir l'Espagne autrement ! Le camping-car était en excellent état, facile à conduire. Une expérience que je recommande vivement à tous les aventuriers !",
-    },
-  ];
+  });
+
+  // Calculate average rating
+  const averageRating = reviews?.length 
+    ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
+  // If no reviews yet, show honest "coming soon" message
+  if (!isLoading && (!reviews || reviews.length === 0)) {
+    return (
+      <section className="py-20 bg-background">
+        <div className="container">
+          <div className="text-center animate-fade-in">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-6 py-3 rounded-full mb-6">
+              <MessageSquare className="h-5 w-5" />
+              <span className="font-medium">Avis à venir</span>
+            </div>
+            <h2 className="mb-4">Bientôt, vos témoignages ici</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Nomadly est une nouvelle plateforme. Les premiers avis de nos voyageurs 
+              apparaîtront ici après leurs aventures. Soyez parmi les premiers à partager 
+              votre expérience !
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-20 bg-background">
       <div className="container">
         <div className="text-center mb-8 animate-fade-in">
-          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-6 py-3 rounded-full mb-6 text-lg font-bold">
-            <Star className="h-6 w-6 fill-primary" />
-            <span>4.8/5 basé sur 50,000+ avis certifiés</span>
-            <Star className="h-6 w-6 fill-primary" />
-          </div>
+          {averageRating && reviews && reviews.length > 0 && (
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-6 py-3 rounded-full mb-6 text-lg font-bold">
+              <Star className="h-6 w-6 fill-primary" />
+              <span>{averageRating}/5 basé sur {reviews.length} avis vérifiés</span>
+              <Star className="h-6 w-6 fill-primary" />
+            </div>
+          )}
           <h2 className="mb-4">Ce que disent nos voyageurs</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Des milliers d'aventures partagées
+            Avis authentiques de notre communauté
           </p>
         </div>
 
@@ -72,41 +120,52 @@ const TestimonialsSection = () => {
             className="w-full"
           >
             <CarouselContent>
-              {testimonials.map((testimonial, index) => (
-                <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/2">
+              {reviews?.map((review) => (
+                <CarouselItem key={review.id} className="md:basis-1/2 lg:basis-1/2">
                   <Card className="h-full border-border/50">
                     <CardContent className="p-6">
                       {/* Rating */}
                       <div className="flex gap-1 mb-4">
-                        {[...Array(testimonial.rating)].map((_, i) => (
+                        {[...Array(review.rating)].map((_, i) => (
                           <Star
                             key={i}
                             className="h-5 w-5 fill-primary text-primary"
+                          />
+                        ))}
+                        {[...Array(5 - review.rating)].map((_, i) => (
+                          <Star
+                            key={`empty-${i}`}
+                            className="h-5 w-5 text-muted-foreground/30"
                           />
                         ))}
                       </div>
 
                       {/* Comment */}
                       <p className="text-muted-foreground mb-6 leading-relaxed">
-                        "{testimonial.comment}"
+                        "{review.comment}"
                       </p>
 
                       {/* Author info */}
                       <div className="border-t border-border/50 pt-4">
                         <div className="flex items-start justify-between">
                           <div>
-                            <p className="font-semibold">{testimonial.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {testimonial.location}
+                            <p className="font-semibold">
+                              {review.profile?.first_name || "Voyageur"}
                             </p>
+                            {review.is_verified && (
+                              <span className="text-xs text-primary">✓ Avis vérifié</span>
+                            )}
                           </div>
                           <div className="text-right">
                             <div className="flex items-center gap-1 text-sm text-muted-foreground mb-1">
                               <MapPin className="h-3 w-3" />
-                              <span>{testimonial.trip}</span>
+                              <span>{review.campervans?.name}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              {testimonial.date}
+                              {review.created_at && new Date(review.created_at).toLocaleDateString('fr-FR', { 
+                                month: 'long', 
+                                year: 'numeric' 
+                              })}
                             </p>
                           </div>
                         </div>
@@ -119,21 +178,6 @@ const TestimonialsSection = () => {
             <CarouselPrevious />
             <CarouselNext />
           </Carousel>
-        </div>
-
-        {/* Logos de confiance */}
-        <div className="mt-12 text-center">
-          <p className="text-sm text-muted-foreground mb-4">Nos avis sont vérifiés par</p>
-          <div className="flex items-center justify-center gap-8 flex-wrap">
-            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-              <Star className="h-5 w-5 fill-current" />
-              <span className="font-semibold">TrustPilot</span>
-            </div>
-            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-              <Star className="h-5 w-5 fill-current" />
-              <span className="font-semibold">Google Reviews</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
