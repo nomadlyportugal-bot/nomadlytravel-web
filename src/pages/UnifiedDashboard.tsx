@@ -10,11 +10,11 @@ import { User, Shield, Loader2, MapPin } from "lucide-react";
 import { useBookings } from "@/hooks/useBookings";
 import { useOwnerBookings } from "@/hooks/useOwnerBookings";
 import { useOwnerCampervans } from "@/hooks/useOwnerCampervans";
-import { OwnerVerificationTab } from "@/components/owner/OwnerVerificationTab";
 import { useProfile } from "@/hooks/useProfile";
 import { TravelerSection } from "@/components/dashboard/TravelerSection";
 import { OwnerSection } from "@/components/dashboard/OwnerSection";
 import { ProfileSection } from "@/components/dashboard/ProfileSection";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 const UnifiedDashboard = () => {
   const navigate = useNavigate();
@@ -88,24 +88,48 @@ const UnifiedDashboard = () => {
       />
       <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-muted/20">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
+        <main className="flex-1 container mx-auto px-4 py-4 md:py-8 pt-20 md:pt-24">
           {/* Header */}
-          <div className="mb-8 animate-fade-in">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+          <div className="mb-6 md:mb-8 animate-fade-in">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1 md:mb-2">
               <MapPin className="h-4 w-4" />
               <span>Portugal</span>
             </div>
-            <h1 className="text-4xl font-bold mb-2">
+            <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2">
               Bonjour, {profile?.first_name || "voyageur"} 👋
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base md:text-lg text-muted-foreground">
               {isOwner ? "Gérez votre activité de location" : "Planifiez votre prochaine aventure"}
             </p>
           </div>
 
           {/* Main Tabs */}
-          <Tabs defaultValue={defaultTab} className="space-y-8">
-            <TabsList className="inline-flex h-12 items-center justify-center rounded-lg bg-muted p-1">
+          <Tabs defaultValue={defaultTab} className="space-y-6 md:space-y-8">
+            {/* Mobile: Scrollable tabs */}
+            <ScrollArea className="w-full whitespace-nowrap md:hidden">
+              <TabsList className="inline-flex h-11 items-center justify-start rounded-lg bg-muted p-1 w-auto">
+                <TabsTrigger value="traveler" className="rounded-md px-4 py-2 text-sm">
+                  <MapPin className="mr-2 h-4 w-4" />
+                  Mes Voyages
+                </TabsTrigger>
+                
+                {isOwner && (
+                  <TabsTrigger value="owner" className="rounded-md px-4 py-2 text-sm">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Propriétaire
+                  </TabsTrigger>
+                )}
+                
+                <TabsTrigger value="profile" className="rounded-md px-4 py-2 text-sm">
+                  <User className="mr-2 h-4 w-4" />
+                  Mon Profil
+                </TabsTrigger>
+              </TabsList>
+              <ScrollBar orientation="horizontal" className="invisible" />
+            </ScrollArea>
+
+            {/* Desktop: Regular tabs */}
+            <TabsList className="hidden md:inline-flex h-12 items-center justify-center rounded-lg bg-muted p-1">
               <TabsTrigger value="traveler" className="rounded-md px-6 py-2">
                 <MapPin className="mr-2 h-4 w-4" />
                 Mes Voyages
@@ -125,13 +149,13 @@ const UnifiedDashboard = () => {
             </TabsList>
 
             {/* Traveler Tab */}
-            <TabsContent value="traveler" className="space-y-6 animate-fade-in">
+            <TabsContent value="traveler" className="space-y-4 md:space-y-6 animate-fade-in">
               <TravelerSection bookings={bookings} />
             </TabsContent>
 
             {/* Owner Tab */}
             {isOwner && (
-              <TabsContent value="owner" className="space-y-6 animate-fade-in">
+              <TabsContent value="owner" className="space-y-4 md:space-y-6 animate-fade-in">
                 <OwnerSection 
                   campervans={campervans || []}
                   ownerBookings={ownerBookings}
@@ -140,7 +164,7 @@ const UnifiedDashboard = () => {
             )}
 
             {/* Profile Tab */}
-            <TabsContent value="profile" className="space-y-6 animate-fade-in">
+            <TabsContent value="profile" className="space-y-4 md:space-y-6 animate-fade-in">
               <ProfileSection
                 formData={formData}
                 setFormData={setFormData}

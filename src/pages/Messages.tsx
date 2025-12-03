@@ -10,7 +10,7 @@ import { ConversationsList } from "@/components/messages/ConversationsList";
 import { ConversationView } from "@/components/messages/ConversationView";
 import { MessageInput } from "@/components/messages/MessageInput";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, ArrowLeft } from "lucide-react";
 
 const Messages = () => {
   const navigate = useNavigate();
@@ -44,6 +44,11 @@ const Messages = () => {
     navigate(`/messages?conversation=${conversationId}`);
   };
 
+  const handleBackToList = () => {
+    setSelectedConversationId(undefined);
+    navigate("/messages");
+  };
+
   const handleSendMessage = (content: string) => {
     if (!user?.id) return;
     sendMessage({ content, senderId: user.id });
@@ -64,26 +69,54 @@ const Messages = () => {
     );
   }
 
+  // Mobile: Show either list or conversation
+  const showConversationOnMobile = !!selectedConversationId;
+
   return (
     <>
       <SEOHead
-        title="Messages | VanVoyage"
+        title="Messages | Nomadly"
         description="Messagerie interne pour communiquer avec les propriétaires et utilisateurs"
       />
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold">Messages</h1>
-            <Button onClick={() => navigate("/messages/new")}>
-              <Plus className="w-4 h-4 mr-2" />
-              Nouvelle conversation
+        <main className="flex-1 container mx-auto px-4 py-4 md:py-8 pt-20 md:pt-24">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-4 md:mb-6">
+            {/* Mobile: Back button when viewing conversation */}
+            <div className="flex items-center gap-3">
+              {showConversationOnMobile && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden"
+                  onClick={handleBackToList}
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+              )}
+              <h1 className="text-2xl md:text-3xl font-bold">
+                {showConversationOnMobile && window.innerWidth < 768 
+                  ? conversationTitle 
+                  : "Messages"
+                }
+              </h1>
+            </div>
+            <Button 
+              onClick={() => navigate("/messages/new")}
+              size="sm"
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Nouvelle conversation</span>
+              <span className="sm:hidden">Nouveau</span>
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-250px)]">
+          {/* Desktop Layout */}
+          <div className="hidden md:grid md:grid-cols-3 gap-6 h-[calc(100vh-200px)]">
             {/* Conversations List */}
-            <div className="md:col-span-1 overflow-y-auto">
+            <div className="md:col-span-1 overflow-y-auto border rounded-lg">
               <ConversationsList
                 conversations={conversations}
                 isLoading={conversationsLoading}
@@ -93,7 +126,7 @@ const Messages = () => {
             </div>
 
             {/* Conversation View */}
-            <div className="md:col-span-2 flex flex-col">
+            <div className="md:col-span-2 flex flex-col border rounded-lg">
               {selectedConversationId ? (
                 <>
                   <ConversationView
@@ -109,7 +142,7 @@ const Messages = () => {
                   />
                 </>
               ) : (
-                <div className="flex-1 flex items-center justify-center border rounded-lg bg-muted/10">
+                <div className="flex-1 flex items-center justify-center bg-muted/10">
                   <div className="text-center">
                     <p className="text-muted-foreground">
                       Sélectionnez une conversation pour commencer
@@ -119,8 +152,40 @@ const Messages = () => {
               )}
             </div>
           </div>
+
+          {/* Mobile Layout */}
+          <div className="md:hidden h-[calc(100vh-160px)]">
+            {!showConversationOnMobile ? (
+              /* Mobile: Show conversations list */
+              <div className="h-full overflow-y-auto border rounded-lg">
+                <ConversationsList
+                  conversations={conversations}
+                  isLoading={conversationsLoading}
+                  selectedConversationId={selectedConversationId}
+                  onSelectConversation={handleSelectConversation}
+                />
+              </div>
+            ) : (
+              /* Mobile: Show selected conversation */
+              <div className="h-full flex flex-col border rounded-lg">
+                <ConversationView
+                  messages={messages}
+                  isLoading={messagesLoading}
+                  currentUserId={user?.id || ""}
+                  conversationTitle={conversationTitle}
+                />
+                <MessageInput
+                  onSend={handleSendMessage}
+                  isSending={isSending}
+                  disabled={!selectedConversationId}
+                />
+              </div>
+            )}
+          </div>
         </main>
-        <Footer />
+        <div className="hidden md:block">
+          <Footer />
+        </div>
       </div>
     </>
   );

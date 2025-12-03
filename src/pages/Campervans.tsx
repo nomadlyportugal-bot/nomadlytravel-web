@@ -6,6 +6,16 @@ import CampervanFilters from "@/components/CampervanFilters";
 import SEOHead from "@/components/SEOHead";
 import { useCampervans } from "@/hooks/useCampervans";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { SlidersHorizontal, X } from "lucide-react";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 
 const Campervans = () => {
   const { data: campervans, isLoading, error } = useCampervans();
@@ -15,11 +25,23 @@ const Campervans = () => {
   const [capacity, setCapacity] = useState("all");
   const [sortBy, setSortBy] = useState("recent");
   const [electricFilter, setElectricFilter] = useState("all");
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const handlePriceChange = (value: number[]) => {
     setMinPrice(value[0]);
     setMaxPrice(value[1]);
   };
+
+  // Count active filters
+  const activeFiltersCount = useMemo(() => {
+    let count = 0;
+    if (searchTerm) count++;
+    if (minPrice > 0 || maxPrice < 200) count++;
+    if (capacity !== "all") count++;
+    if (electricFilter !== "all") count++;
+    if (sortBy !== "recent") count++;
+    return count;
+  }, [searchTerm, minPrice, maxPrice, capacity, electricFilter, sortBy]);
 
   const filteredAndSortedCampervans = useMemo(() => {
     if (!campervans) return [];
@@ -105,6 +127,22 @@ const Campervans = () => {
     }))
   };
 
+  const FiltersComponent = (
+    <CampervanFilters
+      searchTerm={searchTerm}
+      setSearchTerm={setSearchTerm}
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      onPriceChange={handlePriceChange}
+      capacity={capacity}
+      setCapacity={setCapacity}
+      sortBy={sortBy}
+      setSortBy={setSortBy}
+      electricFilter={electricFilter}
+      setElectricFilter={setElectricFilter}
+    />
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
@@ -116,42 +154,70 @@ const Campervans = () => {
       />
       <Navbar />
       <main className="flex-1 pt-20">
-        <section className="py-12 bg-muted/30">
+        <section className="py-6 md:py-12 bg-muted/30">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-12 animate-fade-in">
-              <h1 className="mb-4">Location Camping-Car Portugal : Notre Flotte Complète</h1>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-                Découvrez tous nos camping-cars et vans aménagés disponibles à la location pour votre prochaine aventure au Portugal. Prix compétitifs, assurance incluse.
+            <div className="text-center mb-6 md:mb-12 animate-fade-in">
+              <h1 className="text-2xl md:text-4xl mb-2 md:mb-4">Location Camping-Car Portugal</h1>
+              <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
+                Découvrez nos camping-cars disponibles pour votre aventure
               </p>
             </div>
 
-            <div className="grid lg:grid-cols-4 gap-8">
-              {/* Filtres */}
-              <aside className="lg:col-span-1">
+            {/* Mobile: Filter button + Results count */}
+            <div className="lg:hidden mb-4 flex items-center justify-between gap-3">
+              <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
+                <DrawerTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <SlidersHorizontal className="h-4 w-4" />
+                    Filtres
+                    {activeFiltersCount > 0 && (
+                      <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                        {activeFiltersCount}
+                      </span>
+                    )}
+                  </Button>
+                </DrawerTrigger>
+                <DrawerContent className="max-h-[85vh]">
+                  <DrawerHeader className="flex items-center justify-between">
+                    <DrawerTitle>Filtres</DrawerTitle>
+                    <DrawerClose asChild>
+                      <Button variant="ghost" size="icon">
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </DrawerClose>
+                  </DrawerHeader>
+                  <div className="px-4 pb-6 overflow-y-auto">
+                    {FiltersComponent}
+                    <Button 
+                      className="w-full mt-4" 
+                      onClick={() => setIsDrawerOpen(false)}
+                    >
+                      Voir {filteredAndSortedCampervans.length} résultat{filteredAndSortedCampervans.length > 1 ? 's' : ''}
+                    </Button>
+                  </div>
+                </DrawerContent>
+              </Drawer>
+              
+              <span className="text-sm text-muted-foreground">
+                {filteredAndSortedCampervans.length} résultat{filteredAndSortedCampervans.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <div className="grid lg:grid-cols-4 gap-6 md:gap-8">
+              {/* Desktop: Sidebar Filters */}
+              <aside className="hidden lg:block lg:col-span-1">
                 <div className="sticky top-24">
-                  <CampervanFilters
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
-                    minPrice={minPrice}
-                    maxPrice={maxPrice}
-                    onPriceChange={handlePriceChange}
-                    capacity={capacity}
-                    setCapacity={setCapacity}
-                    sortBy={sortBy}
-                    setSortBy={setSortBy}
-                    electricFilter={electricFilter}
-                    setElectricFilter={setElectricFilter}
-                  />
+                  {FiltersComponent}
                 </div>
               </aside>
 
               {/* Résultats */}
               <div className="lg:col-span-3">
                 {isLoading && (
-                  <div className="grid md:grid-cols-2 gap-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8">
                     {[...Array(6)].map((_, i) => (
                       <div key={i} className="space-y-4">
-                        <Skeleton className="h-64 w-full" />
+                        <Skeleton className="h-48 md:h-64 w-full rounded-xl" />
                         <Skeleton className="h-4 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
                       </div>
@@ -177,10 +243,10 @@ const Campervans = () => {
 
                 {!isLoading && !error && filteredAndSortedCampervans.length > 0 && (
                   <>
-                    <div className="mb-4 text-sm text-muted-foreground">
+                    <div className="hidden lg:block mb-4 text-sm text-muted-foreground">
                       {filteredAndSortedCampervans.length} camping-car(s) trouvé(s)
                     </div>
-                    <div className="grid md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8">
                       {filteredAndSortedCampervans.map((campervan, index) => (
                         <CampervanCard
                           key={campervan.id}
