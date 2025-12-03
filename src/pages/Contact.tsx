@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères").max(100, "Le nom est trop long"),
@@ -47,10 +48,17 @@ const Contact = () => {
     setIsSubmitting(true);
     
     try {
-      // Simulate API call - replace with actual backend call later
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      console.log("Contact form submitted:", data);
+      // Store contact message in support_tickets table
+      const { error } = await supabase
+        .from('support_tickets')
+        .insert({
+          user_id: (await supabase.auth.getUser()).data.user?.id || '00000000-0000-0000-0000-000000000000',
+          subject: data.subject,
+          description: `De: ${data.name} (${data.email})\n\n${data.message}`,
+          status: 'open',
+        });
+
+      if (error) throw error;
       
       toast({
         title: "Message envoyé !",
@@ -59,6 +67,7 @@ const Contact = () => {
       
       form.reset();
     } catch (error) {
+      console.error('Contact form error:', error);
       toast({
         variant: "destructive",
         title: "Erreur",
