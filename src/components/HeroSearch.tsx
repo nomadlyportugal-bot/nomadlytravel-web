@@ -1,14 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import LocationSearch from "@/components/LocationSearch";
-import { Search, Check, Shield, Star } from "lucide-react";
+import { Search, Shield, Star, Clock, ArrowRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const HeroSearch = () => {
   const [location, setLocation] = useState("");
   const [travelers, setTravelers] = useState(2);
   const navigate = useNavigate();
+
+  // Fetch live stats for social proof
+  const { data: liveStats } = useQuery({
+    queryKey: ["live-stats"],
+    queryFn: async () => {
+      const { count: campervanCount } = await supabase
+        .from("campervans")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true);
+
+      const { count: bookingCount } = await supabase
+        .from("bookings")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "completed");
+
+      return {
+        campervans: campervanCount || 0,
+        completedTrips: bookingCount || 0,
+      };
+    },
+  });
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -18,84 +41,129 @@ const HeroSearch = () => {
   };
 
   return (
-    <section className="relative min-h-[60vh] md:min-h-[70vh] flex items-center justify-center overflow-hidden">
-      {/* Background */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/src/assets/hero-campervan.jpg')",
-        }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
+    <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
+      {/* Animated Background */}
+      <div className="absolute inset-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center scale-105"
+          style={{
+            backgroundImage: "url('/src/assets/hero-campervan.jpg')",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10 animate-gradient" />
+      </div>
+
+      {/* Floating Elements */}
+      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
+      <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "2s" }} />
 
       {/* Content */}
-      <div className="container relative z-10 text-center px-4 animate-fade-in">
-        <h1 className="mb-3 md:mb-4 text-3xl sm:text-4xl md:text-6xl font-bold leading-tight">
-          Découvrez l'Ultime Liberté.
-          <br className="hidden sm:block" />
-          <span className="sm:hidden"> </span>
-          Créez Votre Légende.
-        </h1>
-        <p className="mb-6 md:mb-8 text-lg md:text-xl text-muted-foreground">
-          Des véhicules d'exception pour des aventures sans limites
-        </p>
+      <div className="container relative z-10 px-4">
+        <div className="max-w-5xl mx-auto text-center">
+          {/* Headline */}
+          <div className="mb-8 animate-slide-up">
+            <span className="inline-block px-4 py-2 mb-6 text-sm font-medium bg-primary/10 text-primary rounded-full border border-primary/20">
+              ✨ La référence européenne du van aménagé
+            </span>
+            <h1 className="mb-6 text-4xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tighter">
+              L'Aventure
+              <span className="block text-gradient">Commence Ici.</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Des véhicules d'exception, vérifiés et assurés, 
+              pour créer vos plus beaux souvenirs.
+            </p>
+          </div>
 
-        {/* Barre de recherche */}
-        <div className="max-w-4xl mx-auto mb-6">
-          <div className="bg-background/95 backdrop-blur-sm p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl border border-border/50">
-            <div className="flex flex-col gap-3">
-              {/* Location - Full width on mobile */}
-              <div className="w-full">
-                <LocationSearch
-                  value={location}
-                  onChange={(value) => setLocation(value)}
-                  placeholder="Où voulez-vous partir ?"
-                />
-              </div>
-              
-              {/* Travelers + Button - Row on mobile */}
-              <div className="flex gap-3">
-                <div className="w-24 sm:w-32 flex-shrink-0">
+          {/* Search Bar - Premium Design */}
+          <div className="max-w-4xl mx-auto mb-8 animate-slide-up stagger-2">
+            <div className="glass-card p-4 md:p-6 rounded-2xl md:rounded-3xl">
+              <div className="flex flex-col md:flex-row gap-4">
+                {/* Location */}
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
+                    Destination
+                  </label>
+                  <LocationSearch
+                    value={location}
+                    onChange={(value) => setLocation(value)}
+                    placeholder="Où voulez-vous explorer ?"
+                  />
+                </div>
+                
+                {/* Travelers */}
+                <div className="w-full md:w-32">
+                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
+                    Voyageurs
+                  </label>
                   <Input
                     type="number"
                     min="1"
                     max="10"
                     value={travelers}
                     onChange={(e) => setTravelers(parseInt(e.target.value) || 2)}
-                    placeholder="Voyageurs"
-                    className="w-full h-11 md:h-10 text-base"
+                    className="h-12 text-base font-medium"
                   />
                 </div>
-                <Button 
-                  size="lg"
-                  onClick={handleSearch}
-                  className="flex-1 h-11 md:h-10 text-base"
-                >
-                  <Search className="h-5 w-5 mr-2" />
-                  <span className="hidden sm:inline">Rechercher</span>
-                  <span className="sm:hidden">Trouver</span>
-                </Button>
+
+                {/* Search Button */}
+                <div className="flex items-end">
+                  <Button 
+                    size="lg"
+                    onClick={handleSearch}
+                    className="w-full md:w-auto h-12 px-8 text-base font-semibold hover-glow group"
+                  >
+                    <Search className="h-5 w-5 mr-2" />
+                    Rechercher
+                    <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Trust indicators - Responsive */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Check className="h-4 w-4 text-primary" />
-            Annulation gratuite
-          </span>
-          <span className="hidden sm:inline">•</span>
-          <span className="flex items-center gap-1">
-            <Shield className="h-4 w-4 text-primary" />
-            Assurance incluse
-          </span>
-          <span className="hidden sm:inline">•</span>
-          <span className="flex items-center gap-1">
-            <Star className="h-4 w-4 text-primary" />
-            Note moyenne 4.8/5
-          </span>
+          {/* Live Stats - Social Proof */}
+          {liveStats && (liveStats.campervans > 0 || liveStats.completedTrips > 0) && (
+            <div className="flex flex-wrap justify-center gap-6 mb-8 animate-fade-in stagger-3">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <span className="text-muted-foreground">
+                  <strong className="text-foreground">{liveStats.campervans}</strong> véhicules disponibles
+                </span>
+              </div>
+              {liveStats.completedTrips > 0 && (
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">
+                    <strong className="text-foreground">{liveStats.completedTrips}</strong> voyages réalisés
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Trust Indicators - Compact */}
+          <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-fade-in stagger-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Assurance incluse</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
+              <Clock className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Annulation gratuite 48h</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
+              <Star className="h-4 w-4 text-amber-500" />
+              <span className="text-sm font-medium">Véhicules vérifiés</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Scroll indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
+          <div className="w-1 h-2 bg-muted-foreground/50 rounded-full" />
         </div>
       </div>
     </section>

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, Compass } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { useInView } from "react-intersection-observer";
 
 const AdventureConfigurator = () => {
   const navigate = useNavigate();
@@ -9,24 +10,29 @@ const AdventureConfigurator = () => {
   const [companions, setCompanions] = useState("");
   const [style, setStyle] = useState("");
 
+  const { ref, inView } = useInView({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
+
   const destinations = [
-    { value: "portugal", label: "🇵🇹 Portugal", filter: "Portugal" },
-    { value: "espagne", label: "🇪🇸 Espagne", filter: "Espagne" },
-    { value: "france", label: "🇫🇷 France", filter: "France" },
-    { value: "italie", label: "🇮🇹 Italie", filter: "Italie" },
+    { value: "portugal", label: "Portugal", flag: "🇵🇹", filter: "Portugal" },
+    { value: "espagne", label: "Espagne", flag: "🇪🇸", filter: "Espagne" },
+    { value: "france", label: "France", flag: "🇫🇷", filter: "France" },
+    { value: "italie", label: "Italie", flag: "🇮🇹", filter: "Italie" },
   ];
 
   const companionOptions = [
-    { value: "solo", label: "👤 Solo", capacity: 1 },
-    { value: "couple", label: "💑 Couple", capacity: 2 },
-    { value: "famille", label: "👨‍👩‍👧 Famille", capacity: 4 },
-    { value: "amis", label: "👥 Amis", capacity: 4 },
+    { value: "solo", label: "Solo", icon: "👤", capacity: 1 },
+    { value: "couple", label: "Couple", icon: "💑", capacity: 2 },
+    { value: "famille", label: "Famille", icon: "👨‍👩‍👧", capacity: 4 },
+    { value: "amis", label: "Amis", icon: "👥", capacity: 4 },
   ];
 
   const styles = [
-    { value: "aventure", label: "🏔️ Aventure" },
-    { value: "nature", label: "🌿 Nature & Détente" },
-    { value: "culture", label: "🍷 Culture & Gastronomie" },
+    { value: "aventure", label: "Aventure", icon: "🏔️", desc: "Nature sauvage" },
+    { value: "nature", label: "Détente", icon: "🌿", desc: "Calme & sérénité" },
+    { value: "culture", label: "Culture", icon: "🍷", desc: "Découvertes" },
   ];
 
   const handleViewSelection = () => {
@@ -45,104 +51,139 @@ const AdventureConfigurator = () => {
     navigate(`/campervans?${params.toString()}`);
   };
 
-  const isComplete = destination && companions && style;
+  const completedSteps = [destination, companions, style].filter(Boolean).length;
 
   return (
-    <section className="py-20 bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
+    <section ref={ref} className="py-24 bg-gradient-to-b from-background to-muted/30">
       <div className="container">
-        <div className="text-center mb-12 animate-fade-in">
-          <h2 className="mb-4">Mon Aventure Idéale</h2>
+        <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
+          <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-accent/10 text-accent rounded-full">
+            Configurateur
+          </span>
+          <h2 className="mb-4">Créez Votre Aventure</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Configurez votre voyage en 3 étapes
+            Personnalisez votre voyage en quelques clics
           </p>
         </div>
 
-        <div className="max-w-5xl mx-auto space-y-8">
-          {/* Étape 1: Destination */}
-          <div className="bg-card rounded-2xl p-8 border border-border/50 shadow-sm animate-fade-in">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-full bg-primary text-primary-foreground">
-                <MapPin className="h-5 w-5" />
+        <div className="max-w-4xl mx-auto">
+          {/* Progress indicator */}
+          <div className={`flex justify-center gap-2 mb-10 ${inView ? "animate-fade-in stagger-1" : "opacity-0"}`}>
+            {[1, 2, 3].map((step) => (
+              <div
+                key={step}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
+                  completedSteps >= step 
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {completedSteps >= step ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <span className="w-4 h-4 flex items-center justify-center text-sm">{step}</span>
+                )}
+                <span className="text-sm font-medium hidden sm:inline">
+                  {step === 1 ? "Destination" : step === 2 ? "Voyageurs" : "Style"}
+                </span>
               </div>
-              <h3 className="text-xl font-bold">Où rêvez-vous d'aller ?</h3>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {destinations.map((dest) => (
-                <button
-                  key={dest.value}
-                  onClick={() => setDestination(dest.value)}
-                  className={`p-4 rounded-xl border-2 transition-all duration-300 hover:scale-105 ${
-                    destination === dest.value
-                      ? "border-primary bg-primary/10 shadow-lg"
-                      : "border-border/50 bg-background hover:border-primary/50"
-                  }`}
-                >
-                  <span className="text-lg font-medium">{dest.label}</span>
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
 
-          {/* Étape 2: Compagnons */}
-          <div className="bg-card rounded-2xl p-8 border border-border/50 shadow-sm animate-fade-in">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-full bg-primary text-primary-foreground">
-                <Users className="h-5 w-5" />
+          <div className={`glass-card rounded-3xl p-6 md:p-10 ${inView ? "animate-scale-in stagger-2" : "opacity-0"}`}>
+            {/* All 3 steps in one card */}
+            <div className="space-y-8">
+              {/* Destinations */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">1</span>
+                  Où rêvez-vous d'aller ?
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {destinations.map((dest) => (
+                    <button
+                      key={dest.value}
+                      onClick={() => setDestination(dest.value)}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
+                        destination === dest.value
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border/50 bg-card hover:border-primary/50"
+                      }`}
+                    >
+                      <span className="text-2xl mb-1 block">{dest.flag}</span>
+                      <span className="font-medium">{dest.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h3 className="text-xl font-bold">Avec qui ?</h3>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {companionOptions.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => setCompanions(option.value)}
-                  className={`p-4 rounded-xl border-2 transition-all duration-300 hover:scale-105 ${
-                    companions === option.value
-                      ? "border-primary bg-primary/10 shadow-lg"
-                      : "border-border/50 bg-background hover:border-primary/50"
-                  }`}
-                >
-                  <span className="text-lg font-medium">{option.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* Étape 3: Style */}
-          <div className="bg-card rounded-2xl p-8 border border-border/50 shadow-sm animate-fade-in">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 rounded-full bg-primary text-primary-foreground">
-                <Compass className="h-5 w-5" />
+              {/* Companions */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">2</span>
+                  Avec qui ?
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {companionOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => setCompanions(option.value)}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
+                        companions === option.value
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border/50 bg-card hover:border-primary/50"
+                      }`}
+                    >
+                      <span className="text-2xl mb-1 block">{option.icon}</span>
+                      <span className="font-medium">{option.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <h3 className="text-xl font-bold">Quel style ?</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {styles.map((styleOption) => (
-                <button
-                  key={styleOption.value}
-                  onClick={() => setStyle(styleOption.value)}
-                  className={`p-4 rounded-xl border-2 transition-all duration-300 hover:scale-105 ${
-                    style === styleOption.value
-                      ? "border-primary bg-primary/10 shadow-lg"
-                      : "border-border/50 bg-background hover:border-primary/50"
-                  }`}
-                >
-                  <span className="text-lg font-medium">{styleOption.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* CTA */}
-          <div className="text-center">
-            <Button
-              size="lg"
-              onClick={handleViewSelection}
-              disabled={!isComplete}
-              className="px-12 text-lg"
-            >
-              Voir Ma Sélection Personnalisée
-            </Button>
+              {/* Style */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">3</span>
+                  Quel style ?
+                </h3>
+                <div className="grid grid-cols-3 gap-3">
+                  {styles.map((styleOption) => (
+                    <button
+                      key={styleOption.value}
+                      onClick={() => setStyle(styleOption.value)}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
+                        style === styleOption.value
+                          ? "border-primary bg-primary/10 shadow-md"
+                          : "border-border/50 bg-card hover:border-primary/50"
+                      }`}
+                    >
+                      <span className="text-2xl mb-1 block">{styleOption.icon}</span>
+                      <span className="font-medium block">{styleOption.label}</span>
+                      <span className="text-xs text-muted-foreground">{styleOption.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="mt-10 text-center">
+              <Button
+                size="lg"
+                onClick={handleViewSelection}
+                disabled={completedSteps < 3}
+                className="px-10 h-14 text-lg font-semibold hover-glow group"
+              >
+                Voir Ma Sélection
+                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+              </Button>
+              {completedSteps < 3 && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Complétez les 3 étapes pour voir votre sélection
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
