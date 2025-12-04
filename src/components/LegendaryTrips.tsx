@@ -1,96 +1,125 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Calendar, TrendingUp } from "lucide-react";
+import { MapPin, Calendar, Mountain, ArrowRight } from "lucide-react";
+import { useInView } from "react-intersection-observer";
 
 const LegendaryTrips = () => {
   const navigate = useNavigate();
+  const { ref, inView } = useInView({
+    threshold: 0.2,
+    triggerOnce: true,
+  });
 
   const trips = [
     {
-      title: "La Route Panoramique des Côtes Portugaises",
-      country: "🇵🇹 Portugal",
-      duration: "7-10 jours",
+      country: "Portugal",
+      flag: "🇵🇹",
+      title: "La Route de l'Atlantique",
+      description: "De Porto à Lisbonne, longez l'océan à travers des villages de pêcheurs pittoresques.",
+      duration: "7 jours",
       difficulty: "Facile",
-      description: "De Porto à l'Algarve, découvrez les plus belles plages d'Europe",
-      gradient: "from-blue-600/90 to-cyan-500/90",
+      image: "/src/assets/road-trip.jpg",
+      gradient: "from-blue-900/80 to-teal-900/80",
     },
     {
-      title: "Les Merveilles de l'Andalousie",
-      country: "🇪🇸 Espagne",
-      duration: "10-14 jours",
+      country: "Espagne",
+      flag: "🇪🇸",
+      title: "L'Andalousie Authentique",
+      description: "Découvrez les trésors maures, les plages secrètes et les villages blancs.",
+      duration: "10 jours",
       difficulty: "Modéré",
-      description: "Culture, gastronomie et paysages époustouflants du sud de l'Espagne",
-      gradient: "from-amber-600/90 to-orange-500/90",
+      image: "/src/assets/hero-campervan.jpg",
+      gradient: "from-orange-900/80 to-red-900/80",
     },
     {
-      title: "La Côte d'Azur en Liberté",
-      country: "🇫🇷 France",
-      duration: "5-7 jours",
-      difficulty: "Facile",
-      description: "Glamour méditerranéen entre Nice, Cannes et Monaco",
-      gradient: "from-indigo-600/90 to-purple-500/90",
+      country: "France",
+      flag: "🇫🇷",
+      title: "Les Alpes Secrètes",
+      description: "Routes panoramiques, lacs cristallins et nuits étoilées en altitude.",
+      duration: "5 jours",
+      difficulty: "Difficile",
+      image: "/src/assets/campervan-interior.jpg",
+      gradient: "from-indigo-900/80 to-purple-900/80",
     },
   ];
 
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case "Facile": return "bg-green-500/20 text-green-600 dark:text-green-400";
+      case "Modéré": return "bg-amber-500/20 text-amber-600 dark:text-amber-400";
+      case "Difficile": return "bg-red-500/20 text-red-600 dark:text-red-400";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
   return (
-    <section className="py-20 bg-gradient-to-br from-primary/5 via-background to-accent/5">
+    <section ref={ref} className="py-24 bg-background">
       <div className="container">
-        <div className="text-center mb-12 animate-fade-in">
-          <div className="inline-flex items-center gap-2 bg-accent/10 text-accent-foreground px-4 py-2 rounded-full mb-4 text-sm font-semibold">
-            <TrendingUp className="h-4 w-4" />
-            Nouveauté
-          </div>
-          <h2 className="mb-4">Voyages Légendaires</h2>
+        <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
+          <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-primary/10 text-primary rounded-full">
+            Inspiration
+          </span>
+          <h2 className="mb-4">Itinéraires Légendaires</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Des itinéraires premium pour des aventures inoubliables
+            Des parcours soigneusement conçus pour des aventures inoubliables
           </p>
         </div>
 
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className={`grid md:grid-cols-3 gap-6 mb-12 ${inView ? "animate-fade-in stagger-2" : "opacity-0"}`}>
           {trips.map((trip, index) => (
-            <Card
+            <Card 
               key={index}
-              className="overflow-hidden border-border/50 hover:shadow-2xl transition-all duration-500 group animate-fade-in"
+              className="group border-0 overflow-hidden cursor-pointer hover-lift"
+              onClick={() => navigate("/itineraries")}
+              style={{ animationDelay: `${index * 0.15}s` }}
             >
-              <CardContent className="p-0">
-                <div className="flex flex-col md:flex-row">
-                  {/* Image section */}
-                  <div className={`relative w-full md:w-2/5 h-64 md:h-auto bg-gradient-to-br ${trip.gradient} flex items-center justify-center overflow-hidden`}>
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-all duration-300" />
-                    <div className="relative z-10 text-center text-white p-6">
-                      <div className="text-6xl mb-4">{trip.country.split(' ')[0]}</div>
-                      <div className="text-lg font-semibold">{trip.country.split(' ')[1]}</div>
-                    </div>
-                  </div>
+              <CardContent className="p-0 relative">
+                <div className="relative h-96 overflow-hidden">
+                  {/* Background image */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                    style={{ backgroundImage: `url('${trip.image}')` }}
+                  />
+                  <div className={`absolute inset-0 bg-gradient-to-t ${trip.gradient}`} />
 
-                  {/* Content section */}
-                  <div className="flex-1 p-6 md:p-8 flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                        {trip.title}
-                      </h3>
-                      <p className="text-muted-foreground mb-4">
-                        {trip.description}
-                      </p>
-                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4" />
-                          <span>{trip.duration}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4" />
-                          <span>Difficulté: {trip.difficulty}</span>
-                        </div>
+                  {/* Content */}
+                  <div className="absolute inset-0 p-6 flex flex-col text-white">
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-auto">
+                      <div className="flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full">
+                        <span className="text-lg">{trip.flag}</span>
+                        <span className="font-medium text-sm">{trip.country}</span>
+                      </div>
+                      <div className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(trip.difficulty)}`}>
+                        <Mountain className="inline h-3 w-3 mr-1" />
+                        {trip.difficulty}
                       </div>
                     </div>
-                    <Button
-                      variant="default"
-                      onClick={() => navigate("/itineraries")}
-                      className="w-full md:w-auto"
-                    >
-                      Voir l'Itinéraire Complet
-                    </Button>
+
+                    {/* Body */}
+                    <div>
+                      <h3 className="text-2xl font-bold mb-3">{trip.title}</h3>
+                      <p className="text-white/80 text-sm mb-4 line-clamp-2">
+                        {trip.description}
+                      </p>
+                      
+                      <div className="flex items-center gap-4 text-sm text-white/70 mb-4">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-4 w-4" />
+                          {trip.duration}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MapPin className="h-4 w-4" />
+                          Multi-étapes
+                        </span>
+                      </div>
+
+                      <div className="flex items-center text-sm font-medium group-hover:translate-x-2 transition-transform">
+                        Voir l'itinéraire
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -98,13 +127,15 @@ const LegendaryTrips = () => {
           ))}
         </div>
 
-        <div className="text-center mt-12">
-          <Button
-            size="lg"
+        <div className={`text-center ${inView ? "animate-fade-in stagger-3" : "opacity-0"}`}>
+          <Button 
             variant="outline"
+            size="lg"
             onClick={() => navigate("/itineraries")}
+            className="group"
           >
             Découvrir tous les itinéraires
+            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </div>
       </div>

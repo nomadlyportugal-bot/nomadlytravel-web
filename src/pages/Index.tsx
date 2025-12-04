@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import HeroSearch from "@/components/HeroSearch";
 import TrustPillars from "@/components/TrustPillars";
+import HowItWorks from "@/components/HowItWorks";
 import AdventureConfigurator from "@/components/AdventureConfigurator";
 import CollectionsCarousel from "@/components/CollectionsCarousel";
 import CampervanSection from "@/components/CampervanSection";
@@ -13,12 +14,13 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <main className="pt-20">
+      <main>
         <HeroSearch />
         <TrustPillars />
-        <AdventureConfigurator />
-        <CollectionsCarousel />
+        <HowItWorks />
         <CampervanSection />
+        <CollectionsCarousel />
+        <AdventureConfigurator />
         <TestimonialsSection />
         <LegendaryTrips />
         <FinalCTA />
