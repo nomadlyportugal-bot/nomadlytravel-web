@@ -11,6 +11,10 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
+import adventureImage from "@/assets/collections/adventure-extreme.png";
+import romanticImage from "@/assets/collections/romantic-escape.png";
+import familyImage from "@/assets/collections/family-comfort.png";
+
 const CollectionsCarousel = () => {
   const navigate = useNavigate();
   const { ref, inView } = useInView({
@@ -24,7 +28,7 @@ const CollectionsCarousel = () => {
       icon: Mountain,
       description: "Vans tout-terrain pour les routes les plus sauvages",
       gradient: "from-emerald-600 to-teal-700",
-      bgImage: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?w=800&q=80",
+      bgImage: adventureImage,
       badge: "Populaire",
     },
     {
@@ -32,7 +36,7 @@ const CollectionsCarousel = () => {
       icon: Heart,
       description: "Vans intimistes et élégants, parfaits pour deux",
       gradient: "from-rose-500 to-pink-600",
-      bgImage: "https://images.unsplash.com/photo-1533591380348-14193f1de18f?w=800&q=80",
+      bgImage: romanticImage,
       badge: null,
     },
     {
@@ -40,7 +44,7 @@ const CollectionsCarousel = () => {
       icon: Users,
       description: "Grands intégraux haut de gamme pour toute la famille",
       gradient: "from-blue-500 to-indigo-600",
-      bgImage: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80",
+      bgImage: familyImage,
       badge: null,
     },
     {
