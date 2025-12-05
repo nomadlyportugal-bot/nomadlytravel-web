@@ -19,7 +19,7 @@ const LegendaryTrips = () => {
       description: "De Porto à Lisbonne, longez l'océan à travers des villages de pêcheurs pittoresques.",
       duration: "7 jours",
       difficulty: "Facile",
-      image: "/src/assets/road-trip.jpg",
+      image: "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800&q=80",
       gradient: "from-blue-900/80 to-teal-900/80",
     },
     {
@@ -29,7 +29,7 @@ const LegendaryTrips = () => {
       description: "Découvrez les trésors maures, les plages secrètes et les villages blancs.",
       duration: "10 jours",
       difficulty: "Modéré",
-      image: "/src/assets/hero-campervan.jpg",
+      image: "https://images.unsplash.com/photo-1509840841025-9088ba78a826?w=800&q=80",
       gradient: "from-orange-900/80 to-red-900/80",
     },
     {
@@ -39,7 +39,7 @@ const LegendaryTrips = () => {
       description: "Routes panoramiques, lacs cristallins et nuits étoilées en altitude.",
       duration: "5 jours",
       difficulty: "Difficile",
-      image: "/src/assets/campervan-interior.jpg",
+      image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80",
       gradient: "from-indigo-900/80 to-purple-900/80",
     },
   ];

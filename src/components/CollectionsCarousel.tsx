@@ -24,7 +24,7 @@ const CollectionsCarousel = () => {
       icon: Mountain,
       description: "Vans tout-terrain pour les routes les plus sauvages",
       gradient: "from-emerald-600 to-teal-700",
-      bgImage: "/src/assets/road-trip.jpg",
+      bgImage: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?w=800&q=80",
       badge: "Populaire",
     },
     {
@@ -32,7 +32,7 @@ const CollectionsCarousel = () => {
       icon: Heart,
       description: "Vans intimistes et élégants, parfaits pour deux",
       gradient: "from-rose-500 to-pink-600",
-      bgImage: "/src/assets/campervan-interior.jpg",
+      bgImage: "https://images.unsplash.com/photo-1533591380348-14193f1de18f?w=800&q=80",
       badge: null,
     },
     {
@@ -40,7 +40,7 @@ const CollectionsCarousel = () => {
       icon: Users,
       description: "Grands intégraux haut de gamme pour toute la famille",
       gradient: "from-blue-500 to-indigo-600",
-      bgImage: "/src/assets/hero-campervan.jpg",
+      bgImage: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80",
       badge: null,
     },
     {
@@ -48,7 +48,7 @@ const CollectionsCarousel = () => {
       icon: Sparkles,
       description: "Modèles emblématiques au charme intemporel",
       gradient: "from-amber-500 to-orange-600",
-      bgImage: "/src/assets/community.jpg",
+      bgImage: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800&q=80",
       badge: "Nouveau",
     },
   ];

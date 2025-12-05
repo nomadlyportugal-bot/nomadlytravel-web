@@ -46,18 +46,12 @@ const ItineraryCard = ({ itinerary, index = 0 }: ItineraryCardProps) => {
       onClick={() => navigate(`/itineraries/${itinerary.id}`)}
     >
       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 to-primary/5">
-        {itinerary.cover_photo_url ? (
-          <img
-            src={itinerary.cover_photo_url}
-            alt={itinerary.title}
-            className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <MapPin className="h-16 w-16 text-primary/40" />
-          </div>
-        )}
+        <img
+          src={itinerary.cover_photo_url || `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80`}
+          alt={itinerary.title}
+          className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+          loading="lazy"
+        />
         {itinerary.is_featured && (
           <Badge className="absolute top-4 left-4 bg-primary">
             ⭐ Recommandé
