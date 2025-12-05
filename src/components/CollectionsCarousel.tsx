@@ -13,6 +13,7 @@ import {
 import adventureImage from "@/assets/collections/adventure-extreme.png";
 import romanticImage from "@/assets/collections/romantic-escape.png";
 import familyImage from "@/assets/collections/family-comfort.png";
+import classicImage from "@/assets/collections/classic-icons.png";
 
 const CollectionsCarousel = () => {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ const CollectionsCarousel = () => {
       title: "Icônes Classiques",
       icon: Sparkles,
       description: "Modèles emblématiques au charme intemporel",
-      bgImage: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800&q=80",
+      bgImage: classicImage,
       badge: "Nouveau",
     },
   ];
