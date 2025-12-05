@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Mountain, Heart, Users, Sparkles } from "lucide-react";
@@ -27,7 +26,6 @@ const CollectionsCarousel = () => {
       title: "Aventure Extrême",
       icon: Mountain,
       description: "Vans tout-terrain pour les routes les plus sauvages",
-      gradient: "from-emerald-600 to-teal-700",
       bgImage: adventureImage,
       badge: "Populaire",
     },
@@ -35,7 +33,6 @@ const CollectionsCarousel = () => {
       title: "Évasion Romantique",
       icon: Heart,
       description: "Vans intimistes et élégants, parfaits pour deux",
-      gradient: "from-rose-500 to-pink-600",
       bgImage: romanticImage,
       badge: null,
     },
@@ -43,7 +40,6 @@ const CollectionsCarousel = () => {
       title: "Confort Familial",
       icon: Users,
       description: "Grands intégraux haut de gamme pour toute la famille",
-      gradient: "from-blue-500 to-indigo-600",
       bgImage: familyImage,
       badge: null,
     },
@@ -51,7 +47,6 @@ const CollectionsCarousel = () => {
       title: "Icônes Classiques",
       icon: Sparkles,
       description: "Modèles emblématiques au charme intemporel",
-      gradient: "from-amber-500 to-orange-600",
       bgImage: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800&q=80",
       badge: "Nouveau",
     },
@@ -80,45 +75,40 @@ const CollectionsCarousel = () => {
           >
             <CarouselContent className="-ml-4">
               {collections.map((collection, index) => {
-                const Icon = collection.icon;
                 return (
                   <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                    <Card className="h-full border-0 overflow-hidden group cursor-pointer hover-lift"
+                    <Card className="h-full border-0 overflow-hidden group cursor-pointer rounded-2xl"
                           onClick={() => navigate("/campervans")}>
                       <CardContent className="p-0 relative">
-                        {/* Background image with overlay */}
-                        <div className="relative h-72 overflow-hidden">
-                          <div 
-                            className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
-                            style={{ backgroundImage: `url('${collection.bgImage}')` }}
+                        {/* Background image without color filter */}
+                        <div className="relative h-80 overflow-hidden rounded-2xl">
+                          <img 
+                            src={collection.bgImage}
+                            alt={collection.title}
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
-                          <div className={`absolute inset-0 bg-gradient-to-t ${collection.gradient} opacity-80`} />
+                          {/* Subtle dark gradient at bottom for text readability only */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                           
                           {/* Badge */}
                           {collection.badge && (
-                            <div className="absolute top-4 right-4 px-3 py-1 bg-background/90 text-foreground text-xs font-semibold rounded-full">
+                            <div className="absolute top-4 right-4 px-3 py-1 bg-white text-foreground text-xs font-semibold rounded-full">
                               {collection.badge}
                             </div>
                           )}
 
-                          {/* Content */}
-                          <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
-                            <div className="mb-auto">
-                              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                                <Icon className="h-6 w-6" />
-                              </div>
-                            </div>
-                            
-                            <div>
-                              <h3 className="text-2xl font-bold mb-2">{collection.title}</h3>
-                              <p className="text-white/80 text-sm mb-4 line-clamp-2">
-                                {collection.description}
-                              </p>
-                              <div className="flex items-center text-sm font-medium group-hover:translate-x-2 transition-transform">
-                                Découvrir
-                                <ArrowRight className="ml-2 h-4 w-4" />
-                              </div>
-                            </div>
+                          {/* Content - positioned at bottom left */}
+                          <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                            <h3 className="text-3xl font-serif font-bold mb-2 tracking-tight">
+                              {collection.title}
+                            </h3>
+                            <p className="text-white/90 text-sm mb-4">
+                              {collection.description}
+                            </p>
+                            <button className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-foreground text-sm font-medium rounded-full hover:bg-white/90 transition-colors">
+                              <ArrowRight className="h-4 w-4" />
+                              Découvrir
+                            </button>
                           </div>
                         </div>
                       </CardContent>
