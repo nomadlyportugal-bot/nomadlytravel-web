@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useInView } from "react-intersection-observer";
+import finalCtaHero from "@/assets/final-cta-hero.png";
 
 const FinalCTA = () => {
   const navigate = useNavigate();
@@ -26,13 +27,15 @@ const FinalCTA = () => {
 
   return (
     <section ref={ref} className="py-24 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-accent" />
-      <div className="absolute inset-0 bg-[url('/src/assets/road-trip.jpg')] bg-cover bg-center opacity-10" />
-      
-      {/* Animated shapes */}
-      <div className="absolute top-10 left-10 w-32 h-32 bg-white/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-10 right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "3s" }} />
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        <img 
+          src={finalCtaHero} 
+          alt="Couple avec camping-car au coucher du soleil"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/30" />
+      </div>
 
       <div className="container relative z-10">
         <div className={`max-w-4xl mx-auto text-center text-primary-foreground ${inView ? "animate-slide-up" : "opacity-0"}`}>
