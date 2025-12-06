@@ -288,19 +288,49 @@ const EditCampervan = () => {
         }
       });
 
-      // Step 2: Handle photos (only new ones with actual files)
+      // Step 2: Handle photos - delete old and insert new/existing
+      setUploadProgress(40);
+      
+      // Delete all existing photos from database
+      await supabase
+        .from('campervan_photos')
+        .delete()
+        .eq('campervan_id', id);
+
+      // Separate existing photos (already uploaded) from new photos (to upload)
+      const existingPhotos = photos.filter(p => p.file.size === 0 && p.preview.startsWith('http'));
       const newPhotos = photos.filter(p => p.file.size > 0);
+      
+      let allPhotoUrls: string[] = [];
+      
+      // Keep existing photo URLs in their order
+      existingPhotos.forEach(p => {
+        allPhotoUrls[p.order] = p.preview;
+      });
+
+      // Upload new photos
       if (newPhotos.length > 0) {
-        setUploadProgress(40);
+        setUploadProgress(50);
         const photoFiles = newPhotos.map(p => p.file);
-        const photoUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, id);
+        const uploadedUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, id);
         
-        setUploadProgress(60);
-        
-        const photoRecords = photoUrls.map((url, index) => ({
+        // Place new photos at their correct order positions
+        newPhotos.forEach((p, i) => {
+          allPhotoUrls[p.order] = uploadedUrls[i];
+        });
+      }
+
+      // Filter out undefined entries and get final ordered list
+      allPhotoUrls = allPhotoUrls.filter(url => url !== undefined);
+
+      setUploadProgress(60);
+
+      // Insert all photos with correct order
+      if (allPhotoUrls.length > 0) {
+        const photoRecords = allPhotoUrls.map((url, index) => ({
           campervan_id: id,
           photo_url: url,
-          display_order: photos.length + index
+          display_order: index
         }));
 
         const { error: photosError } = await supabase
@@ -309,15 +339,19 @@ const EditCampervan = () => {
 
         if (photosError) throw photosError;
 
-        // Update main_photo_url if it's null
-        if (!campervan.main_photo_url && photoUrls.length > 0) {
-          const { error: updateError } = await supabase
-            .from('campervans')
-            .update({ main_photo_url: photoUrls[0] })
-            .eq('id', id);
+        // Always update main_photo_url with first photo
+        const { error: updateError } = await supabase
+          .from('campervans')
+          .update({ main_photo_url: allPhotoUrls[0] })
+          .eq('id', id);
 
-          if (updateError) throw updateError;
-        }
+        if (updateError) throw updateError;
+      } else {
+        // No photos, set main_photo_url to null
+        await supabase
+          .from('campervans')
+          .update({ main_photo_url: null })
+          .eq('id', id);
       }
 
       // Step 3: Update pricing periods (delete old, insert new)
