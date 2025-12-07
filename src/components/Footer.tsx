@@ -10,7 +10,7 @@ const Footer = () => {
       { label: "Devenir loueur", href: "/become-owner" },
     ],
     company: [
-      { label: "À propos", href: "#about" },
+      { label: "À propos", href: "/about" },
       { label: "Guides & Conseils", href: "/guides" },
       { label: "Carrières", href: "#" },
       { label: "Presse", href: "#" },
