@@ -42,7 +42,7 @@ const HeroSearch = () => {
   };
 
   return (
-    <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-12">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img 
@@ -54,8 +54,8 @@ const HeroSearch = () => {
       </div>
 
       {/* Floating Elements */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "2s" }} />
+      <div className="absolute top-32 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
+      <div className="absolute bottom-32 right-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "2s" }} />
 
       {/* Content */}
       <div className="container relative z-10 px-4">
@@ -141,6 +141,13 @@ const HeroSearch = () => {
             </div>
           )}
 
+          {/* Scroll indicator - above trust indicators */}
+          <div className="mb-6 animate-bounce">
+            <div className="w-6 h-10 mx-auto rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
+              <div className="w-1 h-2 bg-muted-foreground/50 rounded-full" />
+            </div>
+          </div>
+
           {/* Trust Indicators - Compact */}
           <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-fade-in stagger-4">
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
@@ -156,13 +163,6 @@ const HeroSearch = () => {
               <span className="text-sm font-medium">Véhicules vérifiés</span>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
-          <div className="w-1 h-2 bg-muted-foreground/50 rounded-full" />
         </div>
       </div>
     </section>
