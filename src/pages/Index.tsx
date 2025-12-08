@@ -16,11 +16,11 @@ const Index = () => {
       <Navbar />
       <main>
         <HeroSearch />
-        <TrustPillars />
-        <HowItWorks />
         <CampervanSection />
+        <TrustPillars />
         <CollectionsCarousel />
         <AdventureConfigurator />
+        <HowItWorks />
         <TestimonialsSection />
         <LegendaryTrips />
         <FinalCTA />
