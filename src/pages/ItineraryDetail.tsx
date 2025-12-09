@@ -1,7 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { useItinerary } from "@/hooks/useItineraries";
+import { generateItinerarySEO } from "@/hooks/useDynamicSEO";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,9 @@ const ItineraryDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: itinerary, isLoading } = useItinerary(id || "");
+  
+  // Generate dynamic SEO
+  const seoData = itinerary ? generateItinerarySEO(itinerary) : null;
 
   if (isLoading) {
     return (
@@ -62,6 +67,17 @@ const ItineraryDetail = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {seoData && (
+        <SEOHead
+          title={seoData.title}
+          description={seoData.description}
+          keywords={seoData.keywords}
+          canonicalUrl={`/itineraries/${id}`}
+          ogImage={seoData.ogImage}
+          ogType="article"
+          structuredData={seoData.structuredData}
+        />
+      )}
       <Navbar />
       <main className="flex-1 pt-20">
         {/* Hero */}
