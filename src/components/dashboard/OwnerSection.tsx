@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { StatCard } from "./DashboardStats";
 import CampervanManagement from "@/components/owner/CampervanManagement";
 import BookingRequests from "@/components/owner/BookingRequests";
-import { Car, Calendar, TrendingUp } from "lucide-react";
+import AvailabilityCalendar from "@/components/owner/AvailabilityCalendar";
+import { Car, Calendar, TrendingUp, CalendarDays } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Campervan } from "@/hooks/useCampervans";
 import { BookingWithDetails } from "@/hooks/useOwnerBookings";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface OwnerSectionProps {
   campervans: Campervan[];
@@ -12,11 +15,17 @@ interface OwnerSectionProps {
 }
 
 export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) => {
+  const [selectedCampervanId, setSelectedCampervanId] = useState<string>(
+    campervans[0]?.id || ""
+  );
+
   const pendingBookings = ownerBookings.filter(b => b.status === 'pending').length;
   const activeBookings = ownerBookings.filter(b => b.status === 'in_progress').length;
   const totalRevenue = ownerBookings
     .filter(b => b.status === 'completed')
     .reduce((sum, b) => sum + (b.total_price || 0), 0);
+
+  const selectedCampervan = campervans.find(c => c.id === selectedCampervanId);
 
   return (
     <div className="space-y-6">
@@ -49,14 +58,21 @@ export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) =
 
       {/* Content Tabs */}
       <Tabs defaultValue="campervans" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2 max-w-md">
+        <TabsList className="grid w-full grid-cols-3 max-w-lg">
           <TabsTrigger value="campervans">
             <Car className="mr-2 h-4 w-4" />
-            Mes Véhicules
+            <span className="hidden sm:inline">Mes Véhicules</span>
+            <span className="sm:hidden">Véhicules</span>
           </TabsTrigger>
           <TabsTrigger value="bookings">
             <Calendar className="mr-2 h-4 w-4" />
-            Réservations
+            <span className="hidden sm:inline">Réservations</span>
+            <span className="sm:hidden">Résa</span>
+          </TabsTrigger>
+          <TabsTrigger value="availability">
+            <CalendarDays className="mr-2 h-4 w-4" />
+            <span className="hidden sm:inline">Disponibilités</span>
+            <span className="sm:hidden">Dispo</span>
           </TabsTrigger>
         </TabsList>
         
@@ -72,6 +88,40 @@ export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) =
               b.status === 'in_progress'
             )}
           />
+        </TabsContent>
+
+        <TabsContent value="availability" className="space-y-4">
+          {campervans.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <CalendarDays className="mx-auto h-12 w-12 mb-4 opacity-50" />
+              <p>Ajoutez un camping-car pour gérer ses disponibilités</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <Select
+                value={selectedCampervanId}
+                onValueChange={setSelectedCampervanId}
+              >
+                <SelectTrigger className="w-full md:w-[300px]">
+                  <SelectValue placeholder="Sélectionner un véhicule" />
+                </SelectTrigger>
+                <SelectContent>
+                  {campervans.map((campervan) => (
+                    <SelectItem key={campervan.id} value={campervan.id}>
+                      {campervan.name} - {campervan.brand} {campervan.model}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {selectedCampervan && (
+                <AvailabilityCalendar
+                  campervanId={selectedCampervan.id}
+                  campervanName={selectedCampervan.name}
+                />
+              )}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>

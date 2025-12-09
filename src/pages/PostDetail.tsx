@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
+import { generatePostSEO } from "@/hooks/useDynamicSEO";
 import { PostCard } from "@/components/community/PostCard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -90,10 +92,20 @@ export default function PostDetail() {
     );
   }
 
+  const seoData = generatePostSEO(post);
+
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={seoData.title}
+        description={seoData.description}
+        keywords={seoData.keywords}
+        canonicalUrl={`/community/${id}`}
+        ogImage={seoData.ogImage}
+        ogType="article"
+        structuredData={seoData.structuredData}
+      />
       <Navbar />
-      
       <main className="container mx-auto px-4 py-12 pt-24 max-w-3xl">
         <Button
           variant="ghost"
