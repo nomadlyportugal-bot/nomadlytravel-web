@@ -23,7 +23,7 @@ import { PhotoComparison } from "@/components/owner/PhotoComparison";
 import { useCreateCheckOut } from "@/hooks/useCheckOuts";
 import { uploadMultipleCheckInPhotos } from "@/lib/checkin-storage";
 import { uploadSignature } from "@/lib/signature-storage";
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, Info, Trash2, Camera } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -83,6 +83,7 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
   // Damages
   const [damageReported, setDamageReported] = useState(false);
   const [damageDescription, setDamageDescription] = useState('');
+  const [damagePhotos, setDamagePhotos] = useState<PhotoFile[]>([]);
   
   // Signature
   const [signatureUrl, setSignatureUrl] = useState('');
@@ -90,22 +91,57 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
   const isValid = useMemo(() => {
     const mileageValid = mileageEnd && parseInt(mileageEnd) > (checkIn?.mileage_start || 0);
     const photosValid = photos.length >= 3;
-    const damageValid = !damageReported || (damageReported && damageDescription.trim().length > 0);
+    const damageValid = !damageReported || (damageReported && damageDescription.trim().length > 0 && damagePhotos.length >= 1);
     
     return mileageValid && photosValid && damageValid;
-  }, [mileageEnd, photos, damageReported, damageDescription, checkIn]);
+  }, [mileageEnd, photos, damageReported, damageDescription, damagePhotos, checkIn]);
+
+  // Validation messages
+  const validationMessages = useMemo(() => {
+    const messages: string[] = [];
+    if (!mileageEnd || parseInt(mileageEnd) <= (checkIn?.mileage_start || 0)) {
+      messages.push("Kilométrage retour invalide");
+    }
+    if (photos.length < 3) {
+      messages.push(`Photos du véhicule : ${photos.length}/3 minimum`);
+    }
+    if (damageReported && damageDescription.trim().length === 0) {
+      messages.push("Description des dommages requise");
+    }
+    if (damageReported && damagePhotos.length === 0) {
+      messages.push("Au moins 1 photo des dommages requise");
+    }
+    return messages;
+  }, [mileageEnd, photos, damageReported, damageDescription, damagePhotos, checkIn]);
+
+  const clearDamageReport = () => {
+    setDamageReported(false);
+    setDamageDescription('');
+    setDamagePhotos([]);
+  };
 
   const handleSubmit = async () => {
     if (!isValid || !booking) return;
 
     try {
-      // Upload photos
+      // Upload vehicle photos - CORRECTED parameter order: bookingId, userId
       const photoUrls = await uploadMultipleCheckInPhotos(
         photos.map(p => p.file),
-        booking.user_id,
         booking.id,
+        booking.user_id,
         'checkout'
       );
+
+      // Upload damage photos if any
+      let damagePhotoUrls: string[] = [];
+      if (damageReported && damagePhotos.length > 0) {
+        damagePhotoUrls = await uploadMultipleCheckInPhotos(
+          damagePhotos.map(p => p.file),
+          booking.id,
+          booking.user_id,
+          'checkout'
+        );
+      }
 
       // Upload signature if present
       let uploadedSignatureUrl = null;
@@ -118,6 +154,9 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
         );
       }
 
+      // Combine all photo URLs
+      const allPhotoUrls = [...photoUrls, ...damagePhotoUrls];
+
       // Create check-out
       createCheckOut({
         booking_id: booking.id,
@@ -125,8 +164,8 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
         fuel_level_end: fuelLevelEnd,
         vehicle_condition_notes: notes,
         damage_reported: damageReported,
-        damage_description: damageDescription,
-        photos_urls: photoUrls,
+        damage_description: damageReported ? `${damageDescription}\n\nPhotos des dommages: ${damagePhotoUrls.length}` : null,
+        photos_urls: allPhotoUrls,
         signature_url: uploadedSignatureUrl,
         exterior_condition: exteriorCondition,
         interior_condition: interiorCondition,
@@ -139,8 +178,7 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
           setMileageEnd('');
           setFuelLevelEnd(100);
           setNotes('');
-          setDamageReported(false);
-          setDamageDescription('');
+          clearDamageReport();
           setSignatureUrl('');
         }
       });
@@ -481,15 +519,29 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
           </TabsContent>
 
           <TabsContent value="damages" className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="damage_reported"
-                checked={damageReported}
-                onCheckedChange={(checked) => setDamageReported(checked as boolean)}
-              />
-              <Label htmlFor="damage_reported" className="font-medium">
-                Des dommages ont été constatés
-              </Label>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="damage_reported"
+                  checked={damageReported}
+                  onCheckedChange={(checked) => setDamageReported(checked as boolean)}
+                />
+                <Label htmlFor="damage_reported" className="font-medium">
+                  Des dommages ont été constatés
+                </Label>
+              </div>
+              
+              {damageReported && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={clearDamageReport}
+                  className="text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Effacer le rapport
+                </Button>
+              )}
             </div>
 
             {damageReported && (
@@ -497,23 +549,40 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
                 <CardHeader>
                   <CardTitle>Rapport de dommages</CardTitle>
                   <CardDescription>
-                    Décrivez précisément les dommages et prenez des photos
+                    Décrivez précisément les dommages et ajoutez des photos
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Textarea
-                    value={damageDescription}
-                    onChange={(e) => setDamageDescription(e.target.value)}
-                    placeholder="Description détaillée des dommages (localisation, gravité, circonstances...)"
-                    rows={6}
-                    required={damageReported}
-                  />
+                  <div>
+                    <Label>Description des dommages *</Label>
+                    <Textarea
+                      value={damageDescription}
+                      onChange={(e) => setDamageDescription(e.target.value)}
+                      placeholder="Description détaillée des dommages (localisation, gravité, circonstances...)"
+                      rows={4}
+                      required={damageReported}
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="flex items-center gap-2">
+                      <Camera className="h-4 w-4" />
+                      Photos des dommages (min. 1) *
+                    </Label>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Prenez des photos claires des dommages constatés
+                    </p>
+                    <PhotoUploader
+                      photos={damagePhotos}
+                      onPhotosChange={setDamagePhotos}
+                      maxPhotos={10}
+                    />
+                  </div>
 
                   <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription>
                       Ces informations seront utilisées pour le traitement de l'assurance.
-                      Prenez des photos claires des dommages dans l'onglet Photos.
                     </AlertDescription>
                   </Alert>
                 </CardContent>
@@ -538,7 +607,22 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
           </TabsContent>
         </Tabs>
 
-        <DialogFooter>
+        {/* Validation feedback */}
+        {validationMessages.length > 0 && (
+          <Alert className="mt-4">
+            <Info className="h-4 w-4" />
+            <AlertDescription>
+              <p className="font-medium mb-1">Pour valider le check-out :</p>
+              <ul className="list-disc list-inside text-sm space-y-1">
+                {validationMessages.map((msg, i) => (
+                  <li key={i}>{msg}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <DialogFooter className="mt-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Annuler
           </Button>
