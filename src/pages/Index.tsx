@@ -1,6 +1,5 @@
 import Navbar from "@/components/Navbar";
 import HeroSearch from "@/components/HeroSearch";
-import TrustPillars from "@/components/TrustPillars";
 import HowItWorks from "@/components/HowItWorks";
 import AdventureConfigurator from "@/components/AdventureConfigurator";
 import CollectionsCarousel from "@/components/CollectionsCarousel";
@@ -17,7 +16,6 @@ const Index = () => {
       <main>
         <HeroSearch />
         <CampervanSection />
-        <TrustPillars />
         <CollectionsCarousel />
         <AdventureConfigurator />
         <HowItWorks />
