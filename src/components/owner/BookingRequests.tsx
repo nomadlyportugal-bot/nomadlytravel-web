@@ -166,15 +166,30 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                             <div className="text-sm">
                               <span className="font-medium">Permis:</span> {booking.renter.driving_license_number}
                               {booking.renter.driving_license_expiry && (
-                                <span className="text-xs text-muted-foreground ml-2">
-                                  (expire: {format(new Date(booking.renter.driving_license_expiry), 'MM/yyyy')})
-                                </span>
+                                (() => {
+                                  const expiryDate = new Date(booking.renter.driving_license_expiry);
+                                  const isExpired = expiryDate < new Date();
+                                  return (
+                                    <span className={`text-xs ml-2 ${isExpired ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+                                      (expire: {format(expiryDate, 'MM/yyyy')})
+                                      {isExpired && <span className="ml-1">⚠️ EXPIRÉ</span>}
+                                    </span>
+                                  );
+                                })()
                               )}
                             </div>
                           </div>
                         </div>
                       )}
                     </div>
+                    
+                    {/* Alerte permis expiré */}
+                    {booking.renter.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() && (
+                      <div className="flex items-center gap-2 text-destructive mt-2 bg-destructive/10 p-2 rounded">
+                        <AlertCircle className="w-4 h-4" />
+                        <span className="text-xs font-medium">⚠️ Le permis de conduire est expiré - Réservation à refuser</span>
+                      </div>
+                    )}
                     
                     {(!booking.renter.driving_license_number || !booking.renter.address || !booking.renter.nif) && (
                       <div className="flex items-center gap-2 text-orange-600 mt-2">
@@ -216,23 +231,47 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   )}
                   
                   <div className="flex gap-2 pt-2">
-                    <Button
-                      onClick={() => handleAccept(booking.id)}
-                      disabled={updateStatus.isPending}
-                      className="flex-1"
-                    >
-                      <Check className="w-4 h-4 mr-2" />
-                      Accepter
-                    </Button>
-                    <Button
-                      onClick={() => handleReject(booking.id)}
-                      disabled={updateStatus.isPending}
-                      variant="outline"
-                      className="flex-1"
-                    >
-                      <X className="w-4 h-4 mr-2" />
-                      Refuser
-                    </Button>
+                    {/* Bloquer l'acceptation si permis expiré */}
+                    {booking.renter.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() ? (
+                      <>
+                        <Button
+                          disabled
+                          className="flex-1 opacity-50"
+                        >
+                          <Check className="w-4 h-4 mr-2" />
+                          Permis expiré
+                        </Button>
+                        <Button
+                          onClick={() => handleReject(booking.id)}
+                          disabled={updateStatus.isPending}
+                          variant="destructive"
+                          className="flex-1"
+                        >
+                          <X className="w-4 h-4 mr-2" />
+                          Refuser
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          onClick={() => handleAccept(booking.id)}
+                          disabled={updateStatus.isPending}
+                          className="flex-1"
+                        >
+                          <Check className="w-4 h-4 mr-2" />
+                          Accepter
+                        </Button>
+                        <Button
+                          onClick={() => handleReject(booking.id)}
+                          disabled={updateStatus.isPending}
+                          variant="outline"
+                          className="flex-1"
+                        >
+                          <X className="w-4 h-4 mr-2" />
+                          Refuser
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>
