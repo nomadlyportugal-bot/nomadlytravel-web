@@ -292,15 +292,7 @@ const BookingDetail = () => {
                   checkOutDate={checkOut?.check_out_date}
                 />
 
-                {/* Signature du contrat */}
-                {contract && (
-                  <RenterContractSignature
-                    contract={contract}
-                    bookingId={booking.id}
-                  />
-                )}
-
-                {/* Contract */}
+                {/* Contract - Affiché AVANT la signature */}
                 {contract && (
                   <ContractViewer
                     contract={contract}
@@ -315,6 +307,14 @@ const BookingDetail = () => {
                         document.body.removeChild(link);
                       }
                     }}
+                  />
+                )}
+
+                {/* Signature du contrat - Après lecture du contrat */}
+                {contract && (
+                  <RenterContractSignature
+                    contract={contract}
+                    bookingId={booking.id}
                   />
                 )}
 

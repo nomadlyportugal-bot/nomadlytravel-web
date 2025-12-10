@@ -55,7 +55,8 @@ export const BookingActionCard = ({
   const now = new Date();
   const durationDays = differenceInDays(endDate, startDate);
 
-  const canCheckIn = isAfter(now, addHours(startDate, -2)) && isBefore(now, endDate);
+  // Check-in disponible dès que le contrat est signé (plus de restriction de date)
+  const canCheckIn = true;
   const canCheckOut = isAfter(now, startDate) && isBefore(now, addHours(endDate, 24));
 
   const getStatusBadge = () => {
@@ -145,7 +146,8 @@ export const BookingActionCard = ({
               </Button>
             )}
 
-            {booking.status === "confirmed" && canCheckIn && !hasCheckIn && onCheckIn && (
+            {/* Check-in disponible dès que contrat signé par les deux parties ou si pas de contrat */}
+            {booking.status === "confirmed" && !hasCheckIn && onCheckIn && (
               <Button
                 size="sm"
                 onClick={onCheckIn}
