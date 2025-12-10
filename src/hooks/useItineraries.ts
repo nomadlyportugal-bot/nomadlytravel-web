@@ -125,11 +125,15 @@ export const useCreateItinerary = () => {
 
       if (itineraryError) throw itineraryError;
 
-      // Create stops
-      const stopsWithItineraryId = itineraryData.stops.map(stop => ({
-        ...stop,
-        itinerary_id: itinerary.id,
-      }));
+      // Create stops - exclude camping_spots as it doesn't exist in the database schema
+      const stopsWithItineraryId = itineraryData.stops.map(stop => {
+        // Destructure to remove camping_spots and any other non-db fields
+        const { camping_spots, country, ...cleanStop } = stop as any;
+        return {
+          ...cleanStop,
+          itinerary_id: itinerary.id,
+        };
+      });
 
       const { error: stopsError } = await supabase
         .from("itinerary_stops")
