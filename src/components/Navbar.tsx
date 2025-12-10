@@ -1,11 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { getNavLinks } from "@/lib/navigation-utils";
 import { NavLinks } from "@/components/navbar/NavLinks";
 import { UserMenu } from "@/components/navbar/UserMenu";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 const Navbar = () => {
   const { user } = useAuth();
@@ -14,6 +17,8 @@ const Navbar = () => {
   const isAdmin = userRole?.isAdmin || false;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const navLinks = useMemo(
     () => getNavLinks(!!user, isOwner, isAdmin),
@@ -27,6 +32,52 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Real-time notification listener for owners
+  useEffect(() => {
+    if (!user?.id || !isOwner) return;
+
+    const channel = supabase
+      .channel(`owner-notifications-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        (payload) => {
+          const notification = payload.new as {
+            type: string;
+            title: string;
+            content: string;
+            link: string;
+          };
+
+          if (notification.type === "new_booking") {
+            toast.success(notification.title, {
+              description: notification.content,
+              duration: 10000,
+              action: {
+                label: "Voir",
+                onClick: () => navigate(notification.link),
+              },
+            });
+
+            // Invalidate pending bookings count
+            queryClient.invalidateQueries({
+              queryKey: ["pending-owner-bookings-count", user.id],
+            });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, isOwner, navigate, queryClient]);
 
   return (
     <header
