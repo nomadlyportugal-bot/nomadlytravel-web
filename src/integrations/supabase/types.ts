@@ -974,6 +974,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_moderated: boolean | null
+          parent_comment_id: string | null
           post_id: string
         }
         Insert: {
@@ -982,6 +983,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_moderated?: boolean | null
+          parent_comment_id?: string | null
           post_id: string
         }
         Update: {
@@ -990,9 +992,17 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_moderated?: boolean | null
+          parent_comment_id?: string | null
           post_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "post_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "post_comments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "post_comments_post_id_fkey"
             columns: ["post_id"]
