@@ -226,26 +226,53 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         return;
       }
 
-      // Create contract in database
+      // Check if contract already exists for this booking
       try {
-        const { error: insertError } = await supabase
+        const { data: existingContract } = await supabase
           .from('rental_contracts')
-          .insert([{
-            booking_id: booking.id,
-            terms_and_conditions: JSON.stringify(contractData),
-            caution_amount: parseFloat(cautionAmount),
-            insurance_company: insuranceCompany,
-            insurance_policy_number: insurancePolicyNumber,
-            owner_signature: signatureUrl,
-            owner_signed_at: new Date().toISOString(),
-            contract_pdf_url: pdfUrl,
-            status: 'draft' as const,
-          }]);
+          .select('id')
+          .eq('booking_id', booking.id)
+          .maybeSingle();
 
-        if (insertError) {
-          console.error('Contract insert error:', insertError);
-          toast.error("Erreur lors de la sauvegarde du contrat");
-          return;
+        const contractPayload = {
+          terms_and_conditions: JSON.stringify(contractData),
+          caution_amount: parseFloat(cautionAmount),
+          insurance_company: insuranceCompany,
+          insurance_policy_number: insurancePolicyNumber,
+          owner_signature: signatureUrl,
+          owner_signed_at: new Date().toISOString(),
+          contract_pdf_url: pdfUrl,
+          status: 'draft' as const,
+        };
+
+        if (existingContract) {
+          // Update existing contract
+          const { error: updateError } = await supabase
+            .from('rental_contracts')
+            .update(contractPayload)
+            .eq('id', existingContract.id);
+
+          if (updateError) {
+            console.error('Contract update error:', updateError);
+            toast.error("Erreur lors de la mise à jour du contrat");
+            return;
+          }
+          toast.success("Contrat mis à jour avec succès");
+        } else {
+          // Insert new contract
+          const { error: insertError } = await supabase
+            .from('rental_contracts')
+            .insert([{
+              booking_id: booking.id,
+              ...contractPayload,
+            }]);
+
+          if (insertError) {
+            console.error('Contract insert error:', insertError);
+            toast.error("Erreur lors de la sauvegarde du contrat");
+            return;
+          }
+          toast.success("Contrat généré avec succès");
         }
       } catch (dbError) {
         console.error('Database error:', dbError);
@@ -253,7 +280,6 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         return;
       }
 
-      toast.success("Contrat généré avec succès");
       onOpenChange(false);
     } catch (error) {
       console.error('Error generating contract:', error);
