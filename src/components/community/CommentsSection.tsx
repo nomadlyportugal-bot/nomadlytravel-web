@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MessageCircle, Send, Trash2, LogIn, Reply, ChevronDown, ChevronUp } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { usePostComments, useCreateComment, useDeleteComment, Comment } from "@/hooks/usePostComments";
 import { useAuth } from "@/hooks/useAuth";
+import { MentionInput, renderMentions } from "./MentionInput";
 
 interface CommentItemProps {
   comment: Comment;
@@ -84,7 +84,7 @@ const CommentItem = ({ comment, postId, userId, onReply, depth = 0 }: CommentIte
           </div>
 
           <p className="mt-1 text-sm text-foreground/90 whitespace-pre-wrap break-words">
-            {comment.content}
+            {renderMentions(comment.content, navigate)}
           </p>
 
           {hasReplies && (
@@ -209,11 +209,10 @@ export const CommentsSection = ({ postId }: CommentsSectionProps) => {
               </Button>
             </div>
           )}
-          <Textarea
-            placeholder={replyingTo ? `Répondre à ${replyingTo.name}...` : "Ajouter un commentaire..."}
+          <MentionInput
+            placeholder={replyingTo ? `Répondre à ${replyingTo.name}...` : "Ajouter un commentaire... (utilisez @ pour mentionner)"}
             value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            className="min-h-[80px] resize-none"
+            onChange={setNewComment}
           />
           <div className="flex justify-end">
             <Button
