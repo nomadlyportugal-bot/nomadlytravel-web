@@ -9,12 +9,14 @@ export interface Comment {
   content: string;
   created_at: string;
   is_moderated: boolean;
+  parent_comment_id: string | null;
   author?: {
     id: string;
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
   };
+  replies?: Comment[];
 }
 
 export const usePostComments = (postId: string) => {
@@ -36,16 +38,42 @@ export const usePostComments = (postId: string) => {
             .from('profiles')
             .select('id, first_name, last_name, avatar_url')
             .eq('id', comment.author_id)
-            .single();
+            .maybeSingle();
 
           return {
             ...comment,
             author
-          };
+          } as Comment;
         })
       );
 
-      return commentsWithAuthors as Comment[];
+      // Organize comments into a tree structure
+      const commentMap = new Map<string, Comment>();
+      const rootComments: Comment[] = [];
+
+      // First pass: create map of all comments
+      commentsWithAuthors.forEach(comment => {
+        commentMap.set(comment.id, { ...comment, replies: [] });
+      });
+
+      // Second pass: organize into tree
+      commentsWithAuthors.forEach(comment => {
+        const commentWithReplies = commentMap.get(comment.id)!;
+        if (comment.parent_comment_id) {
+          const parent = commentMap.get(comment.parent_comment_id);
+          if (parent) {
+            parent.replies = parent.replies || [];
+            parent.replies.push(commentWithReplies);
+          } else {
+            // Parent was deleted, treat as root
+            rootComments.push(commentWithReplies);
+          }
+        } else {
+          rootComments.push(commentWithReplies);
+        }
+      });
+
+      return rootComments;
     }
   });
 };
@@ -55,7 +83,15 @@ export const useCreateComment = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ postId, content }: { postId: string; content: string }) => {
+    mutationFn: async ({ 
+      postId, 
+      content, 
+      parentCommentId 
+    }: { 
+      postId: string; 
+      content: string; 
+      parentCommentId?: string;
+    }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Non authentifié");
 
@@ -64,7 +100,8 @@ export const useCreateComment = () => {
         .insert({
           post_id: postId,
           author_id: user.id,
-          content
+          content,
+          parent_comment_id: parentCommentId || null
         })
         .select()
         .single();
