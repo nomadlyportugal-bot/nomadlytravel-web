@@ -6,13 +6,24 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { generatePostSEO } from "@/hooks/useDynamicSEO";
 import { PostCard } from "@/components/community/PostCard";
+import { CommentsSection } from "@/components/community/CommentsSection";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
+import { useEffect } from "react";
 
 export default function PostDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  // Scroll to comments if hash is present
+  useEffect(() => {
+    if (window.location.hash === "#comments") {
+      setTimeout(() => {
+        document.getElementById("comments")?.scrollIntoView({ behavior: "smooth" });
+      }, 500);
+    }
+  }, [id]);
 
   const { data: post, isLoading } = useQuery({
     queryKey: ["post", id],
@@ -73,8 +84,9 @@ export default function PostDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 max-w-3xl">
-          <Skeleton className="h-96 w-full" />
+        <div className="container mx-auto px-4 py-12 pt-24 max-w-3xl space-y-6">
+          <Skeleton className="h-96 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -84,7 +96,7 @@ export default function PostDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 text-center">
+        <div className="container mx-auto px-4 py-12 pt-24 text-center">
           <h1 className="text-2xl font-bold mb-4">Publication non trouvée</h1>
           <Button onClick={() => navigate("/community")}>Retour à la communauté</Button>
         </div>
@@ -93,23 +105,44 @@ export default function PostDetail() {
   }
 
   const seoData = generatePostSEO(post);
+  const authorName = post.author ? `${post.author.first_name || ""} ${post.author.last_name || ""}`.trim() : "Anonyme";
 
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={seoData.title}
+        title={`${seoData.title} | Nomadly`}
         description={seoData.description}
         keywords={seoData.keywords}
-        canonicalUrl={`/community/${id}`}
+        canonicalUrl={`/community/posts/${id}`}
         ogImage={seoData.ogImage}
         ogType="article"
-        structuredData={seoData.structuredData}
+        structuredData={{
+          ...seoData.structuredData,
+          author: {
+            "@type": "Person",
+            name: authorName,
+          },
+          datePublished: post.created_at,
+          dateModified: post.updated_at || post.created_at,
+          interactionStatistic: [
+            {
+              "@type": "InteractionCounter",
+              interactionType: "https://schema.org/LikeAction",
+              userInteractionCount: post.likes_count,
+            },
+            {
+              "@type": "InteractionCounter",
+              interactionType: "https://schema.org/CommentAction",
+              userInteractionCount: post.comments_count,
+            },
+          ],
+        }}
       />
       <Navbar />
-      <main className="container mx-auto px-4 py-12 pt-24 max-w-3xl">
+      <main className="container mx-auto px-4 py-12 pt-24 max-w-3xl space-y-6">
         <Button
           variant="ghost"
-          className="mb-6"
+          className="mb-2"
           onClick={() => navigate("/community")}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -117,6 +150,8 @@ export default function PostDetail() {
         </Button>
 
         <PostCard post={post} />
+
+        <CommentsSection postId={id!} />
       </main>
 
       <Footer />

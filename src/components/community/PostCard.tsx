@@ -230,7 +230,15 @@ export const PostCard = ({ post }: PostCardProps) => {
           <Heart className={`h-5 w-5 mr-1.5 ${post.is_liked ? "fill-current" : ""}`} />
           <span className="font-medium">{post.likes_count || 0}</span>
         </Button>
-        <Button variant="ghost" size="sm" className="hover:text-primary">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="hover:text-primary"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/community/posts/${post.id}#comments`);
+          }}
+        >
           <MessageCircle className="h-5 w-5 mr-1.5" />
           <span className="font-medium">{post.comments_count || 0}</span>
         </Button>
