@@ -158,13 +158,6 @@ const UnifiedDashboard = () => {
                 Paramètres
               </TabsTrigger>
             </TabsList>
-              )}
-              
-              <TabsTrigger value="profile" className="rounded-md px-6 py-2">
-                <User className="mr-2 h-4 w-4" />
-                Mon Profil
-              </TabsTrigger>
-            </TabsList>
 
             {/* Traveler Tab */}
             <TabsContent value="traveler" className="space-y-4 md:space-y-6 animate-fade-in">
@@ -190,6 +183,11 @@ const UnifiedDashboard = () => {
                 isUpdating={isUpdating}
                 userEmail={user?.email}
               />
+            </TabsContent>
+
+            {/* Settings Tab */}
+            <TabsContent value="settings" className="space-y-4 md:space-y-6 animate-fade-in">
+              <SettingsSection />
             </TabsContent>
           </Tabs>
         </main>
