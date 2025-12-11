@@ -56,23 +56,17 @@ export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) =
         />
       </div>
 
-      {/* Content Tabs */}
+      {/* Content Tabs - Simplifié avec emojis */}
       <Tabs defaultValue="campervans" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3 max-w-lg">
-          <TabsTrigger value="campervans">
-            <Car className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Mes Véhicules</span>
-            <span className="sm:hidden">Véhicules</span>
+        <TabsList className="grid w-full grid-cols-3 max-w-md h-12">
+          <TabsTrigger value="campervans" className="text-sm">
+            🚐 Véhicules
           </TabsTrigger>
-          <TabsTrigger value="bookings">
-            <Calendar className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Réservations</span>
-            <span className="sm:hidden">Résa</span>
+          <TabsTrigger value="bookings" className="text-sm">
+            📅 Réservations
           </TabsTrigger>
-          <TabsTrigger value="availability">
-            <CalendarDays className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Disponibilités</span>
-            <span className="sm:hidden">Dispo</span>
+          <TabsTrigger value="availability" className="text-sm">
+            ✅ Disponibilités
           </TabsTrigger>
         </TabsList>
         
