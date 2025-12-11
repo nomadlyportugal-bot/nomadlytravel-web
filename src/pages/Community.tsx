@@ -32,7 +32,7 @@ const Community = () => {
       
       <CommunityHero />
       
-      <main className="flex-1 container mx-auto px-4 py-8 pt-20">
+      <main className="flex-1 container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Sidebar - Desktop only */}
           <aside className="hidden lg:block lg:col-span-3 space-y-6">
