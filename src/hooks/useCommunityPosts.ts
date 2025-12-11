@@ -77,15 +77,25 @@ export const useCommunityPosts = (filters?: PostFilters) => {
 
       if (error) throw error;
 
+      // Get current user to determine auth status
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+
       // Get author profiles and stats
       const postsWithStats = await Promise.all(
         (data || []).map(async (post) => {
-          // Get author profile
-          const { data: author } = await supabase
-            .from('profiles')
-            .select('id, first_name, last_name, avatar_url')
-            .eq('id', post.author_id)
-            .single();
+          // Only fetch author profile if user is authenticated (privacy protection)
+          let author = null;
+          if (currentUser) {
+            const { data: authorData } = await supabase
+              .from('profiles')
+              .select('id, first_name, last_name, avatar_url')
+              .eq('id', post.author_id)
+              .maybeSingle();
+            author = authorData;
+          } else {
+            // Non-authenticated: only return author ID (no personal info)
+            author = { id: post.author_id };
+          }
 
           // Get itinerary data if linked
           let itinerary = null;
@@ -121,14 +131,13 @@ export const useCommunityPosts = (filters?: PostFilters) => {
             .select('*', { count: 'exact', head: true })
             .eq('post_id', post.id);
 
-          const { data: { user } } = await supabase.auth.getUser();
           let isLiked = false;
-          if (user) {
+          if (currentUser) {
             const { data: likeData } = await supabase
               .from('post_likes')
               .select('id')
               .eq('post_id', post.id)
-              .eq('user_id', user.id)
+              .eq('user_id', currentUser.id)
               .maybeSingle();
             isLiked = !!likeData;
           }

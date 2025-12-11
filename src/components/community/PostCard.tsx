@@ -55,15 +55,30 @@ export const PostCard = ({ post }: PostCardProps) => {
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
   const [isOwnPost, setIsOwnPost] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setIsOwnPost(data.user?.id === post.author_id);
+      setIsAuthenticated(!!data.user);
     });
   }, [post.author_id]);
 
+  // Check if author info is available (only for authenticated users)
+  const hasAuthorInfo = post.author?.first_name && post.author?.last_name;
+  const authorDisplayName = hasAuthorInfo 
+    ? `${post.author.first_name} ${post.author.last_name}` 
+    : "Un voyageur";
+  const authorInitials = hasAuthorInfo 
+    ? `${post.author.first_name?.[0]}${post.author.last_name?.[0]}` 
+    : "?";
+
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate('/auth');
+      return;
+    }
     toggleLike.mutate({ postId: post.id, isLiked: post.is_liked || false });
   };
 
@@ -77,6 +92,15 @@ export const PostCard = ({ post }: PostCardProps) => {
     }
   };
 
+  const handleAuthorClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isAuthenticated && hasAuthorInfo) {
+      navigate(`/community/profile/${post.author_id}`);
+    } else if (!isAuthenticated) {
+      navigate('/auth');
+    }
+  };
+
   const typeConfig = POST_TYPE_CONFIG[post.post_type];
 
   return (
@@ -84,19 +108,22 @@ export const PostCard = ({ post }: PostCardProps) => {
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <Avatar className="cursor-pointer h-12 w-12" onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/community/profile/${post.author_id}`);
-            }}>
-              <AvatarImage src={post.author?.avatar_url} />
+            <Avatar 
+              className={`h-12 w-12 ${isAuthenticated && hasAuthorInfo ? 'cursor-pointer' : ''}`} 
+              onClick={handleAuthorClick}
+            >
+              <AvatarImage src={hasAuthorInfo ? post.author?.avatar_url : undefined} />
               <AvatarFallback className="bg-primary/10 text-primary">
-                {post.author?.first_name?.[0]}{post.author?.last_name?.[0]}
+                {authorInitials}
               </AvatarFallback>
             </Avatar>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="font-semibold">
-                  {post.author?.first_name} {post.author?.last_name}
+                <p 
+                  className={`font-semibold ${isAuthenticated && hasAuthorInfo ? 'cursor-pointer hover:underline' : ''}`}
+                  onClick={handleAuthorClick}
+                >
+                  {authorDisplayName}
                 </p>
                 <Badge variant="outline" className={typeConfig.badgeClass}>
                   {typeConfig.icon} {typeConfig.label}
