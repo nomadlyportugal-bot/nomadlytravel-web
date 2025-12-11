@@ -6,7 +6,7 @@ import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Shield, Loader2, MapPin } from "lucide-react";
+import { User, Shield, Loader2, MapPin, Settings } from "lucide-react";
 import { useBookings } from "@/hooks/useBookings";
 import { useOwnerBookings } from "@/hooks/useOwnerBookings";
 import { useOwnerCampervans } from "@/hooks/useOwnerCampervans";
@@ -14,6 +14,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { TravelerSection } from "@/components/dashboard/TravelerSection";
 import { OwnerSection } from "@/components/dashboard/OwnerSection";
 import { ProfileSection } from "@/components/dashboard/ProfileSection";
+import { SettingsSection } from "@/components/dashboard/SettingsSection";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 const UnifiedDashboard = () => {
@@ -124,6 +125,11 @@ const UnifiedDashboard = () => {
                   <User className="mr-2 h-4 w-4" />
                   Mon Profil
                 </TabsTrigger>
+
+                <TabsTrigger value="settings" className="rounded-md px-4 py-2 text-sm">
+                  <Settings className="mr-2 h-4 w-4" />
+                  Paramètres
+                </TabsTrigger>
               </TabsList>
               <ScrollBar orientation="horizontal" className="invisible" />
             </ScrollArea>
@@ -140,6 +146,18 @@ const UnifiedDashboard = () => {
                   <Shield className="mr-2 h-4 w-4" />
                   Propriétaire
                 </TabsTrigger>
+              )}
+              
+              <TabsTrigger value="profile" className="rounded-md px-6 py-2">
+                <User className="mr-2 h-4 w-4" />
+                Mon Profil
+              </TabsTrigger>
+
+              <TabsTrigger value="settings" className="rounded-md px-6 py-2">
+                <Settings className="mr-2 h-4 w-4" />
+                Paramètres
+              </TabsTrigger>
+            </TabsList>
               )}
               
               <TabsTrigger value="profile" className="rounded-md px-6 py-2">

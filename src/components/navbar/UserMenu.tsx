@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingOwnerBookingsCount } from "@/hooks/usePendingOwnerBookings";
 import { NotificationBell } from "./NotificationBell";
@@ -63,14 +63,6 @@ export const UserMenu = ({ user, isOwner, isMobile = false, onActionClick }: Use
             {pendingCount > 9 ? "9+" : pendingCount}
           </span>
         )}
-      </Button>
-      <Button 
-        variant="ghost"
-        className={isMobile ? "w-full" : ""}
-        onClick={() => handleAction(() => navigate("/settings"))}
-      >
-        <Settings className="h-4 w-4 mr-2" />
-        Paramètres
       </Button>
       <Button 
         variant="ghost"
