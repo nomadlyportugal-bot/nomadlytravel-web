@@ -32,6 +32,7 @@ import Privacy from "./pages/Privacy";
 import Legal from "./pages/Legal";
 import Cookies from "./pages/Cookies";
 import About from "./pages/About";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -70,6 +71,7 @@ const AppRoutes = () => {
           <Route path="/legal" element={<Legal />} />
           <Route path="/cookies" element={<Cookies />} />
           <Route path="/about" element={<About />} />
+          <Route path="/settings" element={<Settings />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
       </Routes>
