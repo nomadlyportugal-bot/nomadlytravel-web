@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import ItineraryMap from "@/components/ItineraryMap";
+import ItineraryPDFPreview from "@/components/ItineraryPDFPreview";
 import {
   ArrowLeft,
   MapPin,
@@ -18,10 +19,8 @@ import {
   Clock,
   Heart,
   Share2,
-  Download,
 } from "lucide-react";
 import { getDifficultyColor, getDifficultyLabel } from "@/lib/itinerary-utils";
-import { generateItineraryPDF } from "@/lib/itinerary-pdf-generator";
 
 const ItineraryDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -251,15 +250,7 @@ const ItineraryDetail = () => {
                     <Heart className="mr-2 h-4 w-4" />
                     Sauvegarder
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full" 
-                    size="lg"
-                    onClick={() => generateItineraryPDF(itinerary)}
-                  >
-                    <Download className="mr-2 h-4 w-4" />
-                    Télécharger PDF
-                  </Button>
+                  <ItineraryPDFPreview itinerary={itinerary} />
                   <Button variant="outline" className="w-full" size="lg">
                     Voir les camping-cars
                   </Button>
