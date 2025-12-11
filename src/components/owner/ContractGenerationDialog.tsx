@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ContractSignature } from "@/components/owner/ContractSignature";
-import { useContractTemplates, useUpdateContract } from "@/hooks/useRentalContracts";
+import { useContractTemplates, useUpdateContract, useRentalContracts } from "@/hooks/useRentalContracts";
 import { uploadSignature } from "@/lib/signature-storage";
 import { generateContractPDF } from "@/lib/contract-generator";
 import { uploadContractPDF } from "@/lib/contract-storage";
@@ -13,8 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { toast } from "sonner";
-import { useEffect } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, FileText, CheckCircle2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -53,6 +53,10 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
   const { data: templates } = useContractTemplates(countryCode);
   const { mutate: updateContract, isPending } = useUpdateContract();
   
+  // Fetch existing contract for this booking
+  const { data: existingContracts, isLoading: isLoadingContract } = useRentalContracts(booking?.id);
+  const existingContract = existingContracts?.[0];
+  
   // Fetch owner and renter profiles
   const { profile: ownerProfile } = useProfile(user?.id);
   const { profile: renterProfile } = useProfile(booking?.user_id);
@@ -66,6 +70,8 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
   const [ownerNif, setOwnerNif] = useState('');
   const [renterAddress, setRenterAddress] = useState('');
   const [renterNif, setRenterNif] = useState('');
+  const [showConfirmModify, setShowConfirmModify] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // Auto-fill fields when profiles load
   useEffect(() => {
@@ -146,6 +152,15 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
     `;
   };
 
+  // Handler to check if we need confirmation before generating
+  const handleGenerateClick = () => {
+    if (existingContract) {
+      setShowConfirmModify(true);
+    } else {
+      handleGenerate();
+    }
+  };
+
   const handleGenerate = async () => {
     if (!booking || !user || !ownerSignature) {
       toast.error("Veuillez signer le contrat");
@@ -166,6 +181,9 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
       toast.error("Veuillez renseigner le montant de la caution");
       return;
     }
+
+    setIsGenerating(true);
+    setShowConfirmModify(false);
 
     try {
       // Get template
@@ -284,6 +302,19 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
     } catch (error) {
       console.error('Error generating contract:', error);
       toast.error("Erreur lors de la génération du contrat");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const getContractStatusLabel = (status: string) => {
+    switch (status) {
+      case 'draft': return { label: 'Brouillon', color: 'text-orange-600 bg-orange-50 border-orange-200' };
+      case 'signed': return { label: 'Signé', color: 'text-green-600 bg-green-50 border-green-200' };
+      case 'active': return { label: 'Actif', color: 'text-blue-600 bg-blue-50 border-blue-200' };
+      case 'completed': return { label: 'Terminé', color: 'text-muted-foreground bg-muted border-muted' };
+      case 'terminated': return { label: 'Résilié', color: 'text-destructive bg-destructive/10 border-destructive/20' };
+      default: return { label: status, color: 'text-muted-foreground bg-muted border-muted' };
     }
   };
 
@@ -299,6 +330,41 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Existing Contract Alert */}
+          {existingContract && (
+            <Alert className={`border ${getContractStatusLabel(existingContract.status || 'draft').color}`}>
+              <FileText className="h-4 w-4" />
+              <AlertDescription>
+                <div className="flex flex-col gap-1">
+                  <span className="font-semibold">
+                    ⚠️ Un contrat existe déjà pour cette réservation
+                  </span>
+                  <span className="text-sm">
+                    Créé le {format(new Date(existingContract.created_at || ''), "d MMMM yyyy à HH:mm", { locale: fr })}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <span className="text-xs">Statut :</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full border ${getContractStatusLabel(existingContract.status || 'draft').color}`}>
+                      {getContractStatusLabel(existingContract.status || 'draft').label}
+                    </span>
+                    {existingContract.owner_signed_at && (
+                      <span className="text-xs flex items-center gap-1 text-green-600">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Signé par le propriétaire
+                      </span>
+                    )}
+                    {existingContract.renter_signed_at && (
+                      <span className="text-xs flex items-center gap-1 text-green-600">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Signé par le locataire
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
+
           {/* Contract Preview */}
           <div className="space-y-3">
             <h3 className="font-semibold text-lg">📄 Prévisualisation du contrat</h3>
@@ -438,13 +504,34 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
             Annuler
           </Button>
           <Button
-            onClick={handleGenerate}
-            disabled={isPending || !ownerSignature || !cautionAmount}
+            onClick={handleGenerateClick}
+            disabled={isPending || isGenerating || !ownerSignature || !cautionAmount}
           >
-            Générer et envoyer
+            {isGenerating ? "Génération en cours..." : existingContract ? "Modifier le contrat" : "Générer et envoyer"}
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Confirmation Dialog for modifying existing contract */}
+      <AlertDialog open={showConfirmModify} onOpenChange={setShowConfirmModify}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>⚠️ Modifier le contrat existant ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Un contrat existe déjà pour cette réservation. 
+              Cette action va le remplacer par un nouveau contrat.
+              <br /><br />
+              <strong>L'ancien contrat sera définitivement écrasé.</strong>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleGenerate}>
+              Confirmer la modification
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };
