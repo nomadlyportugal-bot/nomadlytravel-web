@@ -251,10 +251,16 @@ Crée un trajet logique et fluide entre ces points, en considérant les distance
       stop_order: index + 1,
     }));
 
+    // Map difficulty: AI might return "medium" but DB expects "moderate"
+    let mappedDifficulty = preferences.difficulty;
+    if (mappedDifficulty === "medium") {
+      mappedDifficulty = "moderate";
+    }
+
     const result = {
       ...itineraryData,
       duration_days: preferences.duration_days,
-      difficulty: preferences.difficulty,
+      difficulty: mappedDifficulty,
       stops: stopsWithOrder,
     };
 

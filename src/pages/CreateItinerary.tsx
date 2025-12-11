@@ -32,7 +32,7 @@ const CreateItinerary = () => {
   const [aiPreferences, setAiPreferences] = useState({
     duration: 7,
     interests: [] as string[],
-    difficulty: "easy" as "easy" | "medium" | "hard",
+    difficulty: "easy" as "easy" | "moderate" | "hard",
     startLocation: "",
     endLocation: "",
     isRoundTrip: true,
@@ -41,7 +41,7 @@ const CreateItinerary = () => {
     title: "",
     description: "",
     duration_days: 7,
-    difficulty: "easy" as "easy" | "medium" | "hard",
+    difficulty: "easy" as "easy" | "moderate" | "hard",
     tags: [] as string[],
     is_public: true,
     total_driving_hours: undefined as number | undefined,
@@ -444,7 +444,7 @@ const CreateItinerary = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="easy">Facile</SelectItem>
-                    <SelectItem value="medium">Modéré</SelectItem>
+                    <SelectItem value="moderate">Modéré</SelectItem>
                     <SelectItem value="hard">Difficile</SelectItem>
                   </SelectContent>
                 </Select>
