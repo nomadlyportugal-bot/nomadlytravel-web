@@ -177,8 +177,9 @@ const CreateItinerary = () => {
     }
   };
 
+  // Validate GPS coordinates are within Europe (latitude 35°-71°N, longitude -10°-40°E)
   const validateGPS = (lat: number, lon: number): boolean => {
-    return lat >= 36.96 && lat <= 42.15 && lon >= -9.5 && lon <= -6.18;
+    return lat >= 35 && lat <= 71 && lon >= -10 && lon <= 40;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -218,7 +219,7 @@ const CreateItinerary = () => {
         toast({
           variant: "destructive",
           title: "Coordonnées GPS invalides",
-          description: `L'étape ${i + 1} : coordonnées hors du Portugal`,
+          description: `L'étape ${i + 1} : coordonnées hors de l'Europe`,
         });
         return;
       }
