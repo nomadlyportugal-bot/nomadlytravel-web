@@ -1063,6 +1063,7 @@ export type Database = {
           preferred_currency: string | null
           preferred_language: string | null
           updated_at: string | null
+          username: string | null
         }
         Insert: {
           address?: string | null
@@ -1085,6 +1086,7 @@ export type Database = {
           preferred_currency?: string | null
           preferred_language?: string | null
           updated_at?: string | null
+          username?: string | null
         }
         Update: {
           address?: string | null
@@ -1107,6 +1109,7 @@ export type Database = {
           preferred_currency?: string | null
           preferred_language?: string | null
           updated_at?: string | null
+          username?: string | null
         }
         Relationships: []
       }
