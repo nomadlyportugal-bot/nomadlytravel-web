@@ -120,22 +120,62 @@ export const generatePostSEO = (post: {
   post_type?: string | null;
   tags?: string[] | null;
   photos_urls?: string[] | null;
+  author?: {
+    first_name?: string | null;
+    last_name?: string | null;
+  } | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  likes_count?: number;
+  comments_count?: number;
 }) => {
   const title = post.title || "Publication communautaire";
-  const description = post.content.substring(0, 155) + (post.content.length > 155 ? "..." : "");
+  const authorName = post.author
+    ? `${post.author.first_name || ""} ${post.author.last_name || ""}`.trim()
+    : undefined;
+
+  // Create engaging description with interaction stats
+  let description = post.content.substring(0, 130);
+  if (post.content.length > 130) description += "...";
+  if (post.likes_count || post.comments_count) {
+    const stats = [];
+    if (post.likes_count) stats.push(`${post.likes_count} j'aime`);
+    if (post.comments_count) stats.push(`${post.comments_count} commentaires`);
+    description += ` • ${stats.join(" • ")}`;
+  }
+
+  const postTypeLabels: Record<string, string> = {
+    experience: "Expérience de voyage",
+    question: "Question voyage",
+    advice: "Conseil voyage",
+    photo: "Photo voyage",
+  };
 
   return {
-    title,
+    title: `${title}${authorName ? ` par ${authorName}` : ""}`,
     description,
-    keywords: post.tags?.join(", ") || "communauté camping-car, voyageurs, conseils",
+    keywords: [
+      ...(post.tags || []),
+      "communauté camping-car",
+      "voyageurs nomades",
+      postTypeLabels[post.post_type || ""] || "conseils voyage",
+    ].join(", "),
     ogImage: post.photos_urls?.[0] || undefined,
     structuredData: {
       "@context": "https://schema.org",
       "@type": "Article",
       headline: title,
-      description,
+      description: post.content.substring(0, 200),
       image: post.photos_urls?.[0],
-      articleSection: post.post_type || "general",
+      articleSection: postTypeLabels[post.post_type || ""] || "Communauté",
+      ...(authorName && {
+        author: {
+          "@type": "Person",
+          name: authorName,
+        },
+      }),
+      ...(post.created_at && { datePublished: post.created_at }),
+      ...(post.updated_at && { dateModified: post.updated_at }),
     },
   };
 };
