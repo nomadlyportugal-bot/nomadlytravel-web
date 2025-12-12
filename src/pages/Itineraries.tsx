@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import ItineraryCard from "@/components/ItineraryCard";
 import { useItineraries } from "@/hooks/useItineraries";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,15 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Sparkles } from "lucide-react";
+
+const itinerariesStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Itinéraires Camping-Car Portugal",
+  "description": "Collection d'itinéraires pour road trips en camping-car au Portugal",
+  "itemListOrder": "https://schema.org/ItemListOrderDescending",
+  "numberOfItems": 100
+};
 
 const Itineraries = () => {
   const navigate = useNavigate();
@@ -47,6 +57,13 @@ const Itineraries = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Itinéraires Camping-Car Portugal - Road Trips Exclusifs"
+        description="Découvrez +100 itinéraires pour votre road trip au Portugal. Routes côtières, parcs naturels, villages authentiques. Créez ou téléchargez gratuitement !"
+        keywords="itinéraire camping-car Portugal, road trip Algarve, route côte atlantique, Peneda-Gerês camping-car, parcours Portugal van"
+        canonicalUrl="/itineraries"
+        structuredData={itinerariesStructuredData}
+      />
       <Navbar />
       <main className="flex-1 pt-20">
         {/* Hero Section */}

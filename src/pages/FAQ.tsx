@@ -182,6 +182,20 @@ const FAQ = () => {
         description="Trouvez toutes les réponses à vos questions sur la location de camping-cars au Portugal : réservation, assurance, paiement, conseils pour les loueurs."
         keywords="FAQ camping-car, questions location camping-car, aide Nomadly, assurance camping-car, réservation camping-car"
         canonicalUrl="/faq"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": Object.values(faqCategories).flatMap(category =>
+            category.questions.map(q => ({
+              "@type": "Question",
+              "name": q.q,
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": q.a
+              }
+            }))
+          )
+        }}
       />
       <Navbar />
       <main className="min-h-screen bg-background">
