@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 
+// Footer component for site navigation
 const Footer = () => {
   const footerLinks = {
     platform: [
