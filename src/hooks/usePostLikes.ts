@@ -37,7 +37,6 @@ export const useToggleLike = () => {
       if (!user) throw new Error("Non authentifié");
 
       if (isLiked) {
-        // Unlike
         const { error } = await supabase
           .from('post_likes')
           .delete()
@@ -46,7 +45,6 @@ export const useToggleLike = () => {
         
         if (error) throw error;
       } else {
-        // Like
         const { error } = await supabase
           .from('post_likes')
           .insert({
@@ -58,25 +56,44 @@ export const useToggleLike = () => {
       }
     },
     onMutate: async ({ postId, isLiked }) => {
-      // Optimistic update
-      await queryClient.cancelQueries({ queryKey: ['post-likes', postId] });
-      const previousData = queryClient.getQueryData(['post-likes', postId]);
+      await queryClient.cancelQueries({ queryKey: ['community-posts'] });
+      
+      const previousData = queryClient.getQueriesData({ queryKey: ['community-posts'] });
 
-      queryClient.setQueryData(['post-likes', postId], (old: any) => ({
-        count: isLiked ? old.count - 1 : old.count + 1,
-        isLiked: !isLiked
-      }));
+      queryClient.setQueriesData(
+        { queryKey: ['community-posts'] },
+        (old: any) => {
+          if (!old?.pages) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page: any) => ({
+              ...page,
+              posts: page.posts.map((post: any) =>
+                post.id === postId
+                  ? {
+                      ...post,
+                      is_liked: !isLiked,
+                      likes_count: isLiked ? Math.max((post.likes_count || 1) - 1, 0) : (post.likes_count || 0) + 1
+                    }
+                  : post
+              )
+            }))
+          };
+        }
+      );
 
       return { previousData };
     },
     onError: (err, variables, context) => {
       if (context?.previousData) {
-        queryClient.setQueryData(['post-likes', variables.postId], context.previousData);
+        context.previousData.forEach(([queryKey, data]: [any, any]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
       }
     },
     onSettled: (data, error, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['post-likes', variables.postId] });
       queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+      queryClient.invalidateQueries({ queryKey: ['post-detail', variables.postId] });
     }
   });
 };
