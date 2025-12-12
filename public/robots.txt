@@ -1,8 +1,13 @@
+# Nomadly - Robots.txt
+# Location de camping-cars au Portugal
+
 User-agent: Googlebot
 Allow: /
+Crawl-delay: 1
 
 User-agent: Bingbot
 Allow: /
+Crawl-delay: 2
 
 User-agent: Twitterbot
 Allow: /
@@ -10,5 +15,22 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+User-agent: LinkedInBot
+Allow: /
+
 User-agent: *
 Allow: /
+Crawl-delay: 5
+
+# Pages privées - Ne pas indexer
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /messages
+Disallow: /bookings
+Disallow: /super-admin
+Disallow: /owner-dashboard
+Disallow: /my-bookings
+Disallow: /new-conversation
+
+# Sitemap dynamique
+Sitemap: https://nomadly.lovable.app/api/sitemap.xml
