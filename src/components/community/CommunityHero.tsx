@@ -2,12 +2,12 @@ import { useLiveStats } from "@/hooks/useLiveStats";
 import { Users, FileText, Globe } from "lucide-react";
 import communityImg from "@/assets/community.jpg";
 
-const StatCard = ({ icon: Icon, value, label }: { icon: any, value: number, label: string }) => (
+const StatCard = ({ icon: Icon, value, label }: { icon: any, value?: number, label: string }) => (
   <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hover:bg-white/20 transition-all">
     <div className="flex items-center gap-3">
       <Icon className="h-8 w-8 text-white" />
       <div>
-        <div className="text-2xl font-bold text-white">{value.toLocaleString()}</div>
+        <div className="text-2xl font-bold text-white">{(value ?? 0).toLocaleString()}</div>
         <div className="text-sm text-white/80">{label}</div>
       </div>
     </div>
