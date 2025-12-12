@@ -51,6 +51,7 @@ const POST_TYPE_CONFIG = {
 };
 
 export const PostCard = ({ post }: PostCardProps) => {
+  // Hooks must be called at the top of the component
   const navigate = useNavigate();
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
