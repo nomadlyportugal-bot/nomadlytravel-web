@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import LocationSearch from "@/components/LocationSearch";
@@ -9,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-campervan.png";
 
 const HeroSearch = () => {
+  const { t } = useTranslation();
   const [location, setLocation] = useState("");
   const [travelers, setTravelers] = useState(2);
   const navigate = useNavigate();
@@ -67,15 +69,14 @@ const HeroSearch = () => {
           {/* Headline */}
           <div className="mb-8 animate-slide-up">
             <span className="inline-block px-4 py-2 mb-6 text-sm font-medium bg-primary/10 text-primary rounded-full border border-primary/20">
-              ✨ La référence européenne du van aménagé
+              ✨ {t("hero.badge")}
             </span>
             <h1 className="mb-6 text-4xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tighter">
-              L'Aventure
-              <span className="block text-gradient">Commence Ici.</span>
+              {t("hero.title")}
+              <span className="block text-gradient">{t("hero.titleHighlight")}</span>
             </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Des véhicules d'exception, vérifiés et assurés, 
-              pour créer vos plus beaux souvenirs.
+              {t("hero.subtitle")}
             </p>
           </div>
 
@@ -86,19 +87,19 @@ const HeroSearch = () => {
                 {/* Location */}
                 <div className="flex-1">
                   <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
-                    Destination
+                    {t("hero.destination")}
                   </label>
                   <LocationSearch
                     value={location}
                     onChange={(value) => setLocation(value)}
-                    placeholder="Où voulez-vous explorer ?"
+                    placeholder={t("hero.destinationPlaceholder")}
                   />
                 </div>
                 
                 {/* Travelers */}
                 <div className="w-full md:w-32">
                   <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
-                    Voyageurs
+                    {t("hero.travelers")}
                   </label>
                   <Input
                     type="number"
@@ -118,7 +119,7 @@ const HeroSearch = () => {
                     className="w-full md:w-auto h-12 px-8 text-base font-semibold hover-glow group"
                   >
                     <Search className="h-5 w-5 mr-2" />
-                    Rechercher
+                    {t("common.search")}
                     <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </div>
@@ -132,13 +133,13 @@ const HeroSearch = () => {
               <div className="flex items-center gap-2 text-sm">
                 <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                 <span className="text-muted-foreground">
-                  <strong className="text-foreground">{liveStats.campervans}</strong> véhicules disponibles
+                  <strong className="text-foreground">{liveStats.campervans}</strong> {t("hero.vehiclesAvailable")}
                 </span>
               </div>
               {liveStats.completedTrips > 0 && (
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">{liveStats.completedTrips}</strong> voyages réalisés
+                    <strong className="text-foreground">{liveStats.completedTrips}</strong> {t("hero.tripsCompleted")}
                   </span>
                 </div>
               )}
@@ -156,15 +157,15 @@ const HeroSearch = () => {
           <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-fade-in stagger-4">
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
               <Shield className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Assurance incluse</span>
+              <span className="text-sm font-medium">{t("hero.insuranceIncluded")}</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
               <Clock className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Annulation gratuite 48h</span>
+              <span className="text-sm font-medium">{t("hero.freeCancellation")}</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
               <Star className="h-4 w-4 text-amber-500" />
-              <span className="text-sm font-medium">Véhicules vérifiés</span>
+              <span className="text-sm font-medium">{t("hero.verifiedVehicles")}</span>
             </div>
           </div>
         </div>
