@@ -43,12 +43,16 @@ const HeroSearch = () => {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-12">
-      {/* Background Image */}
+      {/* Background Image - Optimized for LCP */}
       <div className="absolute inset-0">
         <img 
           src={heroImage}
-          alt="Famille en camping-car au coucher du soleil"
+          alt="Famille heureuse voyageant en camping-car sur la côte portugaise au coucher du soleil - Location van aménagé Nomadly"
           className="w-full h-full object-cover"
+          width={1920}
+          height={1080}
+          decoding="sync"
+          fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background" />
       </div>

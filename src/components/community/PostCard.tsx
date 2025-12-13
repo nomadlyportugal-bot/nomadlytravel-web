@@ -177,8 +177,12 @@ export const PostCard = ({ post }: PostCardProps) => {
               <img
                 key={index}
                 src={url}
-                alt={`Photo ${index + 1}`}
+                alt={`${post.title || 'Expérience voyage'} - Photo ${index + 1} par ${authorDisplayName} - Communauté Nomadly`}
                 className="rounded-lg object-cover w-full h-48 hover:opacity-90 transition-opacity"
+                loading="lazy"
+                decoding="async"
+                width={600}
+                height={400}
               />
             ))}
           </div>

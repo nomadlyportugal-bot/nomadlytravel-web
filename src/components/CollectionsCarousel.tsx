@@ -81,12 +81,16 @@ const CollectionsCarousel = () => {
                     <Card className="h-full border-0 overflow-hidden group cursor-pointer rounded-2xl"
                           onClick={() => navigate("/campervans")}>
                       <CardContent className="p-0 relative">
-                        {/* Background image without color filter */}
+                        {/* Background image without color filter - Optimized */}
                         <div className="relative h-80 overflow-hidden rounded-2xl">
                           <img 
                             src={collection.bgImage}
-                            alt={collection.title}
+                            alt={`Collection ${collection.title} - Location camping-car ${collection.description.toLowerCase()} - Nomadly Portugal`}
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                            decoding="async"
+                            width={640}
+                            height={480}
                           />
                           {/* Subtle dark gradient at bottom for text readability only */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />

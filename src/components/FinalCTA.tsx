@@ -27,12 +27,16 @@ const FinalCTA = () => {
 
   return (
     <section ref={ref} className="py-24 relative overflow-hidden">
-      {/* Background Image */}
+      {/* Background Image - Optimized with lazy loading */}
       <div className="absolute inset-0">
         <img 
           src={finalCtaHero} 
-          alt="Couple avec camping-car au coucher du soleil"
+          alt="Couple admirant le coucher de soleil devant leur camping-car sur une falaise portugaise - Aventure en van aménagé Nomadly"
           className="w-full h-full object-cover"
+          width={1920}
+          height={1080}
+          loading="lazy"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/30" />
       </div>

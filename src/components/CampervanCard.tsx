@@ -19,16 +19,19 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
       style={{ animationDelay: `${index * 0.1}s` }}
       onClick={() => navigate(`/campervans/${campervan.id}`)}
     >
-      {/* Image - Smaller on mobile */}
+      {/* Image - Optimized with descriptive alt and dimensions */}
       <div className="relative h-48 sm:h-56 md:h-64 overflow-hidden">
         <img
           src={campervan.main_photo_url || "/placeholder.svg"}
-          alt={`${campervan.brand} ${campervan.model}`}
+          alt={`Location camping-car ${campervan.brand} ${campervan.model} ${campervan.year} - ${campervan.location_city}, ${campervan.location_country || 'Portugal'} - ${campervan.capacity} places`}
           onError={(e) => {
             e.currentTarget.src = "/placeholder.svg";
           }}
           className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
           loading="lazy"
+          decoding="async"
+          width={800}
+          height={600}
         />
         
         {/* Badges - Slightly smaller on mobile */}

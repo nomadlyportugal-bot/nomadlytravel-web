@@ -48,9 +48,12 @@ const ItineraryCard = ({ itinerary, index = 0 }: ItineraryCardProps) => {
       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 to-primary/5">
         <img
           src={itinerary.cover_photo_url || `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80`}
-          alt={itinerary.title}
+          alt={`Itinéraire road trip ${itinerary.title} - ${itinerary.duration_days} jours au Portugal - ${itinerary.stops?.length || 0} étapes`}
           className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
           loading="lazy"
+          decoding="async"
+          width={800}
+          height={400}
         />
         {itinerary.is_featured && (
           <Badge className="absolute top-4 left-4 bg-primary">
