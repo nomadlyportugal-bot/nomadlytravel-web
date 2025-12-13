@@ -5,12 +5,16 @@ import heroImage from "@/assets/hero-campervan.jpg";
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image with Overlay */}
+      {/* Background Image with Overlay - Optimized for LCP */}
       <div className="absolute inset-0 z-0">
         <img
           src={heroImage}
-          alt="Camping-car moderne au coucher de soleil sur la côte portugaise"
+          alt="Camping-car moderne au coucher de soleil sur la côte portugaise - Location van aménagé Nomadly"
           className="w-full h-full object-cover"
+          width={1920}
+          height={1080}
+          decoding="sync"
+          fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-transparent" />
       </div>

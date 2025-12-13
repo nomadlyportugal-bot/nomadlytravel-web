@@ -76,10 +76,15 @@ const LegendaryTrips = () => {
             >
               <CardContent className="p-0 relative">
                 <div className="relative h-96 overflow-hidden">
-                  {/* Background image */}
-                  <div 
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                    style={{ backgroundImage: `url('${trip.image}')` }}
+                  {/* Background image - Using img tag for SEO indexing */}
+                  <img 
+                    src={trip.image}
+                    alt={`Itinéraire ${trip.title} - Road trip ${trip.country} en camping-car - ${trip.duration}, niveau ${trip.difficulty}`}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    loading="lazy"
+                    decoding="async"
+                    width={800}
+                    height={600}
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t ${trip.gradient}`} />
 
