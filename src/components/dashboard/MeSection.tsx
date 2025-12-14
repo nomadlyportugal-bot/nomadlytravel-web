@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,13 +9,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Camera, Save, Car, FileText, AlertCircle, Check, Mail, Phone, MapPin, AtSign } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Camera, Save, Car, FileText, AlertCircle, Check, Mail, Phone, MapPin, AtSign, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_FLAGS, type SupportedLanguage } from "@/i18n/config";
 
 export const MeSection = () => {
   const { user } = useAuth();
   const { profile, updateProfile, isUpdating } = useProfile(user?.id);
+  const { i18n, t } = useTranslation();
 
   const [formData, setFormData] = useState({
     first_name: "",
@@ -23,6 +27,7 @@ export const MeSection = () => {
     bio: "",
     phone: "",
     address: "",
+    preferred_language: "fr",
     // Permis de conduire
     driving_license_number: "",
     driving_license_expiry: "",
@@ -47,6 +52,7 @@ export const MeSection = () => {
         bio: profile.bio || "",
         phone: profile.phone || "",
         address: profile.address || "",
+        preferred_language: profile.preferred_language || "fr",
         driving_license_number: profile.driving_license_number || "",
         driving_license_expiry: profile.driving_license_expiry || "",
         driving_license_country: profile.driving_license_country || "",
@@ -56,6 +62,14 @@ export const MeSection = () => {
       });
     }
   }, [profile]);
+
+  // Handle language change immediately
+  const handleLanguageChange = (lang: string) => {
+    setFormData(prev => ({ ...prev, preferred_language: lang }));
+    i18n.changeLanguage(lang);
+    localStorage.setItem("i18n_language", lang);
+    toast.success(t("common.languageChanged") || "Langue mise à jour");
+  };
 
   // Check username availability with debounce
   useEffect(() => {
@@ -150,6 +164,7 @@ export const MeSection = () => {
       bio: formData.bio.trim() || null,
       phone: formData.phone.trim() || null,
       address: formData.address.trim() || null,
+      preferred_language: formData.preferred_language || "fr",
       driving_license_number: formData.driving_license_number.trim() || null,
       driving_license_expiry: formData.driving_license_expiry || null,
       driving_license_country: formData.driving_license_country.trim() || null,
@@ -304,6 +319,32 @@ export const MeSection = () => {
                 placeholder="Où habites-tu ?"
                 className="h-12 text-base"
               />
+            </div>
+
+            {/* Language Selector */}
+            <div className="space-y-2">
+              <Label className="text-base flex items-center gap-2">
+                <Globe className="h-4 w-4" />
+                🌍 Langue
+              </Label>
+              <Select
+                value={formData.preferred_language}
+                onValueChange={handleLanguageChange}
+              >
+                <SelectTrigger className="h-12 text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <SelectItem key={lang} value={lang} className="text-base">
+                      <span className="flex items-center gap-2">
+                        <span>{LANGUAGE_FLAGS[lang]}</span>
+                        <span>{LANGUAGE_NAMES[lang]}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Bio */}

@@ -26,7 +26,8 @@
     "perDay": "por día",
     "days": "días",
     "available": "Disponible",
-    "unavailable": "No disponible"
+    "unavailable": "No disponible",
+    "languageChanged": "Idioma actualizado"
   },
   "nav": {
     "campervans": "Autocaravanas",

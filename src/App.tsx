@@ -2,13 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { usePageTracking } from "@/hooks/usePageTracking";
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { useLanguageDetection } from "@/hooks/useLanguageDetection";
 import ScrollToTop from "@/components/ScrollToTop";
 import HreflangTags from "@/components/HreflangTags";
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "@/i18n/config";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import UnifiedDashboard from "./pages/UnifiedDashboard";
@@ -41,19 +39,9 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-// Wrapper component to handle language from URL
-const LanguageWrapper = ({ children }: { children: React.ReactNode }) => {
-  const { lang } = useParams<{ lang?: string }>();
-  const { i18n } = useTranslation();
-
-  useEffect(() => {
-    if (lang && SUPPORTED_LANGUAGES.includes(lang as SupportedLanguage)) {
-      if (i18n.language !== lang) {
-        i18n.changeLanguage(lang);
-      }
-    }
-  }, [lang, i18n]);
-
+// Component to handle automatic language detection
+const LanguageDetector = ({ children }: { children: React.ReactNode }) => {
+  useLanguageDetection();
   return <>{children}</>;
 };
 
@@ -97,30 +85,9 @@ const AppRoutes = () => {
       <ScrollToTop />
       <HreflangTags />
       <Routes>
-        {/* Default routes (French - no prefix) */}
         {routeComponents.map(({ path, element }) => (
           <Route key={path || "index"} path={`/${path}`} element={element} />
         ))}
-        
-        {/* Language-prefixed routes */}
-        {SUPPORTED_LANGUAGES.filter(lang => lang !== "fr").map((lang) => (
-          <Route key={lang} path={`/${lang}`} element={<LanguageWrapper><Index /></LanguageWrapper>}>
-            {/* This is just for the wrapper, actual routes below */}
-          </Route>
-        ))}
-        
-        {/* Language-prefixed routes for each language */}
-        {SUPPORTED_LANGUAGES.filter(lang => lang !== "fr").map((lang) => (
-          routeComponents.map(({ path, element }) => (
-            <Route 
-              key={`${lang}-${path || "index"}`} 
-              path={`/${lang}/${path}`} 
-              element={<LanguageWrapper>{element}</LanguageWrapper>} 
-            />
-          ))
-        )).flat()}
-        
-        {/* Catch-all for 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
@@ -133,7 +100,9 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AppRoutes />
+        <LanguageDetector>
+          <AppRoutes />
+        </LanguageDetector>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

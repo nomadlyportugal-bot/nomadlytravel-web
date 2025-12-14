@@ -26,7 +26,8 @@
     "perDay": "per day",
     "days": "days",
     "available": "Available",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "languageChanged": "Language updated"
   },
   "nav": {
     "campervans": "Campervans",
