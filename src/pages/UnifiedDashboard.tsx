@@ -15,6 +15,7 @@ import { TravelerSection } from "@/components/dashboard/TravelerSection";
 import { OwnerSection } from "@/components/dashboard/OwnerSection";
 import { MeSection } from "@/components/dashboard/MeSection";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { useSyncLanguageWithProfile } from "@/hooks/useLanguageDetection";
 
 const UnifiedDashboard = () => {
   const navigate = useNavigate();
@@ -26,6 +27,9 @@ const UnifiedDashboard = () => {
   const { bookings: ownerBookings = [] } = useOwnerBookings(user?.id);
   const { data: campervans = [] } = useOwnerCampervans(user?.id);
   const { profile } = useProfile(user?.id);
+  
+  // Sync language with user profile preference
+  useSyncLanguageWithProfile(profile?.preferred_language);
 
   useEffect(() => {
     if (!authLoading && !user) {
