@@ -147,23 +147,43 @@
     "orContinueWith": "Or continue with"
   },
   "footer": {
+    "newsletterTitle": "Receive our exclusive offers",
+    "newsletterDesc": "Be the first to know about our new destinations",
+    "emailPlaceholder": "Your email",
+    "subscribe": "Subscribe",
+    "tagline": "Travel differently, respect nature, share the adventure.",
+    "platformTitle": "Platform",
+    "companyTitle": "Company",
+    "supportTitle": "Support",
+    "legalTitle": "Legal",
+    "rentCampervan": "Rent a campervan",
+    "discoverItineraries": "Discover itineraries",
+    "joinTribe": "Join the Tribe",
+    "becomeOwner": "Become a renter",
     "about": "About",
-    "contact": "Contact",
+    "guides": "Guides & Tips",
+    "careers": "Careers",
+    "press": "Press",
+    "helpCenter": "Help Center",
     "faq": "FAQ",
+    "contact": "Contact",
+    "insurance": "Insurance",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "legal": "Legal Notice",
-    "cookies": "Cookie Policy",
-    "rights": "All rights reserved"
+    "cookies": "Cookies",
+    "rights": "All rights reserved."
   },
   "cta": {
     "title": "Ready to Create Your Legend?",
     "subtitle": "Join the adventurers who chose freedom. Your next story starts today.",
     "vehiclesAvailable": "vehicles available now",
     "findCampervan": "Find my campervan",
-    "becomeOwner": "Become an owner"
+    "becomeOwner": "Become an owner",
+    "imageAlt": "Couple admiring the sunset in front of their campervan on a cliff - Nomadly van adventure"
   },
   "collections": {
+    "badge": "Collections",
     "title": "Our Exclusive Selections",
     "subtitle": "Discover our thematic collections, carefully selected",
     "adventure": "Extreme Adventure",
@@ -173,17 +193,40 @@
     "family": "Family Comfort",
     "familyDesc": "Large high-end motorhomes for the whole family",
     "classic": "Classic Icons",
-    "classicDesc": "Iconic models with timeless charm"
+    "classicDesc": "Iconic models with timeless charm",
+    "popular": "Popular",
+    "new": "New"
   },
   "howItWorks": {
-    "title": "How it works?",
-    "subtitle": "Book your campervan in 3 simple steps",
-    "step1Title": "Find",
-    "step1Desc": "Browse our selection of verified vehicles",
+    "title": "Book in 3 steps",
+    "subtitle": "Simple, fast and secure",
+    "step1Title": "Explore",
+    "step1Desc": "Browse our collection of verified vehicles and find the one that matches your adventure.",
     "step2Title": "Book",
-    "step2Desc": "Book online in a few clicks",
+    "step2Desc": "Confirm your booking in a few clicks with secure payment and instant confirmation.",
     "step3Title": "Go",
-    "step3Desc": "Pick up your vehicle and start the adventure"
+    "step3Desc": "Pick up the keys and start creating your best memories on the road."
+  },
+  "legendaryTrips": {
+    "badge": "Inspiration",
+    "trip1Title": "The Atlantic Route",
+    "trip1Desc": "From Porto to Lisbon, drive along the ocean through picturesque fishing villages.",
+    "trip1Duration": "7 days",
+    "trip2Title": "Authentic Andalusia",
+    "trip2Desc": "Discover Moorish treasures, secret beaches and white villages.",
+    "trip2Duration": "10 days",
+    "trip3Title": "The Secret Alps",
+    "trip3Desc": "Panoramic roads, crystal lakes and starry nights at altitude.",
+    "trip3Duration": "5 days",
+    "multiStops": "Multi-stops",
+    "discoverAll": "Discover all itineraries"
+  },
+  "testimonials": {
+    "badge": "Testimonials",
+    "title": "What Our Travelers Say",
+    "comingSoon": "Our first reviews are coming soon! Be among the first to live the experience.",
+    "basedOn": "based on {{count}} verified reviews",
+    "adventurer": "Adventurer"
   },
   "seo": {
     "homeTitle": "Campervan Rental Portugal - Nomadly",

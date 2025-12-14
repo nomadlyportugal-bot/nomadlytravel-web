@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Mountain, Heart, Users, Sparkles } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useTranslation } from "react-i18next";
 import {
   Carousel,
   CarouselContent,
@@ -17,6 +18,7 @@ import classicImage from "@/assets/collections/classic-icons.png";
 
 const CollectionsCarousel = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { ref, inView } = useInView({
     threshold: 0.2,
     triggerOnce: true,
@@ -24,32 +26,32 @@ const CollectionsCarousel = () => {
 
   const collections = [
     {
-      title: "Aventure Extrême",
+      titleKey: "collections.adventure",
+      descKey: "collections.adventureDesc",
       icon: Mountain,
-      description: "Vans tout-terrain pour les routes les plus sauvages",
       bgImage: adventureImage,
-      badge: "Populaire",
+      badgeKey: "collections.popular",
     },
     {
-      title: "Évasion Romantique",
+      titleKey: "collections.romantic",
+      descKey: "collections.romanticDesc",
       icon: Heart,
-      description: "Vans intimistes et élégants, parfaits pour deux",
       bgImage: romanticImage,
-      badge: null,
+      badgeKey: null,
     },
     {
-      title: "Confort Familial",
+      titleKey: "collections.family",
+      descKey: "collections.familyDesc",
       icon: Users,
-      description: "Grands intégraux haut de gamme pour toute la famille",
       bgImage: familyImage,
-      badge: null,
+      badgeKey: null,
     },
     {
-      title: "Icônes Classiques",
+      titleKey: "collections.classic",
+      descKey: "collections.classicDesc",
       icon: Sparkles,
-      description: "Modèles emblématiques au charme intemporel",
       bgImage: classicImage,
-      badge: "Nouveau",
+      badgeKey: "collections.new",
     },
   ];
 
@@ -58,11 +60,11 @@ const CollectionsCarousel = () => {
       <div className="container">
         <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-primary/10 text-primary rounded-full">
-            Collections
+            {t("collections.badge")}
           </span>
-          <h2 className="mb-4">Nos Sélections Exclusives</h2>
+          <h2 className="mb-4">{t("collections.title")}</h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Découvrez nos collections thématiques, soigneusement sélectionnées
+            {t("collections.subtitle")}
           </p>
         </div>
 
@@ -76,6 +78,8 @@ const CollectionsCarousel = () => {
           >
             <CarouselContent className="-ml-4">
               {collections.map((collection, index) => {
+                const title = t(collection.titleKey);
+                const description = t(collection.descKey);
                 return (
                   <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
                     <Card className="h-full border-0 overflow-hidden group cursor-pointer rounded-2xl"
@@ -85,7 +89,7 @@ const CollectionsCarousel = () => {
                         <div className="relative h-80 overflow-hidden rounded-2xl">
                           <img 
                             src={collection.bgImage}
-                            alt={`Collection ${collection.title} - Location camping-car ${collection.description.toLowerCase()} - Nomadly Portugal`}
+                            alt={`Collection ${title} - ${description} - Nomadly`}
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"
                             decoding="async"
@@ -96,23 +100,23 @@ const CollectionsCarousel = () => {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                           
                           {/* Badge */}
-                          {collection.badge && (
+                          {collection.badgeKey && (
                             <div className="absolute top-4 right-4 px-3 py-1 bg-white text-foreground text-xs font-semibold rounded-full">
-                              {collection.badge}
+                              {t(collection.badgeKey)}
                             </div>
                           )}
 
                           {/* Content - positioned at bottom left */}
                           <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
                             <h3 className="text-3xl font-serif font-bold mb-2 tracking-tight">
-                              {collection.title}
+                              {title}
                             </h3>
                             <p className="text-white/90 text-sm mb-4">
-                              {collection.description}
+                              {description}
                             </p>
                             <button className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-foreground text-sm font-medium rounded-full hover:bg-white/90 transition-colors">
                               <ArrowRight className="h-4 w-4" />
-                              Découvrir
+                              {t("common.discover")}
                             </button>
                           </div>
                         </div>

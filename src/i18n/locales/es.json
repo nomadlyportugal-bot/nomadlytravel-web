@@ -147,23 +147,43 @@
     "orContinueWith": "O continuar con"
   },
   "footer": {
+    "newsletterTitle": "Recibe nuestras ofertas exclusivas",
+    "newsletterDesc": "Sé el primero en conocer nuestros nuevos destinos",
+    "emailPlaceholder": "Tu email",
+    "subscribe": "Suscribirse",
+    "tagline": "Viaja diferente, respeta la naturaleza, comparte la aventura.",
+    "platformTitle": "Plataforma",
+    "companyTitle": "Empresa",
+    "supportTitle": "Soporte",
+    "legalTitle": "Legal",
+    "rentCampervan": "Alquilar autocaravana",
+    "discoverItineraries": "Descubrir itinerarios",
+    "joinTribe": "Unirse a la Tribu",
+    "becomeOwner": "Ser propietario",
     "about": "Acerca de",
-    "contact": "Contacto",
+    "guides": "Guías y Consejos",
+    "careers": "Carreras",
+    "press": "Prensa",
+    "helpCenter": "Centro de ayuda",
     "faq": "FAQ",
+    "contact": "Contacto",
+    "insurance": "Seguro",
     "terms": "Términos de Servicio",
     "privacy": "Política de Privacidad",
     "legal": "Aviso Legal",
-    "cookies": "Política de Cookies",
-    "rights": "Todos los derechos reservados"
+    "cookies": "Cookies",
+    "rights": "Todos los derechos reservados."
   },
   "cta": {
     "title": "¿Listo para Crear Tu Leyenda?",
     "subtitle": "Únete a los aventureros que eligieron la libertad. Tu próxima historia empieza hoy.",
     "vehiclesAvailable": "vehículos disponibles ahora",
     "findCampervan": "Encontrar mi autocaravana",
-    "becomeOwner": "Ser propietario"
+    "becomeOwner": "Ser propietario",
+    "imageAlt": "Pareja admirando el atardecer frente a su autocaravana en un acantilado - Aventura en furgoneta Nomadly"
   },
   "collections": {
+    "badge": "Colecciones",
     "title": "Nuestras Selecciones Exclusivas",
     "subtitle": "Descubre nuestras colecciones temáticas, cuidadosamente seleccionadas",
     "adventure": "Aventura Extrema",
@@ -173,17 +193,40 @@
     "family": "Confort Familiar",
     "familyDesc": "Grandes autocaravanas de lujo para toda la familia",
     "classic": "Iconos Clásicos",
-    "classicDesc": "Modelos icónicos con encanto intemporal"
+    "classicDesc": "Modelos icónicos con encanto intemporal",
+    "popular": "Popular",
+    "new": "Nuevo"
   },
   "howItWorks": {
-    "title": "¿Cómo funciona?",
-    "subtitle": "Reserva tu autocaravana en 3 sencillos pasos",
-    "step1Title": "Encuentra",
-    "step1Desc": "Navega por nuestra selección de vehículos verificados",
+    "title": "Reserva en 3 pasos",
+    "subtitle": "Simple, rápido y seguro",
+    "step1Title": "Explora",
+    "step1Desc": "Navega por nuestra colección de vehículos verificados y encuentra el que corresponda a tu aventura.",
     "step2Title": "Reserva",
-    "step2Desc": "Reserva online en pocos clics",
+    "step2Desc": "Confirma tu reserva en pocos clics con pago seguro y confirmación instantánea.",
     "step3Title": "Parte",
-    "step3Desc": "Recoge tu vehículo y vive la aventura"
+    "step3Desc": "Recoge las llaves y empieza a crear tus mejores recuerdos en carretera."
+  },
+  "legendaryTrips": {
+    "badge": "Inspiración",
+    "trip1Title": "La Ruta del Atlántico",
+    "trip1Desc": "De Oporto a Lisboa, recorre el océano a través de pintorescos pueblos pesqueros.",
+    "trip1Duration": "7 días",
+    "trip2Title": "Andalucía Auténtica",
+    "trip2Desc": "Descubre tesoros moriscos, playas secretas y pueblos blancos.",
+    "trip2Duration": "10 días",
+    "trip3Title": "Los Alpes Secretos",
+    "trip3Desc": "Carreteras panorámicas, lagos cristalinos y noches estrelladas en altitud.",
+    "trip3Duration": "5 días",
+    "multiStops": "Multi-etapas",
+    "discoverAll": "Descubrir todos los itinerarios"
+  },
+  "testimonials": {
+    "badge": "Testimonios",
+    "title": "Lo Que Dicen Nuestros Viajeros",
+    "comingSoon": "¡Nuestras primeras reseñas llegan pronto! Sé de los primeros en vivir la experiencia.",
+    "basedOn": "basado en {{count}} reseñas verificadas",
+    "adventurer": "Aventurero"
   },
   "seo": {
     "homeTitle": "Alquiler de Autocaravanas Portugal - Nomadly",

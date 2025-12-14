@@ -147,23 +147,43 @@
     "orContinueWith": "Ou continuer avec"
   },
   "footer": {
+    "newsletterTitle": "Recevez nos offres exclusives",
+    "newsletterDesc": "Soyez les premiers informés de nos nouvelles destinations",
+    "emailPlaceholder": "Votre email",
+    "subscribe": "S'inscrire",
+    "tagline": "Voyagez autrement, respectez la nature, partagez l'aventure.",
+    "platformTitle": "Plateforme",
+    "companyTitle": "Entreprise",
+    "supportTitle": "Support",
+    "legalTitle": "Légal",
+    "rentCampervan": "Louer un camping-car",
+    "discoverItineraries": "Découvrir les itinéraires",
+    "joinTribe": "Rejoindre la Tribu",
+    "becomeOwner": "Devenir loueur",
     "about": "À propos",
-    "contact": "Contact",
+    "guides": "Guides & Conseils",
+    "careers": "Carrières",
+    "press": "Presse",
+    "helpCenter": "Centre d'aide",
     "faq": "FAQ",
-    "terms": "Conditions générales",
-    "privacy": "Politique de confidentialité",
+    "contact": "Contact",
+    "insurance": "Assurance",
+    "terms": "CGU",
+    "privacy": "Confidentialité",
     "legal": "Mentions légales",
-    "cookies": "Politique des cookies",
-    "rights": "Tous droits réservés"
+    "cookies": "Cookies",
+    "rights": "Tous droits réservés."
   },
   "cta": {
     "title": "Prêt à Créer Votre Légende ?",
     "subtitle": "Rejoignez les aventuriers qui ont choisi la liberté. Votre prochaine histoire commence aujourd'hui.",
     "vehiclesAvailable": "véhicules disponibles maintenant",
     "findCampervan": "Trouver mon camping-car",
-    "becomeOwner": "Devenir propriétaire"
+    "becomeOwner": "Devenir propriétaire",
+    "imageAlt": "Couple admirant le coucher de soleil devant leur camping-car sur une falaise - Aventure en van aménagé Nomadly"
   },
   "collections": {
+    "badge": "Collections",
     "title": "Nos Sélections Exclusives",
     "subtitle": "Découvrez nos collections thématiques, soigneusement sélectionnées",
     "adventure": "Aventure Extrême",
@@ -173,17 +193,40 @@
     "family": "Confort Familial",
     "familyDesc": "Grands intégraux haut de gamme pour toute la famille",
     "classic": "Icônes Classiques",
-    "classicDesc": "Modèles emblématiques au charme intemporel"
+    "classicDesc": "Modèles emblématiques au charme intemporel",
+    "popular": "Populaire",
+    "new": "Nouveau"
   },
   "howItWorks": {
-    "title": "Comment ça marche ?",
-    "subtitle": "Réservez votre camping-car en 3 étapes simples",
-    "step1Title": "Trouvez",
-    "step1Desc": "Parcourez notre sélection de véhicules vérifiés",
+    "title": "Réservez en 3 étapes",
+    "subtitle": "Simple, rapide et sécurisé",
+    "step1Title": "Explorez",
+    "step1Desc": "Parcourez notre collection de véhicules vérifiés et trouvez celui qui correspond à votre aventure.",
     "step2Title": "Réservez",
-    "step2Desc": "Réservez en ligne en quelques clics",
+    "step2Desc": "Confirmez votre réservation en quelques clics avec paiement sécurisé et confirmation instantanée.",
     "step3Title": "Partez",
-    "step3Desc": "Récupérez votre véhicule et vivez l'aventure"
+    "step3Desc": "Récupérez les clés et partez créer vos plus beaux souvenirs sur les routes."
+  },
+  "legendaryTrips": {
+    "badge": "Inspiration",
+    "trip1Title": "La Route de l'Atlantique",
+    "trip1Desc": "De Porto à Lisbonne, longez l'océan à travers des villages de pêcheurs pittoresques.",
+    "trip1Duration": "7 jours",
+    "trip2Title": "L'Andalousie Authentique",
+    "trip2Desc": "Découvrez les trésors maures, les plages secrètes et les villages blancs.",
+    "trip2Duration": "10 jours",
+    "trip3Title": "Les Alpes Secrètes",
+    "trip3Desc": "Routes panoramiques, lacs cristallins et nuits étoilées en altitude.",
+    "trip3Duration": "5 jours",
+    "multiStops": "Multi-étapes",
+    "discoverAll": "Découvrir tous les itinéraires"
+  },
+  "testimonials": {
+    "badge": "Témoignages",
+    "title": "Ce Que Disent Nos Voyageurs",
+    "comingSoon": "Nos premiers avis arrivent bientôt ! Soyez parmi les premiers à vivre l'expérience.",
+    "basedOn": "basé sur {{count}} avis vérifiés",
+    "adventurer": "Aventurier"
   },
   "seo": {
     "homeTitle": "Location Camping-Car Portugal - Nomadly",

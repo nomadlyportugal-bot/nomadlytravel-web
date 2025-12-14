@@ -1,7 +1,9 @@
 import { Search, CalendarCheck, Car } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useTranslation } from "react-i18next";
 
 const HowItWorks = () => {
+  const { t } = useTranslation();
   const { ref, inView } = useInView({
     threshold: 0.2,
     triggerOnce: true,
@@ -11,20 +13,20 @@ const HowItWorks = () => {
     {
       icon: Search,
       number: "1",
-      title: "Explorez",
-      description: "Parcourez notre collection de véhicules vérifiés et trouvez celui qui correspond à votre aventure.",
+      titleKey: "howItWorks.step1Title",
+      descKey: "howItWorks.step1Desc",
     },
     {
       icon: CalendarCheck,
       number: "2",
-      title: "Réservez",
-      description: "Confirmez votre réservation en quelques clics avec paiement sécurisé et confirmation instantanée.",
+      titleKey: "howItWorks.step2Title",
+      descKey: "howItWorks.step2Desc",
     },
     {
       icon: Car,
       number: "3",
-      title: "Partez",
-      description: "Récupérez les clés et partez créer vos plus beaux souvenirs sur les routes.",
+      titleKey: "howItWorks.step3Title",
+      descKey: "howItWorks.step3Desc",
     },
   ];
 
@@ -33,10 +35,10 @@ const HowItWorks = () => {
       <div className="container relative">
         <div className={`text-center mb-16 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-            Réservez en <span className="text-primary">3 étapes</span>
+            {t("howItWorks.title")}
           </h2>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Simple, rapide et sécurisé
+            {t("howItWorks.subtitle")}
           </p>
         </div>
 
@@ -63,9 +65,9 @@ const HowItWorks = () => {
                     </div>
 
                     {/* Content */}
-                    <h3 className="text-xl font-bold mb-3">{step.title}</h3>
+                    <h3 className="text-xl font-bold mb-3">{t(step.titleKey)}</h3>
                     <p className="text-muted-foreground leading-relaxed text-sm">
-                      {step.description}
+                      {t(step.descKey)}
                     </p>
                   </div>
 

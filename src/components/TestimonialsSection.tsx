@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Star, Quote } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useTranslation } from "react-i18next";
 import {
   Carousel,
   CarouselContent,
@@ -30,6 +31,7 @@ interface ReviewWithProfile {
 }
 
 const TestimonialsSection = () => {
+  const { t } = useTranslation();
   const { ref, inView } = useInView({
     threshold: 0.2,
     triggerOnce: true,
@@ -82,11 +84,11 @@ const TestimonialsSection = () => {
         <div className="container">
           <div className={`text-center ${inView ? "animate-slide-up" : "opacity-0"}`}>
             <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
-              Témoignages
+              {t("testimonials.badge")}
             </span>
-            <h2 className="mb-4">Ce Que Disent Nos Voyageurs</h2>
+            <h2 className="mb-4">{t("testimonials.title")}</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-              Nos premiers avis arrivent bientôt ! Soyez parmi les premiers à vivre l'expérience.
+              {t("testimonials.comingSoon")}
             </p>
             <div className="flex justify-center gap-1">
               {[...Array(5)].map((_, i) => (
@@ -108,9 +110,9 @@ const TestimonialsSection = () => {
       <div className="container relative">
         <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
-            Témoignages
+            {t("testimonials.badge")}
           </span>
-          <h2 className="mb-4">Ce Que Disent Nos Voyageurs</h2>
+          <h2 className="mb-4">{t("testimonials.title")}</h2>
           
           {/* Average rating display */}
           {averageRating && (
@@ -129,7 +131,7 @@ const TestimonialsSection = () => {
               </div>
               <span className="text-2xl font-bold">{averageRating}/5</span>
               <span className="text-muted-foreground">
-                basé sur {reviews?.length} avis vérifiés
+                {t("testimonials.basedOn", { count: reviews?.length })}
               </span>
             </div>
           )}
@@ -177,7 +179,7 @@ const TestimonialsSection = () => {
                         </div>
                         <div>
                           <p className="font-medium">
-                            {review.profile?.first_name || "Aventurier"}{" "}
+                            {review.profile?.first_name || t("testimonials.adventurer")}{" "}
                             {review.profile?.last_name?.[0] ? `${review.profile.last_name[0]}.` : ""}
                           </p>
                           {review.campervan && (
