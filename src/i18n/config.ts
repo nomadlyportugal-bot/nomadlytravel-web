@@ -37,8 +37,8 @@ i18n
     fallbackLng: "fr",
     supportedLngs: SUPPORTED_LANGUAGES,
     detection: {
-      order: ["path", "localStorage", "navigator"],
-      lookupFromPathIndex: 0,
+      order: ["localStorage", "navigator"],
+      lookupLocalStorage: "i18n_language",
       caches: ["localStorage"],
     },
     interpolation: {

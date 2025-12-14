@@ -6,7 +6,6 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { getNavLinks } from "@/lib/navigation-utils";
 import { NavLinks } from "@/components/navbar/NavLinks";
 import { UserMenu } from "@/components/navbar/UserMenu";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -97,7 +96,6 @@ const Navbar = () => {
         </ul>
 
         <div className="hidden md:flex items-center gap-2">
-          <LanguageSwitcher />
           <UserMenu user={user} isOwner={isOwner} />
         </div>
 
@@ -121,9 +119,6 @@ const Navbar = () => {
               onLinkClick={() => setIsMobileMenuOpen(false)} 
             />
             <li className="pt-4 space-y-3">
-              <div className="flex justify-center mb-3">
-                <LanguageSwitcher showLabel />
-              </div>
               <UserMenu 
                 user={user} 
                 isOwner={isOwner} 
