@@ -1,32 +1,41 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { SUPPORTED_LANGUAGES, LANGUAGE_FLAGS, type SupportedLanguage } from "@/i18n/config";
 
 // Footer component for site navigation
 const Footer = () => {
+  const { t, i18n } = useTranslation();
+
+  const handleLanguageChange = (lang: SupportedLanguage) => {
+    i18n.changeLanguage(lang);
+    localStorage.setItem("i18n_language", lang);
+  };
+
   const footerLinks = {
     platform: [
-      { label: "Louer un camping-car", href: "/campervans" },
-      { label: "Découvrir les itinéraires", href: "/itineraries" },
-      { label: "Rejoindre la Tribu", href: "/community" },
-      { label: "Devenir loueur", href: "/become-owner" },
+      { labelKey: "footer.rentCampervan", href: "/campervans" },
+      { labelKey: "footer.discoverItineraries", href: "/itineraries" },
+      { labelKey: "footer.joinTribe", href: "/community" },
+      { labelKey: "footer.becomeOwner", href: "/become-owner" },
     ],
     company: [
-      { label: "À propos", href: "/about" },
-      { label: "Guides & Conseils", href: "/guides" },
-      { label: "Carrières", href: "#" },
-      { label: "Presse", href: "#" },
+      { labelKey: "footer.about", href: "/about" },
+      { labelKey: "footer.guides", href: "/guides" },
+      { labelKey: "footer.careers", href: "#" },
+      { labelKey: "footer.press", href: "#" },
     ],
     support: [
-      { label: "Centre d'aide", href: "#" },
-      { label: "FAQ", href: "/faq" },
-      { label: "Contact", href: "/contact" },
-      { label: "Assurance", href: "#" },
+      { labelKey: "footer.helpCenter", href: "#" },
+      { labelKey: "footer.faq", href: "/faq" },
+      { labelKey: "footer.contact", href: "/contact" },
+      { labelKey: "footer.insurance", href: "#" },
     ],
     legal: [
-      { label: "CGU", href: "/terms" },
-      { label: "Confidentialité", href: "/privacy" },
-      { label: "Mentions légales", href: "/legal" },
-      { label: "Cookies", href: "/cookies" },
+      { labelKey: "footer.terms", href: "/terms" },
+      { labelKey: "footer.privacy", href: "/privacy" },
+      { labelKey: "footer.legal", href: "/legal" },
+      { labelKey: "footer.cookies", href: "/cookies" },
     ],
   };
 
@@ -35,18 +44,18 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* Newsletter - Mobile optimized */}
         <div className="max-w-2xl mx-auto text-center mb-8 md:mb-12 pb-8 md:pb-12 border-b border-border">
-          <h3 className="text-lg md:text-xl font-bold mb-2 md:mb-3">Recevez nos offres exclusives</h3>
+          <h3 className="text-lg md:text-xl font-bold mb-2 md:mb-3">{t("footer.newsletterTitle")}</h3>
           <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
-            Soyez les premiers informés de nos nouvelles destinations
+            {t("footer.newsletterDesc")}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
             <input
               type="email"
-              placeholder="Votre email"
+              placeholder={t("footer.emailPlaceholder")}
               className="flex-1 px-4 py-3 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary text-base"
             />
             <button className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-semibold whitespace-nowrap active:scale-[0.98]">
-              S'inscrire
+              {t("footer.subscribe")}
             </button>
           </div>
         </div>
@@ -57,7 +66,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-2 lg:col-span-1 mb-4 lg:mb-0">
             <h3 className="text-xl md:text-2xl font-bold text-primary mb-3 md:mb-4">Nomadly</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Voyagez autrement, respectez la nature, partagez l'aventure.
+              {t("footer.tagline")}
             </p>
             {/* Social links - Larger touch targets */}
             <div className="flex gap-4 mb-4 md:mb-6">
@@ -92,24 +101,33 @@ const Footer = () => {
             </div>
             {/* Language selector - Larger buttons */}
             <div className="flex gap-2 text-sm">
-              <button className="px-3 py-2 rounded bg-primary text-primary-foreground font-semibold active:scale-95">FR</button>
-              <button className="px-3 py-2 rounded border border-border hover:bg-muted transition-colors active:scale-95">EN</button>
-              <button className="px-3 py-2 rounded border border-border hover:bg-muted transition-colors active:scale-95">ES</button>
-              <button className="px-3 py-2 rounded border border-border hover:bg-muted transition-colors active:scale-95">PT</button>
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <button 
+                  key={lang}
+                  onClick={() => handleLanguageChange(lang)}
+                  className={`px-3 py-2 rounded font-semibold active:scale-95 transition-colors ${
+                    i18n.language === lang 
+                      ? "bg-primary text-primary-foreground" 
+                      : "border border-border hover:bg-muted"
+                  }`}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Platform links */}
           <div>
-            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">Plateforme</h4>
+            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">{t("footer.platformTitle")}</h4>
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.platform.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <Link 
                     to={link.href} 
                     className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </Link>
                 </li>
               ))}
@@ -118,23 +136,23 @@ const Footer = () => {
 
           {/* Company links */}
           <div>
-            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">Entreprise</h4>
+            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">{t("footer.companyTitle")}</h4>
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.company.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   {link.href.startsWith('/') ? (
                     <Link 
                       to={link.href} 
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </Link>
                   ) : (
                     <a 
                       href={link.href} 
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </a>
                   )}
                 </li>
@@ -144,23 +162,23 @@ const Footer = () => {
 
           {/* Support links */}
           <div>
-            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">Support</h4>
+            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">{t("footer.supportTitle")}</h4>
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.support.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   {link.href.startsWith('/') ? (
                     <Link 
                       to={link.href} 
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </Link>
                   ) : (
                     <a 
                       href={link.href} 
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </a>
                   )}
                 </li>
@@ -170,15 +188,15 @@ const Footer = () => {
 
           {/* Legal links */}
           <div>
-            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">Légal</h4>
+            <h4 className="font-bold mb-3 md:mb-4 text-sm md:text-base">{t("footer.legalTitle")}</h4>
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.legal.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <Link 
                     to={link.href} 
                     className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </Link>
                 </li>
               ))}
@@ -188,7 +206,7 @@ const Footer = () => {
 
         {/* Copyright */}
         <div className="border-t border-border pt-6 md:pt-8 text-center text-xs md:text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Nomadly. Tous droits réservés.</p>
+          <p>&copy; {new Date().getFullYear()} Nomadly. {t("footer.rights")}</p>
         </div>
       </div>
     </footer>

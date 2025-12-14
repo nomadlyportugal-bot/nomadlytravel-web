@@ -4,10 +4,12 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useInView } from "react-intersection-observer";
+import { useTranslation } from "react-i18next";
 import finalCtaHero from "@/assets/final-cta-hero.png";
 
 const FinalCTA = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { ref, inView } = useInView({
     threshold: 0.3,
     triggerOnce: true,
@@ -31,7 +33,7 @@ const FinalCTA = () => {
       <div className="absolute inset-0">
         <img 
           src={finalCtaHero} 
-          alt="Couple admirant le coucher de soleil devant leur camping-car sur une falaise portugaise - Aventure en van aménagé Nomadly"
+          alt={t("cta.imageAlt")}
           className="w-full h-full object-cover"
           width={1920}
           height={1080}
@@ -46,14 +48,11 @@ const FinalCTA = () => {
           <Sparkles className="h-12 w-12 mx-auto mb-6 opacity-80" />
           
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-            Prêt à Créer
-            <br />
-            Votre Légende ?
+            {t("cta.title")}
           </h2>
           
           <p className="text-xl md:text-2xl opacity-90 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Rejoignez les aventuriers qui ont choisi la liberté. 
-            Votre prochaine histoire commence aujourd'hui.
+            {t("cta.subtitle")}
           </p>
 
           {/* Stats */}
@@ -62,7 +61,7 @@ const FinalCTA = () => {
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full">
                 <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
                 <span className="font-medium">
-                  {stats.availableCampervans} véhicules disponibles maintenant
+                  {stats.availableCampervans} {t("cta.vehiclesAvailable")}
                 </span>
               </div>
             </div>
@@ -75,7 +74,7 @@ const FinalCTA = () => {
               onClick={() => navigate("/campervans")}
               className="bg-white text-primary hover:bg-white/90 px-8 h-14 text-lg font-semibold group"
             >
-              Trouver mon camping-car
+              {t("cta.findCampervan")}
               <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button 
@@ -84,7 +83,7 @@ const FinalCTA = () => {
               onClick={() => navigate("/become-owner")}
               className="border-2 border-white/50 bg-transparent text-white hover:bg-white/10 px-8 h-14 text-lg font-semibold"
             >
-              Devenir propriétaire
+              {t("cta.becomeOwner")}
             </Button>
           </div>
         </div>
