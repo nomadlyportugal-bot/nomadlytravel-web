@@ -270,6 +270,44 @@ export type Database = {
           },
         ]
       }
+      campervan_translations: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          language: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          language: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          language?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_translations_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campervans: {
         Row: {
           brand: string

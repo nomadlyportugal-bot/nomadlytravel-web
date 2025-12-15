@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
   href: string;
-  label: string;
+  labelKey: string;
 }
 
 interface NavLinksProps {
@@ -13,6 +14,8 @@ interface NavLinksProps {
 }
 
 export const NavLinks = ({ links, onLinkClick, isMobile = false }: NavLinksProps) => {
+  const { t } = useTranslation();
+  
   return (
     <>
       {links.map((link) => (
@@ -25,7 +28,7 @@ export const NavLinks = ({ links, onLinkClick, isMobile = false }: NavLinksProps
             )}
             onClick={onLinkClick}
           >
-            {link.label}
+            {t(link.labelKey)}
           </Link>
         </li>
       ))}
