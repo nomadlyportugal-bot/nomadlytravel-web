@@ -1,6 +1,6 @@
 interface NavLink {
   href: string;
-  label: string;
+  labelKey: string; // i18n key instead of static label
   requiresAuth?: boolean;
   hideForOwners?: boolean;
   showOnlyForOwners?: boolean;
@@ -9,23 +9,23 @@ interface NavLink {
 
 export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin: boolean = false): NavLink[] => {
   const allLinks: NavLink[] = [
-    { href: "/campervans", label: "Camping-Cars" },
-    { href: "/itineraries", label: "Itinéraires" },
-    { href: "/community", label: "La Tribu" },
-    { href: "/guides", label: "Guides" },
+    { href: "/campervans", labelKey: "nav.campervans" },
+    { href: "/itineraries", labelKey: "nav.itineraries" },
+    { href: "/community", labelKey: "nav.community" },
+    { href: "/guides", labelKey: "nav.guides" },
     {
       href: "/messages",
-      label: "Messages",
+      labelKey: "nav.messages",
       requiresAuth: true,
     },
     { 
       href: "/become-owner", 
-      label: "Devenir Loueur",
+      labelKey: "nav.becomeOwner",
       hideForOwners: true,
     },
     {
       href: "/super-admin",
-      label: "Super Admin",
+      labelKey: "nav.superAdmin",
       requiresAuth: true,
       showOnlyForAdmins: true,
     },

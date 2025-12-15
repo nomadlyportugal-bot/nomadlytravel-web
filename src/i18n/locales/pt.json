@@ -32,13 +32,15 @@
   "nav": {
     "campervans": "Autocaravanas",
     "itineraries": "Itinerários",
-    "community": "Comunidade",
+    "community": "A Tribo",
+    "guides": "Guias",
     "becomeOwner": "Tornar-se Proprietário",
     "mySpace": "Meu Espaço",
     "messages": "Mensagens",
     "contact": "Contacto",
     "about": "Sobre",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "superAdmin": "Super Admin"
   },
   "hero": {
     "badge": "A referência europeia de autocaravanas",

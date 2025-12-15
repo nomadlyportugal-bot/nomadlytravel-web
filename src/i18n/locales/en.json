@@ -32,13 +32,15 @@
   "nav": {
     "campervans": "Campervans",
     "itineraries": "Itineraries",
-    "community": "Community",
+    "community": "The Tribe",
+    "guides": "Guides",
     "becomeOwner": "Become Owner",
     "mySpace": "My Space",
     "messages": "Messages",
     "contact": "Contact",
     "about": "About",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "superAdmin": "Super Admin"
   },
   "hero": {
     "badge": "Europe's leading campervan rental platform",

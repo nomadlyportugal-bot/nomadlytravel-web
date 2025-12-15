@@ -32,13 +32,15 @@
   "nav": {
     "campervans": "Camping-Cars",
     "itineraries": "Itinéraires",
-    "community": "Communauté",
-    "becomeOwner": "Devenir Propriétaire",
+    "community": "La Tribu",
+    "guides": "Guides",
+    "becomeOwner": "Devenir Loueur",
     "mySpace": "Mon Espace",
     "messages": "Messages",
     "contact": "Contact",
     "about": "À propos",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "superAdmin": "Super Admin"
   },
   "hero": {
     "badge": "La référence européenne du van aménagé",

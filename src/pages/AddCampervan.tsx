@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateCampervan } from "@/hooks/useOwnerCampervans";
-import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package, Languages } from "lucide-react";
 import { PhotoUploader } from "@/components/campervans/PhotoUploader";
 import { uploadMultipleCampervanPhotos } from "@/lib/storage-utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,7 @@ import { InlineAuthForm } from "@/components/campervans/InlineAuthForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useFormPersistence } from "@/hooks/useFormPersistence";
 import LocationSearch from "@/components/LocationSearch";
+import { TranslationsSection } from "@/components/campervans/TranslationsSection";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -60,7 +61,14 @@ const steps = [
   { id: 3, title: "Photos", icon: ImageIcon },
   { id: 4, title: "Prix", icon: Euro },
   { id: 5, title: "Options", icon: Package },
+  { id: 6, title: "Traductions", icon: Languages },
 ];
+
+interface Translation {
+  language: 'en' | 'pt' | 'es';
+  name: string;
+  description: string;
+}
 
 const AddCampervan = () => {
   const navigate = useNavigate();
@@ -82,6 +90,11 @@ const AddCampervan = () => {
     price: number;
   }>>([]);
   const [periodDialogOpen, setPeriodDialogOpen] = useState(false);
+  const [translations, setTranslations] = useState<Translation[]>([
+    { language: 'en', name: '', description: '' },
+    { language: 'pt', name: '', description: '' },
+    { language: 'es', name: '', description: '' },
+  ]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -382,6 +395,24 @@ const AddCampervan = () => {
           .insert(optionsRecords);
 
         if (optionsError) throw optionsError;
+      }
+
+      // Step 5: Insert translations if any
+      const filledTranslations = translations.filter(t => t.name.trim());
+      if (filledTranslations.length > 0) {
+        setUploadProgress(95);
+        const translationRecords = filledTranslations.map(t => ({
+          campervan_id: campervan.id,
+          language: t.language,
+          name: t.name,
+          description: t.description || null,
+        }));
+
+        const { error: translationsError } = await supabase
+          .from('campervan_translations')
+          .insert(translationRecords);
+
+        if (translationsError) console.error('Error saving translations:', translationsError);
       }
 
       setUploadProgress(100);
@@ -922,7 +953,8 @@ const AddCampervan = () => {
                     </form>
                   </Form>
                 ) : (
-                  /* Step 5: Outside Form to avoid nested forms */
+                  /* Step 5: Options - Outside Form to avoid nested forms */
+                  currentStep === 5 ? (
                   <div className="space-y-6 animate-fade-in">
                     <OptionSelector
                       selectedOptions={selectedOptions}
