@@ -230,7 +230,7 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
             <span>Réservé</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-4 w-4 rounded bg-orange-500/20" />
+            <div className="h-4 w-4 rounded bg-warning/20" />
             <span>Bloqué (externe)</span>
           </div>
           <div className="flex items-center gap-2">
