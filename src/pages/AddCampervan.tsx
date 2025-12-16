@@ -952,14 +952,61 @@ const AddCampervan = () => {
                       </div>
                     </form>
                   </Form>
-                ) : (
+                ) : currentStep === 5 ? (
                   /* Step 5: Options - Outside Form to avoid nested forms */
-                  currentStep === 5 ? (
                   <div className="space-y-6 animate-fade-in">
                     <OptionSelector
                       selectedOptions={selectedOptions}
                       onOptionsChange={setSelectedOptions}
                     />
+
+                    {/* Show authentication UI if user is not authenticated */}
+                    {!user && !authLoading && !isAuthenticating && (
+                      <div className="mt-8">
+                        <InlineAuthForm onSuccess={handleAuthSuccess} />
+                      </div>
+                    )}
+
+                    {/* Show loading state during authentication */}
+                    {isAuthenticating && (
+                      <Card className="border-2 border-primary/20 mt-8">
+                        <CardContent className="py-8 text-center">
+                          <div className="flex flex-col items-center gap-4">
+                            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                            <p className="text-lg font-medium">Connexion en cours...</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Navigation Buttons for Step 5 */}
+                    <div className="flex gap-4 pt-6">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={prevStep}
+                        disabled={isSubmitting}
+                        className="flex-1"
+                      >
+                        <ArrowLeft className="w-4 h-4 mr-2" />
+                        Précédent
+                      </Button>
+
+                      <Button
+                        type="button"
+                        onClick={nextStep}
+                        disabled={isSubmitting}
+                        className="flex-1"
+                      >
+                        Suivant
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Step 6: Translations */
+                  <div className="space-y-6 animate-fade-in">
+                    <TranslationsSection translations={translations} onChange={setTranslations} />
 
                     {/* Show authentication UI if user is not authenticated */}
                     {!user && !authLoading && !isAuthenticating && (
@@ -991,7 +1038,7 @@ const AddCampervan = () => {
                       </div>
                     )}
 
-                    {/* Navigation Buttons for Step 5 */}
+                    {/* Navigation Buttons for Step 6 */}
                     <div className="flex gap-4 pt-6">
                       <Button
                         type="button"
@@ -1003,7 +1050,7 @@ const AddCampervan = () => {
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Précédent
                       </Button>
-                      
+
                       {user && (
                         <Button
                           type="button"

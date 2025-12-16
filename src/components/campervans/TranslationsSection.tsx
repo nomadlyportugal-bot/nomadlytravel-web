@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { useEffect, useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Globe, Languages } from "lucide-react";
+import { Languages } from "lucide-react";
 
 interface Translation {
   language: 'en' | 'pt' | 'es';
@@ -25,7 +24,6 @@ const LANGUAGES = [
 ];
 
 export const TranslationsSection = ({ translations, onChange }: TranslationsSectionProps) => {
-  const { t } = useTranslation();
   const [localTranslations, setLocalTranslations] = useState<Translation[]>(translations);
 
   useEffect(() => {
@@ -81,7 +79,7 @@ export const TranslationsSection = ({ translations, onChange }: TranslationsSect
                   <span className="text-xl">{lang.flag}</span>
                   <span>{lang.label}</span>
                   {isFilled && (
-                    <Badge variant="outline" className="ml-2 text-xs bg-green-50 text-green-700 border-green-200">
+                    <Badge variant="secondary" className="ml-2 text-xs">
                       Traduit
                     </Badge>
                   )}
