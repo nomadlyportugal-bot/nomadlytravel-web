@@ -3,13 +3,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CalendarOff, CalendarCheck, Loader2, Trash2 } from "lucide-react";
+import { CalendarOff, CalendarCheck, Loader2, Trash2, Link } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { format, isWithinInterval, parseISO, eachDayOfInterval, isSameDay } from "date-fns";
+import { format, parseISO, eachDayOfInterval, isSameDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
+import { useExternalBlockedDates } from "@/hooks/useCalendarSync";
 
 interface AvailabilityCalendarProps {
   campervanId: string;
@@ -56,6 +57,9 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
       return data;
     },
   });
+
+  // Fetch external blocked dates
+  const { data: externalBlockedDates = [] } = useExternalBlockedDates(campervanId);
 
   // Block dates mutation
   const blockDatesMutation = useMutation({
@@ -144,8 +148,23 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
     return dates;
   };
 
+  // Get external blocked dates
+  const getExternalDates = (): Date[] => {
+    const dates: Date[] = [];
+    
+    externalBlockedDates.forEach(ext => {
+      const start = parseISO(ext.start_date);
+      const end = parseISO(ext.end_date);
+      const days = eachDayOfInterval({ start, end });
+      dates.push(...days);
+    });
+
+    return dates;
+  };
+
   const blockedDates = getBlockedDates();
   const bookedDates = getBookedDates();
+  const externalDates = getExternalDates();
 
   const handleBlockDates = () => {
     if (selectedRange?.from && selectedRange?.to) {
@@ -160,6 +179,7 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
   const modifiers = {
     blocked: blockedDates,
     booked: bookedDates,
+    external: externalDates,
   };
 
   const modifiersStyles = {
@@ -171,6 +191,11 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
     booked: {
       backgroundColor: "hsl(var(--primary) / 0.2)",
       color: "hsl(var(--primary))",
+    },
+    external: {
+      backgroundColor: "hsl(var(--warning) / 0.2)",
+      color: "hsl(var(--warning))",
+      textDecoration: "line-through",
     },
   };
 
@@ -203,6 +228,10 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
           <div className="flex items-center gap-2">
             <div className="h-4 w-4 rounded bg-primary/20" />
             <span>Réservé</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="h-4 w-4 rounded bg-orange-500/20" />
+            <span>Bloqué (externe)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="h-4 w-4 rounded bg-accent" />
