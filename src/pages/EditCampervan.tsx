@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateCampervan } from "@/hooks/useOwnerCampervans";
 import { useCampervan, Campervan } from "@/hooks/useCampervans";
-import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package, Languages } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 import { PhotoUploader } from "@/components/campervans/PhotoUploader";
 import { uploadMultipleCampervanPhotos } from "@/lib/storage-utils";
@@ -27,6 +27,8 @@ import { OptionSelector } from "@/components/campervans/OptionSelector";
 import { PricingPeriod } from "@/hooks/useCampervanPricing";
 import { validatePeriodOverlap } from "@/hooks/useCampervanPricing";
 import { useAuth } from "@/hooks/useAuth";
+import { TranslationsSection } from "@/components/campervans/TranslationsSection";
+import { useCampervanTranslations } from "@/hooks/useCampervanTranslations";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -53,12 +55,19 @@ interface PhotoFile {
   order: number;
 }
 
+interface Translation {
+  language: 'en' | 'pt' | 'es';
+  name: string;
+  description: string;
+}
+
 const steps = [
   { id: 1, title: "Informations", icon: Info },
   { id: 2, title: "Localisation", icon: MapPin },
   { id: 3, title: "Photos", icon: ImageIcon },
   { id: 4, title: "Prix", icon: Euro },
   { id: 5, title: "Options", icon: Package },
+  { id: 6, title: "Traductions", icon: Languages },
 ];
 
 const EditCampervan = () => {
@@ -67,6 +76,7 @@ const EditCampervan = () => {
   const { toast } = useToast();
   const updateCampervan = useUpdateCampervan();
   const { data: campervanData, isLoading: campervanLoading } = useCampervan(id || "");
+  const { data: existingTranslations } = useCampervanTranslations(id);
   const { user, loading: authLoading } = useAuth();
   const [campervan, setCampervan] = useState<Database["public"]["Tables"]["campervans"]["Row"] | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
@@ -82,6 +92,11 @@ const EditCampervan = () => {
   }>>([]);
   const [periodDialogOpen, setPeriodDialogOpen] = useState(false);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [translations, setTranslations] = useState<Translation[]>([
+    { language: 'en', name: '', description: '' },
+    { language: 'pt', name: '', description: '' },
+    { language: 'es', name: '', description: '' },
+  ]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -220,6 +235,21 @@ const EditCampervan = () => {
     loadCampervanData();
   }, [campervan, form, dataLoaded]);
 
+  // Load existing translations when they're fetched
+  useEffect(() => {
+    if (existingTranslations && existingTranslations.length > 0) {
+      const loadedTranslations: Translation[] = ['en', 'pt', 'es'].map(lang => {
+        const existing = existingTranslations.find(t => t.language === lang);
+        return {
+          language: lang as 'en' | 'pt' | 'es',
+          name: existing?.name || '',
+          description: existing?.description || '',
+        };
+      });
+      setTranslations(loadedTranslations);
+    }
+  }, [existingTranslations]);
+
   const validateStep = async (step: number): Promise<boolean> => {
     let fields: (keyof FormValues)[] = [];
     
@@ -236,6 +266,8 @@ const EditCampervan = () => {
         fields = ["price_per_day"];
         break;
       case 5:
+        return true;
+      case 6:
         return true;
     }
 
@@ -396,6 +428,35 @@ const EditCampervan = () => {
           .insert(optionsRecords);
 
         if (optionsError) throw optionsError;
+      }
+
+      // Step 5: Upsert translations
+      setUploadProgress(92);
+      const filledTranslations = translations.filter(t => t.name.trim());
+      for (const translation of filledTranslations) {
+        const { error: translationError } = await supabase
+          .from('campervan_translations')
+          .upsert(
+            {
+              campervan_id: id,
+              language: translation.language,
+              name: translation.name,
+              description: translation.description || null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'campervan_id,language' }
+          );
+        if (translationError) console.error('Error saving translation:', translationError);
+      }
+
+      // Delete translations that were cleared
+      const clearedLanguages = translations.filter(t => !t.name.trim()).map(t => t.language);
+      if (clearedLanguages.length > 0) {
+        await supabase
+          .from('campervan_translations')
+          .delete()
+          .eq('campervan_id', id)
+          .in('language', clearedLanguages);
       }
 
       setUploadProgress(100);
@@ -919,6 +980,16 @@ const EditCampervan = () => {
                         <OptionSelector
                           selectedOptions={selectedOptions}
                           onOptionsChange={setSelectedOptions}
+                        />
+                      </div>
+                    )}
+
+                    {/* Step 6: Translations */}
+                    {currentStep === 6 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <TranslationsSection
+                          translations={translations}
+                          onChange={setTranslations}
                         />
                       </div>
                     )}
