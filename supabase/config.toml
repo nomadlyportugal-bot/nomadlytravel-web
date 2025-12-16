@@ -8,3 +8,12 @@ verify_jwt = false
 
 [functions.generate-sitemap]
 verify_jwt = false
+
+[functions.calendar-export]
+verify_jwt = false
+
+[functions.calendar-import]
+verify_jwt = false
+
+[functions.calendar-sync]
+verify_jwt = false

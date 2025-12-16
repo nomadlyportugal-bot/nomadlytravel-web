@@ -159,6 +159,53 @@ export type Database = {
           },
         ]
       }
+      campervan_calendar_syncs: {
+        Row: {
+          campervan_id: string
+          created_at: string | null
+          error_message: string | null
+          ical_url: string
+          id: string
+          is_active: boolean | null
+          last_synced_at: string | null
+          name: string
+          sync_status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string | null
+          error_message?: string | null
+          ical_url: string
+          id?: string
+          is_active?: boolean | null
+          last_synced_at?: string | null
+          name: string
+          sync_status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string | null
+          error_message?: string | null
+          ical_url?: string
+          id?: string
+          is_active?: boolean | null
+          last_synced_at?: string | null
+          name?: string
+          sync_status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campervan_calendar_syncs_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campervan_features: {
         Row: {
           campervan_id: string
@@ -315,6 +362,7 @@ export type Database = {
           contract_optional: boolean | null
           created_at: string | null
           description: string | null
+          ical_export_token: string | null
           id: string
           is_active: boolean | null
           is_electric: boolean | null
@@ -342,6 +390,7 @@ export type Database = {
           contract_optional?: boolean | null
           created_at?: string | null
           description?: string | null
+          ical_export_token?: string | null
           id?: string
           is_active?: boolean | null
           is_electric?: boolean | null
@@ -369,6 +418,7 @@ export type Database = {
           contract_optional?: boolean | null
           created_at?: string | null
           description?: string | null
+          ical_export_token?: string | null
           id?: string
           is_active?: boolean | null
           is_electric?: boolean | null
@@ -651,6 +701,54 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      external_blocked_dates: {
+        Row: {
+          calendar_sync_id: string | null
+          campervan_id: string
+          created_at: string | null
+          end_date: string
+          event_summary: string | null
+          event_uid: string | null
+          id: string
+          start_date: string
+        }
+        Insert: {
+          calendar_sync_id?: string | null
+          campervan_id: string
+          created_at?: string | null
+          end_date: string
+          event_summary?: string | null
+          event_uid?: string | null
+          id?: string
+          start_date: string
+        }
+        Update: {
+          calendar_sync_id?: string | null
+          campervan_id?: string
+          created_at?: string | null
+          end_date?: string
+          event_summary?: string | null
+          event_uid?: string | null
+          id?: string
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_blocked_dates_calendar_sync_id_fkey"
+            columns: ["calendar_sync_id"]
+            isOneToOne: false
+            referencedRelation: "campervan_calendar_syncs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_blocked_dates_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       itineraries: {
         Row: {
