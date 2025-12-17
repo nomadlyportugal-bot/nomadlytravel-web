@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
-import { Loader2, Car, Calendar, User, Plus, CalendarDays, MessageSquare } from "lucide-react";
+import { Loader2, Car, User, Plus, CalendarDays, MessageSquare, ChevronRight, Menu } from "lucide-react";
 import { useBookings } from "@/hooks/useBookings";
 import { useOwnerBookings } from "@/hooks/useOwnerBookings";
 import { useOwnerCampervans } from "@/hooks/useOwnerCampervans";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // Import des composants owner
 import CampervanManagement from "@/components/owner/CampervanManagement";
@@ -91,32 +91,35 @@ const UnifiedDashboard = () => {
       id: "voyages" as MenuSection, 
       label: "Mes voyages", 
       icon: Car,
-      badge: bookings.length > 0 ? bookings.length : undefined
+      description: `${bookings.length} réservation${bookings.length > 1 ? 's' : ''}`,
     }]),
     ...(isOwner ? [
       { 
         id: "vehicules" as MenuSection, 
         label: "Mes véhicules", 
         icon: Car,
-        badge: campervans.length > 0 ? campervans.length : undefined
+        description: `${campervans.length} véhicule${campervans.length > 1 ? 's' : ''}`,
       },
       { 
         id: "demandes" as MenuSection, 
         label: "Demandes", 
         icon: MessageSquare,
+        description: pendingBookings.length > 0 ? `${pendingBookings.length} en attente` : "Aucune en attente",
         badge: pendingBookings.length > 0 ? pendingBookings.length : undefined,
         badgeVariant: "destructive" as const
       },
       { 
         id: "calendrier" as MenuSection, 
         label: "Calendrier", 
-        icon: CalendarDays
+        icon: CalendarDays,
+        description: "Gérer les disponibilités",
       },
     ] : []),
     { 
       id: "profil" as MenuSection, 
       label: "Mon profil", 
-      icon: User
+      icon: User,
+      description: "Paramètres du compte",
     },
   ];
 
@@ -126,42 +129,90 @@ const UnifiedDashboard = () => {
   };
 
   const SidebarContent = () => (
-    <nav className="space-y-1">
-      {menuItems.map((item) => (
-        <button
-          key={item.id}
-          onClick={() => handleMenuClick(item.id)}
-          className={cn(
-            "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors",
-            activeSection === item.id
-              ? "bg-primary text-primary-foreground"
-              : "hover:bg-muted text-foreground"
-          )}
-        >
-          <item.icon className="h-5 w-5 shrink-0" />
-          <span className="font-medium">{item.label}</span>
-          {item.badge && (
-            <Badge 
-              variant={item.badgeVariant || "secondary"} 
-              className="ml-auto"
-            >
-              {item.badge}
-            </Badge>
-          )}
-        </button>
-      ))}
+    <div className="flex flex-col h-full">
+      {/* User Info */}
+      <div className="p-4 border-b border-border/50">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-12 w-12 border-2 border-primary/20">
+            <AvatarImage src={profile?.avatar_url || undefined} />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+              {profile?.first_name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="font-semibold truncate">
+              {profile?.first_name || 'Mon compte'}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              {isOwner ? 'Propriétaire' : 'Voyageur'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-3 space-y-1">
+        {menuItems.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => handleMenuClick(item.id)}
+            className={cn(
+              "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-200 group",
+              activeSection === item.id
+                ? "bg-primary text-primary-foreground shadow-md"
+                : "hover:bg-muted/80"
+            )}
+          >
+            <div className={cn(
+              "flex items-center justify-center w-10 h-10 rounded-lg shrink-0 transition-colors",
+              activeSection === item.id
+                ? "bg-primary-foreground/20"
+                : "bg-muted group-hover:bg-background"
+            )}>
+              <item.icon className="h-5 w-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{item.label}</span>
+                {item.badge && (
+                  <Badge 
+                    variant={item.badgeVariant || "secondary"} 
+                    className="h-5 min-w-5 flex items-center justify-center text-xs"
+                  >
+                    {item.badge}
+                  </Badge>
+                )}
+              </div>
+              <p className={cn(
+                "text-xs truncate",
+                activeSection === item.id
+                  ? "text-primary-foreground/70"
+                  : "text-muted-foreground"
+              )}>
+                {item.description}
+              </p>
+            </div>
+            <ChevronRight className={cn(
+              "h-4 w-4 shrink-0 transition-transform",
+              activeSection === item.id ? "opacity-100" : "opacity-0 group-hover:opacity-50"
+            )} />
+          </button>
+        ))}
+      </nav>
       
+      {/* Add Vehicle Button */}
       {isOwner && (
-        <Button 
-          variant="outline" 
-          className="w-full mt-4"
-          onClick={() => navigate("/add-campervan")}
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Ajouter un véhicule
-        </Button>
+        <div className="p-4 border-t border-border/50">
+          <Button 
+            className="w-full h-12 text-base"
+            onClick={() => navigate("/add-campervan")}
+          >
+            <Plus className="mr-2 h-5 w-5" />
+            Ajouter un véhicule
+          </Button>
+        </div>
       )}
-    </nav>
+    </div>
   );
 
   const renderContent = () => {
@@ -185,15 +236,17 @@ const UnifiedDashboard = () => {
       case "calendrier":
         if (campervans.length === 0) {
           return (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <CalendarDays className="h-16 w-16 text-muted-foreground/50 mb-4" />
+            <Card className="border-dashed border-2">
+              <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
+                  <CalendarDays className="h-10 w-10 text-muted-foreground" />
+                </div>
                 <h3 className="text-xl font-semibold mb-2">Aucun véhicule</h3>
-                <p className="text-muted-foreground mb-6">
-                  Ajoutez un véhicule pour gérer son calendrier
+                <p className="text-muted-foreground mb-6 max-w-sm">
+                  Ajoutez un véhicule pour commencer à gérer votre calendrier de disponibilités
                 </p>
-                <Button onClick={() => navigate("/add-campervan")}>
-                  <Plus className="mr-2 h-4 w-4" />
+                <Button size="lg" onClick={() => navigate("/add-campervan")}>
+                  <Plus className="mr-2 h-5 w-5" />
                   Ajouter un véhicule
                 </Button>
               </CardContent>
@@ -201,29 +254,33 @@ const UnifiedDashboard = () => {
           );
         }
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {/* Sélecteur de véhicule */}
-            <Card>
-              <CardContent className="p-4">
-                <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                  Sélectionnez un véhicule
+            <Card className="bg-muted/30">
+              <CardContent className="p-4 sm:p-6">
+                <label className="text-sm font-medium text-muted-foreground mb-3 block">
+                  Choisir le véhicule à gérer
                 </label>
                 <Select
                   value={selectedCampervanId}
                   onValueChange={setSelectedCampervanId}
                 >
-                  <SelectTrigger className="w-full text-base h-12">
-                    <SelectValue placeholder="Choisir un véhicule..." />
+                  <SelectTrigger className="w-full text-base h-14 bg-background">
+                    <SelectValue placeholder="Sélectionner un véhicule..." />
                   </SelectTrigger>
                   <SelectContent>
                     {campervans.map((campervan) => (
                       <SelectItem key={campervan.id} value={campervan.id} className="py-3">
-                        <div className="flex items-center gap-2">
-                          <Car className="h-4 w-4 text-muted-foreground" />
-                          <span className="font-medium">{campervan.name}</span>
-                          <span className="text-muted-foreground">
-                            {campervan.brand} {campervan.model}
-                          </span>
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                            <Car className="h-4 w-4 text-primary" />
+                          </div>
+                          <div>
+                            <span className="font-medium">{campervan.name}</span>
+                            <span className="text-muted-foreground ml-2">
+                              {campervan.brand} {campervan.model}
+                            </span>
+                          </div>
                         </div>
                       </SelectItem>
                     ))}
@@ -254,77 +311,74 @@ const UnifiedDashboard = () => {
     return item?.label || "Mon espace";
   };
 
+  const getPageDescription = () => {
+    const item = menuItems.find(m => m.id === activeSection);
+    return item?.description || "";
+  };
+
   return (
     <>
       <SEOHead 
         title="Mon Espace - Nomadly"
         description="Gérez vos réservations, camping-cars et profil"
       />
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col bg-muted/30">
         <Navbar />
         <main className="flex-1 pt-16">
           <div className="flex min-h-[calc(100vh-4rem)]">
             {/* Sidebar Desktop */}
-            <aside className="hidden md:flex flex-col w-64 border-r bg-card p-4 shrink-0">
-              <div className="mb-6">
-                <h2 className="text-lg font-semibold">Mon espace</h2>
-                {isOwner && (
-                  <p className="text-sm text-muted-foreground">
-                    {campervans.length} véhicule{campervans.length > 1 ? 's' : ''} • {activeBookingsCount} réservation{activeBookingsCount > 1 ? 's' : ''}
-                  </p>
-                )}
-              </div>
+            <aside className="hidden lg:flex flex-col w-72 bg-background border-r shrink-0 sticky top-16 h-[calc(100vh-4rem)]">
               <SidebarContent />
             </aside>
 
             {/* Mobile Header with Menu */}
-            <div className="md:hidden fixed top-16 left-0 right-0 z-40 bg-background border-b px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <Menu className="h-5 w-5" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="left" className="w-72 p-4">
-                    <div className="mb-6">
-                      <h2 className="text-lg font-semibold">Mon espace</h2>
-                      {isOwner && (
-                        <p className="text-sm text-muted-foreground">
-                          {campervans.length} véhicule{campervans.length > 1 ? 's' : ''}
-                        </p>
-                      )}
-                    </div>
-                    <SidebarContent />
-                  </SheetContent>
-                </Sheet>
-                <h1 className="font-semibold">{getPageTitle()}</h1>
+            <div className="lg:hidden fixed top-16 left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-b">
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="outline" size="icon" className="shrink-0">
+                        <Menu className="h-5 w-5" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-80 p-0">
+                      <SidebarContent />
+                    </SheetContent>
+                  </Sheet>
+                  <div>
+                    <h1 className="font-semibold">{getPageTitle()}</h1>
+                    <p className="text-xs text-muted-foreground">{getPageDescription()}</p>
+                  </div>
+                </div>
+                {isOwner && pendingBookings.length > 0 && activeSection !== "demandes" && (
+                  <Button 
+                    variant="destructive" 
+                    size="sm"
+                    onClick={() => setActiveSection("demandes")}
+                  >
+                    <Badge variant="secondary" className="mr-2 bg-destructive-foreground/20">
+                      {pendingBookings.length}
+                    </Badge>
+                    Demandes
+                  </Button>
+                )}
               </div>
-              {isOwner && pendingBookings.length > 0 && activeSection !== "demandes" && (
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={() => setActiveSection("demandes")}
-                  className="text-destructive"
-                >
-                  <Badge variant="destructive" className="mr-2">{pendingBookings.length}</Badge>
-                  Demandes
-                </Button>
-              )}
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 p-4 md:p-8 mt-14 md:mt-0 overflow-auto">
-              {/* Desktop Title */}
-              <div className="hidden md:block mb-6">
-                <h1 className="text-2xl font-bold">{getPageTitle()}</h1>
+            <div className="flex-1 mt-16 lg:mt-0">
+              <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+                {/* Desktop Title */}
+                <div className="hidden lg:block mb-8">
+                  <h1 className="text-3xl font-bold tracking-tight">{getPageTitle()}</h1>
+                  <p className="text-muted-foreground mt-1">{getPageDescription()}</p>
+                </div>
+                
+                {renderContent()}
               </div>
-              
-              {renderContent()}
             </div>
           </div>
         </main>
-        <Footer />
       </div>
     </>
   );
