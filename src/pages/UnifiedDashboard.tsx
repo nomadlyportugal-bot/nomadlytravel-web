@@ -23,6 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CampervanManagement from "@/components/owner/CampervanManagement";
 import BookingRequests from "@/components/owner/BookingRequests";
 import AvailabilityCalendar from "@/components/owner/AvailabilityCalendar";
+import OwnerCalendarStats from "@/components/owner/OwnerCalendarStats";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -290,10 +291,13 @@ const UnifiedDashboard = () => {
             </Card>
             
             {selectedCampervan && (
-              <AvailabilityCalendar
-                campervanId={selectedCampervan.id}
-                campervanName={selectedCampervan.name}
-              />
+              <>
+                <OwnerCalendarStats campervanId={selectedCampervan.id} />
+                <AvailabilityCalendar
+                  campervanId={selectedCampervan.id}
+                  campervanName={selectedCampervan.name}
+                />
+              </>
             )}
           </div>
         );
