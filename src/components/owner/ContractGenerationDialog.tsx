@@ -85,7 +85,7 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
     }
   }, [ownerProfile, renterProfile]);
 
-  const isOwnerProfileIncomplete = !ownerProfile?.address || !ownerProfile?.nif;
+  const isOwnerProfileIncomplete = !ownerProfile?.address;
   const isRenterProfileIncomplete = !renterProfile?.address;
 
   // Generate contract preview HTML
@@ -194,8 +194,8 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
       }
 
       // Validate required fields
-      if (!ownerAddress || !ownerNif || !renterAddress) {
-        toast.error("Veuillez remplir tous les champs obligatoires (adresses et NIF propriétaire)");
+      if (!ownerAddress || !renterAddress) {
+        toast.error("Veuillez remplir tous les champs obligatoires (adresses)");
         return;
       }
 
@@ -410,12 +410,12 @@ export const ContractGenerationDialog = ({ open, onOpenChange, booking }: Contra
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ownerNif">NIF du propriétaire *</Label>
+              <Label htmlFor="ownerNif">NIF du propriétaire (optionnel)</Label>
               <Input
                 id="ownerNif"
                 value={ownerNif}
                 onChange={(e) => setOwnerNif(e.target.value)}
-                placeholder="Numéro fiscal"
+                placeholder="Numéro fiscal (si applicable)"
               />
             </div>
           </div>
