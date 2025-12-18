@@ -191,10 +191,10 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                       </div>
                     )}
                     
-                    {(!booking.renter.driving_license_number || !booking.renter.address || !booking.renter.nif) && (
+                    {(!booking.renter.driving_license_number || !booking.renter.address) && (
                       <div className="flex items-center gap-2 text-orange-600 mt-2">
                         <AlertCircle className="w-4 h-4" />
-                        <span className="text-xs">Profil incomplet - demander au locataire de compléter ses informations</span>
+                        <span className="text-xs">Profil incomplet - demander au locataire de compléter ses informations (adresse, permis)</span>
                       </div>
                     )}
                   </div>
