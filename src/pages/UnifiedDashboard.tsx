@@ -34,6 +34,120 @@ type MenuSection =
   | "calendrier" 
   | "profil";
 
+interface MenuItem {
+  id: MenuSection;
+  label: string;
+  icon: typeof Car;
+  description: string;
+  badge?: number;
+  badgeVariant?: "destructive" | "secondary";
+}
+
+interface SidebarContentProps {
+  profile: any;
+  user: any;
+  isOwner: boolean;
+  menuItems: MenuItem[];
+  activeSection: MenuSection;
+  onMenuClick: (section: MenuSection) => void;
+  onAddVehicle: () => void;
+}
+
+const SidebarContent = ({ 
+  profile, 
+  user, 
+  isOwner, 
+  menuItems, 
+  activeSection, 
+  onMenuClick,
+  onAddVehicle
+}: SidebarContentProps) => (
+  <div className="flex flex-col h-full">
+    {/* User Info */}
+    <div className="p-4 border-b border-border/50">
+      <div className="flex items-center gap-3">
+        <Avatar className="h-12 w-12 border-2 border-primary/20">
+          <AvatarImage src={profile?.avatar_url || undefined} />
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+            {profile?.first_name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="font-semibold truncate">
+            {profile?.first_name || 'Mon compte'}
+          </p>
+          <p className="text-xs text-muted-foreground truncate">
+            {isOwner ? 'Propriétaire' : 'Voyageur'}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {/* Navigation */}
+    <nav className="flex-1 p-3 space-y-1">
+      {menuItems.map((item) => (
+        <button
+          key={item.id}
+          onClick={() => onMenuClick(item.id)}
+          className={cn(
+            "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-200 group",
+            activeSection === item.id
+              ? "bg-primary text-primary-foreground shadow-md"
+              : "hover:bg-muted/80"
+          )}
+        >
+          <div className={cn(
+            "flex items-center justify-center w-10 h-10 rounded-lg shrink-0 transition-colors",
+            activeSection === item.id
+              ? "bg-primary-foreground/20"
+              : "bg-muted group-hover:bg-background"
+          )}>
+            <item.icon className="h-5 w-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-medium">{item.label}</span>
+              {item.badge && (
+                <Badge 
+                  variant={item.badgeVariant || "secondary"} 
+                  className="h-5 min-w-5 flex items-center justify-center text-xs"
+                >
+                  {item.badge}
+                </Badge>
+              )}
+            </div>
+            <p className={cn(
+              "text-xs truncate",
+              activeSection === item.id
+                ? "text-primary-foreground/70"
+                : "text-muted-foreground"
+            )}>
+              {item.description}
+            </p>
+          </div>
+          <ChevronRight className={cn(
+            "h-4 w-4 shrink-0 transition-transform",
+            activeSection === item.id ? "opacity-100" : "opacity-0 group-hover:opacity-50"
+          )} />
+        </button>
+      ))}
+    </nav>
+    
+    {/* Add Vehicle Button */}
+    {isOwner && (
+      <div className="p-4 border-t border-border/50">
+        <Button 
+          className="w-full h-12 text-base"
+          onClick={onAddVehicle}
+        >
+          <Plus className="mr-2 h-5 w-5" />
+          Ajouter un véhicule
+        </Button>
+      </div>
+    )}
+  </div>
+);
+
 const UnifiedDashboard = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
@@ -87,7 +201,7 @@ const UnifiedDashboard = () => {
   const selectedCampervan = campervans.find(c => c.id === selectedCampervanId);
 
   // Menu items configuration
-  const menuItems = [
+  const menuItems: MenuItem[] = [
     ...(isOwner ? [] : [{ 
       id: "voyages" as MenuSection, 
       label: "Mes voyages", 
@@ -129,92 +243,19 @@ const UnifiedDashboard = () => {
     setMobileMenuOpen(false);
   };
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-      {/* User Info */}
-      <div className="p-4 border-b border-border/50">
-        <div className="flex items-center gap-3">
-          <Avatar className="h-12 w-12 border-2 border-primary/20">
-            <AvatarImage src={profile?.avatar_url || undefined} />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-              {profile?.first_name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="font-semibold truncate">
-              {profile?.first_name || 'Mon compte'}
-            </p>
-            <p className="text-xs text-muted-foreground truncate">
-              {isOwner ? 'Propriétaire' : 'Voyageur'}
-            </p>
-          </div>
-        </div>
-      </div>
+  const handleAddVehicle = () => {
+    navigate("/add-campervan");
+  };
 
-      {/* Navigation */}
-      <nav className="flex-1 p-3 space-y-1">
-        {menuItems.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => handleMenuClick(item.id)}
-            className={cn(
-              "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-200 group",
-              activeSection === item.id
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "hover:bg-muted/80"
-            )}
-          >
-            <div className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-lg shrink-0 transition-colors",
-              activeSection === item.id
-                ? "bg-primary-foreground/20"
-                : "bg-muted group-hover:bg-background"
-            )}>
-              <item.icon className="h-5 w-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{item.label}</span>
-                {item.badge && (
-                  <Badge 
-                    variant={item.badgeVariant || "secondary"} 
-                    className="h-5 min-w-5 flex items-center justify-center text-xs"
-                  >
-                    {item.badge}
-                  </Badge>
-                )}
-              </div>
-              <p className={cn(
-                "text-xs truncate",
-                activeSection === item.id
-                  ? "text-primary-foreground/70"
-                  : "text-muted-foreground"
-              )}>
-                {item.description}
-              </p>
-            </div>
-            <ChevronRight className={cn(
-              "h-4 w-4 shrink-0 transition-transform",
-              activeSection === item.id ? "opacity-100" : "opacity-0 group-hover:opacity-50"
-            )} />
-          </button>
-        ))}
-      </nav>
-      
-      {/* Add Vehicle Button */}
-      {isOwner && (
-        <div className="p-4 border-t border-border/50">
-          <Button 
-            className="w-full h-12 text-base"
-            onClick={() => navigate("/add-campervan")}
-          >
-            <Plus className="mr-2 h-5 w-5" />
-            Ajouter un véhicule
-          </Button>
-        </div>
-      )}
-    </div>
-  );
+  const sidebarProps: SidebarContentProps = {
+    profile,
+    user,
+    isOwner,
+    menuItems,
+    activeSection,
+    onMenuClick: handleMenuClick,
+    onAddVehicle: handleAddVehicle,
+  };
 
   const renderContent = () => {
     switch (activeSection) {
@@ -332,7 +373,7 @@ const UnifiedDashboard = () => {
           <div className="flex min-h-[calc(100vh-4rem)]">
             {/* Sidebar Desktop */}
             <aside className="hidden lg:flex flex-col w-72 bg-background border-r shrink-0 sticky top-16 h-[calc(100vh-4rem)]">
-              <SidebarContent />
+              <SidebarContent {...sidebarProps} />
             </aside>
 
             {/* Mobile Header with Menu */}
@@ -346,7 +387,7 @@ const UnifiedDashboard = () => {
                       </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="w-80 p-0">
-                      <SidebarContent />
+                      <SidebarContent {...sidebarProps} />
                     </SheetContent>
                   </Sheet>
                   <div>
