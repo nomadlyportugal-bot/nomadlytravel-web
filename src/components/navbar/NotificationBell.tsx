@@ -86,13 +86,13 @@ export const NotificationBell = () => {
           )}
         </div>
         
-        <ScrollArea className="max-h-80">
-          {notifications.length === 0 ? (
-            <div className="p-6 text-center text-muted-foreground">
-              <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">Aucune notification</p>
-            </div>
-          ) : (
+        {notifications.length === 0 ? (
+          <div className="p-6 text-center text-muted-foreground">
+            <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <p className="text-sm">Aucune notification</p>
+          </div>
+        ) : (
+          <ScrollArea className="h-[320px]">
             <div className="divide-y">
               {notifications.map((notification) => (
                 <button
@@ -133,8 +133,8 @@ export const NotificationBell = () => {
                 </button>
               ))}
             </div>
-          )}
-        </ScrollArea>
+          </ScrollArea>
+        )}
       </PopoverContent>
     </Popover>
   );
