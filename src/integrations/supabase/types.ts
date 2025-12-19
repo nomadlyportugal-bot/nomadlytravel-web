@@ -750,6 +750,48 @@ export type Database = {
           },
         ]
       }
+      guides: {
+        Row: {
+          category: string
+          content: string[]
+          created_at: string | null
+          display_order: number | null
+          excerpt: string
+          id: string
+          image_url: string | null
+          is_published: boolean | null
+          read_time: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category: string
+          content?: string[]
+          created_at?: string | null
+          display_order?: number | null
+          excerpt: string
+          id?: string
+          image_url?: string | null
+          is_published?: boolean | null
+          read_time?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string
+          content?: string[]
+          created_at?: string | null
+          display_order?: number | null
+          excerpt?: string
+          id?: string
+          image_url?: string | null
+          is_published?: boolean | null
+          read_time?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       itineraries: {
         Row: {
           cover_photo_url: string | null
