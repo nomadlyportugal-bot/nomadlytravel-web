@@ -952,6 +952,51 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_contract_templates: {
+        Row: {
+          caution_amount: number | null
+          created_at: string | null
+          custom_terms: string | null
+          id: string
+          insurance_company: string | null
+          insurance_policy_number: string | null
+          is_default: boolean | null
+          owner_address: string | null
+          owner_id: string
+          owner_nif: string | null
+          template_name: string
+          updated_at: string | null
+        }
+        Insert: {
+          caution_amount?: number | null
+          created_at?: string | null
+          custom_terms?: string | null
+          id?: string
+          insurance_company?: string | null
+          insurance_policy_number?: string | null
+          is_default?: boolean | null
+          owner_address?: string | null
+          owner_id: string
+          owner_nif?: string | null
+          template_name?: string
+          updated_at?: string | null
+        }
+        Update: {
+          caution_amount?: number | null
+          created_at?: string | null
+          custom_terms?: string | null
+          id?: string
+          insurance_company?: string | null
+          insurance_policy_number?: string | null
+          is_default?: boolean | null
+          owner_address?: string | null
+          owner_id?: string
+          owner_nif?: string | null
+          template_name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       owner_documents: {
         Row: {
           document_type: string
