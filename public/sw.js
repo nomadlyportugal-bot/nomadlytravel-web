@@ -1,15 +1,18 @@
-const CACHE_NAME = 'nomadly-v1';
-const OFFLINE_URL = '/offline.html';
+// Safer service worker: only cache truly static assets.
+// Avoid caching Vite/React JS chunks to prevent "stale bundle" runtime crashes.
 
-// Resources to cache immediately
+const CACHE_NAME = "nomadly-static-v2";
+const OFFLINE_URL = "/offline.html";
+
+// Cache only stable, versioned-by-us assets
 const PRECACHE_RESOURCES = [
-  '/',
-  '/offline.html',
-  '/favicon.ico',
+  OFFLINE_URL,
+  "/manifest.json",
+  "/icon-192.png",
+  "/icon-512.png",
 ];
 
-// Install event - precache resources
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(PRECACHE_RESOURCES);
@@ -18,15 +21,12 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate event - clean old caches
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
+        cacheNames.map((name) => {
+          if (name !== CACHE_NAME) return caches.delete(name);
         })
       );
     })
@@ -34,86 +34,103 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') {
+function isNavigationRequest(request) {
+  return request.mode === "navigate";
+}
+
+function shouldBypassCache(request) {
+  const url = new URL(request.url);
+
+  // Only deal with same-origin GET requests
+  if (request.method !== "GET") return true;
+  if (url.origin !== self.location.origin) return true;
+
+  // Never cache any API / backend calls
+  if (url.pathname.startsWith("/api/")) return true;
+  if (url.pathname.includes("supabase")) return true;
+
+  // Never cache dev/build JS/CSS chunks (prevents stale React bundles)
+  const dest = request.destination;
+  if (dest === "script" || dest === "style" || dest === "worker") return true;
+
+  // Vite dev modules
+  if (url.pathname.startsWith("/src/")) return true;
+  if (url.pathname.startsWith("/node_modules/")) return true;
+
+  // Any hashed or versioned module URLs (common in Vite: ?v=...)
+  if (url.searchParams.has("v")) return true;
+
+  return false;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+
+  if (shouldBypassCache(request)) {
+    // Always go to network for scripts/styles/modules.
     return;
   }
 
-  // Skip API requests and external resources
-  const url = new URL(event.request.url);
-  if (
-    url.pathname.startsWith('/api/') ||
-    url.origin !== self.location.origin ||
-    url.pathname.includes('supabase')
-  ) {
+  if (isNavigationRequest(request)) {
+    // Network-first for navigation, fallback to offline page.
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedOffline = await cache.match(OFFLINE_URL);
+        return cachedOffline || new Response("Offline", { status: 503 });
+      })
+    );
     return;
   }
 
+  // Cache-first for static assets (icons/images/fonts), with background revalidate.
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      // Return cached response if available
-      if (cachedResponse) {
-        // Fetch and update cache in background
+    caches.match(request).then((cached) => {
+      if (cached) {
         event.waitUntil(
-          fetch(event.request).then((response) => {
-            if (response.ok) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, response.clone());
-              });
-            }
-          }).catch(() => {})
+          fetch(request)
+            .then((res) => {
+              if (res.ok) {
+                return caches.open(CACHE_NAME).then((cache) => cache.put(request, res.clone()));
+              }
+            })
+            .catch(() => {})
         );
-        return cachedResponse;
+        return cached;
       }
 
-      // Otherwise fetch from network
-      return fetch(event.request)
-        .then((response) => {
-          // Cache successful responses
-          if (response.ok && response.type === 'basic') {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
+      return fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
-          return response;
+          return res;
         })
-        .catch(() => {
-          // Return offline page for navigation requests
-          if (event.request.mode === 'navigate') {
-            return caches.match(OFFLINE_URL);
-          }
-          return new Response('Offline', { status: 503 });
-        });
+        .catch(() => new Response("Offline", { status: 503 }));
     })
   );
 });
 
-// Handle push notifications (for future use)
-self.addEventListener('push', (event) => {
-  if (event.data) {
-    const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-      vibrate: [100, 50, 100],
-      data: {
-        url: data.url || '/',
-      },
-    };
-    event.waitUntil(
-      self.registration.showNotification(data.title, options)
-    );
-  }
+// Handle push notifications (optional)
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  const data = event.data.json();
+
+  const options = {
+    body: data.body,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    vibrate: [100, 50, 100],
+    data: {
+      url: data.url || "/",
+    },
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
-// Handle notification clicks
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(
-    clients.openWindow(event.notification.data.url)
-  );
+  event.waitUntil(clients.openWindow(event.notification.data.url));
 });
