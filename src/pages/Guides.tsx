@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -87,8 +88,8 @@ const Guides = () => {
                           </div>
                         ))}
                       </div>
-                      <Button variant="outline" className="w-full">
-                        Lire le guide complet
+                      <Button variant="outline" className="w-full" asChild>
+                        <Link to={`/guides/${guide.id}`}>Lire le guide complet</Link>
                       </Button>
                     </CardContent>
                   </Card>

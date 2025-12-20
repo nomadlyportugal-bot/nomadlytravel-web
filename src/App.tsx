@@ -21,6 +21,7 @@ import Itineraries from "./pages/Itineraries";
 import ItineraryDetail from "./pages/ItineraryDetail";
 import CreateItinerary from "./pages/CreateItinerary";
 import Guides from "./pages/Guides";
+import GuideDetail from "./pages/GuideDetail";
 import BecomeOwner from "./pages/BecomeOwner";
 import Community from "./pages/Community";
 import CommunityProfile from "./pages/CommunityProfile";
@@ -61,6 +62,7 @@ const routeComponents = [
   { path: "itineraries/create", element: <CreateItinerary /> },
   { path: "itineraries/:id", element: <ItineraryDetail /> },
   { path: "guides", element: <Guides /> },
+  { path: "guides/:id", element: <GuideDetail /> },
   { path: "become-owner", element: <BecomeOwner /> },
   { path: "community", element: <Community /> },
   { path: "community/profile/:id", element: <CommunityProfile /> },
