@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import type { Guide } from "@/hooks/useGuides";
+import ReactMarkdown from "react-markdown";
 
 const GuideDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -213,12 +214,32 @@ const GuideDetail = () => {
             </p>
 
             {/* Content */}
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              {guide.content.map((paragraph, idx) => (
-                <p key={idx} className="text-foreground/90 leading-relaxed mb-6 text-lg">
-                  {paragraph}
-                </p>
-              ))}
+            <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-strong:text-foreground prose-li:text-foreground/90">
+              <ReactMarkdown
+                components={{
+                  h1: ({ children }) => <h1 className="text-3xl font-bold mt-8 mb-4">{children}</h1>,
+                  h2: ({ children }) => <h2 className="text-2xl font-semibold mt-6 mb-3 border-b pb-2">{children}</h2>,
+                  h3: ({ children }) => <h3 className="text-xl font-semibold mt-4 mb-2">{children}</h3>,
+                  p: ({ children }) => <p className="text-foreground/90 leading-relaxed mb-4 text-lg">{children}</p>,
+                  ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
+                  ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
+                  li: ({ children }) => <li className="text-foreground/90">{children}</li>,
+                  strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+                  em: ({ children }) => <em className="italic">{children}</em>,
+                  a: ({ href, children }) => (
+                    <a href={href} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+                      {children}
+                    </a>
+                  ),
+                  blockquote: ({ children }) => (
+                    <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-4">
+                      {children}
+                    </blockquote>
+                  ),
+                }}
+              >
+                {guide.content.join("\n\n")}
+              </ReactMarkdown>
             </div>
 
             {/* Navigation */}

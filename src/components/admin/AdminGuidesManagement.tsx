@@ -126,19 +126,16 @@ export const AdminGuidesManagement = () => {
       is_published: guide.is_published,
       display_order: guide.display_order,
     });
+    // Join content - if it's markdown it's likely a single element
     setContentText(guide.content.join("\n\n"));
     setDialogOpen(true);
   };
 
   const handleSubmit = async () => {
-    const contentArray = contentText
-      .split("\n\n")
-      .map(p => p.trim())
-      .filter(p => p.length > 0);
-
+    // Store markdown content as single element array to preserve formatting
     const guideData = {
       ...formData,
-      content: contentArray,
+      content: [contentText.trim()],
     };
 
     if (selectedGuide) {
@@ -395,17 +392,30 @@ export const AdminGuidesManagement = () => {
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="content">Contenu (séparez les paragraphes par une ligne vide)</Label>
+              <Label htmlFor="content">Contenu (format Markdown supporté)</Label>
+              <div className="text-xs text-muted-foreground mb-2 space-y-1">
+                <p><strong>Formatage :</strong> **gras**, *italique*, # Titre, ## Sous-titre</p>
+                <p><strong>Listes :</strong> - élément ou 1. élément numéroté</p>
+                <p><strong>Liens :</strong> [texte](url)</p>
+              </div>
               <Textarea
                 id="content"
                 value={contentText}
                 onChange={(e) => setContentText(e.target.value)}
-                placeholder="Paragraphe 1...
+                placeholder="# Introduction
 
-Paragraphe 2...
+Votre **texte en gras** et *en italique*.
 
-Paragraphe 3..."
-                rows={8}
+## Première section
+
+- Point 1
+- Point 2
+
+## Deuxième section
+
+Contenu de la section..."
+                rows={12}
+                className="font-mono text-sm"
               />
             </div>
             <div className="space-y-2">
