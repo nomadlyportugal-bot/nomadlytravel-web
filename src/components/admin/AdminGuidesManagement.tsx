@@ -9,11 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, Upload, X, Image } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 
 export const AdminGuidesManagement = () => {
   const { data: guides, isLoading } = useAllGuides();
@@ -40,6 +43,7 @@ export const AdminGuidesManagement = () => {
 
   const [contentText, setContentText] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const publishedCount = guides?.filter(g => g.is_published).length || 0;
@@ -292,117 +296,128 @@ export const AdminGuidesManagement = () => {
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle>
               {selectedGuide ? "Modifier le guide" : "Créer un nouveau guide"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Titre *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Titre du guide"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="excerpt">Résumé *</Label>
-              <Textarea
-                id="excerpt"
-                value={formData.excerpt}
-                onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                placeholder="Court résumé du guide"
-                rows={2}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="category">Catégorie *</Label>
-                <Input
-                  id="category"
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  placeholder="Ex: Conseils pratiques"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="read_time">Temps de lecture</Label>
-                <Input
-                  id="read_time"
-                  value={formData.read_time}
-                  onChange={(e) => setFormData({ ...formData, read_time: e.target.value })}
-                  placeholder="Ex: 5 min"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Image du guide</Label>
-              {formData.image_url ? (
-                <div className="relative">
-                  <img
-                    src={formData.image_url}
-                    alt="Aperçu"
-                    className="w-full h-40 object-cover rounded-lg"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400';
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    className="absolute top-2 right-2"
-                    onClick={removeImage}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <div
-                  className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleImageUpload}
-                  />
-                  {isUploading ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                      <span className="text-sm text-muted-foreground">Téléchargement...</span>
+          <div className="flex-1 overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
+              {/* Left column - Form */}
+              <ScrollArea className="h-[calc(80vh-120px)] pr-4">
+                <div className="space-y-4 py-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="title">Titre *</Label>
+                    <Input
+                      id="title"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      placeholder="Titre du guide"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="excerpt">Résumé *</Label>
+                    <Textarea
+                      id="excerpt"
+                      value={formData.excerpt}
+                      onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                      placeholder="Court résumé du guide"
+                      rows={2}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Catégorie *</Label>
+                      <Input
+                        id="category"
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        placeholder="Ex: Conseils pratiques"
+                      />
                     </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-2">
-                      <Image className="h-8 w-8 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">
-                        Cliquez pour télécharger une image
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        JPG, PNG, WebP (max 5 Mo)
-                      </span>
+                    <div className="space-y-2">
+                      <Label htmlFor="read_time">Temps de lecture</Label>
+                      <Input
+                        id="read_time"
+                        value={formData.read_time}
+                        onChange={(e) => setFormData({ ...formData, read_time: e.target.value })}
+                        placeholder="Ex: 5 min"
+                      />
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="content">Contenu (format Markdown supporté)</Label>
-              <div className="text-xs text-muted-foreground mb-2 space-y-1">
-                <p><strong>Formatage :</strong> **gras**, *italique*, # Titre, ## Sous-titre</p>
-                <p><strong>Listes :</strong> - élément ou 1. élément numéroté</p>
-                <p><strong>Liens :</strong> [texte](url)</p>
-              </div>
-              <Textarea
-                id="content"
-                value={contentText}
-                onChange={(e) => setContentText(e.target.value)}
-                placeholder="# Introduction
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Image du guide</Label>
+                    {formData.image_url ? (
+                      <div className="relative">
+                        <img
+                          src={formData.image_url}
+                          alt="Aperçu"
+                          className="w-full h-32 object-cover rounded-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400';
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2"
+                          onClick={removeImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div
+                        className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleImageUpload}
+                        />
+                        {isUploading ? (
+                          <div className="flex flex-col items-center gap-2">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                            <span className="text-sm text-muted-foreground">Téléchargement...</span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-1">
+                            <Image className="h-6 w-6 text-muted-foreground" />
+                            <span className="text-sm text-muted-foreground">Télécharger une image</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="content">Contenu (Markdown)</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="lg:hidden"
+                        onClick={() => setShowPreview(!showPreview)}
+                      >
+                        <Eye className="h-4 w-4 mr-1" />
+                        {showPreview ? "Éditeur" : "Aperçu"}
+                      </Button>
+                    </div>
+                    <div className="text-xs text-muted-foreground space-y-0.5 bg-muted/50 p-2 rounded">
+                      <p><code className="bg-muted px-1 rounded">**gras**</code> <code className="bg-muted px-1 rounded">*italique*</code></p>
+                      <p><code className="bg-muted px-1 rounded"># Titre</code> <code className="bg-muted px-1 rounded">## Sous-titre</code></p>
+                      <p><code className="bg-muted px-1 rounded">- liste</code> <code className="bg-muted px-1 rounded">1. numérotée</code></p>
+                    </div>
+                    <Textarea
+                      id="content"
+                      value={contentText}
+                      onChange={(e) => setContentText(e.target.value)}
+                      placeholder="# Introduction
 
 Votre **texte en gras** et *en italique*.
 
@@ -411,24 +426,69 @@ Votre **texte en gras** et *en italique*.
 - Point 1
 - Point 2
 
-## Deuxième section
+Contenu..."
+                      rows={16}
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="display_order">Ordre d'affichage</Label>
+                    <Input
+                      id="display_order"
+                      type="number"
+                      value={formData.display_order}
+                      onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })}
+                    />
+                  </div>
+                </div>
+              </ScrollArea>
 
-Contenu de la section..."
-                rows={12}
-                className="font-mono text-sm"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="display_order">Ordre d'affichage</Label>
-              <Input
-                id="display_order"
-                type="number"
-                value={formData.display_order}
-                onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })}
-              />
+              {/* Right column - Preview */}
+              <div className="hidden lg:block border-l pl-4">
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-sm font-medium">Aperçu en temps réel</Label>
+                  <Badge variant="outline" className="text-xs">Live</Badge>
+                </div>
+                <ScrollArea className="h-[calc(80vh-120px)] border rounded-lg p-4 bg-background">
+                  {contentText ? (
+                    <div className="prose prose-sm dark:prose-invert max-w-none">
+                      <ReactMarkdown
+                        components={{
+                          h1: ({ children }) => <h1 className="text-2xl font-bold mt-4 mb-2 text-foreground">{children}</h1>,
+                          h2: ({ children }) => <h2 className="text-xl font-semibold mt-3 mb-2 border-b pb-1 text-foreground">{children}</h2>,
+                          h3: ({ children }) => <h3 className="text-lg font-semibold mt-2 mb-1 text-foreground">{children}</h3>,
+                          p: ({ children }) => <p className="text-foreground/90 leading-relaxed mb-3">{children}</p>,
+                          ul: ({ children }) => <ul className="list-disc pl-5 mb-3 space-y-1">{children}</ul>,
+                          ol: ({ children }) => <ol className="list-decimal pl-5 mb-3 space-y-1">{children}</ol>,
+                          li: ({ children }) => <li className="text-foreground/90">{children}</li>,
+                          strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+                          em: ({ children }) => <em className="italic">{children}</em>,
+                          a: ({ href, children }) => (
+                            <a href={href} className="text-primary hover:underline">
+                              {children}
+                            </a>
+                          ),
+                          blockquote: ({ children }) => (
+                            <blockquote className="border-l-4 border-primary pl-3 italic text-muted-foreground my-3">
+                              {children}
+                            </blockquote>
+                          ),
+                        }}
+                      >
+                        {contentText}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <div className="text-center text-muted-foreground py-8">
+                      <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">Commencez à écrire pour voir l'aperçu</p>
+                    </div>
+                  )}
+                </ScrollArea>
+              </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Annuler
             </Button>
