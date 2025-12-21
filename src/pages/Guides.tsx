@@ -29,91 +29,127 @@ const Guides = () => {
     }))
   };
 
+  const featuredGuide = guides?.[0];
+  const otherGuides = guides?.slice(1);
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="Guides et Conseils Location Camping-Car Portugal"
-        description="Découvrez tous nos guides pratiques : comment choisir son camping-car, prix détaillés, meilleurs itinéraires au Portugal, conseils stationnement. Tout pour réussir votre road trip."
-        keywords="guide location camping-car, conseils camping-car Portugal, prix location camping-car, itinéraires Portugal, où dormir camping-car, stationnement camping-car"
+        description="Découvrez tous nos guides pratiques : comment choisir son camping-car, prix détaillés, meilleurs itinéraires au Portugal, conseils stationnement."
+        keywords="guide location camping-car, conseils camping-car Portugal, prix location, itinéraires Portugal"
         canonicalUrl="/guides"
         structuredData={structuredData}
       />
       <Navbar />
-      <main className="flex-1 pt-20">
-        <section className="py-12 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12 animate-fade-in">
-              <h1 className="mb-4">Guides et Conseils Location Camping-Car</h1>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-                Tous nos conseils d'experts pour réussir votre location de camping-car au Portugal
-              </p>
-            </div>
-
-            {isLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {guides?.map((guide) => (
-                  <Card key={guide.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={guide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400"}
-                        alt={guide.title}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                      />
-                      <Badge className="absolute top-4 left-4" variant="secondary">
-                        {guide.category}
-                      </Badge>
-                    </div>
-                    <CardHeader>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                        <Clock className="h-4 w-4" />
-                        <span>{guide.read_time}</span>
-                      </div>
-                      <CardTitle className="line-clamp-2">{guide.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-muted-foreground mb-4 line-clamp-3">
-                        {guide.excerpt}
-                      </p>
-                      <div className="space-y-3 mb-4">
-                        {guide.content.slice(0, 2).map((paragraph, idx) => (
-                          <div key={idx} className="flex gap-2">
-                            <CheckCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                            <p className="text-sm text-muted-foreground line-clamp-2">
-                              {paragraph}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                      <Button variant="outline" className="w-full" asChild>
-                        <Link to={`/guides/${guide.id}`}>Lire le guide complet</Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-                {(!guides || guides.length === 0) && (
-                  <div className="col-span-full text-center py-12 text-muted-foreground">
-                    Aucun guide disponible pour le moment.
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* CTA Section */}
-            <div className="mt-16 text-center bg-primary/5 rounded-lg p-8">
-              <h2 className="text-3xl font-bold mb-4">Prêt à partir à l'aventure ?</h2>
-              <p className="text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">
-                Découvrez notre flotte de camping-cars et réservez votre véhicule dès maintenant
-              </p>
-              <Button size="lg" onClick={() => window.location.href = '/campervans'}>
-                Voir tous les camping-cars disponibles
-              </Button>
-            </div>
+      
+      <main className="flex-1 pt-16">
+        {/* Hero */}
+        <section className="relative py-20 overflow-hidden bg-gradient-to-br from-primary/5 to-background">
+          <div className="container mx-auto px-4 text-center">
+            <Badge className="mb-4">Ressources</Badge>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">Guides & Conseils</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Tout ce que vous devez savoir pour réussir votre location de camping-car au Portugal
+            </p>
           </div>
         </section>
+
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          </div>
+        ) : (
+          <section className="py-12">
+            <div className="container mx-auto px-4">
+              {/* Featured Guide */}
+              {featuredGuide && (
+                <Link to={`/guides/${featuredGuide.id}`} className="group block mb-12">
+                  <Card className="overflow-hidden hover:shadow-xl transition-all">
+                    <div className="grid md:grid-cols-2 gap-0">
+                      <div className="relative h-64 md:h-auto">
+                        <img
+                          src={featuredGuide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=800"}
+                          alt={featuredGuide.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <Badge className="absolute top-4 left-4">{featuredGuide.category}</Badge>
+                      </div>
+                      <div className="p-8 md:p-12 flex flex-col justify-center">
+                        <Badge variant="outline" className="w-fit mb-4">À la une</Badge>
+                        <h2 className="text-2xl md:text-3xl font-bold mb-4 group-hover:text-primary transition-colors">
+                          {featuredGuide.title}
+                        </h2>
+                        <p className="text-muted-foreground mb-6 line-clamp-3">
+                          {featuredGuide.excerpt}
+                        </p>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            <span>{featuredGuide.read_time}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                </Link>
+              )}
+
+              {/* Other Guides Grid */}
+              {otherGuides && otherGuides.length > 0 && (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {otherGuides.map((guide) => (
+                    <Link key={guide.id} to={`/guides/${guide.id}`} className="group">
+                      <Card className="overflow-hidden h-full hover:shadow-lg transition-all">
+                        <div className="relative h-48 overflow-hidden">
+                          <img
+                            src={guide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400"}
+                            alt={guide.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <Badge className="absolute top-3 left-3">{guide.category}</Badge>
+                        </div>
+                        <CardContent className="p-5">
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                            <Clock className="h-4 w-4" />
+                            <span>{guide.read_time}</span>
+                          </div>
+                          <h3 className="font-bold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                            {guide.title}
+                          </h3>
+                          <p className="text-muted-foreground text-sm line-clamp-2">
+                            {guide.excerpt}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {(!guides || guides.length === 0) && (
+                <div className="text-center py-20">
+                  <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-muted flex items-center justify-center">
+                    <CheckCircle className="h-10 w-10 text-muted-foreground" />
+                  </div>
+                  <h2 className="text-xl font-bold mb-2">Aucun guide disponible</h2>
+                  <p className="text-muted-foreground">Revenez bientôt pour découvrir nos guides.</p>
+                </div>
+              )}
+
+              {/* CTA */}
+              <div className="mt-16 text-center bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-8 md:p-12">
+                <h2 className="text-2xl md:text-3xl font-bold mb-4">Prêt à partir à l'aventure ?</h2>
+                <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
+                  Découvrez notre flotte de camping-cars et réservez votre véhicule dès maintenant
+                </p>
+                <Button size="lg" asChild>
+                  <Link to="/campervans">Voir les camping-cars disponibles</Link>
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
       <Footer />
     </div>
