@@ -11,7 +11,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image, Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered, Quote, Link as LinkIcon, ImagePlus } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,8 +44,11 @@ export const AdminGuidesManagement = () => {
 
   const [contentText, setContentText] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingContentImage, setIsUploadingContentImage] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const contentImageInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const publishedCount = guides?.filter(g => g.is_published).length || 0;
   const draftCount = guides?.filter(g => !g.is_published).length || 0;
@@ -97,6 +101,122 @@ export const AdminGuidesManagement = () => {
   const removeImage = () => {
     setFormData({ ...formData, image_url: "" });
   };
+
+  // Content image upload for Markdown
+  const handleContentImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error("Veuillez sélectionner une image");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("L'image ne doit pas dépasser 5 Mo");
+      return;
+    }
+
+    setIsUploadingContentImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `guide-content-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('guides')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('guides')
+        .getPublicUrl(filePath);
+
+      // Insert image markdown at cursor position
+      insertAtCursor(`![${file.name}](${publicUrl})`);
+      toast.success("Image insérée avec succès");
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error("Erreur lors du téléchargement de l'image");
+    } finally {
+      setIsUploadingContentImage(false);
+      if (contentImageInputRef.current) {
+        contentImageInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Insert text at cursor position in textarea
+  const insertAtCursor = (text: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      setContentText(contentText + text);
+      return;
+    }
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const newText = contentText.substring(0, start) + text + contentText.substring(end);
+    setContentText(newText);
+
+    // Set cursor position after inserted text
+    setTimeout(() => {
+      textarea.selectionStart = textarea.selectionEnd = start + text.length;
+      textarea.focus();
+    }, 0);
+  };
+
+  // Wrap selected text with markdown syntax
+  const wrapSelection = (before: string, after: string = before) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = contentText.substring(start, end);
+    const newText = contentText.substring(0, start) + before + selectedText + after + contentText.substring(end);
+    setContentText(newText);
+
+    setTimeout(() => {
+      if (selectedText) {
+        textarea.selectionStart = start + before.length;
+        textarea.selectionEnd = end + before.length;
+      } else {
+        textarea.selectionStart = textarea.selectionEnd = start + before.length;
+      }
+      textarea.focus();
+    }, 0);
+  };
+
+  // Insert at start of current line
+  const insertAtLineStart = (prefix: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const textBefore = contentText.substring(0, start);
+    const lineStart = textBefore.lastIndexOf('\n') + 1;
+    const newText = contentText.substring(0, lineStart) + prefix + contentText.substring(lineStart);
+    setContentText(newText);
+
+    setTimeout(() => {
+      textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
+      textarea.focus();
+    }, 0);
+  };
+
+  const toolbarButtons = [
+    { icon: Bold, label: "Gras", action: () => wrapSelection("**") },
+    { icon: Italic, label: "Italique", action: () => wrapSelection("*") },
+    { icon: Heading1, label: "Titre 1", action: () => insertAtLineStart("# ") },
+    { icon: Heading2, label: "Titre 2", action: () => insertAtLineStart("## ") },
+    { icon: Heading3, label: "Titre 3", action: () => insertAtLineStart("### ") },
+    { icon: List, label: "Liste", action: () => insertAtLineStart("- ") },
+    { icon: ListOrdered, label: "Liste numérotée", action: () => insertAtLineStart("1. ") },
+    { icon: Quote, label: "Citation", action: () => insertAtLineStart("> ") },
+    { icon: LinkIcon, label: "Lien", action: () => wrapSelection("[", "](url)") },
+  ];
 
   const resetForm = () => {
     setFormData({
@@ -408,12 +528,65 @@ export const AdminGuidesManagement = () => {
                         {showPreview ? "Éditeur" : "Aperçu"}
                       </Button>
                     </div>
-                    <div className="text-xs text-muted-foreground space-y-0.5 bg-muted/50 p-2 rounded">
-                      <p><code className="bg-muted px-1 rounded">**gras**</code> <code className="bg-muted px-1 rounded">*italique*</code></p>
-                      <p><code className="bg-muted px-1 rounded"># Titre</code> <code className="bg-muted px-1 rounded">## Sous-titre</code></p>
-                      <p><code className="bg-muted px-1 rounded">- liste</code> <code className="bg-muted px-1 rounded">1. numérotée</code></p>
-                    </div>
+                    
+                    {/* Formatting Toolbar */}
+                    <TooltipProvider>
+                      <div className="flex flex-wrap items-center gap-1 p-2 border rounded-t-lg bg-muted/30">
+                        {toolbarButtons.map((btn, idx) => (
+                          <Tooltip key={idx}>
+                            <TooltipTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                                onClick={btn.action}
+                              >
+                                <btn.icon className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" className="text-xs">
+                              {btn.label}
+                            </TooltipContent>
+                          </Tooltip>
+                        ))}
+                        
+                        <div className="w-px h-6 bg-border mx-1" />
+                        
+                        {/* Insert Image Button */}
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              onClick={() => contentImageInputRef.current?.click()}
+                              disabled={isUploadingContentImage}
+                            >
+                              {isUploadingContentImage ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <ImagePlus className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="text-xs">
+                            Insérer une image
+                          </TooltipContent>
+                        </Tooltip>
+                        <input
+                          ref={contentImageInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleContentImageUpload}
+                        />
+                      </div>
+                    </TooltipProvider>
+                    
                     <Textarea
+                      ref={textareaRef}
                       id="content"
                       value={contentText}
                       onChange={(e) => setContentText(e.target.value)}
@@ -428,7 +601,7 @@ Votre **texte en gras** et *en italique*.
 
 Contenu..."
                       rows={16}
-                      className="font-mono text-sm"
+                      className="font-mono text-sm rounded-t-none border-t-0"
                     />
                   </div>
                   <div className="space-y-2">
@@ -472,6 +645,16 @@ Contenu..."
                             <blockquote className="border-l-4 border-primary pl-3 italic text-muted-foreground my-3">
                               {children}
                             </blockquote>
+                          ),
+                          img: ({ src, alt }) => (
+                            <img 
+                              src={src} 
+                              alt={alt || ''} 
+                              className="max-w-full h-auto rounded-lg my-4 shadow-md"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
                           ),
                         }}
                       >
