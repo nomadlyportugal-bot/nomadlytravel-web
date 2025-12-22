@@ -236,6 +236,23 @@ const GuideDetail = () => {
                       {children}
                     </blockquote>
                   ),
+                  img: ({ src, alt }) => (
+                    <figure className="my-6">
+                      <img 
+                        src={src} 
+                        alt={alt || ''} 
+                        className="w-full rounded-xl shadow-lg"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                      {alt && (
+                        <figcaption className="text-center text-sm text-muted-foreground mt-2">
+                          {alt}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ),
                 }}
               >
                 {guide.content.join("\n\n")}
