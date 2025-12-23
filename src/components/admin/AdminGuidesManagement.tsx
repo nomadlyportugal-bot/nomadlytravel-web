@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useAllGuides, useCreateGuide, useUpdateGuide, useDeleteGuide, useToggleGuidePublish, Guide, GuideInsert } from "@/hooks/useGuides";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,22 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image, Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered, Quote, Link as LinkIcon, ImagePlus } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image, Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered, Quote, Link as LinkIcon, ImagePlus, Save, Cloud, CloudOff } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+
+const DRAFT_STORAGE_KEY = "guide_editor_draft";
+const AUTO_SAVE_DELAY = 2000; // 2 seconds
+
+interface DraftData {
+  formData: GuideInsert;
+  contentText: string;
+  selectedGuideId: string | null;
+  savedAt: string;
+}
 
 export const AdminGuidesManagement = () => {
   const { data: guides, isLoading } = useAllGuides();
@@ -46,12 +56,120 @@ export const AdminGuidesManagement = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingContentImage, setIsUploadingContentImage] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentImageInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const publishedCount = guides?.filter(g => g.is_published).length || 0;
   const draftCount = guides?.filter(g => !g.is_published).length || 0;
+
+  // Load draft from localStorage
+  const loadDraft = useCallback((): DraftData | null => {
+    try {
+      const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (error) {
+      console.error('Error loading draft:', error);
+    }
+    return null;
+  }, []);
+
+  // Save draft to localStorage
+  const saveDraft = useCallback((data: Omit<DraftData, 'savedAt'>) => {
+    try {
+      const draftData: DraftData = {
+        ...data,
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftData));
+      setLastSavedAt(new Date());
+      setDraftStatus('saved');
+    } catch (error) {
+      console.error('Error saving draft:', error);
+    }
+  }, []);
+
+  // Clear draft from localStorage
+  const clearDraft = useCallback(() => {
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      setLastSavedAt(null);
+      setDraftStatus('saved');
+    } catch (error) {
+      console.error('Error clearing draft:', error);
+    }
+  }, []);
+
+  // Auto-save effect - triggers on formData or contentText changes when dialog is open
+  useEffect(() => {
+    if (!dialogOpen) return;
+
+    // Clear existing timeout
+    if (autoSaveTimeoutRef.current) {
+      clearTimeout(autoSaveTimeoutRef.current);
+    }
+
+    // Skip auto-save if form is empty
+    if (!formData.title && !formData.excerpt && !contentText) {
+      return;
+    }
+
+    setDraftStatus('unsaved');
+
+    // Set new timeout for auto-save
+    autoSaveTimeoutRef.current = setTimeout(() => {
+      setDraftStatus('saving');
+      saveDraft({
+        formData,
+        contentText,
+        selectedGuideId: selectedGuide?.id || null,
+      });
+    }, AUTO_SAVE_DELAY);
+
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, [formData, contentText, dialogOpen, selectedGuide, saveDraft]);
+
+  // Check for existing draft when component mounts or dialog opens
+  useEffect(() => {
+    if (dialogOpen && !selectedGuide) {
+      const draft = loadDraft();
+      if (draft && !draft.selectedGuideId) {
+        // Only restore draft for new guides, not when editing existing ones
+        const savedDate = new Date(draft.savedAt);
+        const timeDiff = Date.now() - savedDate.getTime();
+        const hoursDiff = timeDiff / (1000 * 60 * 60);
+
+        // Only restore drafts less than 24 hours old
+        if (hoursDiff < 24) {
+          toast.info(
+            "Brouillon récupéré",
+            {
+              description: `Sauvegardé ${format(savedDate, "le dd MMM à HH:mm", { locale: fr })}`,
+              action: {
+                label: "Effacer",
+                onClick: () => {
+                  clearDraft();
+                  resetForm();
+                },
+              },
+            }
+          );
+          setFormData(draft.formData);
+          setContentText(draft.contentText);
+          setLastSavedAt(savedDate);
+        }
+      }
+    }
+  }, [dialogOpen, selectedGuide, loadDraft, clearDraft]);
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -267,6 +385,10 @@ export const AdminGuidesManagement = () => {
     } else {
       await createGuide.mutateAsync(guideData);
     }
+    
+    // Clear draft after successful save
+    clearDraft();
+    
     setDialogOpen(false);
     resetForm();
   };
@@ -415,12 +537,46 @@ export const AdminGuidesManagement = () => {
       </div>
 
       {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={(open) => {
+        setDialogOpen(open);
+        if (!open && !selectedGuide) {
+          // Save draft when closing new guide dialog
+          if (formData.title || formData.excerpt || contentText) {
+            saveDraft({
+              formData,
+              contentText,
+              selectedGuideId: null,
+            });
+          }
+        }
+      }}>
         <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col">
           <DialogHeader>
-            <DialogTitle>
-              {selectedGuide ? "Modifier le guide" : "Créer un nouveau guide"}
-            </DialogTitle>
+            <div className="flex items-center justify-between">
+              <DialogTitle>
+                {selectedGuide ? "Modifier le guide" : "Créer un nouveau guide"}
+              </DialogTitle>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                {draftStatus === 'saving' && (
+                  <>
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>Sauvegarde...</span>
+                  </>
+                )}
+                {draftStatus === 'saved' && lastSavedAt && (
+                  <>
+                    <Cloud className="h-3 w-3 text-green-500" />
+                    <span>Brouillon sauvegardé à {format(lastSavedAt, "HH:mm", { locale: fr })}</span>
+                  </>
+                )}
+                {draftStatus === 'unsaved' && (
+                  <>
+                    <CloudOff className="h-3 w-3 text-orange-500" />
+                    <span>Modifications non sauvegardées</span>
+                  </>
+                )}
+              </div>
+            </div>
           </DialogHeader>
           <div className="flex-1 overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
