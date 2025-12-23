@@ -9,6 +9,7 @@ import { Campervan } from "@/hooks/useCampervans";
 import { BookingWithDetails } from "@/hooks/useOwnerBookings";
 import BookingRequests from "@/components/owner/BookingRequests";
 import AvailabilityCalendar from "@/components/owner/AvailabilityCalendar";
+import { StripeConnectSetup } from "@/components/owner/StripeConnectSetup";
 
 interface OwnerSectionProps {
   campervans: Campervan[];
@@ -51,6 +52,9 @@ export const OwnerSection = ({ campervans, ownerBookings }: OwnerSectionProps) =
 
   return (
     <div className="space-y-6">
+      {/* Configuration Stripe Connect */}
+      <StripeConnectSetup />
+
       {/* Statistiques simplifiées en ligne */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground bg-muted/50 rounded-lg px-4 py-3">
         <span className="font-medium text-foreground">{campervans.length} véhicule{campervans.length > 1 ? 's' : ''}</span>

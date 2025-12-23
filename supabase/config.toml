@@ -17,3 +17,18 @@ verify_jwt = false
 
 [functions.calendar-sync]
 verify_jwt = false
+
+[functions.stripe-connect-onboarding]
+verify_jwt = false
+
+[functions.stripe-connect-status]
+verify_jwt = false
+
+[functions.create-payment-intent]
+verify_jwt = false
+
+[functions.capture-payment]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
