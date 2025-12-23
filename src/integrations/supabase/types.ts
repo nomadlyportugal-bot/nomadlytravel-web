@@ -80,6 +80,59 @@ export type Database = {
           },
         ]
       }
+      booking_payments: {
+        Row: {
+          amount: number
+          booking_id: string
+          captured_at: string | null
+          created_at: string | null
+          currency: string
+          id: string
+          owner_amount: number
+          platform_fee: number
+          status: string
+          stripe_charge_id: string | null
+          stripe_payment_intent_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          amount: number
+          booking_id: string
+          captured_at?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          owner_amount: number
+          platform_fee: number
+          status?: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          captured_at?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          owner_amount?: number
+          platform_fee?: number
+          status?: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_payments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           campervan_id: string
@@ -1109,6 +1162,95 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: true
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      owner_stripe_accounts: {
+        Row: {
+          account_status: string
+          charges_enabled: boolean | null
+          created_at: string | null
+          id: string
+          onboarding_completed: boolean | null
+          owner_id: string
+          payouts_enabled: boolean | null
+          stripe_account_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          account_status?: string
+          charges_enabled?: boolean | null
+          created_at?: string | null
+          id?: string
+          onboarding_completed?: boolean | null
+          owner_id: string
+          payouts_enabled?: boolean | null
+          stripe_account_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          account_status?: string
+          charges_enabled?: boolean | null
+          created_at?: string | null
+          id?: string
+          onboarding_completed?: boolean | null
+          owner_id?: string
+          payouts_enabled?: boolean | null
+          stripe_account_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      owner_transfers: {
+        Row: {
+          amount: number
+          booking_payment_id: string
+          created_at: string | null
+          currency: string
+          failure_reason: string | null
+          id: string
+          owner_id: string
+          scheduled_for: string | null
+          status: string
+          stripe_transfer_id: string | null
+          transferred_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          amount: number
+          booking_payment_id: string
+          created_at?: string | null
+          currency?: string
+          failure_reason?: string | null
+          id?: string
+          owner_id: string
+          scheduled_for?: string | null
+          status?: string
+          stripe_transfer_id?: string | null
+          transferred_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          booking_payment_id?: string
+          created_at?: string | null
+          currency?: string
+          failure_reason?: string | null
+          id?: string
+          owner_id?: string
+          scheduled_for?: string | null
+          status?: string
+          stripe_transfer_id?: string | null
+          transferred_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_transfers_booking_payment_id_fkey"
+            columns: ["booking_payment_id"]
+            isOneToOne: false
+            referencedRelation: "booking_payments"
             referencedColumns: ["id"]
           },
         ]
