@@ -200,7 +200,14 @@ const SuperAdmin = () => {
                   )}
                   onClick={() => setActiveSection(item.id)}
                 >
-                  <item.icon className={cn("h-4 w-4 shrink-0", activeSection === item.id && "text-primary")} />
+                  <div className="relative">
+                    <item.icon className={cn("h-4 w-4 shrink-0", activeSection === item.id && "text-primary")} />
+                    {item.id === "documents" && (stats?.pending_documents || 0) > 0 && (
+                      <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-amber-500 text-[10px] font-bold text-white flex items-center justify-center">
+                        {stats?.pending_documents}
+                      </span>
+                    )}
+                  </div>
                   {!sidebarCollapsed && (
                     <span className="truncate text-sm">{item.label}</span>
                   )}
