@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+// Date de mise en place de la vérification obligatoire
+// Les véhicules créés avant cette date restent visibles sans vérification
+const VERIFICATION_CUTOFF_DATE = "2025-12-24";
+
 export interface Campervan {
   id: string;
   name: string;
@@ -18,12 +22,15 @@ export interface Campervan {
   is_electric: boolean;
   video_url: string | null;
   virtual_tour_url: string | null;
+  owner_verified?: boolean;
+  created_at?: string;
 }
 
 export const useCampervans = () => {
   return useQuery({
     queryKey: ["campervans"],
     queryFn: async () => {
+      // Fetch all active campervans
       const { data, error } = await supabase
         .from("campervans")
         .select("*")
@@ -31,7 +38,22 @@ export const useCampervans = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as Campervan[];
+
+      // Filter: old campervans OR verified new campervans
+      const filteredData = (data || []).filter((campervan) => {
+        const createdAt = campervan.created_at ? new Date(campervan.created_at) : null;
+        const cutoffDate = new Date(VERIFICATION_CUTOFF_DATE);
+        
+        // If created before cutoff date, show regardless of verification
+        if (createdAt && createdAt < cutoffDate) {
+          return true;
+        }
+        
+        // If created on or after cutoff date, must be verified
+        return campervan.owner_verified === true;
+      });
+
+      return filteredData as Campervan[];
     },
   });
 };
