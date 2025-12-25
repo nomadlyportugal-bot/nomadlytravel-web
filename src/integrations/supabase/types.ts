@@ -845,6 +845,83 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          currency: string
+          customer_address: string | null
+          customer_email: string | null
+          customer_name: string
+          customer_nif: string | null
+          id: string
+          invoice_number: string
+          invoice_type: string
+          issued_at: string
+          items: Json
+          pdf_url: string | null
+          status: string
+          subtotal: number
+          tax_amount: number
+          tax_rate: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          currency?: string
+          customer_address?: string | null
+          customer_email?: string | null
+          customer_name: string
+          customer_nif?: string | null
+          id?: string
+          invoice_number: string
+          invoice_type?: string
+          issued_at?: string
+          items?: Json
+          pdf_url?: string | null
+          status?: string
+          subtotal: number
+          tax_amount: number
+          tax_rate?: number
+          total: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          currency?: string
+          customer_address?: string | null
+          customer_email?: string | null
+          customer_name?: string
+          customer_nif?: string | null
+          id?: string
+          invoice_number?: string
+          invoice_type?: string
+          issued_at?: string
+          items?: Json
+          pdf_url?: string | null
+          status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_rate?: number
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itineraries: {
         Row: {
           cover_photo_url: string | null
@@ -1909,6 +1986,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_invoice_number: { Args: never; Returns: string }
       get_campervan_price: {
         Args: { p_campervan_id: string; p_date: string }
         Returns: number
