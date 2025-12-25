@@ -260,7 +260,7 @@ const UnifiedDashboard = () => {
   const renderContent = () => {
     switch (activeSection) {
       case "voyages":
-        return <TravelerSection bookings={bookings} />;
+        return <TravelerSection bookings={bookings} userId={user?.id} />;
       
       case "vehicules":
         return <CampervanManagement campervans={campervans} />;

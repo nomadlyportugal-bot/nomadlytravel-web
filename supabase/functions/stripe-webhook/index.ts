@@ -38,13 +38,42 @@ serve(async (req) => {
         const paymentIntent = event.data.object;
         console.log("Payment succeeded:", paymentIntent.id);
 
-        await supabaseAdmin
+        // Update payment status
+        const { data: paymentData } = await supabaseAdmin
           .from("booking_payments")
           .update({
             status: "succeeded",
             stripe_charge_id: paymentIntent.latest_charge,
           })
-          .eq("stripe_payment_intent_id", paymentIntent.id);
+          .eq("stripe_payment_intent_id", paymentIntent.id)
+          .select("id, booking_id")
+          .single();
+
+        // Generate invoice automatically
+        if (paymentData?.booking_id) {
+          console.log("Triggering invoice generation for booking:", paymentData.booking_id);
+          try {
+            const invoiceResponse = await fetch(
+              `${Deno.env.get("SUPABASE_URL")}/functions/v1/generate-invoice`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+                },
+                body: JSON.stringify({
+                  bookingId: paymentData.booking_id,
+                  paymentId: paymentData.id
+                }),
+              }
+            );
+            const invoiceResult = await invoiceResponse.json();
+            console.log("Invoice generation result:", invoiceResult);
+          } catch (invoiceError) {
+            console.error("Failed to generate invoice:", invoiceError);
+            // Don't throw - invoice generation failure shouldn't fail the webhook
+          }
+        }
         break;
       }
 
