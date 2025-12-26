@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CampervanCard from "@/components/CampervanCard";
 import CampervanFilters from "@/components/CampervanFilters";
 import SEOHead from "@/components/SEOHead";
 import { useCampervans } from "@/hooks/useCampervans";
+import { useCampervanFilters } from "@/hooks/useCampervanFilters";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X } from "lucide-react";
@@ -16,92 +17,44 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import CampervansHero from "@/components/campervans/CampervansHero";
+import ActiveFilters from "@/components/campervans/ActiveFilters";
+import ViewToggle from "@/components/campervans/ViewToggle";
+import CampervansMapView from "@/components/campervans/CampervansMapView";
 
 const Campervans = () => {
   const { data: campervans, isLoading, error } = useCampervans();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(200);
-  const [capacity, setCapacity] = useState("all");
-  const [sortBy, setSortBy] = useState("recent");
-  const [electricFilter, setElectricFilter] = useState("all");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [view, setView] = useState<"list" | "map">("list");
 
-  const handlePriceChange = (value: number[]) => {
-    setMinPrice(value[0]);
-    setMaxPrice(value[1]);
+  const {
+    filters,
+    updateFilter,
+    resetFilters,
+    removeFilter,
+    activeFilters,
+    activeFiltersCount,
+    filteredCampervans,
+    availableBrands,
+    availableCities,
+  } = useCampervanFilters(campervans);
+
+  const handleRemoveFilter = (key: string) => {
+    if (key === "price") {
+      updateFilter("minPrice", 0);
+      updateFilter("maxPrice", 250);
+    } else {
+      removeFilter(key as keyof typeof filters);
+    }
   };
-
-  // Count active filters
-  const activeFiltersCount = useMemo(() => {
-    let count = 0;
-    if (searchTerm) count++;
-    if (minPrice > 0 || maxPrice < 200) count++;
-    if (capacity !== "all") count++;
-    if (electricFilter !== "all") count++;
-    if (sortBy !== "recent") count++;
-    return count;
-  }, [searchTerm, minPrice, maxPrice, capacity, electricFilter, sortBy]);
-
-  const filteredAndSortedCampervans = useMemo(() => {
-    if (!campervans) return [];
-
-    let filtered = campervans.filter((campervan) => {
-      // Filtre de recherche
-      const matchesSearch = 
-        searchTerm === "" ||
-        campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        campervan.model.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        campervan.location_city.toLowerCase().includes(searchTerm.toLowerCase());
-
-      // Filtre de prix
-      const matchesPrice = 
-        campervan.price_per_day >= minPrice && campervan.price_per_day <= maxPrice;
-
-      // Filtre de capacité
-      const matchesCapacity = 
-        capacity === "all" ||
-        (capacity === "2" && campervan.capacity <= 2) ||
-        (capacity === "4" && campervan.capacity <= 4) ||
-        (capacity === "6" && campervan.capacity >= 6);
-
-      // Filtre électrique
-      const matchesElectric =
-        electricFilter === "all" ||
-        (electricFilter === "electric" && campervan.is_electric) ||
-        (electricFilter === "non-electric" && !campervan.is_electric);
-
-      return matchesSearch && matchesPrice && matchesCapacity && matchesElectric;
-    });
-
-    // Tri
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case "price-asc":
-          return a.price_per_day - b.price_per_day;
-        case "price-desc":
-          return b.price_per_day - a.price_per_day;
-        case "capacity-asc":
-          return a.capacity - b.capacity;
-        case "capacity-desc":
-          return b.capacity - a.capacity;
-        case "recent":
-        default:
-          return 0;
-      }
-    });
-
-    return filtered;
-  }, [campervans, searchTerm, minPrice, maxPrice, capacity, sortBy, electricFilter]);
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "name": "Location de Camping-Cars au Portugal",
     "description": "Trouvez et louez le camping-car parfait pour votre aventure au Portugal",
-    "numberOfItems": filteredAndSortedCampervans.length,
-    "itemListElement": filteredAndSortedCampervans.slice(0, 10).map((campervan, index) => ({
+    "numberOfItems": filteredCampervans.length,
+    "itemListElement": filteredCampervans.slice(0, 10).map((campervan, index) => ({
       "@type": "ListItem",
       "position": index + 1,
       "item": {
@@ -129,17 +82,12 @@ const Campervans = () => {
 
   const FiltersComponent = (
     <CampervanFilters
-      searchTerm={searchTerm}
-      setSearchTerm={setSearchTerm}
-      minPrice={minPrice}
-      maxPrice={maxPrice}
-      onPriceChange={handlePriceChange}
-      capacity={capacity}
-      setCapacity={setCapacity}
-      sortBy={sortBy}
-      setSortBy={setSortBy}
-      electricFilter={electricFilter}
-      setElectricFilter={setElectricFilter}
+      filters={filters}
+      updateFilter={updateFilter}
+      resetFilters={resetFilters}
+      availableBrands={availableBrands}
+      availableCities={availableCities}
+      activeFiltersCount={activeFiltersCount}
     />
   );
 
@@ -154,16 +102,12 @@ const Campervans = () => {
       />
       <Navbar />
       <main className="flex-1 pt-20">
+        {/* Hero Section */}
+        <CampervansHero />
+
         <section className="py-6 md:py-12 bg-muted/30">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-6 md:mb-12 animate-fade-in">
-              <h1 className="text-2xl md:text-4xl mb-2 md:mb-4">Location Camping-Car Portugal</h1>
-              <p className="text-base md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-                Découvrez nos camping-cars disponibles pour votre aventure
-              </p>
-            </div>
-
-            {/* Mobile: Filter button + Results count */}
+            {/* Mobile: Filter button + View Toggle */}
             <div className="lg:hidden mb-4 flex items-center justify-between gap-3">
               <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
                 <DrawerTrigger asChild>
@@ -192,15 +136,13 @@ const Campervans = () => {
                       className="w-full mt-4" 
                       onClick={() => setIsDrawerOpen(false)}
                     >
-                      Voir {filteredAndSortedCampervans.length} résultat{filteredAndSortedCampervans.length > 1 ? 's' : ''}
+                      Voir {filteredCampervans.length} résultat{filteredCampervans.length > 1 ? 's' : ''}
                     </Button>
                   </div>
                 </DrawerContent>
               </Drawer>
               
-              <span className="text-sm text-muted-foreground">
-                {filteredAndSortedCampervans.length} résultat{filteredAndSortedCampervans.length > 1 ? 's' : ''}
-              </span>
+              <ViewToggle view={view} onViewChange={setView} />
             </div>
 
             <div className="grid lg:grid-cols-4 gap-6 md:gap-8">
@@ -211,8 +153,29 @@ const Campervans = () => {
                 </div>
               </aside>
 
-              {/* Résultats */}
+              {/* Results */}
               <div className="lg:col-span-3">
+                {/* Desktop View Toggle + Active Filters */}
+                <div className="hidden lg:flex items-center justify-between mb-4">
+                  <ActiveFilters
+                    filters={activeFilters}
+                    onRemove={handleRemoveFilter}
+                    onClearAll={resetFilters}
+                    resultCount={filteredCampervans.length}
+                  />
+                  <ViewToggle view={view} onViewChange={setView} />
+                </div>
+
+                {/* Mobile Active Filters */}
+                <div className="lg:hidden mb-4">
+                  <ActiveFilters
+                    filters={activeFilters}
+                    onRemove={handleRemoveFilter}
+                    onClearAll={resetFilters}
+                    resultCount={filteredCampervans.length}
+                  />
+                </div>
+
                 {isLoading && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8">
                     {[...Array(6)].map((_, i) => (
@@ -233,28 +196,32 @@ const Campervans = () => {
                   </div>
                 )}
 
-                {!isLoading && !error && filteredAndSortedCampervans.length === 0 && (
+                {!isLoading && !error && filteredCampervans.length === 0 && (
                   <div className="text-center py-12">
-                    <p className="text-muted-foreground text-lg">
-                      Aucun camping-car ne correspond à vos critères. Essayez de modifier vos filtres.
+                    <p className="text-muted-foreground text-lg mb-4">
+                      Aucun camping-car ne correspond à vos critères.
                     </p>
+                    <Button variant="outline" onClick={resetFilters}>
+                      Réinitialiser les filtres
+                    </Button>
                   </div>
                 )}
 
-                {!isLoading && !error && filteredAndSortedCampervans.length > 0 && (
+                {!isLoading && !error && filteredCampervans.length > 0 && (
                   <>
-                    <div className="hidden lg:block mb-4 text-sm text-muted-foreground">
-                      {filteredAndSortedCampervans.length} camping-car(s) trouvé(s)
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8">
-                      {filteredAndSortedCampervans.map((campervan, index) => (
-                        <CampervanCard
-                          key={campervan.id}
-                          campervan={campervan}
-                          index={index}
-                        />
-                      ))}
-                    </div>
+                    {view === "list" ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-8">
+                        {filteredCampervans.map((campervan, index) => (
+                          <CampervanCard
+                            key={campervan.id}
+                            campervan={campervan}
+                            index={index}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <CampervansMapView campervans={filteredCampervans} />
+                    )}
                   </>
                 )}
               </div>
