@@ -24,6 +24,8 @@ export interface Campervan {
   virtual_tour_url: string | null;
   owner_verified?: boolean;
   created_at?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export const useCampervans = () => {
