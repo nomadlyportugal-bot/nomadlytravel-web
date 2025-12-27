@@ -31,128 +31,125 @@ const CampervanFilters = ({
 
   return (
     <Card className="border-border/50">
-      <CardHeader className="pb-4 flex flex-row items-center justify-between">
-        <CardTitle className="text-lg">Filtres</CardTitle>
+      <CardHeader className="py-3 flex flex-row items-center justify-between">
+        <CardTitle className="text-base">Filtres</CardTitle>
         {activeFiltersCount > 0 && (
-          <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs gap-1">
+          <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs gap-1 h-7">
             <RotateCcw className="h-3 w-3" />
-            Réinitialiser
           </Button>
         )}
       </CardHeader>
-      <CardContent className="space-y-5 sm:space-y-6">
+      <CardContent className="space-y-4">
         {/* Recherche */}
-        <div className="space-y-2">
-          <Label htmlFor="search" className="text-sm font-medium">Rechercher</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="search" className="text-xs">Recherche</Label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
+            <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={14} />
             <Input
               id="search"
               type="text"
-              placeholder="Nom, ville, marque..."
+              placeholder="Nom, marque..."
               value={filters.searchTerm}
               onChange={(e) => updateFilter("searchTerm", e.target.value)}
-              className="pl-10 h-11 text-base"
+              className="pl-8 h-9 text-sm"
             />
           </div>
         </div>
 
         {/* Marque */}
-        <div className="space-y-2">
-          <Label htmlFor="brand" className="text-sm font-medium">Marque</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="brand" className="text-xs">Marque</Label>
           <Select value={filters.brand} onValueChange={(value) => updateFilter("brand", value)}>
-            <SelectTrigger id="brand" className="h-11 text-base">
-              <SelectValue placeholder="Toutes les marques" />
+            <SelectTrigger id="brand" className="h-9 text-sm">
+              <SelectValue placeholder="Toutes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all" className="py-3">Toutes les marques</SelectItem>
+              <SelectItem value="all">Toutes</SelectItem>
               {availableBrands.map((brand) => (
-                <SelectItem key={brand} value={brand} className="py-3">{brand}</SelectItem>
+                <SelectItem key={brand} value={brand}>{brand}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
         {/* Ville */}
-        <div className="space-y-2">
-          <Label htmlFor="city" className="text-sm font-medium">Ville</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="city" className="text-xs">Ville</Label>
           <Select value={filters.city} onValueChange={(value) => updateFilter("city", value)}>
-            <SelectTrigger id="city" className="h-11 text-base">
-              <SelectValue placeholder="Toutes les villes" />
+            <SelectTrigger id="city" className="h-9 text-sm">
+              <SelectValue placeholder="Toutes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all" className="py-3">Toutes les villes</SelectItem>
+              <SelectItem value="all">Toutes</SelectItem>
               {availableCities.map((city) => (
-                <SelectItem key={city} value={city} className="py-3">{city}</SelectItem>
+                <SelectItem key={city} value={city}>{city}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
         {/* Prix */}
-        <div className="space-y-3">
-          <Label className="text-sm font-medium">Prix par jour</Label>
-          <div className="pt-2 px-1">
+        <div className="space-y-2">
+          <Label className="text-xs">Prix/jour</Label>
+          <div className="px-1">
             <Slider
               min={0}
               max={250}
               step={5}
               value={[filters.minPrice, filters.maxPrice]}
               onValueChange={handlePriceChange}
-              className="w-full touch-none"
+              className="w-full"
             />
-            <div className="flex justify-between mt-3 text-sm text-muted-foreground">
-              <span className="font-medium">{filters.minPrice}€</span>
-              <span className="font-medium">{filters.maxPrice}€</span>
+            <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+              <span>{filters.minPrice}€</span>
+              <span>{filters.maxPrice}€</span>
             </div>
           </div>
         </div>
 
         {/* Capacité */}
-        <div className="space-y-2">
-          <Label htmlFor="capacity" className="text-sm font-medium">Capacité</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="capacity" className="text-xs">Capacité</Label>
           <Select value={filters.capacity} onValueChange={(value) => updateFilter("capacity", value)}>
-            <SelectTrigger id="capacity" className="h-11 text-base">
+            <SelectTrigger id="capacity" className="h-9 text-sm">
               <SelectValue placeholder="Toutes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all" className="py-3">Toutes</SelectItem>
-              <SelectItem value="2" className="py-3">2 personnes</SelectItem>
-              <SelectItem value="4" className="py-3">4 personnes</SelectItem>
-              <SelectItem value="6" className="py-3">6+ personnes</SelectItem>
+              <SelectItem value="all">Toutes</SelectItem>
+              <SelectItem value="2">2 pers.</SelectItem>
+              <SelectItem value="4">4 pers.</SelectItem>
+              <SelectItem value="6">6+ pers.</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
-        {/* Type de véhicule */}
-        <div className="space-y-2">
-          <Label htmlFor="electric-filter" className="text-sm font-medium">Type de véhicule</Label>
+        {/* Type */}
+        <div className="space-y-1.5">
+          <Label htmlFor="electric-filter" className="text-xs">Type</Label>
           <Select value={filters.electricFilter} onValueChange={(value) => updateFilter("electricFilter", value)}>
-            <SelectTrigger id="electric-filter" className="h-11 text-base">
-              <SelectValue placeholder="Tous les véhicules" />
+            <SelectTrigger id="electric-filter" className="h-9 text-sm">
+              <SelectValue placeholder="Tous" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all" className="py-3">Tous les véhicules</SelectItem>
-              <SelectItem value="electric" className="py-3">⚡ Électriques uniquement</SelectItem>
-              <SelectItem value="non-electric" className="py-3">Thermiques uniquement</SelectItem>
+              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="electric">⚡ Électrique</SelectItem>
+              <SelectItem value="non-electric">Thermique</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {/* Tri */}
-        <div className="space-y-2">
-          <Label htmlFor="sort" className="text-sm font-medium">Trier par</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="sort" className="text-xs">Trier</Label>
           <Select value={filters.sortBy} onValueChange={(value) => updateFilter("sortBy", value)}>
-            <SelectTrigger id="sort" className="h-11 text-base">
-              <SelectValue placeholder="Plus récent" />
+            <SelectTrigger id="sort" className="h-9 text-sm">
+              <SelectValue placeholder="Récent" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="recent" className="py-3">Plus récent</SelectItem>
-              <SelectItem value="popular" className="py-3">🔥 Populaire</SelectItem>
-              <SelectItem value="price-asc" className="py-3">Prix croissant</SelectItem>
-              <SelectItem value="price-desc" className="py-3">Prix décroissant</SelectItem>
-              <SelectItem value="capacity-asc" className="py-3">Capacité croissante</SelectItem>
-              <SelectItem value="capacity-desc" className="py-3">Capacité décroissante</SelectItem>
+              <SelectItem value="recent">Récent</SelectItem>
+              <SelectItem value="popular">Populaire</SelectItem>
+              <SelectItem value="price-asc">Prix ↑</SelectItem>
+              <SelectItem value="price-desc">Prix ↓</SelectItem>
             </SelectContent>
           </Select>
         </div>
