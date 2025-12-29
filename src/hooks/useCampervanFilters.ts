@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { Campervan } from "@/hooks/useCampervans";
 import { DateRange } from "react-day-picker";
+import { useAllCampervansBookings, filterByAvailability } from "@/hooks/useCampervanAvailability";
 
 export interface FilterState {
   searchTerm: string;
@@ -28,6 +29,14 @@ const initialFilters: FilterState = {
 
 export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
   const [filters, setFilters] = useState<FilterState>(initialFilters);
+
+  // Get all campervan IDs for availability checking
+  const campervanIds = useMemo(() => {
+    return campervans?.map((c) => c.id) || [];
+  }, [campervans]);
+
+  // Fetch all bookings for availability filtering
+  const { data: bookingsByVan = {} } = useAllCampervansBookings(campervanIds);
 
   // Extract unique brands and cities
   const availableBrands = useMemo(() => {
@@ -109,11 +118,28 @@ export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
     return count;
   }, [filters]);
 
+  // Get available campervan IDs based on date filter
+  const availableCampervanIds = useMemo(() => {
+    return filterByAvailability(
+      campervanIds,
+      bookingsByVan,
+      filters.dateRange?.from,
+      filters.dateRange?.to
+    );
+  }, [campervanIds, bookingsByVan, filters.dateRange]);
+
   // Filtered and sorted campervans
   const filteredCampervans = useMemo(() => {
     if (!campervans) return [];
 
     let filtered = campervans.filter((campervan) => {
+      // Availability filter (based on bookings)
+      if (filters.dateRange?.from && filters.dateRange?.to) {
+        if (!availableCampervanIds.has(campervan.id)) {
+          return false;
+        }
+      }
+
       // Search filter
       const matchesSearch =
         filters.searchTerm === "" ||
@@ -168,7 +194,7 @@ export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
     });
 
     return filtered;
-  }, [campervans, filters]);
+  }, [campervans, filters, availableCampervanIds]);
 
   return {
     filters,

@@ -3,16 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LocationSearch from "@/components/LocationSearch";
-import { Search, Shield, Star, Clock, ArrowRight } from "lucide-react";
+import { Search, Shield, Star, Clock, ArrowRight, CalendarIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { DateRange } from "react-day-picker";
 import heroImage from "@/assets/hero-campervan.png";
 
 const HeroSearch = () => {
   const { t } = useTranslation();
   const [location, setLocation] = useState("");
   const [travelers, setTravelers] = useState(2);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const navigate = useNavigate();
 
   // Fetch live stats for social proof
@@ -40,7 +46,19 @@ const HeroSearch = () => {
     const params = new URLSearchParams();
     if (location) params.append("location", location);
     if (travelers) params.append("capacity", travelers.toString());
+    if (dateRange?.from) params.append("startDate", dateRange.from.toISOString());
+    if (dateRange?.to) params.append("endDate", dateRange.to.toISOString());
     navigate(`/campervans?${params.toString()}`);
+  };
+
+  const formatDateRange = () => {
+    if (dateRange?.from && dateRange?.to) {
+      return `${format(dateRange.from, "d MMM", { locale: fr })} - ${format(dateRange.to, "d MMM", { locale: fr })}`;
+    }
+    if (dateRange?.from) {
+      return format(dateRange.from, "d MMM yyyy", { locale: fr });
+    }
+    return null;
   };
 
   return (
@@ -80,7 +98,7 @@ const HeroSearch = () => {
             </p>
           </div>
 
-          {/* Search Bar - Premium Design */}
+          {/* Search Bar - Premium Design with Dates */}
           <div className="max-w-4xl mx-auto mb-8 animate-slide-up stagger-2">
             <div className="glass-card p-4 md:p-6 rounded-2xl md:rounded-3xl">
               <div className="flex flex-col md:flex-row gap-4">
@@ -94,6 +112,34 @@ const HeroSearch = () => {
                     onChange={(value) => setLocation(value)}
                     placeholder={t("hero.destinationPlaceholder")}
                   />
+                </div>
+
+                {/* Dates */}
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
+                    {t("hero.dates", "Dates")}
+                  </label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full h-12 justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {formatDateRange() || t("hero.selectDates", "Sélectionner les dates")}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="range"
+                        selected={dateRange}
+                        onSelect={setDateRange}
+                        numberOfMonths={2}
+                        disabled={{ before: new Date() }}
+                        locale={fr}
+                      />
+                    </PopoverContent>
+                  </Popover>
                 </div>
                 
                 {/* Travelers */}

@@ -1,8 +1,46 @@
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-campervan.jpg";
 
 const Hero = () => {
+  // Fetch real stats from the database
+  const { data: stats } = useQuery({
+    queryKey: ["hero-stats"],
+    queryFn: async () => {
+      const [campervansResult, itinerariesResult, usersResult] = await Promise.all([
+        supabase
+          .from("campervans")
+          .select("*", { count: "exact", head: true })
+          .eq("is_active", true),
+        supabase
+          .from("itineraries")
+          .select("*", { count: "exact", head: true })
+          .eq("is_public", true),
+        supabase
+          .from("profiles")
+          .select("*", { count: "exact", head: true }),
+      ]);
+
+      return {
+        campervans: campervansResult.count || 0,
+        itineraries: itinerariesResult.count || 0,
+        users: usersResult.count || 0,
+      };
+    },
+  });
+
+  const formatStat = (count: number): string => {
+    if (count >= 1000) {
+      return `${(count / 1000).toFixed(0)}k+`;
+    }
+    if (count >= 100) {
+      return `${count}+`;
+    }
+    return count.toString();
+  };
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image with Overlay - Optimized for LCP */}
@@ -41,15 +79,21 @@ const Hero = () => {
 
           <div className="flex flex-wrap gap-8 text-sm text-muted-foreground">
             <div>
-              <p className="text-3xl font-bold text-primary">500+</p>
+              <p className="text-3xl font-bold text-primary">
+                {stats ? formatStat(stats.campervans) : "..."}
+              </p>
               <p>Camping-Cars disponibles</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-primary">150+</p>
+              <p className="text-3xl font-bold text-primary">
+                {stats ? formatStat(stats.itineraries) : "..."}
+              </p>
               <p>Itinéraires thématiques</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-primary">10k+</p>
+              <p className="text-3xl font-bold text-primary">
+                {stats ? formatStat(stats.users) : "..."}
+              </p>
               <p>Voyageurs actifs</p>
             </div>
           </div>
