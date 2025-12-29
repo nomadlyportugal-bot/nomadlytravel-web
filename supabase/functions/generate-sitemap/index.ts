@@ -16,30 +16,50 @@ const staticPages = [
   { path: '/itineraries', priority: '0.8', changefreq: 'daily' },
   { path: '/community', priority: '0.8', changefreq: 'hourly' },
   { path: '/guides', priority: '0.7', changefreq: 'weekly' },
-  { path: '/faq', priority: '0.7', changefreq: 'monthly' },
+  { path: '/faq', priority: '0.8', changefreq: 'monthly' },
   { path: '/about', priority: '0.6', changefreq: 'monthly' },
   { path: '/contact', priority: '0.6', changefreq: 'monthly' },
-  { path: '/become-owner', priority: '0.8', changefreq: 'weekly' },
+  { path: '/become-owner', priority: '0.9', changefreq: 'weekly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.3', changefreq: 'yearly' },
   { path: '/cookies', priority: '0.3', changefreq: 'yearly' },
   { path: '/legal', priority: '0.3', changefreq: 'yearly' },
-  { path: '/auth', priority: '0.5', changefreq: 'monthly' },
 ];
+
+// Langues supportées pour hreflang
+const SUPPORTED_LANGUAGES = ['fr', 'pt', 'en', 'es'];
 
 function formatDate(date: string | null): string {
   if (!date) return new Date().toISOString().split('T')[0];
   return new Date(date).toISOString().split('T')[0];
 }
 
-function generateUrlEntry(loc: string, lastmod: string, changefreq: string, priority: string): string {
+function generateUrlEntry(loc: string, lastmod: string, changefreq: string, priority: string, images?: { url: string; title?: string }[]): string {
+  let imageXml = '';
+  if (images && images.length > 0) {
+    imageXml = images.slice(0, 5).map(img => `
+    <image:image>
+      <image:loc>${escapeXml(img.url)}</image:loc>
+      ${img.title ? `<image:title>${escapeXml(img.title)}</image:title>` : ''}
+    </image:image>`).join('');
+  }
+  
   return `
   <url>
-    <loc>${loc}</loc>
+    <loc>${escapeXml(loc)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
+    <priority>${priority}</priority>${imageXml}
   </url>`;
+}
+
+function escapeXml(unsafe: string): string {
+  return unsafe
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 serve(async (req) => {
@@ -49,7 +69,7 @@ serve(async (req) => {
   }
 
   try {
-    console.log('Generating dynamic sitemap...');
+    console.log('Generating dynamic sitemap with image support...');
     
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -62,10 +82,10 @@ serve(async (req) => {
       generateUrlEntry(`${BASE_URL}${page.path}`, today, page.changefreq, page.priority)
     ).join('');
 
-    // Récupérer les camping-cars actifs et vérifiés
+    // Récupérer les camping-cars actifs avec leurs photos
     const { data: campervans, error: campervansError } = await supabase
       .from('campervans')
-      .select('id, updated_at')
+      .select('id, name, brand, model, main_photo_url, updated_at')
       .eq('is_active', true)
       .eq('owner_verified', true);
 
@@ -73,85 +93,103 @@ serve(async (req) => {
       console.error('Error fetching campervans:', campervansError);
     }
 
-    const campervanEntries = (campervans || []).map(campervan =>
-      generateUrlEntry(
+    const campervanEntries = (campervans || []).map(campervan => {
+      const images = campervan.main_photo_url 
+        ? [{ url: campervan.main_photo_url, title: `${campervan.brand} ${campervan.model} - ${campervan.name}` }]
+        : [];
+      return generateUrlEntry(
         `${BASE_URL}/campervans/${campervan.id}`,
         formatDate(campervan.updated_at),
         'weekly',
-        '0.8'
-      )
-    ).join('');
+        '0.8',
+        images
+      );
+    }).join('');
 
     console.log(`Added ${campervans?.length || 0} campervans to sitemap`);
 
-    // Récupérer les itinéraires publics
+    // Récupérer les itinéraires publics avec couverture
     const { data: itineraries, error: itinerariesError } = await supabase
       .from('itineraries')
-      .select('id, updated_at')
+      .select('id, title, cover_photo_url, updated_at')
       .eq('is_public', true);
 
     if (itinerariesError) {
       console.error('Error fetching itineraries:', itinerariesError);
     }
 
-    const itineraryEntries = (itineraries || []).map(itinerary =>
-      generateUrlEntry(
+    const itineraryEntries = (itineraries || []).map(itinerary => {
+      const images = itinerary.cover_photo_url
+        ? [{ url: itinerary.cover_photo_url, title: itinerary.title }]
+        : [];
+      return generateUrlEntry(
         `${BASE_URL}/itineraries/${itinerary.id}`,
         formatDate(itinerary.updated_at),
         'weekly',
-        '0.7'
-      )
-    ).join('');
+        '0.7',
+        images
+      );
+    }).join('');
 
     console.log(`Added ${itineraries?.length || 0} itineraries to sitemap`);
 
-    // Récupérer les posts de la communauté (non modérés/flagged)
+    // Récupérer les posts de la communauté
     const { data: posts, error: postsError } = await supabase
       .from('community_posts')
-      .select('id, updated_at')
+      .select('id, title, photos_urls, updated_at')
       .eq('is_moderated', false)
-      .eq('is_flagged', false);
+      .eq('is_flagged', false)
+      .order('created_at', { ascending: false })
+      .limit(500);
 
     if (postsError) {
       console.error('Error fetching posts:', postsError);
     }
 
-    const postEntries = (posts || []).map(post =>
-      generateUrlEntry(
-        `${BASE_URL}/community/post/${post.id}`,
+    const postEntries = (posts || []).map(post => {
+      const images = post.photos_urls && post.photos_urls.length > 0
+        ? [{ url: post.photos_urls[0], title: post.title || 'Post communauté Nomadly' }]
+        : [];
+      return generateUrlEntry(
+        `${BASE_URL}/community/posts/${post.id}`,
         formatDate(post.updated_at),
         'daily',
-        '0.6'
-      )
-    ).join('');
+        '0.6',
+        images
+      );
+    }).join('');
 
     console.log(`Added ${posts?.length || 0} community posts to sitemap`);
 
-    // Récupérer les profils publics de la communauté
-    const { data: profiles, error: profilesError } = await supabase
-      .from('profiles')
-      .select('id, updated_at')
-      .is('deleted_at', null)
-      .eq('is_suspended', false);
+    // Récupérer les guides publiés
+    const { data: guides, error: guidesError } = await supabase
+      .from('guides')
+      .select('id, title, image_url, updated_at')
+      .eq('is_published', true);
 
-    if (profilesError) {
-      console.error('Error fetching profiles:', profilesError);
+    if (guidesError) {
+      console.error('Error fetching guides:', guidesError);
     }
 
-    const profileEntries = (profiles || []).map(profile =>
-      generateUrlEntry(
-        `${BASE_URL}/community/profile/${profile.id}`,
-        formatDate(profile.updated_at),
-        'weekly',
-        '0.5'
-      )
-    ).join('');
+    const guideEntries = (guides || []).map(guide => {
+      const images = guide.image_url
+        ? [{ url: guide.image_url, title: guide.title }]
+        : [];
+      return generateUrlEntry(
+        `${BASE_URL}/guides/${guide.id}`,
+        formatDate(guide.updated_at),
+        'monthly',
+        '0.7',
+        images
+      );
+    }).join('');
 
-    console.log(`Added ${profiles?.length || 0} profiles to sitemap`);
+    console.log(`Added ${guides?.length || 0} guides to sitemap`);
 
-    // Construire le sitemap XML complet
+    // Construire le sitemap XML complet avec support images
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
@@ -159,19 +197,22 @@ ${staticEntries}
 ${campervanEntries}
 ${itineraryEntries}
 ${postEntries}
-${profileEntries}
+${guideEntries}
 </urlset>`;
 
     const totalUrls = staticPages.length + 
       (campervans?.length || 0) + 
       (itineraries?.length || 0) + 
-      (posts?.length || 0) + 
-      (profiles?.length || 0);
+      (posts?.length || 0) +
+      (guides?.length || 0);
 
     console.log(`Sitemap generated successfully with ${totalUrls} URLs`);
 
     return new Response(sitemap, {
-      headers: corsHeaders,
+      headers: {
+        ...corsHeaders,
+        'Cache-Control': 'public, max-age=3600, s-maxage=7200',
+      },
       status: 200,
     });
 

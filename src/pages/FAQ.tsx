@@ -175,27 +175,29 @@ const FAQ = () => {
     return questions;
   };
 
+  const faqStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": Object.values(faqCategories).flatMap(category =>
+      category.questions.map(q => ({
+        "@type": "Question",
+        "name": q.q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": q.a
+        }
+      }))
+    )
+  };
+
   return (
     <>
       <SEOHead
-        title="FAQ - Questions Fréquentes"
-        description="Trouvez toutes les réponses à vos questions sur la location de camping-cars au Portugal : réservation, assurance, paiement, conseils pour les loueurs."
-        keywords="FAQ camping-car, questions location camping-car, aide Nomadly, assurance camping-car, réservation camping-car"
+        title="FAQ - Toutes les Réponses sur la Location Camping-Car Portugal"
+        description="Trouvez toutes les réponses à vos questions sur la location de camping-cars au Portugal : réservation, assurance, paiement, annulation, conseils pour les loueurs. Guide complet."
+        keywords="FAQ camping-car Portugal, questions location camping-car, aide Nomadly, assurance camping-car, réservation camping-car, annulation location, franchise camping-car, conditions location"
         canonicalUrl="/faq"
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": Object.values(faqCategories).flatMap(category =>
-            category.questions.map(q => ({
-              "@type": "Question",
-              "name": q.q,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": q.a
-              }
-            }))
-          )
-        }}
+        structuredData={faqStructuredData}
       />
       <Navbar />
       <main className="min-h-screen bg-background">
