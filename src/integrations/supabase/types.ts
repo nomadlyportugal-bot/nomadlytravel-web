@@ -178,6 +178,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "bookings_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campervan_availability: {
@@ -208,6 +215,13 @@ export type Database = {
             columns: ["campervan_id"]
             isOneToOne: false
             referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campervan_availability_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
             referencedColumns: ["id"]
           },
         ]
@@ -257,6 +271,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "campervan_calendar_syncs_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campervan_features: {
@@ -298,6 +319,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "campervan_features_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campervan_photos: {
@@ -328,6 +356,13 @@ export type Database = {
             columns: ["campervan_id"]
             isOneToOne: false
             referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campervan_photos_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
             referencedColumns: ["id"]
           },
         ]
@@ -368,6 +403,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "campervan_pricing_periods_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campervan_translations: {
@@ -404,6 +446,13 @@ export type Database = {
             columns: ["campervan_id"]
             isOneToOne: false
             referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campervan_translations_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
             referencedColumns: ["id"]
           },
         ]
@@ -799,6 +848,13 @@ export type Database = {
             columns: ["campervan_id"]
             isOneToOne: false
             referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_blocked_dates_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
             referencedColumns: ["id"]
           },
         ]
@@ -1725,6 +1781,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reviews_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       seo_metadata: {
@@ -1931,6 +1994,13 @@ export type Database = {
             referencedRelation: "campervans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "user_favorites_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       user_follows: {
@@ -2012,7 +2082,150 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      campervans_public: {
+        Row: {
+          brand: string | null
+          capacity: number | null
+          contract_optional: boolean | null
+          created_at: string | null
+          description: string | null
+          ical_export_token: string | null
+          id: string | null
+          is_active: boolean | null
+          is_electric: boolean | null
+          is_featured: boolean | null
+          latitude: number | null
+          license_plate: string | null
+          location_city: string | null
+          location_country: string | null
+          longitude: number | null
+          main_photo_url: string | null
+          model: string | null
+          name: string | null
+          owner_id: string | null
+          owner_verified: boolean | null
+          price_per_day: number | null
+          terms_accepted_at: string | null
+          updated_at: string | null
+          video_url: string | null
+          virtual_tour_url: string | null
+          year: number | null
+        }
+        Insert: {
+          brand?: string | null
+          capacity?: number | null
+          contract_optional?: boolean | null
+          created_at?: string | null
+          description?: string | null
+          ical_export_token?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_electric?: boolean | null
+          is_featured?: boolean | null
+          latitude?: number | null
+          license_plate?: never
+          location_city?: string | null
+          location_country?: string | null
+          longitude?: number | null
+          main_photo_url?: string | null
+          model?: string | null
+          name?: string | null
+          owner_id?: string | null
+          owner_verified?: boolean | null
+          price_per_day?: number | null
+          terms_accepted_at?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+          virtual_tour_url?: string | null
+          year?: number | null
+        }
+        Update: {
+          brand?: string | null
+          capacity?: number | null
+          contract_optional?: boolean | null
+          created_at?: string | null
+          description?: string | null
+          ical_export_token?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          is_electric?: boolean | null
+          is_featured?: boolean | null
+          latitude?: number | null
+          license_plate?: never
+          location_city?: string | null
+          location_country?: string | null
+          longitude?: number | null
+          main_photo_url?: string | null
+          model?: string | null
+          name?: string | null
+          owner_id?: string | null
+          owner_verified?: boolean | null
+          price_per_day?: number | null
+          terms_accepted_at?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+          virtual_tour_url?: string | null
+          year?: number | null
+        }
+        Relationships: []
+      }
+      profiles_public: {
+        Row: {
+          address: string | null
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          date_of_birth: string | null
+          driving_license_country: string | null
+          driving_license_expiry: string | null
+          driving_license_number: string | null
+          email: string | null
+          first_name: string | null
+          id: string | null
+          last_name: string | null
+          nationality: string | null
+          nif: string | null
+          phone: string | null
+          username: string | null
+        }
+        Insert: {
+          address?: never
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          date_of_birth?: never
+          driving_license_country?: never
+          driving_license_expiry?: never
+          driving_license_number?: never
+          email?: never
+          first_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          nationality?: never
+          nif?: never
+          phone?: never
+          username?: string | null
+        }
+        Update: {
+          address?: never
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          date_of_birth?: never
+          driving_license_country?: never
+          driving_license_expiry?: never
+          driving_license_number?: never
+          email?: never
+          first_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          nationality?: never
+          nif?: never
+          phone?: never
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       generate_invoice_number: { Args: never; Returns: string }
@@ -2027,6 +2240,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_campervan_owner: { Args: { _campervan_id: string }; Returns: boolean }
       update_platform_stats: { Args: never; Returns: undefined }
     }
     Enums: {
