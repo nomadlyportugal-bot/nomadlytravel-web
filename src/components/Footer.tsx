@@ -206,18 +206,30 @@ const Footer = () => {
 
         {/* Partners */}
         <div className="border-t border-border pt-6 md:pt-8 mb-6 md:mb-8">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 flex-wrap">
             <span className="text-sm text-muted-foreground">{t("footer.partners")}</span>
-            <a 
-              href="https://iwwogroup.com" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
-              aria-label="IWWO - Marketplace Immobilier"
-            >
-              <span className="font-black text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">IWWO</span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">Marketplace Immobilier</span>
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a 
+                href="https://iwwogroup.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
+                aria-label="IWWO - Marketplace Immobilier"
+              >
+                <span className="font-black text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">IWWO</span>
+                <span className="text-xs text-muted-foreground hidden sm:inline">Marketplace Immobilier</span>
+              </a>
+              <a 
+                href="https://guestalgarve.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
+                aria-label="GuestAlgarve - Gestion de location de vacances"
+              >
+                <span className="font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">GuestAlgarve</span>
+                <span className="text-xs text-muted-foreground hidden sm:inline">Location Vacances Algarve</span>
+              </a>
+            </div>
           </div>
         </div>
 
