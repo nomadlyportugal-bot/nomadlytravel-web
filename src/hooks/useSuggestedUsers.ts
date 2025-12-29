@@ -7,9 +7,9 @@ export const useSuggestedUsers = () => {
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       
-      // Get users the current user is NOT following
+      // Get users the current user is NOT following (use secure public view)
       let query = supabase
-        .from('profiles')
+        .from('profiles_public')
         .select('id, first_name, last_name, avatar_url, bio')
         .limit(5);
 

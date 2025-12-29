@@ -32,13 +32,11 @@ export const useCampervans = () => {
   return useQuery({
     queryKey: ["campervans"],
     queryFn: async () => {
-      // Fetch all active campervans
+      // Fetch all active campervans from secure public view (no license_plate exposed)
       const { data, error } = await supabase
-        .from("campervans")
+        .from("campervans_public")
         .select("*")
-        .eq("is_active", true)
         .order("created_at", { ascending: false });
-
       if (error) throw error;
 
       // Filter: old campervans OR verified new campervans
@@ -64,8 +62,9 @@ export const useCampervan = (id: string) => {
   return useQuery({
     queryKey: ["campervan", id],
     queryFn: async () => {
+      // Use secure public view (no license_plate exposed)
       const { data, error } = await supabase
-        .from("campervans")
+        .from("campervans_public")
         .select("*")
         .eq("id", id)
         .single();

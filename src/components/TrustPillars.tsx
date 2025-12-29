@@ -14,10 +14,8 @@ const TrustPillars = () => {
     queryKey: ["trust-stats"],
     queryFn: async () => {
       const { count: campervanCount } = await supabase
-        .from("campervans")
-        .select("*", { count: "exact", head: true })
-        .eq("is_active", true)
-        .eq("owner_verified", true);
+        .from("campervans_public")
+        .select("*", { count: "exact", head: true });
 
       return {
         verifiedVehicles: campervanCount || 0,

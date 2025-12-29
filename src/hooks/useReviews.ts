@@ -33,10 +33,10 @@ export const useReviews = (campervanId: string) => {
       if (error) throw error;
       if (!reviews?.length) return [];
 
-      // Then get reviewer profiles
+      // Then get reviewer profiles (use secure public view)
       const reviewerIds = [...new Set(reviews.map((r) => r.reviewer_id))];
       const { data: profiles } = await supabase
-        .from("profiles")
+        .from("profiles_public")
         .select("id, first_name, last_name, avatar_url")
         .in("id", reviewerIds);
 

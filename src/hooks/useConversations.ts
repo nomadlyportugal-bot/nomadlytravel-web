@@ -62,10 +62,10 @@ export const useConversations = (userId: string | undefined) => {
 
       if (allPartError) throw allPartError;
 
-      // Get profiles for all participants
+      // Get profiles for all participants (use secure public view)
       const participantIds = allParticipants?.map((p) => p.user_id) || [];
       const { data: profiles, error: profilesError } = await supabase
-        .from("profiles")
+        .from("profiles_public")
         .select("id, first_name, last_name, avatar_url")
         .in("id", participantIds);
 

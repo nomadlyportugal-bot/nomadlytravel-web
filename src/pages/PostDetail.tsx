@@ -38,9 +38,9 @@ export default function PostDetail() {
 
       if (postError) throw postError;
 
-      // Get author profile
+      // Get author profile (use secure public view)
       const { data: author } = await supabase
-        .from("profiles")
+        .from("profiles_public")
         .select("id, first_name, last_name, avatar_url")
         .eq("id", postData.author_id)
         .single();

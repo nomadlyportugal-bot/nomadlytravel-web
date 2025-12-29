@@ -6,14 +6,12 @@ export const useFeaturedCampervans = () => {
   return useQuery({
     queryKey: ["featured-campervans"],
     queryFn: async () => {
+      // Use secure public view (no license_plate exposed)
       const { data, error } = await supabase
-        .from("campervans")
+        .from("campervans_public")
         .select("*")
-        .eq("is_active", true)
-        .eq("owner_verified", true)
         .eq("is_featured", true)
         .order("created_at", { ascending: false });
-
       if (error) throw error;
       return data as Campervan[];
     },
