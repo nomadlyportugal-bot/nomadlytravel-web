@@ -31,11 +31,11 @@ export const usePostComments = (postId: string) => {
 
       if (error) throw error;
 
-      // Get author profiles separately
+      // Get author profiles separately (use secure public view)
       const commentsWithAuthors = await Promise.all(
         (data || []).map(async (comment) => {
           const { data: author } = await supabase
-            .from('profiles')
+            .from('profiles_public')
             .select('id, first_name, last_name, avatar_url')
             .eq('id', comment.author_id)
             .maybeSingle();

@@ -2199,6 +2199,24 @@ export type Database = {
     }
     Functions: {
       generate_invoice_number: { Args: never; Returns: string }
+      get_booking_renter_details: {
+        Args: { booking_id_param: string }
+        Returns: {
+          address: string
+          avatar_url: string
+          date_of_birth: string
+          driving_license_country: string
+          driving_license_expiry: string
+          driving_license_number: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          nationality: string
+          nif: string
+          phone: string
+        }[]
+      }
       get_campervan_price: {
         Args: { p_campervan_id: string; p_date: string }
         Returns: number
