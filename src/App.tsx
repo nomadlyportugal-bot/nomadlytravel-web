@@ -36,6 +36,9 @@ import Legal from "./pages/Legal";
 import Cookies from "./pages/Cookies";
 import About from "./pages/About";
 import Settings from "./pages/Settings";
+import Checkout from "./pages/Checkout";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentCancelled from "./pages/PaymentCancelled";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -77,6 +80,9 @@ const routeComponents = [
   { path: "cookies", element: <Cookies /> },
   { path: "about", element: <About /> },
   { path: "settings", element: <Settings /> },
+  { path: "checkout/:bookingId", element: <Checkout /> },
+  { path: "payment-success", element: <PaymentSuccess /> },
+  { path: "payment-cancelled", element: <PaymentCancelled /> },
 ];
 
 const AppRoutes = () => {
