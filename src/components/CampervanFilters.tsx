@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, RotateCcw } from "lucide-react";
 import { FilterState } from "@/hooks/useCampervanFilters";
+import { DateAvailabilityFilter } from "@/components/campervans/DateAvailabilityFilter";
+import { DateRange } from "react-day-picker";
 
 interface CampervanFiltersProps {
   filters: FilterState;
@@ -55,6 +57,12 @@ const CampervanFilters = ({
             />
           </div>
         </div>
+
+        {/* Disponibilité */}
+        <DateAvailabilityFilter
+          dateRange={filters.dateRange}
+          onDateRangeChange={(range) => updateFilter("dateRange", range)}
+        />
 
         {/* Marque */}
         <div className="space-y-1.5">

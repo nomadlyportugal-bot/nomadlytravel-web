@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { Campervan } from "@/hooks/useCampervans";
+import { DateRange } from "react-day-picker";
 
 export interface FilterState {
   searchTerm: string;
@@ -10,6 +11,7 @@ export interface FilterState {
   electricFilter: string;
   brand: string;
   city: string;
+  dateRange: DateRange | undefined;
 }
 
 const initialFilters: FilterState = {
@@ -21,6 +23,7 @@ const initialFilters: FilterState = {
   electricFilter: "all",
   brand: "all",
   city: "all",
+  dateRange: undefined,
 };
 
 export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
@@ -85,6 +88,9 @@ export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
     if (filters.city !== "all") {
       active.push({ key: "city", label: "Ville", value: filters.city });
     }
+    if (filters.dateRange?.from && filters.dateRange?.to) {
+      active.push({ key: "dateRange", label: "Dates", value: "Sélectionnées" });
+    }
 
     return active;
   }, [filters]);
@@ -99,6 +105,7 @@ export const useCampervanFilters = (campervans: Campervan[] | undefined) => {
     if (filters.brand !== "all") count++;
     if (filters.city !== "all") count++;
     if (filters.sortBy !== "recent") count++;
+    if (filters.dateRange?.from && filters.dateRange?.to) count++;
     return count;
   }, [filters]);
 

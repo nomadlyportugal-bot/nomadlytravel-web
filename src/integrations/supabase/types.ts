@@ -1904,6 +1904,35 @@ export type Database = {
         }
         Relationships: []
       }
+      user_favorites: {
+        Row: {
+          campervan_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_favorites_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_follows: {
         Row: {
           created_at: string | null

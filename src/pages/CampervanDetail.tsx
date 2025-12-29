@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -7,6 +7,10 @@ import { useCampervan } from "@/hooks/useCampervans";
 import { useCampervanOptions } from "@/hooks/useCampervanOptions";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useAuth } from "@/hooks/useAuth";
+import { useReviews, useCampervanRating, useCanReview } from "@/hooks/useReviews";
+import { useFavorites } from "@/hooks/useFavorites";
+import { ReviewForm } from "@/components/reviews/ReviewForm";
+import { ReviewsList } from "@/components/reviews/ReviewsList";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -22,6 +26,7 @@ import {
   Shield,
   Fuel,
   Gauge,
+  Heart,
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -34,8 +39,13 @@ const CampervanDetail = () => {
   const { data: campervan, isLoading, error } = useCampervan(id || "");
   const { options, isLoading: optionsLoading } = useCampervanOptions(id);
   const { mutate: createBooking, isPending } = useCreateBooking();
+  const { data: reviews = [], isLoading: reviewsLoading } = useReviews(id || "");
+  const { averageRating, reviewCount } = useCampervanRating(id || "");
+  const { data: canReviewData } = useCanReview(id || "");
+  const { isFavorite, toggleFavorite, isToggling } = useFavorites();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   const structuredData = campervan ? {
     "@context": "https://schema.org",
@@ -189,6 +199,19 @@ const CampervanDetail = () => {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Retour
           </Button>
+          {id && user && (
+            <Button
+              variant="secondary"
+              size="icon"
+              className="absolute top-4 right-4"
+              onClick={() => toggleFavorite(id)}
+              disabled={isToggling}
+            >
+              <Heart
+                className={`h-5 w-5 ${isFavorite(id) ? "fill-red-500 text-red-500" : ""}`}
+              />
+            </Button>
+          )}
         </section>
 
         <div className="container mx-auto px-4 py-12">
@@ -223,7 +246,11 @@ const CampervanDetail = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    4.8 (12 avis)
+                    {reviewCount > 0 ? (
+                      <span>{averageRating} ({reviewCount} avis)</span>
+                    ) : (
+                      <span className="text-muted-foreground">Aucun avis</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -358,13 +385,40 @@ const CampervanDetail = () => {
                 </div>
               </Card>
 
-              {/* Reviews Section Placeholder */}
+              {/* Reviews Section */}
               <Card className="p-6">
-                <h2 className="text-2xl font-bold mb-4">Avis des voyageurs</h2>
-                <div className="text-center py-8 text-muted-foreground">
-                  <Star className="h-12 w-12 mx-auto mb-4 text-muted" />
-                  <p>Les avis seront disponibles prochainement</p>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-2xl font-bold">Avis des voyageurs</h2>
+                  {reviewCount > 0 && (
+                    <div className="flex items-center gap-2">
+                      <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                      <span className="font-bold">{averageRating}</span>
+                      <span className="text-muted-foreground">({reviewCount})</span>
+                    </div>
+                  )}
                 </div>
+
+                {canReviewData?.canReview && !showReviewForm && (
+                  <Button
+                    variant="outline"
+                    className="w-full mb-4"
+                    onClick={() => setShowReviewForm(true)}
+                  >
+                    Laisser un avis
+                  </Button>
+                )}
+
+                {showReviewForm && canReviewData?.bookingId && id && (
+                  <div className="mb-6">
+                    <ReviewForm
+                      bookingId={canReviewData.bookingId}
+                      campervanId={id}
+                      onSuccess={() => setShowReviewForm(false)}
+                    />
+                  </div>
+                )}
+
+                <ReviewsList reviews={reviews} />
               </Card>
             </div>
 
