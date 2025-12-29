@@ -5,12 +5,14 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useCampervan } from "@/hooks/useCampervans";
 import { useCampervanOptions } from "@/hooks/useCampervanOptions";
+import { useCampervanPhotos } from "@/hooks/useCampervanPhotos";
 import { useCreateBooking } from "@/hooks/useCreateBooking";
 import { useAuth } from "@/hooks/useAuth";
 import { useReviews, useCampervanRating, useCanReview } from "@/hooks/useReviews";
 import { useFavorites } from "@/hooks/useFavorites";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { ReviewsList } from "@/components/reviews/ReviewsList";
+import { PhotoGallery } from "@/components/campervans/PhotoGallery";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -38,6 +40,7 @@ const CampervanDetail = () => {
   const { user } = useAuth();
   const { data: campervan, isLoading, error } = useCampervan(id || "");
   const { options, isLoading: optionsLoading } = useCampervanOptions(id);
+  const { data: photos = [] } = useCampervanPhotos(id);
   const { mutate: createBooking, isPending } = useCreateBooking();
   const { data: reviews = [], isLoading: reviewsLoading } = useReviews(id || "");
   const { averageRating, reviewCount } = useCampervanRating(id || "");
@@ -47,6 +50,7 @@ const CampervanDetail = () => {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
 
+  // Build structured data with real ratings
   const structuredData = campervan ? {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -76,11 +80,14 @@ const CampervanDetail = () => {
         "name": "Nomadly"
       }
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "12"
-    }
+    // Only include aggregateRating if there are reviews
+    ...(reviewCount > 0 && {
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": averageRating.toString(),
+        "reviewCount": reviewCount.toString()
+      }
+    })
   } : null;
 
   const calculateTotalPrice = () => {
@@ -177,23 +184,17 @@ const CampervanDetail = () => {
       )}
       <Navbar />
       <main className="flex-1 pt-20">
-        {/* Hero Image */}
-        <section className="relative h-96 bg-muted">
-          {campervan.main_photo_url ? (
-            <img
-              src={campervan.main_photo_url}
-              alt={campervan.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-muted">
-              <p className="text-muted-foreground">Aucune image disponible</p>
-            </div>
-          )}
+        {/* Photo Gallery */}
+        <section className="relative h-96 md:h-[500px] bg-muted">
+          <PhotoGallery
+            mainPhoto={campervan.main_photo_url}
+            photos={photos}
+            alt={campervan.name}
+          />
           <Button
             variant="secondary"
             size="sm"
-            className="absolute top-4 left-4"
+            className="absolute top-4 left-4 z-10"
             onClick={() => navigate("/campervans")}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -203,7 +204,7 @@ const CampervanDetail = () => {
             <Button
               variant="secondary"
               size="icon"
-              className="absolute top-4 right-4"
+              className="absolute top-4 right-4 z-10"
               onClick={() => toggleFavorite(id)}
               disabled={isToggling}
             >

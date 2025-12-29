@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Download, X, Printer } from "lucide-react";
+import { Download, Printer, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Invoice } from "@/hooks/useInvoices";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface InvoiceViewerProps {
   invoice: Invoice | null;
@@ -18,10 +21,42 @@ interface InvoiceViewerProps {
 }
 
 export const InvoiceViewer = ({ invoice, open, onClose }: InvoiceViewerProps) => {
+  const [isGenerating, setIsGenerating] = useState(false);
+
   if (!invoice) return null;
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownloadPDF = async () => {
+    if (invoice.pdf_url) {
+      // If PDF already exists, download it
+      window.open(invoice.pdf_url, "_blank");
+      return;
+    }
+
+    // Generate PDF using edge function
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-invoice", {
+        body: { invoiceId: invoice.id },
+      });
+
+      if (error) throw error;
+
+      if (data?.pdfUrl) {
+        window.open(data.pdfUrl, "_blank");
+        toast.success("Facture PDF générée avec succès");
+      } else {
+        throw new Error("URL du PDF non reçue");
+      }
+    } catch (error: any) {
+      console.error("Error generating PDF:", error);
+      toast.error("Erreur lors de la génération du PDF");
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -31,6 +66,19 @@ export const InvoiceViewer = ({ invoice, open, onClose }: InvoiceViewerProps) =>
           <DialogTitle className="flex items-center justify-between">
             <span>Facture {invoice.invoice_number}</span>
             <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleDownloadPDF}
+                disabled={isGenerating}
+              >
+                {isGenerating ? (
+                  <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4 mr-1" />
+                )}
+                PDF
+              </Button>
               <Button variant="outline" size="sm" onClick={handlePrint}>
                 <Printer className="h-4 w-4 mr-1" />
                 Imprimer
