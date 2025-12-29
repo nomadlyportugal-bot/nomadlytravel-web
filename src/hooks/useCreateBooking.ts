@@ -69,9 +69,10 @@ export const useCreateBooking = () => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
       toast({
         title: "Réservation créée !",
-        description: "Votre demande de réservation a été envoyée avec succès.",
+        description: "Vous allez être redirigé vers le paiement.",
       });
-      navigate(`/bookings/${data.id}`);
+      // Redirect to checkout page for payment
+      navigate(`/checkout/${data.id}`);
     },
     onError: (error: Error) => {
       toast({
