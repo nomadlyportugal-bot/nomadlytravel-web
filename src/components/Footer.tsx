@@ -204,6 +204,23 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Partners */}
+        <div className="border-t border-border pt-6 md:pt-8 mb-6 md:mb-8">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <span className="text-sm text-muted-foreground">{t("footer.partners")}</span>
+            <a 
+              href="https://iwwogroup.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
+              aria-label="IWWO - Marketplace Immobilier"
+            >
+              <span className="font-black text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">IWWO</span>
+              <span className="text-xs text-muted-foreground hidden sm:inline">Marketplace Immobilier</span>
+            </a>
+          </div>
+        </div>
+
         {/* Copyright */}
         <div className="border-t border-border pt-6 md:pt-8 text-center text-xs md:text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Nomadly. {t("footer.rights")}</p>
