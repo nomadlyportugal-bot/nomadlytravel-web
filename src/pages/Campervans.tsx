@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import CampervanCard from "@/components/CampervanCard";
 import CampervanFilters from "@/components/CampervanFilters";
 import SEOHead from "@/components/SEOHead";
+import { BreadcrumbStructuredData } from "@/components/seo";
 import { useCampervans } from "@/hooks/useCampervans";
 import { useCampervanFilters } from "@/hooks/useCampervanFilters";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -94,12 +95,13 @@ const Campervans = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
-        title="Location Camping-Car Portugal - Notre Flotte Complète"
-        description={`Découvrez notre sélection de ${campervans?.length || 0} camping-cars à louer au Portugal. Vans aménagés, camping-cars familiaux, prix de 75€ à 145€/jour. Réservation en ligne simple et sécurisée.`}
-        keywords="location camping-car Portugal, louer van aménagé, camping-car Lisbonne, camping-car Porto, location camping-car pas cher, prix location camping-car, camping-car 2 personnes, camping-car familial"
+        title="Location Camping-Car Portugal - Notre Flotte de +500 Véhicules"
+        description={`Découvrez notre sélection de ${campervans?.length || 500}+ camping-cars à louer au Portugal. Vans aménagés, camping-cars familiaux, véhicules premium. Prix de 75€ à 200€/jour. Réservation en ligne simple et sécurisée.`}
+        keywords="location camping-car Portugal, louer van aménagé, camping-car Lisbonne, camping-car Porto, camping-car Algarve, location camping-car pas cher, prix location camping-car, camping-car 2 personnes, camping-car familial, van aménagé Portugal"
         canonicalUrl="/campervans"
         structuredData={structuredData}
       />
+      <BreadcrumbStructuredData items={[{ name: "Nos Camping-Cars", path: "/campervans" }]} />
       <Navbar />
       <main className="flex-1 pt-20">
         {/* Hero Section */}
