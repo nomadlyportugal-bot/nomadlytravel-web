@@ -26,9 +26,8 @@ const HeroSearch = () => {
     queryKey: ["live-stats"],
     queryFn: async () => {
       const { count: campervanCount } = await supabase
-        .from("campervans")
-        .select("*", { count: "exact", head: true })
-        .eq("is_active", true);
+        .from("campervans_public")
+        .select("*", { count: "exact", head: true });
 
       const { count: bookingCount } = await supabase
         .from("bookings")

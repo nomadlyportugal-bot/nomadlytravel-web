@@ -24,9 +24,8 @@ export const usePlatformStats = () => {
         pendingDocsResult
       ] = await Promise.all([
         supabase
-          .from('campervans')
-          .select('price_per_day', { count: 'exact' })
-          .eq('is_active', true),
+          .from('campervans_public')
+          .select('price_per_day', { count: 'exact' }),
         supabase
           .from('bookings')
           .select('id', { count: 'exact' }),

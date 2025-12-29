@@ -11,15 +11,14 @@ const Hero = () => {
     queryFn: async () => {
       const [campervansResult, itinerariesResult, usersResult] = await Promise.all([
         supabase
-          .from("campervans")
-          .select("*", { count: "exact", head: true })
-          .eq("is_active", true),
+          .from("campervans_public")
+          .select("*", { count: "exact", head: true }),
         supabase
           .from("itineraries")
           .select("*", { count: "exact", head: true })
           .eq("is_public", true),
         supabase
-          .from("profiles")
+          .from("profiles_public")
           .select("*", { count: "exact", head: true }),
       ]);
 

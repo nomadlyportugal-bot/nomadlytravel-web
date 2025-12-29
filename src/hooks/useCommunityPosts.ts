@@ -83,19 +83,13 @@ export const useCommunityPosts = (filters?: PostFilters) => {
       // Get author profiles and stats
       const postsWithStats = await Promise.all(
         (data || []).map(async (post) => {
-          // Only fetch author profile if user is authenticated (privacy protection)
-          let author = null;
-          if (currentUser) {
-            const { data: authorData } = await supabase
-              .from('profiles')
-              .select('id, first_name, last_name, avatar_url')
-              .eq('id', post.author_id)
-              .maybeSingle();
-            author = authorData;
-          } else {
-            // Non-authenticated: only return author ID (no personal info)
-            author = { id: post.author_id };
-          }
+          // Use secure public view for author profile
+          const { data: authorData } = await supabase
+            .from('profiles_public')
+            .select('id, first_name, last_name, avatar_url')
+            .eq('id', post.author_id)
+            .maybeSingle();
+          const author = authorData;
 
           // Get itinerary data if linked
           let itinerary = null;

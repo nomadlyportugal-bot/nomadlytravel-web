@@ -7,8 +7,9 @@ export const useCommunityProfile = (userId: string) => {
   return useQuery({
     queryKey: ['community-profile', userId],
     queryFn: async () => {
+      // Use secure public view (no email, phone, address, NIF exposed)
       const { data: profile, error: profileError } = await supabase
-        .from('profiles')
+        .from('profiles_public')
         .select('*')
         .eq('id', userId)
         .single();
