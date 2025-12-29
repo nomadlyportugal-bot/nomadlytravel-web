@@ -1,8 +1,13 @@
 import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe, Stripe } from "@stripe/stripe-js";
 import { ReactNode } from "react";
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "");
+const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+let stripePromise: Promise<Stripe | null> | null = null;
+
+if (stripePublishableKey) {
+  stripePromise = loadStripe(stripePublishableKey);
+}
 
 interface StripeProviderProps {
   children: ReactNode;
@@ -10,6 +15,11 @@ interface StripeProviderProps {
 }
 
 export const StripeProvider = ({ children, clientSecret }: StripeProviderProps) => {
+  if (!stripePromise) {
+    console.warn("Stripe publishable key not configured");
+    return <>{children}</>;
+  }
+
   const options = {
     clientSecret,
     appearance: {
