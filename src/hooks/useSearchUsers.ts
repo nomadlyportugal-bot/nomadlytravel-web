@@ -24,8 +24,9 @@ export const useSearchUsers = (query: string, enabled: boolean = true) => {
       try {
         const searchTerm = query.toLowerCase();
         
+        // Use secure public view for user search
         const { data, error } = await supabase
-          .from('profiles')
+          .from('profiles_public')
           .select('id, username, first_name, last_name, avatar_url')
           .or(`username.ilike.%${searchTerm}%,first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`)
           .limit(5);

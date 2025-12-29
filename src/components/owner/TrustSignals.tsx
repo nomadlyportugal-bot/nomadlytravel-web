@@ -11,9 +11,9 @@ const TrustSignals = () => {
     queryKey: ['real-platform-stats'],
     queryFn: async () => {
       const [campervansResult, bookingsResult, usersResult] = await Promise.all([
-        supabase.from('campervans').select('id', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('campervans_public').select('id', { count: 'exact', head: true }),
         supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
-        supabase.from('profiles').select('id', { count: 'exact', head: true }),
+        supabase.from('profiles_public').select('id', { count: 'exact', head: true }),
       ]);
 
       return {

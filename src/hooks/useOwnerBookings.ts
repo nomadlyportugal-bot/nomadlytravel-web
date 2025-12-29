@@ -50,16 +50,16 @@ export const useOwnerBookings = (ownerId: string | undefined) => {
             .eq("id", booking.campervan_id)
             .single();
           
-          const { data: renter } = await supabase
-            .from("profiles")
-            .select("*, address, nif, date_of_birth, nationality, driving_license_number, driving_license_expiry, driving_license_country")
-            .eq("id", booking.user_id)
-            .single();
+          // Use secure function to get renter details (only accessible for owner's bookings)
+          const { data: renterData } = await supabase
+            .rpc("get_booking_renter_details", { booking_id_param: booking.id });
+
+          const renter = renterData?.[0] || null;
 
           return {
             ...booking,
             campervan: campervan!,
-            renter: renter!,
+            renter: renter as Profile,
           };
         })
       );
