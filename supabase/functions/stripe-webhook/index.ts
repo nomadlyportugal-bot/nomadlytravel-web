@@ -49,8 +49,8 @@ serve(async (req) => {
           .select("id, booking_id")
           .single();
 
-        // Generate invoice automatically
         if (paymentData?.booking_id) {
+          // Generate invoice automatically
           console.log("Triggering invoice generation for booking:", paymentData.booking_id);
           try {
             const invoiceResponse = await fetch(
@@ -71,7 +71,29 @@ serve(async (req) => {
             console.log("Invoice generation result:", invoiceResult);
           } catch (invoiceError) {
             console.error("Failed to generate invoice:", invoiceError);
-            // Don't throw - invoice generation failure shouldn't fail the webhook
+          }
+
+          // Send payment confirmation email
+          console.log("Sending payment confirmation email for booking:", paymentData.booking_id);
+          try {
+            const emailResponse = await fetch(
+              `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-booking-email`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+                },
+                body: JSON.stringify({
+                  bookingId: paymentData.booking_id,
+                  emailType: "payment_received"
+                }),
+              }
+            );
+            const emailResult = await emailResponse.json();
+            console.log("Email send result:", emailResult);
+          } catch (emailError) {
+            console.error("Failed to send booking email:", emailError);
           }
         }
         break;
@@ -81,10 +103,34 @@ serve(async (req) => {
         const paymentIntent = event.data.object;
         console.log("Payment failed:", paymentIntent.id);
 
-        await supabaseAdmin
+        const { data: paymentData } = await supabaseAdmin
           .from("booking_payments")
           .update({ status: "failed" })
-          .eq("stripe_payment_intent_id", paymentIntent.id);
+          .eq("stripe_payment_intent_id", paymentIntent.id)
+          .select("booking_id")
+          .single();
+
+        // Send payment failed email
+        if (paymentData?.booking_id) {
+          try {
+            await fetch(
+              `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-booking-email`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+                },
+                body: JSON.stringify({
+                  bookingId: paymentData.booking_id,
+                  emailType: "payment_failed"
+                }),
+              }
+            );
+          } catch (emailError) {
+            console.error("Failed to send payment failed email:", emailError);
+          }
+        }
         break;
       }
 
