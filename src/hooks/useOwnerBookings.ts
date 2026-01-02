@@ -113,6 +113,21 @@ export const useUpdateBookingStatus = () => {
         .single();
 
       if (error) throw error;
+
+      // Send email notification for status changes
+      if (status === "confirmed" || status === "cancelled") {
+        try {
+          await supabase.functions.invoke("send-booking-email", {
+            body: {
+              bookingId,
+              emailType: status === "confirmed" ? "confirmation" : "status_update",
+            },
+          });
+        } catch (emailError) {
+          console.error("Failed to send status update email:", emailError);
+        }
+      }
+
       return data;
     },
     onSuccess: (_, variables) => {
