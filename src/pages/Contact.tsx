@@ -48,21 +48,21 @@ const Contact = () => {
     setIsSubmitting(true);
     
     try {
-      // Store contact message in support_tickets table
-      const { error } = await supabase
-        .from('support_tickets')
-        .insert({
-          user_id: (await supabase.auth.getUser()).data.user?.id || '00000000-0000-0000-0000-000000000000',
+      // Call edge function to send email and store message
+      const { data: response, error } = await supabase.functions.invoke('send-contact-email', {
+        body: {
+          name: data.name,
+          email: data.email,
           subject: data.subject,
-          description: `De: ${data.name} (${data.email})\n\n${data.message}`,
-          status: 'open',
-        });
+          message: data.message,
+        },
+      });
 
       if (error) throw error;
       
       toast({
         title: "Message envoyé !",
-        description: "Nous vous répondrons dans les plus brefs délais.",
+        description: "Nous vous répondrons dans les plus brefs délais. Un email de confirmation vous a été envoyé.",
       });
       
       form.reset();
