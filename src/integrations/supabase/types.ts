@@ -1212,6 +1212,72 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          email_booking_cancelled: boolean
+          email_booking_confirmed: boolean
+          email_new_booking: boolean
+          email_new_message: boolean
+          email_payment_received: boolean
+          email_reminders: boolean
+          id: string
+          inapp_booking_status: boolean
+          inapp_mentions: boolean
+          inapp_new_booking: boolean
+          inapp_new_follower: boolean
+          inapp_new_message: boolean
+          inapp_post_interactions: boolean
+          push_enabled: boolean
+          push_new_booking: boolean
+          push_new_message: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_booking_cancelled?: boolean
+          email_booking_confirmed?: boolean
+          email_new_booking?: boolean
+          email_new_message?: boolean
+          email_payment_received?: boolean
+          email_reminders?: boolean
+          id?: string
+          inapp_booking_status?: boolean
+          inapp_mentions?: boolean
+          inapp_new_booking?: boolean
+          inapp_new_follower?: boolean
+          inapp_new_message?: boolean
+          inapp_post_interactions?: boolean
+          push_enabled?: boolean
+          push_new_booking?: boolean
+          push_new_message?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_booking_cancelled?: boolean
+          email_booking_confirmed?: boolean
+          email_new_booking?: boolean
+          email_new_message?: boolean
+          email_payment_received?: boolean
+          email_reminders?: boolean
+          id?: string
+          inapp_booking_status?: boolean
+          inapp_mentions?: boolean
+          inapp_new_booking?: boolean
+          inapp_new_follower?: boolean
+          inapp_new_message?: boolean
+          inapp_post_interactions?: boolean
+          push_enabled?: boolean
+          push_new_booking?: boolean
+          push_new_message?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           content: string | null
