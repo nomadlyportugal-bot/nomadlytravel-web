@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
+import { toast } from "sonner";
 
 export interface Notification {
   id: string;
@@ -12,6 +13,22 @@ export interface Notification {
   is_read: boolean;
   created_at: string;
 }
+
+const getNotificationIcon = (type: string): string => {
+  switch (type) {
+    case 'new_booking': return '📅';
+    case 'comment_reply': return '💬';
+    case 'mention': return '@';
+    case 'post_like': return '❤️';
+    case 'new_follower': return '👤';
+    case 'new_message': return '✉️';
+    case 'campervan_validated': return '✅';
+    case 'campervan_pending_review': return '🔍';
+    case 'payment_received': return '💰';
+    case 'booking_confirmed': return '🎉';
+    default: return '🔔';
+  }
+};
 
 export const useNotifications = () => {
   const queryClient = useQueryClient();
@@ -34,13 +51,29 @@ export const useNotifications = () => {
     }
   });
 
-  // Real-time subscription
+  // Show toast notification for new notifications
+  const showNotificationToast = useCallback((notification: Notification) => {
+    const icon = getNotificationIcon(notification.type);
+    toast(notification.title, {
+      description: notification.content,
+      icon: icon,
+      action: notification.link ? {
+        label: "Voir",
+        onClick: () => window.location.href = notification.link!,
+      } : undefined,
+      duration: 5000,
+    });
+  }, []);
+
+  // Real-time subscription with toast notifications
   useEffect(() => {
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
     supabase.auth.getUser().then(({ data }) => {
       if (!data.user) return;
 
-      const channel = supabase
-        .channel('notifications-changes')
+      channel = supabase
+        .channel('notifications-realtime')
         .on(
           'postgres_changes',
           {
@@ -49,18 +82,29 @@ export const useNotifications = () => {
             table: 'notifications',
             filter: `user_id=eq.${data.user.id}`
           },
-          () => {
+          (payload) => {
+            console.log('New notification received:', payload);
+            const newNotification = payload.new as Notification;
+            
+            // Show instant toast notification
+            showNotificationToast(newNotification);
+            
+            // Update cache
             queryClient.invalidateQueries({ queryKey: ['notifications'] });
             queryClient.invalidateQueries({ queryKey: ['unread-count'] });
           }
         )
-        .subscribe();
-
-      return () => {
-        supabase.removeChannel(channel);
-      };
+        .subscribe((status) => {
+          console.log('Notification subscription status:', status);
+        });
     });
-  }, [queryClient]);
+
+    return () => {
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+    };
+  }, [queryClient, showNotificationToast]);
 
   return query;
 };
