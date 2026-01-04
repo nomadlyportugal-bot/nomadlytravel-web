@@ -1,10 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import { useNotificationPreferences, useUpdateNotificationPreferences } from "@/hooks/useNotificationPreferences";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Mail, Bell, Smartphone, Calendar, MessageSquare, Heart, UserPlus, AtSign, CreditCard } from "lucide-react";
+import { Mail, Bell, Smartphone, Calendar, MessageSquare, Heart, UserPlus, AtSign, CreditCard, Loader2 } from "lucide-react";
 
 interface PreferenceItemProps {
   id: string;
@@ -37,9 +38,27 @@ const PreferenceItem = ({ id, label, description, icon, checked, onCheckedChange
 export const NotificationPreferences = () => {
   const { data: preferences, isLoading } = useNotificationPreferences();
   const { mutate: updatePreferences, isPending } = useUpdateNotificationPreferences();
+  const { 
+    isSupported: pushSupported, 
+    isSubscribed: pushSubscribed, 
+    isLoading: pushLoading,
+    permission: pushPermission,
+    subscribe: subscribeToPush,
+    unsubscribe: unsubscribeFromPush
+  } = usePushNotifications();
 
   const handleToggle = (key: string, value: boolean) => {
     updatePreferences({ [key]: value });
+  };
+
+  const handlePushToggle = async (enabled: boolean) => {
+    if (enabled) {
+      const success = await subscribeToPush();
+      if (!success) return;
+    } else {
+      const success = await unsubscribeFromPush();
+      if (!success) return;
+    }
   };
 
   if (isLoading) {
@@ -213,36 +232,64 @@ export const NotificationPreferences = () => {
             Recevez des notifications même quand l'application n'est pas ouverte
           </CardDescription>
         </CardHeader>
-        <CardContent className="divide-y">
-          <PreferenceItem
-            id="push_enabled"
-            label="Activer les notifications push"
-            description="Autorisez les notifications push dans votre navigateur"
-            icon={<Bell className="h-4 w-4" />}
-            checked={preferences.push_enabled}
-            onCheckedChange={(v) => handleToggle('push_enabled', v)}
-            disabled={isPending}
-          />
-          {preferences.push_enabled && (
+        <CardContent className="space-y-4">
+          {!pushSupported ? (
+            <div className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-lg">
+              ⚠️ Les notifications push ne sont pas supportées par votre navigateur.
+            </div>
+          ) : pushPermission === 'denied' ? (
+            <div className="text-sm text-destructive bg-destructive/10 p-4 rounded-lg">
+              ❌ Vous avez bloqué les notifications. Veuillez les réactiver dans les paramètres de votre navigateur.
+            </div>
+          ) : (
             <>
-              <PreferenceItem
-                id="push_new_booking"
-                label="Nouvelles réservations"
-                description="Notification push pour les nouvelles réservations"
-                icon={<Calendar className="h-4 w-4" />}
-                checked={preferences.push_new_booking}
-                onCheckedChange={(v) => handleToggle('push_new_booking', v)}
-                disabled={isPending}
-              />
-              <PreferenceItem
-                id="push_new_message"
-                label="Nouveaux messages"
-                description="Notification push pour les nouveaux messages"
-                icon={<MessageSquare className="h-4 w-4" />}
-                checked={preferences.push_new_message}
-                onCheckedChange={(v) => handleToggle('push_new_message', v)}
-                disabled={isPending}
-              />
+              <div className="flex items-center justify-between py-4 border-b">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 text-muted-foreground">
+                    <Bell className="h-4 w-4" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-medium">Notifications push</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {pushSubscribed 
+                        ? "Les notifications push sont activées" 
+                        : "Activez pour recevoir des notifications"}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant={pushSubscribed ? "outline" : "default"}
+                  size="sm"
+                  onClick={() => handlePushToggle(!pushSubscribed)}
+                  disabled={pushLoading}
+                >
+                  {pushLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  {pushSubscribed ? "Désactiver" : "Activer"}
+                </Button>
+              </div>
+
+              {pushSubscribed && (
+                <div className="divide-y">
+                  <PreferenceItem
+                    id="push_new_booking"
+                    label="Nouvelles réservations"
+                    description="Notification push pour les nouvelles réservations"
+                    icon={<Calendar className="h-4 w-4" />}
+                    checked={preferences.push_new_booking}
+                    onCheckedChange={(v) => handleToggle('push_new_booking', v)}
+                    disabled={isPending}
+                  />
+                  <PreferenceItem
+                    id="push_new_message"
+                    label="Nouveaux messages"
+                    description="Notification push pour les nouveaux messages"
+                    icon={<MessageSquare className="h-4 w-4" />}
+                    checked={preferences.push_new_message}
+                    onCheckedChange={(v) => handleToggle('push_new_message', v)}
+                    disabled={isPending}
+                  />
+                </div>
+              )}
             </>
           )}
         </CardContent>
