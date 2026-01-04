@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { Resend } from "npm:resend@2.0.0";
+import { Resend } from "https://esm.sh/resend@2.0.0";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -317,12 +317,12 @@ serve(async (req: Request): Promise<Response> => {
           owner_sent: true
         });
         
-      } catch (emailError) {
+      } catch (emailError: any) {
         console.error(`Error sending reminder for booking ${reminder.booking_id}:`, emailError);
         results.push({
           booking_id: reminder.booking_id,
           days_until: reminder.days_until,
-          error: emailError.message
+          error: emailError?.message || 'Unknown error'
         });
       }
     }
