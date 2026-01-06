@@ -7,6 +7,7 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 import { useLanguageDetection } from "@/hooks/useLanguageDetection";
 import ScrollToTop from "@/components/ScrollToTop";
 import HreflangTags from "@/components/HreflangTags";
+import { CookieConsent } from "@/components/CookieConsent";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import UnifiedDashboard from "./pages/UnifiedDashboard";
@@ -110,6 +111,7 @@ const App = () => (
       <BrowserRouter>
         <LanguageDetector>
           <AppRoutes />
+          <CookieConsent />
         </LanguageDetector>
       </BrowserRouter>
     </TooltipProvider>

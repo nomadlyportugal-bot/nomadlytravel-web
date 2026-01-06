@@ -32,28 +32,15 @@ export const useCampervans = () => {
   return useQuery({
     queryKey: ["campervans"],
     queryFn: async () => {
-      // Fetch all active campervans from secure public view (no license_plate exposed)
+      // Fetch all active campervans from secure public view
+      // The view already filters for is_active = true AND owner_verified = true
       const { data, error } = await supabase
         .from("campervans_public")
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
 
-      // Filter: old campervans OR verified new campervans
-      const filteredData = (data || []).filter((campervan) => {
-        const createdAt = campervan.created_at ? new Date(campervan.created_at) : null;
-        const cutoffDate = new Date(VERIFICATION_CUTOFF_DATE);
-        
-        // If created before cutoff date, show regardless of verification
-        if (createdAt && createdAt < cutoffDate) {
-          return true;
-        }
-        
-        // If created on or after cutoff date, must be verified
-        return campervan.owner_verified === true;
-      });
-
-      return filteredData as Campervan[];
+      return (data || []) as Campervan[];
     },
   });
 };
