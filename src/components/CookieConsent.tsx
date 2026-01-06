@@ -86,115 +86,66 @@ export const CookieConsent = () => {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ y: 100, opacity: 0 }}
+        initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 100, opacity: 0 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
+        exit={{ y: 20, opacity: 0 }}
+        transition={{ type: "spring", damping: 30, stiffness: 400 }}
+        className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm z-50"
       >
-        <Card className="mx-auto max-w-4xl bg-background/95 backdrop-blur-lg border-border shadow-2xl">
-          <div className="p-4 md:p-6">
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-primary/10">
-                  <Cookie className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-foreground">
-                    Paramètres de confidentialité
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Nous respectons votre vie privée
-                  </p>
-                </div>
-              </div>
+        <Card className="bg-background/98 backdrop-blur-sm border-border/50 shadow-lg">
+          <div className="p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Cookie className="h-4 w-4 text-primary shrink-0" />
+              <span className="text-sm font-medium">Cookies</span>
               <Button
                 variant="ghost"
                 size="icon"
-                className="shrink-0"
+                className="h-6 w-6 ml-auto"
                 onClick={handleRejectAll}
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </Button>
             </div>
 
-            {/* Description */}
-            <p className="text-sm text-muted-foreground mb-4">
-              Nous utilisons des cookies pour améliorer votre expérience sur notre site. 
-              Les cookies essentiels sont nécessaires au fonctionnement du site. 
-              Vous pouvez choisir d'accepter ou de refuser les cookies optionnels.
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              Nous utilisons des cookies pour améliorer votre expérience.{" "}
+              <a href="/privacy" className="underline hover:text-foreground">
+                En savoir plus
+              </a>
             </p>
 
-            {/* Toggle Details */}
-            <button
-              onClick={() => setShowDetails(!showDetails)}
-              className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors mb-4"
-            >
-              {showDetails ? (
-                <>
-                  <ChevronUp className="h-4 w-4" />
-                  Masquer les détails
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="h-4 w-4" />
-                  Personnaliser mes choix
-                </>
-              )}
-            </button>
-
-            {/* Cookie Options */}
             <AnimatePresence>
               {showDetails && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.15 }}
                   className="overflow-hidden"
                 >
-                  <div className="space-y-4 mb-6 p-4 bg-muted/50 rounded-lg">
-                    {/* Essential Cookies */}
+                  <div className="space-y-2 mb-3 pb-3 border-b border-border">
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">Cookies essentiels</p>
-                        <p className="text-xs text-muted-foreground">
-                          Nécessaires au fonctionnement du site (authentification, sécurité)
-                        </p>
-                      </div>
-                      <Switch checked disabled className="opacity-50" />
+                      <span className="text-xs">Essentiels</span>
+                      <Switch checked disabled className="scale-75 opacity-50" />
                     </div>
-
-                    {/* Analytics Cookies */}
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">Cookies analytiques</p>
-                        <p className="text-xs text-muted-foreground">
-                          Nous aident à comprendre comment vous utilisez le site
-                        </p>
-                      </div>
+                      <span className="text-xs">Analytiques</span>
                       <Switch
                         checked={preferences.analytics}
                         onCheckedChange={(checked) =>
                           setPreferences((prev) => ({ ...prev, analytics: checked }))
                         }
+                        className="scale-75"
                       />
                     </div>
-
-                    {/* Marketing Cookies */}
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">Cookies marketing</p>
-                        <p className="text-xs text-muted-foreground">
-                          Permettent de personnaliser les publicités
-                        </p>
-                      </div>
+                      <span className="text-xs">Marketing</span>
                       <Switch
                         checked={preferences.marketing}
                         onCheckedChange={(checked) =>
                           setPreferences((prev) => ({ ...prev, marketing: checked }))
                         }
+                        className="scale-75"
                       />
                     </div>
                   </div>
@@ -202,44 +153,31 @@ export const CookieConsent = () => {
               )}
             </AnimatePresence>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={handleRejectAll}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowDetails(!showDetails)}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                Refuser tout
-              </Button>
+                {showDetails ? "Masquer" : "Options"}
+              </button>
+              
+              <div className="flex-1" />
+
               {showDetails ? (
-                <Button
-                  className="flex-1"
-                  onClick={handleSavePreferences}
-                >
-                  Sauvegarder mes préférences
+                <Button onClick={handleSavePreferences} size="sm" className="h-7 text-xs px-3">
+                  Sauvegarder
                 </Button>
               ) : (
-                <Button
-                  className="flex-1"
-                  onClick={handleAcceptAll}
-                >
-                  Accepter tout
-                </Button>
+                <>
+                  <Button variant="ghost" size="sm" onClick={handleRejectAll} className="h-7 text-xs px-2">
+                    Refuser
+                  </Button>
+                  <Button onClick={handleAcceptAll} size="sm" className="h-7 text-xs px-3">
+                    Accepter
+                  </Button>
+                </>
               )}
             </div>
-
-            {/* Privacy Policy Link */}
-            <p className="text-xs text-muted-foreground text-center mt-4">
-              En savoir plus sur notre{" "}
-              <a href="/privacy" className="text-primary hover:underline">
-                politique de confidentialité
-              </a>{" "}
-              et notre{" "}
-              <a href="/cookies" className="text-primary hover:underline">
-                politique des cookies
-              </a>
-              .
-            </p>
           </div>
         </Card>
       </motion.div>
