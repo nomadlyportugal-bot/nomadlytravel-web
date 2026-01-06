@@ -2244,9 +2244,7 @@ export type Database = {
         Row: {
           brand: string | null
           capacity: number | null
-          contract_optional: boolean | null
           created_at: string | null
-          description: string | null
           id: string | null
           is_active: boolean | null
           is_electric: boolean | null
@@ -2258,65 +2256,43 @@ export type Database = {
           main_photo_url: string | null
           model: string | null
           name: string | null
-          owner_id: string | null
-          owner_verified: boolean | null
           price_per_day: number | null
-          terms_accepted_at: string | null
-          updated_at: string | null
-          video_url: string | null
-          virtual_tour_url: string | null
           year: number | null
         }
         Insert: {
           brand?: string | null
           capacity?: number | null
-          contract_optional?: boolean | null
           created_at?: string | null
-          description?: string | null
           id?: string | null
           is_active?: boolean | null
           is_electric?: boolean | null
           is_featured?: boolean | null
-          latitude?: number | null
+          latitude?: never
           location_city?: string | null
           location_country?: string | null
-          longitude?: number | null
+          longitude?: never
           main_photo_url?: string | null
           model?: string | null
           name?: string | null
-          owner_id?: string | null
-          owner_verified?: boolean | null
           price_per_day?: number | null
-          terms_accepted_at?: string | null
-          updated_at?: string | null
-          video_url?: string | null
-          virtual_tour_url?: string | null
           year?: number | null
         }
         Update: {
           brand?: string | null
           capacity?: number | null
-          contract_optional?: boolean | null
           created_at?: string | null
-          description?: string | null
           id?: string | null
           is_active?: boolean | null
           is_electric?: boolean | null
           is_featured?: boolean | null
-          latitude?: number | null
+          latitude?: never
           location_city?: string | null
           location_country?: string | null
-          longitude?: number | null
+          longitude?: never
           main_photo_url?: string | null
           model?: string | null
           name?: string | null
-          owner_id?: string | null
-          owner_verified?: boolean | null
           price_per_day?: number | null
-          terms_accepted_at?: string | null
-          updated_at?: string | null
-          video_url?: string | null
-          virtual_tour_url?: string | null
           year?: number | null
         }
         Relationships: []
@@ -2329,7 +2305,6 @@ export type Database = {
           first_name: string | null
           id: string | null
           last_name: string | null
-          updated_at: string | null
           username: string | null
         }
         Insert: {
@@ -2339,7 +2314,6 @@ export type Database = {
           first_name?: string | null
           id?: string | null
           last_name?: string | null
-          updated_at?: string | null
           username?: string | null
         }
         Update: {
@@ -2349,7 +2323,6 @@ export type Database = {
           first_name?: string | null
           id?: string | null
           last_name?: string | null
-          updated_at?: string | null
           username?: string | null
         }
         Relationships: []
