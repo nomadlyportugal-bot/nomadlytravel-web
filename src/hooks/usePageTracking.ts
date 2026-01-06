@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getCookiePreferences, hasGivenConsent } from "@/components/CookieConsent";
 
 // Generate or retrieve session ID
 const getSessionId = () => {
@@ -28,12 +29,33 @@ const getDeviceInfo = () => {
   return { deviceType, browser };
 };
 
+// Check if analytics tracking is allowed
+const isAnalyticsAllowed = (): boolean => {
+  if (!hasGivenConsent()) return false;
+  const prefs = getCookiePreferences();
+  return prefs?.analytics === true;
+};
+
 export const usePageTracking = () => {
   const location = useLocation();
   const startTimeRef = useRef<number>(Date.now());
   const previousPathRef = useRef<string>("");
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(isAnalyticsAllowed);
+
+  // Listen for cookie consent changes
+  useEffect(() => {
+    const handleConsentUpdate = () => {
+      setAnalyticsEnabled(isAnalyticsAllowed());
+    };
+
+    window.addEventListener("cookieConsentUpdated", handleConsentUpdate);
+    return () => window.removeEventListener("cookieConsentUpdated", handleConsentUpdate);
+  }, []);
 
   useEffect(() => {
+    // Only track if user has consented to analytics
+    if (!analyticsEnabled) return;
+
     const trackPageVisit = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -63,10 +85,12 @@ export const usePageTracking = () => {
     };
 
     trackPageVisit();
-  }, [location.pathname]);
+  }, [location.pathname, analyticsEnabled]);
 
   // Track on unmount/page close
   useEffect(() => {
+    if (!analyticsEnabled) return;
+
     const handleBeforeUnload = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || !previousPathRef.current) return;
@@ -90,5 +114,5 @@ export const usePageTracking = () => {
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
+  }, [analyticsEnabled]);
 };
