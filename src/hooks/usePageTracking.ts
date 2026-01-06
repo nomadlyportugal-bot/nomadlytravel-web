@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getCookiePreferences, hasGivenConsent } from "@/components/CookieConsent";
@@ -30,89 +30,86 @@ const getDeviceInfo = () => {
 };
 
 // Check if analytics tracking is allowed
-const isAnalyticsAllowed = (): boolean => {
-  if (!hasGivenConsent()) return false;
-  const prefs = getCookiePreferences();
-  return prefs?.analytics === true;
+const checkAnalyticsAllowed = (): boolean => {
+  try {
+    if (!hasGivenConsent()) return false;
+    const prefs = getCookiePreferences();
+    return prefs?.analytics === true;
+  } catch {
+    return false;
+  }
 };
 
 export const usePageTracking = () => {
   const location = useLocation();
   const startTimeRef = useRef<number>(Date.now());
   const previousPathRef = useRef<string>("");
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(isAnalyticsAllowed);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+
+  // Check analytics consent on mount
+  useEffect(() => {
+    setAnalyticsEnabled(checkAnalyticsAllowed());
+  }, []);
 
   // Listen for cookie consent changes
   useEffect(() => {
     const handleConsentUpdate = () => {
-      setAnalyticsEnabled(isAnalyticsAllowed());
+      setAnalyticsEnabled(checkAnalyticsAllowed());
     };
 
     window.addEventListener("cookieConsentUpdated", handleConsentUpdate);
     return () => window.removeEventListener("cookieConsentUpdated", handleConsentUpdate);
   }, []);
 
+  const trackPage = useCallback(async (pagePath: string, duration: number) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { deviceType, browser } = getDeviceInfo();
+    
+    await supabase.from("user_analytics").insert({
+      user_id: user.id,
+      session_id: getSessionId(),
+      page_url: pagePath,
+      page_title: document.title,
+      visit_duration: duration,
+      device_type: deviceType,
+      browser: browser,
+      referrer: document.referrer || null,
+    });
+  }, []);
+
   useEffect(() => {
     // Only track if user has consented to analytics
     if (!analyticsEnabled) return;
 
-    const trackPageVisit = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+    const currentTime = Date.now();
+    const duration = Math.floor((currentTime - startTimeRef.current) / 1000);
 
-      const currentTime = Date.now();
-      const duration = Math.floor((currentTime - startTimeRef.current) / 1000);
+    // Track previous page if exists
+    if (previousPathRef.current && duration > 0) {
+      trackPage(previousPathRef.current, duration);
+    }
 
-      // Track previous page if exists
-      if (previousPathRef.current && duration > 0) {
-        const { deviceType, browser } = getDeviceInfo();
-        
-        await supabase.from("user_analytics").insert({
-          user_id: user.id,
-          session_id: getSessionId(),
-          page_url: previousPathRef.current,
-          page_title: document.title,
-          visit_duration: duration,
-          device_type: deviceType,
-          browser: browser,
-          referrer: document.referrer || null,
-        });
-      }
-
-      // Update refs for next page
-      previousPathRef.current = location.pathname;
-      startTimeRef.current = currentTime;
-    };
-
-    trackPageVisit();
-  }, [location.pathname, analyticsEnabled]);
+    // Update refs for next page
+    previousPathRef.current = location.pathname;
+    startTimeRef.current = currentTime;
+  }, [location.pathname, analyticsEnabled, trackPage]);
 
   // Track on unmount/page close
   useEffect(() => {
     if (!analyticsEnabled) return;
 
-    const handleBeforeUnload = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !previousPathRef.current) return;
+    const handleBeforeUnload = () => {
+      if (!previousPathRef.current) return;
 
       const duration = Math.floor((Date.now() - startTimeRef.current) / 1000);
       if (duration > 0) {
-        const { deviceType, browser } = getDeviceInfo();
-        
-        await supabase.from("user_analytics").insert({
-          user_id: user.id,
-          session_id: getSessionId(),
-          page_url: previousPathRef.current,
-          page_title: document.title,
-          visit_duration: duration,
-          device_type: deviceType,
-          browser: browser,
-          referrer: document.referrer || null,
-        });
+        trackPage(previousPathRef.current, duration);
       }
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [analyticsEnabled]);
+  }, [analyticsEnabled, trackPage]);
 };
