@@ -12,10 +12,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, User, AtSign, Save, Camera, AlertCircle, Bell } from "lucide-react";
+import { ArrowLeft, User, AtSign, Save, Camera, AlertCircle, Bell, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotificationPreferences } from "@/components/settings/NotificationPreferences";
+import { DataPrivacySection } from "@/components/settings/DataPrivacySection";
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -195,9 +196,13 @@ const Settings = () => {
                 <AtSign className="h-4 w-4 mr-2" />
                 Nom d'utilisateur
               </TabsTrigger>
-              <TabsTrigger value="notifications">
+            <TabsTrigger value="notifications">
                 <Bell className="h-4 w-4 mr-2" />
                 Notifications
+              </TabsTrigger>
+              <TabsTrigger value="privacy">
+                <Shield className="h-4 w-4 mr-2" />
+                Données
               </TabsTrigger>
             </TabsList>
 
@@ -373,6 +378,10 @@ const Settings = () => {
 
             <TabsContent value="notifications">
               <NotificationPreferences />
+            </TabsContent>
+
+            <TabsContent value="privacy">
+              {user && <DataPrivacySection userId={user.id} />}
             </TabsContent>
           </Tabs>
         </div>

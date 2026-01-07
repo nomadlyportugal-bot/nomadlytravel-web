@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2, ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -25,6 +27,8 @@ const Auth = () => {
   const [forgotEmail, setForgotEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptNewsletter, setAcceptNewsletter] = useState(false);
 
   useEffect(() => {
     const modeParam = searchParams.get("mode");
@@ -59,8 +63,14 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!acceptTerms) {
+      toast.error("Vous devez accepter les conditions d'utilisation");
+      return;
+    }
+    
     setIsLoading(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupFirstName, signupLastName);
+    const { error } = await signUp(signupEmail, signupPassword, signupFirstName, signupLastName, acceptNewsletter);
     if (!error) {
       // Auto-redirect handled by useAuth
     }
@@ -325,7 +335,41 @@ const Auth = () => {
                     Minimum 6 caractères
                   </p>
                 </div>
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                
+                {/* CGU Acceptance - Required */}
+                <div className="flex items-start space-x-2">
+                  <Checkbox
+                    id="accept-terms"
+                    checked={acceptTerms}
+                    onCheckedChange={(checked) => setAcceptTerms(checked === true)}
+                    required
+                  />
+                  <label htmlFor="accept-terms" className="text-sm text-muted-foreground leading-tight cursor-pointer">
+                    J'accepte les{" "}
+                    <Link to="/terms" target="_blank" className="text-primary underline hover:text-primary/80">
+                      Conditions Générales d'Utilisation
+                    </Link>
+                    {" "}et la{" "}
+                    <Link to="/privacy" target="_blank" className="text-primary underline hover:text-primary/80">
+                      Politique de Confidentialité
+                    </Link>
+                    {" "}*
+                  </label>
+                </div>
+
+                {/* Newsletter Opt-in - Optional */}
+                <div className="flex items-start space-x-2">
+                  <Checkbox
+                    id="accept-newsletter"
+                    checked={acceptNewsletter}
+                    onCheckedChange={(checked) => setAcceptNewsletter(checked === true)}
+                  />
+                  <label htmlFor="accept-newsletter" className="text-sm text-muted-foreground leading-tight cursor-pointer">
+                    Je souhaite recevoir les actualités et offres de Nomadly par email (optionnel)
+                  </label>
+                </div>
+
+                <Button type="submit" className="w-full" disabled={isLoading || !acceptTerms}>
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
