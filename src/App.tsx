@@ -41,6 +41,8 @@ import Checkout from "./pages/Checkout";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancelled from "./pages/PaymentCancelled";
 import NotFound from "./pages/NotFound";
+import CampervansAlgarve from "./pages/CampervansAlgarve";
+import CampervansLisbonne from "./pages/CampervansLisbonne";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +61,8 @@ const routeComponents = [
   { path: "add-campervan", element: <AddCampervan /> },
   { path: "edit-campervan/:id", element: <EditCampervan /> },
   { path: "campervans", element: <Campervans /> },
+  { path: "campervans/algarve", element: <CampervansAlgarve /> },
+  { path: "campervans/lisbonne", element: <CampervansLisbonne /> },
   { path: "campervans/:id", element: <CampervanDetail /> },
   { path: "bookings", element: <MyBookings /> },
   { path: "bookings/:id", element: <BookingDetail /> },

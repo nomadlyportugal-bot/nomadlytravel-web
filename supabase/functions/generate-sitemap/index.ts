@@ -13,6 +13,8 @@ const BASE_URL = 'https://nomadly.lovable.app';
 const staticPages = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans', priority: '0.9', changefreq: 'daily' },
+  { path: '/campervans/algarve', priority: '0.9', changefreq: 'daily' },
+  { path: '/campervans/lisbonne', priority: '0.9', changefreq: 'daily' },
   { path: '/itineraries', priority: '0.8', changefreq: 'daily' },
   { path: '/community', priority: '0.8', changefreq: 'hourly' },
   { path: '/guides', priority: '0.7', changefreq: 'weekly' },

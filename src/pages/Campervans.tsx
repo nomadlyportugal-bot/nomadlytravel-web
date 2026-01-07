@@ -95,9 +95,9 @@ const Campervans = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
-        title="Location Camping-Car Portugal - Notre Flotte de +500 Véhicules"
-        description={`Découvrez notre sélection de ${campervans?.length || 500}+ camping-cars à louer au Portugal. Vans aménagés, camping-cars familiaux, véhicules premium. Prix de 75€ à 200€/jour. Réservation en ligne simple et sécurisée.`}
-        keywords="location camping-car Portugal, louer van aménagé, camping-car Lisbonne, camping-car Porto, camping-car Algarve, location camping-car pas cher, prix location camping-car, camping-car 2 personnes, camping-car familial, van aménagé Portugal"
+        title="Location Van & Camping-Car Portugal - Pas Cher dès 75€ | Algarve, Lisbonne"
+        description={`Trouvez votre van aménagé ou camping-car au Portugal au meilleur prix. ${campervans?.length || 500}+ véhicules disponibles. Location économique en Algarve, Lisbonne, Porto. Réservation simple, assurance incluse.`}
+        keywords="location camping-car algarve, location camping-car portugal, location camping-car pas cher, loc van pas cher, location van portugal, location van algarve, économique, meilleur prix, van aménagé pas cher, camping-car familial économique"
         canonicalUrl="/campervans"
         structuredData={structuredData}
       />
