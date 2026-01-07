@@ -232,7 +232,18 @@
     "adventurer": "Aventurier"
   },
   "seo": {
-    "homeTitle": "Location Camping-Car Portugal - Nomadly",
-    "homeDescription": "Louez un camping-car au Portugal entre particuliers. +500 véhicules vérifiés, assurance incluse, itinéraires exclusifs."
+    "homeTitle": "Location Camping-Car & Van Portugal | Algarve | Pas Cher dès 75€/jour",
+    "homeDescription": "Location de camping-car et van aménagé au Portugal pas cher. Algarve, Lisbonne, Porto. Meilleur prix garanti dès 75€/jour. +500 véhicules vérifiés.",
+    "campervansTitle": "Location Van & Camping-Car Portugal - Pas Cher | Algarve, Lisbonne",
+    "campervansDescription": "Trouvez votre van aménagé ou camping-car au Portugal au meilleur prix. Location économique en Algarve, Lisbonne, Porto.",
+    "algarveTitle": "Location Camping-Car Algarve | Van Aménagé Pas Cher dès 65€/jour",
+    "algarveDescription": "Louez un camping-car ou van aménagé en Algarve pas cher. Meilleur prix garanti. Faro, Lagos, Albufeira. Location économique.",
+    "lisbonneTitle": "Location Camping-Car Lisbonne | Van Aménagé Pas Cher dès 75€/jour",
+    "lisbonneDescription": "Louez un camping-car ou van aménagé à Lisbonne pas cher. Meilleur prix garanti. Sintra, Cascais. Location économique.",
+    "keywords": {
+      "main": "location camping-car algarve, location camping-car portugal, location camping-car pas cher, loc van pas cher, location van portugal, location van algarve, économique, meilleur prix",
+      "algarve": "camping-car algarve, van algarve, location faro, location lagos, algarve pas cher",
+      "lisbonne": "camping-car lisbonne, van lisbonne, location sintra, location cascais, lisbonne pas cher"
+    }
   }
 }
