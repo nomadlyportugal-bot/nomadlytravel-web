@@ -18,7 +18,8 @@ const Legal = () => {
     { id: "cookies", label: "7. Cookies" },
     { id: "responsabilite", label: "8. Responsabilité" },
     { id: "liens", label: "9. Liens hypertextes" },
-    { id: "droit", label: "10. Droit applicable" },
+    { id: "reclamacoes", label: "11. Livro de Reclamações" },
+    { id: "droit", label: "12. Droit applicable" },
   ];
 
   return (
@@ -183,7 +184,32 @@ const Legal = () => {
                   </p>
                 </LegalSection>
 
-                <LegalSection id="droit" title="10. Droit applicable">
+                <LegalSection id="reclamacoes" title="11. Livro de Reclamações (Livre des Réclamations)">
+                  <p>
+                    Conformément à la législation portugaise (Décret-loi n° 156/2005), Nomadly met à disposition de ses utilisateurs 
+                    le Livre des Réclamations Électronique officiel.
+                  </p>
+                  <p className="mt-4">
+                    Si vous souhaitez déposer une réclamation, vous pouvez accéder au livre des réclamations électronique via le lien suivant :{" "}
+                    <a 
+                      href="https://www.livroreclamacoes.pt" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="text-primary underline font-medium"
+                    >
+                      www.livroreclamacoes.pt
+                    </a>
+                  </p>
+                  <Alert className="mt-4">
+                    <Info className="h-4 w-4" />
+                    <AlertDescription>
+                      O Livro de Reclamações Eletrónico é um direito do consumidor em Portugal. 
+                      (Le livre des réclamations électronique est un droit du consommateur au Portugal.)
+                    </AlertDescription>
+                  </Alert>
+                </LegalSection>
+
+                <LegalSection id="droit" title="12. Droit applicable">
                   <p>
                     Les présentes mentions légales sont régies par le droit portugais. En cas de litige relatif à l'interprétation ou à 
                     l'exécution des présentes, et à défaut d'accord amiable, les tribunaux de <strong>Lisbonne</strong> seront seuls compétents.

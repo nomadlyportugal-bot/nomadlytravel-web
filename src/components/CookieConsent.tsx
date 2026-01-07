@@ -46,6 +46,21 @@ export const CookieConsent = () => {
       const timer = setTimeout(() => setIsVisible(true), 1500);
       return () => clearTimeout(timer);
     }
+
+    // Listen for reopen event from footer
+    const handleReopenConsent = () => {
+      setIsVisible(true);
+      // Load current preferences if they exist
+      const currentPrefs = getCookiePreferences();
+      if (currentPrefs) {
+        setPreferences(currentPrefs);
+      }
+    };
+
+    window.addEventListener("reopenCookieConsent", handleReopenConsent);
+    return () => {
+      window.removeEventListener("reopenCookieConsent", handleReopenConsent);
+    };
   }, []);
 
   const savePreferences = (prefs: CookiePreferences) => {

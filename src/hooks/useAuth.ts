@@ -31,7 +31,7 @@ export const useAuth = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, firstName: string, lastName: string) => {
+  const signUp = async (email: string, password: string, firstName: string, lastName: string, acceptNewsletter = false) => {
     try {
       const { error, data } = await supabase.auth.signUp({
         email,
@@ -41,6 +41,8 @@ export const useAuth = () => {
           data: {
             first_name: firstName,
             last_name: lastName,
+            newsletter_opt_in: acceptNewsletter,
+            terms_accepted_at: new Date().toISOString(),
           },
         },
       });
@@ -52,6 +54,16 @@ export const useAuth = () => {
           description: error.message,
         });
         return { error };
+      }
+
+      // Record terms acceptance in terms_acceptance table
+      if (data.user) {
+        await supabase.from("terms_acceptance").insert({
+          user_id: data.user.id,
+          terms_version: "1.0",
+          privacy_version: "1.0",
+          accepted_at: new Date().toISOString(),
+        });
       }
 
       toast({

@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
+import { Facebook, Instagram, Twitter, Mail, BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, LANGUAGE_FLAGS, type SupportedLanguage } from "@/i18n/config";
+
+// Function to trigger cookie consent reopening
+export const reopenCookieConsent = () => {
+  window.dispatchEvent(new CustomEvent("reopenCookieConsent"));
+};
 
 // Footer component for site navigation
 const Footer = () => {
@@ -36,6 +41,7 @@ const Footer = () => {
       { labelKey: "footer.privacy", href: "/privacy" },
       { labelKey: "footer.legal", href: "/legal" },
       { labelKey: "footer.cookies", href: "/cookies" },
+      { labelKey: "footer.manageCookies", href: "#manage-cookies" },
     ],
   };
 
@@ -192,15 +198,37 @@ const Footer = () => {
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.legal.map((link) => (
                 <li key={link.labelKey}>
-                  <Link 
-                    to={link.href} 
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
-                  >
-                    {t(link.labelKey)}
-                  </Link>
+                  {link.href === "#manage-cookies" ? (
+                    <button
+                      onClick={reopenCookieConsent}
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block text-left"
+                    >
+                      {t(link.labelKey)}
+                    </button>
+                  ) : (
+                    <Link 
+                      to={link.href} 
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
+                    >
+                      {t(link.labelKey)}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
+            {/* Livro de Reclamações - Portuguese Complaints Book */}
+            <div className="mt-4 pt-4 border-t border-border">
+              <a 
+                href="https://www.livroreclamacoes.pt" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                aria-label="Livro de Reclamações Eletrónico"
+              >
+                <BookOpen size={16} />
+                <span>Livro de Reclamações</span>
+              </a>
+            </div>
           </div>
         </div>
 
