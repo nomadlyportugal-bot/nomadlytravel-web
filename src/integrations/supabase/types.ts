@@ -818,6 +818,7 @@ export type Database = {
       }
       conversation_participants: {
         Row: {
+          consent_given_at: string | null
           conversation_id: string
           id: string
           joined_at: string
@@ -825,6 +826,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          consent_given_at?: string | null
           conversation_id: string
           id?: string
           joined_at?: string
@@ -832,6 +834,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          consent_given_at?: string | null
           conversation_id?: string
           id?: string
           joined_at?: string
