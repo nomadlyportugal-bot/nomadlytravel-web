@@ -7,11 +7,12 @@ export const useCommunityProfile = (userId: string) => {
   return useQuery({
     queryKey: ['community-profile', userId],
     queryFn: async () => {
-      // Use secure public view (no email, phone, address, NIF exposed)
+      // Fetch only public-safe fields from profiles table
       const { data: profile, error: profileError } = await supabase
-        .from('profiles_public')
-        .select('*')
+        .from('profiles')
+        .select('id, username, first_name, last_name, avatar_url, bio')
         .eq('id', userId)
+        .is('deleted_at', null)
         .single();
 
       if (profileError) throw profileError;

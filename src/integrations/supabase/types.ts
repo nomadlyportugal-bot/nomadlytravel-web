@@ -2316,19 +2316,25 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          first_name: string | null
           id: string | null
+          last_name: string | null
           username: string | null
         }
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          first_name?: string | null
           id?: string | null
+          last_name?: string | null
           username?: string | null
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          first_name?: string | null
           id?: string | null
+          last_name?: string | null
           username?: string | null
         }
         Relationships: []

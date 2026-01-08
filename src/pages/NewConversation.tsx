@@ -26,11 +26,12 @@ const NewConversation = () => {
     queryFn: async () => {
       if (!searchQuery) return [];
 
-      // Use secure public view for user search
+      // Search users by name
       const { data, error } = await supabase
-        .from("profiles_public")
+        .from("profiles")
         .select("id, first_name, last_name, avatar_url")
         .neq("id", user?.id || "")
+        .is("deleted_at", null)
         .or(`first_name.ilike.%${searchQuery}%,last_name.ilike.%${searchQuery}%`)
         .limit(10);
 

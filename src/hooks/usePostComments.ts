@@ -35,7 +35,7 @@ export const usePostComments = (postId: string) => {
       const commentsWithAuthors = await Promise.all(
         (data || []).map(async (comment) => {
           const { data: author } = await supabase
-            .from('profiles_public')
+            .from('profiles')
             .select('id, first_name, last_name, avatar_url')
             .eq('id', comment.author_id)
             .maybeSingle();

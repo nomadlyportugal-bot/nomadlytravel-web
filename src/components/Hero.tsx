@@ -18,8 +18,9 @@ const Hero = () => {
           .select("*", { count: "exact", head: true })
           .eq("is_public", true),
         supabase
-          .from("profiles_public")
-          .select("*", { count: "exact", head: true }),
+          .from("profiles")
+          .select("*", { count: "exact", head: true })
+          .is("deleted_at", null),
       ]);
 
       return {
