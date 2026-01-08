@@ -1,10 +1,15 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import Stripe from "https://esm.sh/stripe@14.21.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import Stripe from "https://esm.sh/stripe@18.5.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
+};
+
+const logStep = (step: string, details?: any) => {
+  const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
+  console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
 };
 
 serve(async (req) => {
@@ -14,19 +19,38 @@ serve(async (req) => {
 
   try {
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+    
     if (!stripeKey) {
       throw new Error("Stripe secret key not configured");
     }
 
-    const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
+    const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const body = await req.text();
+    const signature = req.headers.get("stripe-signature");
 
-    // For production, you should verify the webhook signature
-    // const sig = req.headers.get("stripe-signature");
-    // const event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
+    let event: Stripe.Event;
 
-    const event = JSON.parse(body);
-    console.log("Received Stripe webhook:", event.type);
+    // Verify webhook signature if secret is configured (production)
+    if (webhookSecret && signature) {
+      try {
+        event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+        logStep("Webhook signature verified");
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : "Unknown error";
+        logStep("Webhook signature verification failed", { error: errorMessage });
+        return new Response(
+          JSON.stringify({ error: `Webhook signature verification failed: ${errorMessage}` }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+        );
+      }
+    } else {
+      // Development mode - log warning
+      logStep("WARNING: Webhook signature not verified (STRIPE_WEBHOOK_SECRET not configured)");
+      event = JSON.parse(body) as Stripe.Event;
+    }
+
+    logStep("Received event", { type: event.type, id: event.id });
 
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -35,23 +59,27 @@ serve(async (req) => {
 
     switch (event.type) {
       case "payment_intent.succeeded": {
-        const paymentIntent = event.data.object;
-        console.log("Payment succeeded:", paymentIntent.id);
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        logStep("Payment succeeded", { paymentIntentId: paymentIntent.id });
 
         // Update payment status
-        const { data: paymentData } = await supabaseAdmin
+        const { data: paymentData, error: updateError } = await supabaseAdmin
           .from("booking_payments")
           .update({
             status: "succeeded",
-            stripe_charge_id: paymentIntent.latest_charge,
+            stripe_charge_id: paymentIntent.latest_charge as string,
           })
           .eq("stripe_payment_intent_id", paymentIntent.id)
           .select("id, booking_id")
           .single();
 
+        if (updateError) {
+          logStep("Failed to update payment", { error: updateError.message });
+        }
+
         if (paymentData?.booking_id) {
           // Generate invoice automatically
-          console.log("Triggering invoice generation for booking:", paymentData.booking_id);
+          logStep("Triggering invoice generation", { bookingId: paymentData.booking_id });
           try {
             const invoiceResponse = await fetch(
               `${Deno.env.get("SUPABASE_URL")}/functions/v1/generate-invoice`,
@@ -68,13 +96,13 @@ serve(async (req) => {
               }
             );
             const invoiceResult = await invoiceResponse.json();
-            console.log("Invoice generation result:", invoiceResult);
+            logStep("Invoice generation result", invoiceResult);
           } catch (invoiceError) {
-            console.error("Failed to generate invoice:", invoiceError);
+            logStep("Failed to generate invoice", { error: invoiceError });
           }
 
           // Send payment confirmation email
-          console.log("Sending payment confirmation email for booking:", paymentData.booking_id);
+          logStep("Sending payment confirmation email", { bookingId: paymentData.booking_id });
           try {
             const emailResponse = await fetch(
               `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-booking-email`,
@@ -91,17 +119,17 @@ serve(async (req) => {
               }
             );
             const emailResult = await emailResponse.json();
-            console.log("Email send result:", emailResult);
+            logStep("Email send result", emailResult);
           } catch (emailError) {
-            console.error("Failed to send booking email:", emailError);
+            logStep("Failed to send booking email", { error: emailError });
           }
         }
         break;
       }
 
       case "payment_intent.payment_failed": {
-        const paymentIntent = event.data.object;
-        console.log("Payment failed:", paymentIntent.id);
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        logStep("Payment failed", { paymentIntentId: paymentIntent.id });
 
         const { data: paymentData } = await supabaseAdmin
           .from("booking_payments")
@@ -110,7 +138,6 @@ serve(async (req) => {
           .select("booking_id")
           .single();
 
-        // Send payment failed email
         if (paymentData?.booking_id) {
           try {
             await fetch(
@@ -128,15 +155,15 @@ serve(async (req) => {
               }
             );
           } catch (emailError) {
-            console.error("Failed to send payment failed email:", emailError);
+            logStep("Failed to send payment failed email", { error: emailError });
           }
         }
         break;
       }
 
       case "payment_intent.canceled": {
-        const paymentIntent = event.data.object;
-        console.log("Payment canceled:", paymentIntent.id);
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        logStep("Payment canceled", { paymentIntentId: paymentIntent.id });
 
         await supabaseAdmin
           .from("booking_payments")
@@ -146,8 +173,8 @@ serve(async (req) => {
       }
 
       case "account.updated": {
-        const account = event.data.object;
-        console.log("Account updated:", account.id);
+        const account = event.data.object as Stripe.Account;
+        logStep("Account updated", { accountId: account.id });
 
         let accountStatus = "pending";
         if (account.charges_enabled && account.payouts_enabled) {
@@ -169,14 +196,14 @@ serve(async (req) => {
       }
 
       case "transfer.created": {
-        const transfer = event.data.object;
-        console.log("Transfer created:", transfer.id);
+        const transfer = event.data.object as Stripe.Transfer;
+        logStep("Transfer created", { transferId: transfer.id });
         break;
       }
 
       case "charge.refunded": {
-        const charge = event.data.object;
-        console.log("Charge refunded:", charge.id);
+        const charge = event.data.object as Stripe.Charge;
+        logStep("Charge refunded", { chargeId: charge.id });
 
         await supabaseAdmin
           .from("booking_payments")
@@ -186,7 +213,7 @@ serve(async (req) => {
       }
 
       default:
-        console.log("Unhandled event type:", event.type);
+        logStep("Unhandled event type", { type: event.type });
     }
 
     return new Response(
@@ -198,7 +225,7 @@ serve(async (req) => {
     );
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error in stripe-webhook:", error);
+    logStep("ERROR", { message: errorMessage });
     return new Response(
       JSON.stringify({ error: errorMessage }),
       {
