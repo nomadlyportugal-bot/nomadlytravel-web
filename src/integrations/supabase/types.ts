@@ -2272,10 +2272,10 @@ export type Database = {
           is_active?: boolean | null
           is_electric?: boolean | null
           is_featured?: boolean | null
-          latitude?: number | null
+          latitude?: never
           location_city?: string | null
           location_country?: string | null
-          longitude?: number | null
+          longitude?: never
           main_photo_url?: string | null
           model?: string | null
           name?: string | null
@@ -2294,10 +2294,10 @@ export type Database = {
           is_active?: boolean | null
           is_electric?: boolean | null
           is_featured?: boolean | null
-          latitude?: number | null
+          latitude?: never
           location_city?: string | null
           location_country?: string | null
-          longitude?: number | null
+          longitude?: never
           main_photo_url?: string | null
           model?: string | null
           name?: string | null
@@ -2313,28 +2313,19 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
-          created_at: string | null
-          first_name: string | null
           id: string | null
-          last_name: string | null
           username: string | null
         }
         Insert: {
           avatar_url?: string | null
           bio?: string | null
-          created_at?: string | null
-          first_name?: string | null
           id?: string | null
-          last_name?: string | null
           username?: string | null
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
-          created_at?: string | null
-          first_name?: string | null
           id?: string | null
-          last_name?: string | null
           username?: string | null
         }
         Relationships: []
