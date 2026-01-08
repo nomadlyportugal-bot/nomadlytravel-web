@@ -65,6 +65,7 @@ const routeComponents = [
   { path: "campervans/lisbonne", element: <CampervansLisbonne /> },
   { path: "campervans/:id", element: <CampervanDetail /> },
   { path: "bookings", element: <MyBookings /> },
+  { path: "my-bookings", element: <MyBookings /> },
   { path: "bookings/:id", element: <BookingDetail /> },
   { path: "itineraries", element: <Itineraries /> },
   { path: "itineraries/create", element: <CreateItinerary /> },
