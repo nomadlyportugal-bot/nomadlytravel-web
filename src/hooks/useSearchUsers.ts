@@ -24,11 +24,12 @@ export const useSearchUsers = (query: string, enabled: boolean = true) => {
       try {
         const searchTerm = query.toLowerCase();
         
-        // Use secure public view for user search
+        // Search users by username or name
         const { data, error } = await supabase
-          .from('profiles_public')
+          .from('profiles')
           .select('id, username, first_name, last_name, avatar_url')
           .or(`username.ilike.%${searchTerm}%,first_name.ilike.%${searchTerm}%,last_name.ilike.%${searchTerm}%`)
+          .is('deleted_at', null)
           .limit(5);
 
         if (error) throw error;

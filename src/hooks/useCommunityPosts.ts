@@ -83,13 +83,12 @@ export const useCommunityPosts = (filters?: PostFilters) => {
       // Get author profiles and stats
       const postsWithStats = await Promise.all(
         (data || []).map(async (post) => {
-          // Use secure public view for author profile
-          const { data: authorData } = await supabase
-            .from('profiles_public')
+          // Fetch only public-safe fields for author profile
+          const { data: author } = await supabase
+            .from('profiles')
             .select('id, first_name, last_name, avatar_url')
             .eq('id', post.author_id)
             .maybeSingle();
-          const author = authorData;
 
           // Get itinerary data if linked
           let itinerary = null;

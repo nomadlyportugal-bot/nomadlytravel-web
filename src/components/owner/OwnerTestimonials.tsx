@@ -40,11 +40,11 @@ const OwnerTestimonials = () => {
 
       if (error) throw error;
       
-      // Fetch profiles separately (use secure public view)
+      // Fetch profiles separately
       if (data && data.length > 0) {
         const ownerIds = data.map(r => r.owner_id);
         const { data: profiles } = await supabase
-          .from('profiles_public')
+          .from('profiles')
           .select('id, first_name, avatar_url')
           .in('id', ownerIds);
         

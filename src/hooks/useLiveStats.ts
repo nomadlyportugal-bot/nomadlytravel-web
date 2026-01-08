@@ -5,10 +5,11 @@ export const useLiveStats = () => {
   return useQuery({
     queryKey: ['live-stats'],
     queryFn: async () => {
-      // Get total members count (use secure public view)
+      // Get total members count
       const { count: membersCount } = await supabase
-        .from('profiles_public')
-        .select('*', { count: 'exact', head: true });
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .is('deleted_at', null);
 
       // Get today's posts count
       const today = new Date();

@@ -13,7 +13,7 @@ const TrustSignals = () => {
       const [campervansResult, bookingsResult, usersResult] = await Promise.all([
         supabase.from('campervans_public').select('id', { count: 'exact', head: true }),
         supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
-        supabase.from('profiles_public').select('id', { count: 'exact', head: true }),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).is('deleted_at', null),
       ]);
 
       return {
