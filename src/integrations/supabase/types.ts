@@ -1772,6 +1772,54 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_clicks: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          landing_path: string | null
+          referrer: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          landing_path?: string | null
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          landing_path?: string | null
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       refunds: {
         Row: {
           amount: number
@@ -1987,6 +2035,36 @@ export type Database = {
           page_id?: string
           page_type?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      share_events: {
+        Row: {
+          created_at: string
+          entity_id: string | null
+          entity_type: Database["public"]["Enums"]["share_entity_type"]
+          id: string
+          platform: Database["public"]["Enums"]["share_platform"]
+          url: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          entity_id?: string | null
+          entity_type: Database["public"]["Enums"]["share_entity_type"]
+          id?: string
+          platform: Database["public"]["Enums"]["share_platform"]
+          url: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: Database["public"]["Enums"]["share_entity_type"]
+          id?: string
+          platform?: Database["public"]["Enums"]["share_platform"]
+          url?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -2341,7 +2419,12 @@ export type Database = {
       }
     }
     Functions: {
+      ensure_referral_code_for_user: {
+        Args: { p_user_id: string }
+        Returns: string
+      }
       generate_invoice_number: { Args: never; Returns: string }
+      generate_referral_code: { Args: never; Returns: string }
       get_booking_renter_details: {
         Args: { booking_id_param: string }
         Returns: {
@@ -2397,6 +2480,7 @@ export type Database = {
           total: number
         }[]
       }
+      get_referrer_by_code: { Args: { p_code: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2426,6 +2510,14 @@ export type Database = {
       payment_method: "card" | "bank_transfer" | "paypal" | "other"
       payment_status: "pending" | "completed" | "failed" | "refunded"
       post_type: "advice" | "experience" | "question" | "photo"
+      share_entity_type: "home" | "campervan" | "itinerary" | "community_post"
+      share_platform:
+        | "copy"
+        | "whatsapp"
+        | "facebook"
+        | "x"
+        | "instagram"
+        | "native"
       ticket_status: "open" | "in_progress" | "resolved" | "closed"
     }
     CompositeTypes: {
@@ -2568,6 +2660,15 @@ export const Constants = {
       payment_method: ["card", "bank_transfer", "paypal", "other"],
       payment_status: ["pending", "completed", "failed", "refunded"],
       post_type: ["advice", "experience", "question", "photo"],
+      share_entity_type: ["home", "campervan", "itinerary", "community_post"],
+      share_platform: [
+        "copy",
+        "whatsapp",
+        "facebook",
+        "x",
+        "instagram",
+        "native",
+      ],
       ticket_status: ["open", "in_progress", "resolved", "closed"],
     },
   },
