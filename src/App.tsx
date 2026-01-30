@@ -44,7 +44,7 @@ import NotFound from "./pages/NotFound";
 import CampervansAlgarve from "./pages/CampervansAlgarve";
 import CampervansLisbonne from "./pages/CampervansLisbonne";
 import LocationEntreParticuliers from "./pages/LocationEntreParticuliers";
-
+import LocationPasCher from "./pages/LocationPasCher";
 const queryClient = new QueryClient();
 
 // Component to handle automatic language detection
@@ -66,6 +66,7 @@ const routeComponents = [
   { path: "campervans/lisbonne", element: <CampervansLisbonne /> },
   { path: "campervans/:id", element: <CampervanDetail /> },
   { path: "location-entre-particuliers", element: <LocationEntreParticuliers /> },
+  { path: "location-camping-car-pas-cher", element: <LocationPasCher /> },
   { path: "bookings", element: <MyBookings /> },
   { path: "my-bookings", element: <MyBookings /> },
   { path: "bookings/:id", element: <BookingDetail /> },

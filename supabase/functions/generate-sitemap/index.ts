@@ -12,18 +12,23 @@ const BASE_URL = 'https://nomadly.lovable.app';
 // Pages statiques avec leurs priorités et fréquences de mise à jour
 // Pages statiques optimisées pour SEO - Mots clés prioritaires
 const staticPages = [
+  // Pages principales - Priorité maximale pour mots-clés cibles
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/algarve', priority: '1.0', changefreq: 'daily' },
-  { path: '/campervans/lisbonne', priority: '0.9', changefreq: 'daily' },
+  { path: '/campervans/lisbonne', priority: '1.0', changefreq: 'daily' },
   { path: '/location-entre-particuliers', priority: '1.0', changefreq: 'daily' },
-  { path: '/itineraries', priority: '0.8', changefreq: 'daily' },
+  { path: '/location-camping-car-pas-cher', priority: '1.0', changefreq: 'daily' },
+  // Pages secondaires
+  { path: '/itineraries', priority: '0.9', changefreq: 'daily' },
+  { path: '/become-owner', priority: '0.9', changefreq: 'weekly' },
+  { path: '/faq', priority: '0.8', changefreq: 'monthly' },
   { path: '/community', priority: '0.7', changefreq: 'hourly' },
   { path: '/guides', priority: '0.7', changefreq: 'weekly' },
-  { path: '/faq', priority: '0.8', changefreq: 'monthly' },
+  // Pages informatives
   { path: '/about', priority: '0.5', changefreq: 'monthly' },
   { path: '/contact', priority: '0.5', changefreq: 'monthly' },
-  { path: '/become-owner', priority: '0.9', changefreq: 'weekly' },
+  // Pages légales
   { path: '/terms', priority: '0.2', changefreq: 'yearly' },
   { path: '/privacy', priority: '0.2', changefreq: 'yearly' },
   { path: '/cookies', priority: '0.2', changefreq: 'yearly' },
