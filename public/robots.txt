@@ -1,15 +1,27 @@
 # Nomadly - Robots.txt
-# Location de camping-cars au Portugal
+# Location de camping-car pas cher au Portugal - Entre particuliers
 # https://nomadly.lovable.app
 
+# Google - Priorité maximale
 User-agent: Googlebot
 Allow: /
+Allow: /campervans
+Allow: /campervans/algarve
+Allow: /campervans/lisbonne
+Allow: /location-entre-particuliers
+Allow: /itineraries
+Allow: /community
+Allow: /guides
+Allow: /faq
+Allow: /become-owner
 Crawl-delay: 1
 
+# Bing
 User-agent: Bingbot
 Allow: /
 Crawl-delay: 2
 
+# Réseaux sociaux - partage important
 User-agent: Twitterbot
 Allow: /
 
@@ -19,6 +31,10 @@ Allow: /
 User-agent: LinkedInBot
 Allow: /
 
+User-agent: Pinterestbot
+Allow: /
+
+# Autres bots
 User-agent: *
 Allow: /
 Crawl-delay: 5
@@ -28,15 +44,16 @@ Disallow: /dashboard
 Disallow: /settings
 Disallow: /messages
 Disallow: /bookings
+Disallow: /my-bookings
 Disallow: /super-admin
 Disallow: /owner-dashboard
-Disallow: /my-bookings
 Disallow: /new-conversation
 Disallow: /checkout
 Disallow: /payment-success
 Disallow: /payment-cancelled
 Disallow: /edit-campervan
 Disallow: /add-campervan
+Disallow: /auth
 
-# Sitemap dynamique via Edge Function
+# Sitemap dynamique - Edge Function
 Sitemap: https://abjzdbmysdekduuckbbk.supabase.co/functions/v1/generate-sitemap
