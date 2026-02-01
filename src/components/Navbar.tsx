@@ -99,26 +99,33 @@ const Navbar = () => {
           <UserMenu user={user} isOwner={isOwner} />
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu Button - 44px minimum touch target */}
         <button
-          className="md:hidden text-foreground"
+          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-foreground touch-manipulation active:opacity-70 transition-opacity"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
+          aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu - Full height with safe areas */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-background border-t border-border animate-fade-in">
-          <ul className="container mx-auto px-4 py-6 space-y-4">
+        <div 
+          className="md:hidden fixed inset-x-0 top-[64px] bottom-0 bg-background border-t border-border animate-fade-in overflow-y-auto"
+          style={{ 
+            paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 20px)',
+            maxHeight: 'calc(100vh - 64px)'
+          }}
+        >
+          <ul className="container mx-auto px-4 py-6 space-y-2">
             <NavLinks 
               links={navLinks} 
               isMobile 
               onLinkClick={() => setIsMobileMenuOpen(false)} 
             />
-            <li className="pt-4 space-y-3">
+            <li className="pt-4 space-y-3 border-t border-border mt-4">
               <UserMenu 
                 user={user} 
                 isOwner={isOwner} 
