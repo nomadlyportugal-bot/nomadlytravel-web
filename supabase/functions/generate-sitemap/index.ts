@@ -17,8 +17,12 @@ const staticPages = [
   { path: '/campervans', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/algarve', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/lisbonne', priority: '1.0', changefreq: 'daily' },
+  { path: '/campervans/porto', priority: '1.0', changefreq: 'daily' },
+  { path: '/campervans/faro', priority: '1.0', changefreq: 'daily' },
+  { path: '/campervans/lagos', priority: '1.0', changefreq: 'daily' },
   { path: '/location-entre-particuliers', priority: '1.0', changefreq: 'daily' },
   { path: '/location-camping-car-pas-cher', priority: '1.0', changefreq: 'daily' },
+  { path: '/road-trip-portugal', priority: '1.0', changefreq: 'weekly' },
   // Pages secondaires
   { path: '/itineraries', priority: '0.9', changefreq: 'daily' },
   { path: '/become-owner', priority: '0.9', changefreq: 'weekly' },

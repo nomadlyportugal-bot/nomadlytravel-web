@@ -43,8 +43,12 @@ import PaymentCancelled from "./pages/PaymentCancelled";
 import NotFound from "./pages/NotFound";
 import CampervansAlgarve from "./pages/CampervansAlgarve";
 import CampervansLisbonne from "./pages/CampervansLisbonne";
+import CampervansPorto from "./pages/CampervansPorto";
+import CampervansFaro from "./pages/CampervansFaro";
+import CampervansLagos from "./pages/CampervansLagos";
 import LocationEntreParticuliers from "./pages/LocationEntreParticuliers";
 import LocationPasCher from "./pages/LocationPasCher";
+import RoadTripPortugal from "./pages/RoadTripPortugal";
 const queryClient = new QueryClient();
 
 // Component to handle automatic language detection
@@ -64,9 +68,13 @@ const routeComponents = [
   { path: "campervans", element: <Campervans /> },
   { path: "campervans/algarve", element: <CampervansAlgarve /> },
   { path: "campervans/lisbonne", element: <CampervansLisbonne /> },
+  { path: "campervans/porto", element: <CampervansPorto /> },
+  { path: "campervans/faro", element: <CampervansFaro /> },
+  { path: "campervans/lagos", element: <CampervansLagos /> },
   { path: "campervans/:id", element: <CampervanDetail /> },
   { path: "location-entre-particuliers", element: <LocationEntreParticuliers /> },
   { path: "location-camping-car-pas-cher", element: <LocationPasCher /> },
+  { path: "road-trip-portugal", element: <RoadTripPortugal /> },
   { path: "bookings", element: <MyBookings /> },
   { path: "my-bookings", element: <MyBookings /> },
   { path: "bookings/:id", element: <BookingDetail /> },
