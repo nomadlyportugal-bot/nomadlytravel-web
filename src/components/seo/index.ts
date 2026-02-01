@@ -11,3 +11,5 @@ export { default as SitelinkSearchBoxSchema } from "./SitelinkSearchBoxSchema";
 export { default as RentalCarSchema } from "./RentalCarSchema";
 export { default as OfferCatalogSchema } from "./OfferCatalogSchema";
 export { default as SpeakableSchema } from "./SpeakableSchema";
+export { default as TouristTripSchema } from "./TouristTripSchema";
+export { default as LocalBusinessSchema } from "./LocalBusinessSchema";
