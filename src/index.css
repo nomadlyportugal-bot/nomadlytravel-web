@@ -115,8 +115,61 @@
     @apply border-border;
   }
 
+  html {
+    /* iOS safe areas */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+    /* Smooth scrolling */
+    scroll-behavior: smooth;
+    /* Touch optimization */
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Prevent overscroll bounce on iOS */
+    overscroll-behavior-y: contain;
+    /* Enable momentum scrolling */
+    -webkit-overflow-scrolling: touch;
+    /* Minimum touch target sizes */
+    --touch-target-min: 44px;
+  }
+
+  /* Touch target minimum sizes for interactive elements */
+  button, 
+  a, 
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"],
+  .touch-target {
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+  }
+
+  /* Prevent pull-to-refresh on iOS when not needed */
+  .no-overscroll {
+    overscroll-behavior: none;
+  }
+
+  /* Native app styles */
+  .native-app {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .native-app img {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
+  /* iOS-specific styles */
+  .ios-app {
+    /* Fix for iOS bounce effect */
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -124,15 +177,15 @@
   }
 
   h1 {
-    @apply text-4xl md:text-5xl lg:text-6xl;
+    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl;
   }
 
   h2 {
-    @apply text-3xl md:text-4xl lg:text-5xl;
+    @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl;
   }
 
   h3 {
-    @apply text-2xl md:text-3xl;
+    @apply text-xl sm:text-2xl md:text-3xl;
   }
 }
 

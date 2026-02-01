@@ -40,10 +40,11 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
         
         <button
           onClick={handleFavoriteClick}
-          className="absolute top-3 right-3 p-2 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+          className="absolute top-3 right-3 p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-background/80 backdrop-blur-sm hover:bg-background transition-colors touch-manipulation active:scale-95"
+          aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
         >
           <Heart
-            className={`h-4 w-4 ${isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"}`}
+            className={`h-5 w-5 ${isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"}`}
           />
         </button>
 
@@ -91,7 +92,8 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
           </div>
 
           <Button 
-            size="sm"
+            size="lg"
+            className="min-h-[44px] min-w-[80px] touch-manipulation active:scale-95"
             onClick={(e) => {
               e.stopPropagation();
               navigate(`/campervans/${campervan.id}`);
