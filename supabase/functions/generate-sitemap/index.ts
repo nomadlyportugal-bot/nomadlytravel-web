@@ -15,15 +15,17 @@ const staticPages = [
   // Pages principales - Priorité maximale pour mots-clés cibles
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans', priority: '1.0', changefreq: 'daily' },
+  // Pages géographiques SEO - Priorité maximale
   { path: '/campervans/algarve', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/lisbonne', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/porto', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/faro', priority: '1.0', changefreq: 'daily' },
   { path: '/campervans/lagos', priority: '1.0', changefreq: 'daily' },
+  // Pages SEO thématiques - Priorité maximale
   { path: '/location-entre-particuliers', priority: '1.0', changefreq: 'daily' },
   { path: '/location-camping-car-pas-cher', priority: '1.0', changefreq: 'daily' },
   { path: '/road-trip-portugal', priority: '1.0', changefreq: 'weekly' },
-  // Pages secondaires
+  // Pages secondaires importantes
   { path: '/itineraries', priority: '0.9', changefreq: 'daily' },
   { path: '/become-owner', priority: '0.9', changefreq: 'weekly' },
   { path: '/faq', priority: '0.8', changefreq: 'monthly' },
