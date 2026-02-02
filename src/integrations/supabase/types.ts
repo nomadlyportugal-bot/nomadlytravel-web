@@ -2319,6 +2319,161 @@ export type Database = {
         }
         Relationships: []
       }
+      virtual_tour_hotspots: {
+        Row: {
+          created_at: string
+          description: string | null
+          external_url: string | null
+          hotspot_type: string
+          icon: string | null
+          id: string
+          pitch: number
+          scene_id: string
+          target_scene_id: string | null
+          title: string | null
+          yaw: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          external_url?: string | null
+          hotspot_type?: string
+          icon?: string | null
+          id?: string
+          pitch: number
+          scene_id: string
+          target_scene_id?: string | null
+          title?: string | null
+          yaw: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          external_url?: string | null
+          hotspot_type?: string
+          icon?: string | null
+          id?: string
+          pitch?: number
+          scene_id?: string
+          target_scene_id?: string | null
+          title?: string | null
+          yaw?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_hotspots_scene_id_fkey"
+            columns: ["scene_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_scenes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_tour_hotspots_target_scene_id_fkey"
+            columns: ["target_scene_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tour_scenes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tour_scenes: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          initial_view_heading: number | null
+          initial_view_pitch: number | null
+          initial_view_zoom: number | null
+          photo_url: string
+          scene_order: number
+          thumbnail_url: string | null
+          title: string
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          initial_view_heading?: number | null
+          initial_view_pitch?: number | null
+          initial_view_zoom?: number | null
+          photo_url: string
+          scene_order?: number
+          thumbnail_url?: string | null
+          title: string
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          initial_view_heading?: number | null
+          initial_view_pitch?: number | null
+          initial_view_zoom?: number | null
+          photo_url?: string
+          scene_order?: number
+          thumbnail_url?: string | null
+          title?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tour_scenes_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      virtual_tours: {
+        Row: {
+          campervan_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          is_featured: boolean | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          campervan_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_featured?: boolean | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          campervan_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_featured?: boolean | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_tours_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "virtual_tours_campervan_id_fkey"
+            columns: ["campervan_id"]
+            isOneToOne: false
+            referencedRelation: "campervans_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       campervans_public: {
