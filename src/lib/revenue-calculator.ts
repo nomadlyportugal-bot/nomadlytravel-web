@@ -1,13 +1,13 @@
 interface RevenueParams {
   daysPerYear: number;
   pricePerDay: number;
-  platformFee?: number;
+  subscriptionCost?: number;
   insuranceCost?: number;
 }
 
 interface RevenueResult {
   grossRevenue: number;
-  platformFee: number;
+  subscriptionCost: number;
   insurance: number;
   netRevenue: number;
 }
@@ -17,19 +17,21 @@ interface AmortizationResult {
   totalRevenueNeeded: number;
 }
 
+const MONTHLY_SUBSCRIPTION = 29; // €29/mois
+
 export function calculateRevenue({
   daysPerYear,
   pricePerDay,
-  platformFee = 0.12,
+  subscriptionCost = MONTHLY_SUBSCRIPTION * 12, // Coût annuel de l'abonnement
   insuranceCost = 800,
 }: RevenueParams): RevenueResult {
   const grossRevenue = daysPerYear * pricePerDay;
-  const platformFeeAmount = grossRevenue * platformFee;
-  const netRevenue = grossRevenue - platformFeeAmount - insuranceCost;
+  // Plus de commission ! Les propriétaires gardent 100%
+  const netRevenue = grossRevenue - subscriptionCost - insuranceCost;
 
   return {
     grossRevenue,
-    platformFee: platformFeeAmount,
+    subscriptionCost,
     insurance: insuranceCost,
     netRevenue: Math.max(0, netRevenue),
   };
@@ -85,3 +87,5 @@ export const PRESET_SCENARIOS = [
     pricePerDay: 120,
   },
 ];
+
+export const SUBSCRIPTION_MONTHLY_COST = MONTHLY_SUBSCRIPTION;

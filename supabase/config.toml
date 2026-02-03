@@ -56,3 +56,12 @@ verify_jwt = false
 
 [functions.delete-user-data]
 verify_jwt = false
+
+[functions.create-owner-subscription]
+verify_jwt = false
+
+[functions.check-owner-subscription]
+verify_jwt = false
+
+[functions.owner-subscription-webhook]
+verify_jwt = false

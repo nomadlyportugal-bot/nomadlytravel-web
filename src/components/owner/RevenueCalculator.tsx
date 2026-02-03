@@ -133,8 +133,8 @@ const RevenueCalculator = () => {
                     <span className="font-semibold">{revenue.grossRevenue.toLocaleString()}€</span>
                   </div>
                   <div className="flex justify-between text-destructive">
-                    <span>- Commission plateforme (12%)</span>
-                    <span>-{revenue.platformFee.toLocaleString()}€</span>
+                    <span>- Abonnement Nomadly (29€/mois)</span>
+                    <span>-{revenue.subscriptionCost.toLocaleString()}€</span>
                   </div>
                   <div className="flex justify-between text-destructive">
                     <span>- Assurance (estimée)</span>
