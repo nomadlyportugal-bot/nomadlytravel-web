@@ -4,9 +4,9 @@ import { DollarSign, Shield, FileText, CreditCard, Headphones, BarChart } from "
 const benefits = [
   {
     icon: DollarSign,
-    title: "Revenus passifs",
-    description: "Générez des revenus même quand vous ne l'utilisez pas",
-    highlight: "Jusqu'à 26 000€/an pour les modèles premium",
+    title: "100% de vos revenus",
+    description: "Gardez l'intégralité de vos revenus locatifs",
+    highlight: "Seulement 29€/mois • Zéro commission sur vos locations",
   },
   {
     icon: Shield,

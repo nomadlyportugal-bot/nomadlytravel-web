@@ -40,7 +40,7 @@ const FinalCTA = ({ onCalculate }: FinalCTAProps) => {
 
           <div className="inline-flex items-center gap-2 rounded-lg bg-primary-foreground/10 px-4 py-2 text-sm text-primary-foreground">
             <Check className="h-4 w-4" />
-            Sans engagement - Annulation gratuite à tout moment
+            Essai gratuit jusqu'à votre 1ère réservation • 29€/mois ensuite
           </div>
         </div>
       </div>
