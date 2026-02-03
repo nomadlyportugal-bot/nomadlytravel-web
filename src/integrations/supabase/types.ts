@@ -1469,6 +1469,48 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_subscriptions: {
+        Row: {
+          created_at: string | null
+          first_booking_completed_at: string | null
+          id: string
+          owner_id: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_ends_at: string | null
+          subscription_started_at: string | null
+          trial_started_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          first_booking_completed_at?: string | null
+          id?: string
+          owner_id: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_ends_at?: string | null
+          subscription_started_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          first_booking_completed_at?: string | null
+          id?: string
+          owner_id?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_ends_at?: string | null
+          subscription_started_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       owner_transfers: {
         Row: {
           amount: number
