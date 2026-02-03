@@ -35,8 +35,8 @@ const faqs = [
     answer: "Le paiement est effectué automatiquement par virement bancaire 48h après le check-out du locataire. La caution est débloquée dans les mêmes délais si aucun dommage n'est constaté.",
   },
   {
-    question: "Quelle est la commission de la plateforme ?",
-    answer: "12% du montant de la location. Cette commission inclut l'assurance tous risques, le système de paiement sécurisé, les contrats automatiques et le support client 7j/7.",
+    question: "Quel est le coût pour les propriétaires ?",
+    answer: "Un abonnement de 29€/mois seulement, sans aucune commission sur vos locations. Vous conservez 100% de vos revenus locatifs ! L'abonnement inclut l'assurance tous risques, le système de paiement sécurisé, les contrats automatiques et le support client 7j/7. Période d'essai gratuite jusqu'à votre première réservation confirmée.",
   },
   {
     question: "Puis-je bloquer des dates ?",

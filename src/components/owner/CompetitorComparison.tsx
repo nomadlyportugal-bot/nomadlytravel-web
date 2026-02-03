@@ -2,7 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X, AlertCircle } from "lucide-react";
 
 const features = [
-  { name: "Commission", nomadly: "12%", yescapa: "20%", goboony: "18%", indie: "25%" },
+  { name: "Modèle tarifaire", nomadly: "29€/mois", yescapa: "20%", goboony: "18%", indie: "25%" },
+  { name: "Commission sur location", nomadly: "0%", yescapa: "20%", goboony: "18%", indie: "25%" },
   { name: "Assurance incluse", nomadly: "✅", yescapa: "✅", goboony: "✅", indie: "✅" },
   { name: "Contrats légaux auto", nomadly: "✅", yescapa: "❌", goboony: "❌", indie: "❌" },
   { name: "États des lieux digital", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "⚠️" },
