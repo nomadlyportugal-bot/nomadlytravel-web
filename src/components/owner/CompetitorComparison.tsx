@@ -6,7 +6,7 @@ const features = [
   { name: "Commission sur location", nomadly: "0%", yescapa: "20%", goboony: "18%", indie: "25%" },
   { name: "Paiement direct propriétaire", nomadly: "✅", yescapa: "❌", goboony: "❌", indie: "❌" },
   { name: "Assurance incluse", nomadly: "✅", yescapa: "✅", goboony: "✅", indie: "✅" },
-  { name: "Contrats légaux auto", nomadly: "✅", yescapa: "❌", goboony: "❌", indie: "❌" },
+  { name: "Contrats auto-générés + e-signature", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "❌" },
   { name: "États des lieux digital", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "⚠️" },
   { name: "Support 7j/7", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "✅" },
   { name: "Dashboard analytics", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "✅" },
