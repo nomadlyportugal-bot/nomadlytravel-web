@@ -64,14 +64,6 @@ export const UserMenu = ({ user, isOwner, isMobile = false, onActionClick }: Use
           </span>
         )}
       </Button>
-      <Button 
-        variant="ghost"
-        className={isMobile ? "w-full" : ""}
-        onClick={() => handleAction(signOut)}
-      >
-        <LogOut className="h-4 w-4 mr-2" />
-        Déconnexion
-      </Button>
     </>
   );
 };
