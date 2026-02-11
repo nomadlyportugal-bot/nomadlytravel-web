@@ -7,6 +7,7 @@ import CampervanSection from "@/components/CampervanSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import LegendaryTrips from "@/components/LegendaryTrips";
 import FinalCTA from "@/components/FinalCTA";
+import KidsQuestPromo from "@/components/KidsQuestPromo";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import SEOFooterContent from "@/components/SEOFooterContent";
@@ -126,6 +127,7 @@ const Index = () => {
         <HowItWorks />
         <TestimonialsSection />
         <LegendaryTrips />
+        <KidsQuestPromo />
         <FinalCTA />
         {/* Contenu SEO avec mots-clés longue traîne */}
         <SEOFooterContent />
