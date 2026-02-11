@@ -1147,6 +1147,300 @@ export type Database = {
           },
         ]
       }
+      kids_badges: {
+        Row: {
+          badge_type: string
+          description: string
+          element_id: string | null
+          emoji: string
+          id: string
+          name: string
+          required_missions: number
+        }
+        Insert: {
+          badge_type?: string
+          description: string
+          element_id?: string | null
+          emoji: string
+          id?: string
+          name: string
+          required_missions?: number
+        }
+        Update: {
+          badge_type?: string
+          description?: string
+          element_id?: string | null
+          emoji?: string
+          id?: string
+          name?: string
+          required_missions?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_badges_element_id_fkey"
+            columns: ["element_id"]
+            isOneToOne: false
+            referencedRelation: "kids_elements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kids_completed_missions: {
+        Row: {
+          completed_at: string
+          id: string
+          kid_id: string
+          mission_id: string
+          note: string | null
+          photo_url: string | null
+          validated_by: string
+          xp_earned: number
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          kid_id: string
+          mission_id: string
+          note?: string | null
+          photo_url?: string | null
+          validated_by: string
+          xp_earned?: number
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          kid_id?: string
+          mission_id?: string
+          note?: string | null
+          photo_url?: string | null
+          validated_by?: string
+          xp_earned?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_completed_missions_kid_id_fkey"
+            columns: ["kid_id"]
+            isOneToOne: false
+            referencedRelation: "kids_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kids_completed_missions_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "kids_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kids_daily_missions: {
+        Row: {
+          assigned_date: string
+          completed_at: string | null
+          id: string
+          is_completed: boolean
+          kid_id: string
+          mission_id: string
+        }
+        Insert: {
+          assigned_date?: string
+          completed_at?: string | null
+          id?: string
+          is_completed?: boolean
+          kid_id: string
+          mission_id: string
+        }
+        Update: {
+          assigned_date?: string
+          completed_at?: string | null
+          id?: string
+          is_completed?: boolean
+          kid_id?: string
+          mission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_daily_missions_kid_id_fkey"
+            columns: ["kid_id"]
+            isOneToOne: false
+            referencedRelation: "kids_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kids_daily_missions_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "kids_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kids_earned_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          kid_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          kid_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          kid_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_earned_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "kids_badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kids_earned_badges_kid_id_fkey"
+            columns: ["kid_id"]
+            isOneToOne: false
+            referencedRelation: "kids_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kids_elements: {
+        Row: {
+          color: string
+          description: string
+          display_order: number
+          emoji: string
+          id: string
+          missions_required_per_level: number
+          name: string
+        }
+        Insert: {
+          color: string
+          description: string
+          display_order: number
+          emoji: string
+          id?: string
+          missions_required_per_level?: number
+          name: string
+        }
+        Update: {
+          color?: string
+          description?: string
+          display_order?: number
+          emoji?: string
+          id?: string
+          missions_required_per_level?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      kids_missions: {
+        Row: {
+          created_at: string
+          description: string
+          difficulty: number
+          element_id: string
+          emoji: string
+          environment: string | null
+          id: string
+          is_secret: boolean
+          max_age: number | null
+          min_age: number | null
+          title: string
+          xp_reward: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          difficulty?: number
+          element_id: string
+          emoji?: string
+          environment?: string | null
+          id?: string
+          is_secret?: boolean
+          max_age?: number | null
+          min_age?: number | null
+          title: string
+          xp_reward?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          difficulty?: number
+          element_id?: string
+          emoji?: string
+          environment?: string | null
+          id?: string
+          is_secret?: boolean
+          max_age?: number | null
+          min_age?: number | null
+          title?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_missions_element_id_fkey"
+            columns: ["element_id"]
+            isOneToOne: false
+            referencedRelation: "kids_elements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kids_profiles: {
+        Row: {
+          age: number
+          avatar_emoji: string
+          created_at: string
+          current_element_id: string | null
+          current_level: number
+          id: string
+          name: string
+          parent_id: string
+          total_xp: number
+          updated_at: string
+        }
+        Insert: {
+          age: number
+          avatar_emoji?: string
+          created_at?: string
+          current_element_id?: string | null
+          current_level?: number
+          id?: string
+          name: string
+          parent_id: string
+          total_xp?: number
+          updated_at?: string
+        }
+        Update: {
+          age?: number
+          avatar_emoji?: string
+          created_at?: string
+          current_element_id?: string | null
+          current_level?: number
+          id?: string
+          name?: string
+          parent_id?: string
+          total_xp?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kids_profiles_current_element_id_fkey"
+            columns: ["current_element_id"]
+            isOneToOne: false
+            referencedRelation: "kids_elements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           attachments: string[] | null
