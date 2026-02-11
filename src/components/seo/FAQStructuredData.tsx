@@ -45,11 +45,11 @@ export const seoFAQs: FAQItem[] = [
   },
   {
     question: "Comment fonctionne la location de camping-car entre particuliers ?",
-    answer: "La location de camping-car entre particuliers sur Nomadly est simple : choisissez votre véhicule parmi 500+ camping-cars de propriétaires vérifiés, réservez en ligne avec paiement sécurisé, et récupérez les clés directement chez le propriétaire. Économisez jusqu'à 40% par rapport aux agences traditionnelles."
+    answer: "La location de camping-car entre particuliers sur Nomadly est simple : choisissez votre véhicule parmi nos camping-cars de propriétaires vérifiés, réservez en ligne avec paiement sécurisé, et récupérez les clés directement chez le propriétaire. Économisez par rapport aux agences traditionnelles."
   },
   {
     question: "La location entre particuliers est-elle sécurisée ?",
-    answer: "Oui, absolument. Sur Nomadly, tous les propriétaires sont vérifiés et les véhicules contrôlés. L'assurance tous risques est incluse dans chaque location. Paiement sécurisé, support client 24/7, et plus de 98% de clients satisfaits."
+    answer: "Oui, absolument. Sur Nomadly, tous les propriétaires sont vérifiés et les véhicules contrôlés. L'assurance tous risques est incluse dans chaque location. Paiement sécurisé, support client disponible."
   },
   // Questions Featured Snippets - Format "Comment"
   {
@@ -120,7 +120,7 @@ export const seoFAQs: FAQItem[] = [
   // Question marque/confiance
   {
     question: "Pourquoi choisir Nomadly pour louer un camping-car au Portugal ?",
-    answer: "Nomadly est la plateforme n°1 de location de camping-cars entre particuliers au Portugal. Avantages : prix 30-40% moins cher que les agences, 500+ véhicules vérifiés, assurance incluse, support 24/7, et propriétaires passionnés qui partagent leurs conseils. Note moyenne : 4.8/5."
+    answer: "Nomadly est une plateforme de location de camping-cars entre particuliers au Portugal. Avantages : prix compétitifs par rapport aux agences, véhicules vérifiés, assurance incluse, et propriétaires passionnés qui partagent leurs conseils."
   }
 ];
 

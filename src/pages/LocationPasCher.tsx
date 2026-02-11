@@ -5,6 +5,7 @@ import SEOHead from "@/components/SEOHead";
 import { BreadcrumbStructuredData, ServiceStructuredData, ProductSchema, RentalCarSchema } from "@/components/seo";
 import FAQStructuredData from "@/components/seo/FAQStructuredData";
 import { useCampervans } from "@/hooks/useCampervans";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Euro, Shield, Star, CheckCircle, Percent, TrendingDown, BadgeCheck, Clock } from "lucide-react";
@@ -12,6 +13,7 @@ import { Link } from "react-router-dom";
 
 const LocationPasCher = () => {
   const { data: campervans, isLoading, error } = useCampervans();
+  const { data: stats } = usePlatformStats();
   
   // Véhicules les moins chers d'abord
   const cheapestCampervans = [...(campervans || [])]
@@ -39,14 +41,16 @@ const LocationPasCher = () => {
       "lowPrice": "65",
       "highPrice": "200",
       "priceCurrency": "EUR",
-      "offerCount": campervans?.length || 500
+      "offerCount": campervans?.length || 0
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "1247",
-      "bestRating": "5"
-    }
+    ...(stats?.total_reviews && stats.total_reviews > 0 && stats?.average_owner_rating && stats.average_owner_rating > 0 ? {
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": stats.average_owner_rating.toFixed(1),
+        "reviewCount": stats.total_reviews.toString(),
+        "bestRating": "5"
+      }
+    } : {})
   };
 
   const pasCherFAQs = [
@@ -60,7 +64,7 @@ const LocationPasCher = () => {
     },
     {
       question: "La location pas cher est-elle de qualité ?",
-      answer: "Absolument ! Nos prix économiques sont possibles grâce à la location directe entre particuliers (pas d'intermédiaire). Tous les véhicules sont vérifiés, entretenus et l'assurance est incluse. 98% de satisfaction client."
+      answer: "Absolument ! Nos prix économiques sont possibles grâce à la location directe entre particuliers (pas d'intermédiaire). Tous les véhicules sont vérifiés, entretenus et l'assurance est incluse."
     },
     {
       question: "Quand réserver pour avoir le meilleur prix ?",
@@ -95,7 +99,7 @@ const LocationPasCher = () => {
         description="Les meilleurs prix pour louer un camping-car au Portugal. Location économique dès 65€/jour en Algarve, Lisbonne, Porto."
         areaServed={["Portugal", "Algarve", "Lisbonne", "Porto", "Faro"]}
         priceRange="65-150"
-        aggregateRating={{ ratingValue: 4.8, reviewCount: 1247 }}
+        aggregateRating={stats?.total_reviews && stats.total_reviews > 0 ? { ratingValue: stats.average_owner_rating, reviewCount: stats.total_reviews } : undefined}
       />
       <ProductSchema 
         productName="Location Camping-Car Pas Cher Portugal"
@@ -154,10 +158,10 @@ const LocationPasCher = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-lg p-3 border">
-                  <Star className="h-5 w-5 text-yellow-500" />
+                  <Shield className="h-5 w-5 text-green-500" />
                   <div>
-                    <div className="font-semibold text-sm">4.8/5</div>
-                    <div className="text-xs text-muted-foreground">+1200 avis</div>
+                    <div className="font-semibold text-sm">Assurance</div>
+                    <div className="text-xs text-muted-foreground">Tous risques incluse</div>
                   </div>
                 </div>
               </div>
@@ -393,7 +397,7 @@ const LocationPasCher = () => {
               Réservez au Meilleur Prix Maintenant
             </h2>
             <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-              Plus de 500 véhicules disponibles dès 65€/jour. Assurance incluse, 0 frais cachés.
+              Véhicules disponibles dès 65€/jour. Assurance incluse, 0 frais cachés.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link to="/campervans">

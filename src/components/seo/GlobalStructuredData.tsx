@@ -2,7 +2,6 @@ import { Helmet } from "react-helmet";
 
 const BASE_URL = "https://nomadly.lovable.app";
 
-// Organization Schema - SEO optimisé pour mots clés cibles
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -17,9 +16,9 @@ const organizationSchema = {
     "height": 512
   },
   "image": `${BASE_URL}/og-image.jpg`,
-  "description": "Location de camping-car et van aménagé pas cher au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Meilleur prix garanti dès 65€/jour, assurance incluse.",
+  "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "foundingDate": "2024",
-  "slogan": "Location camping-car pas cher au Portugal - Entre particuliers",
+  "slogan": "Location camping-car au Portugal - Entre particuliers",
   "sameAs": [
     "https://www.facebook.com/nomadlyportugal",
     "https://www.instagram.com/nomadly_portugal",
@@ -40,13 +39,6 @@ const organizationSchema = {
     "addressLocality": "Lisbonne",
     "addressRegion": "Lisboa"
   },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "1247",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
     "name": "Location de Camping-Cars et Vans au Portugal",
@@ -59,7 +51,7 @@ const organizationSchema = {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Location camping-car Algarve pas cher"
+              "name": "Location camping-car Algarve"
             }
           }
         ]
@@ -81,17 +73,16 @@ const organizationSchema = {
   }
 };
 
-// LocalBusiness Schema - SEO local optimisé
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "@id": `${BASE_URL}/#localbusiness`,
-  "name": "Nomadly - Location Camping-Car Portugal Pas Cher",
+  "name": "Nomadly - Location Camping-Car Portugal",
   "alternateName": "Location Van Algarve Entre Particuliers",
   "image": `${BASE_URL}/og-image.jpg`,
   "url": BASE_URL,
   "telephone": "+351-XXX-XXX-XXX",
-  "description": "Location de camping-car et van aménagé pas cher au Portugal. Location économique entre particuliers en Algarve, Lisbonne, Porto. Dès 65€/jour assurance incluse.",
+  "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Rua da Liberdade",
@@ -137,15 +128,9 @@ const localBusinessSchema = {
       "name": "Portugal"
     }
   ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "1247",
-    "bestRating": "5"
-  },
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
-    "name": "Location de camping-cars pas cher",
+    "name": "Location de camping-cars",
     "itemListElement": [
       {
         "@type": "Offer",
@@ -155,7 +140,6 @@ const localBusinessSchema = {
         },
         "priceSpecification": {
           "@type": "UnitPriceSpecification",
-          "price": "65",
           "priceCurrency": "EUR",
           "unitText": "DAY"
         }
@@ -168,20 +152,6 @@ const localBusinessSchema = {
         },
         "priceSpecification": {
           "@type": "UnitPriceSpecification",
-          "price": "65",
-          "priceCurrency": "EUR",
-          "unitText": "DAY"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Location camping-car pas cher Portugal"
-        },
-        "priceSpecification": {
-          "@type": "UnitPriceSpecification",
-          "price": "75",
           "priceCurrency": "EUR",
           "unitText": "DAY"
         }
@@ -190,7 +160,6 @@ const localBusinessSchema = {
   }
 };
 
-// Website Schema with SearchAction
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",

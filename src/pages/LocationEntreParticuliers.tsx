@@ -5,6 +5,7 @@ import SEOHead from "@/components/SEOHead";
 import { BreadcrumbStructuredData, ServiceStructuredData, ProductSchema } from "@/components/seo";
 import FAQStructuredData from "@/components/seo/FAQStructuredData";
 import { useCampervans } from "@/hooks/useCampervans";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { 
@@ -24,6 +25,9 @@ import { Link } from "react-router-dom";
 
 const LocationEntreParticuliers = () => {
   const { data: campervans, isLoading, error } = useCampervans();
+  const { data: stats } = usePlatformStats();
+  
+  const vehicleCount = stats?.total_campervans || 0;
   
   // Featured campervans
   const displayCampervans = campervans?.slice(0, 9) || [];
@@ -35,7 +39,7 @@ const LocationEntreParticuliers = () => {
     "@id": "https://nomadly.lovable.app/location-entre-particuliers#service",
     "name": "Location Camping-Car Entre Particuliers Portugal - P2P",
     "alternateName": ["Location Van P2P", "Camping-Car Particulier Portugal", "Location C2C Portugal"],
-    "description": "Plateforme n°1 de location de camping-cars et vans aménagés entre particuliers au Portugal. Économisez 30-40% vs agences traditionnelles. 500+ véhicules vérifiés, assurance incluse, propriétaires certifiés.",
+    "description": "Plateforme de location de camping-cars et vans aménagés entre particuliers au Portugal. Véhicules vérifiés, assurance incluse, propriétaires certifiés.",
     "url": "https://nomadly.lovable.app/location-entre-particuliers",
     "serviceType": "Peer-to-peer vehicle rental",
     "category": "Location de véhicules récréatifs",
@@ -59,15 +63,8 @@ const LocationEntreParticuliers = () => {
       "lowPrice": "55",
       "highPrice": "200",
       "priceCurrency": "EUR",
-      "offerCount": "500+",
+      "offerCount": vehicleCount.toString(),
       "availability": "https://schema.org/InStock"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "1847",
-      "bestRating": "5",
-      "worstRating": "1"
     },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
@@ -86,7 +83,7 @@ const LocationEntreParticuliers = () => {
   const p2pFAQs = [
     {
       question: "Comment fonctionne la location de camping-car entre particuliers ?",
-      answer: "Sur Nomadly, vous louez directement auprès de propriétaires particuliers vérifiés. 1) Choisissez votre véhicule parmi 500+ camping-cars. 2) Réservez en ligne avec paiement sécurisé. 3) Échangez avec le propriétaire pour organiser la remise. 4) Récupérez les clés et partez à l'aventure. Assurance tous risques incluse."
+      answer: "Sur Nomadly, vous louez directement auprès de propriétaires particuliers vérifiés. 1) Choisissez votre véhicule parmi nos camping-cars. 2) Réservez en ligne avec paiement sécurisé. 3) Échangez avec le propriétaire pour organiser la remise. 4) Récupérez les clés et partez à l'aventure. Assurance tous risques incluse."
     },
     {
       question: "La location entre particuliers est-elle moins chère que les agences ?",
@@ -94,7 +91,7 @@ const LocationEntreParticuliers = () => {
     },
     {
       question: "Les camping-cars entre particuliers sont-ils fiables ?",
-      answer: "Tous les véhicules sur Nomadly passent par un processus de vérification strict : contrôle technique à jour, assurance vérifiée, photos validées, propriétaire certifié. 98% de clients satisfaits et note moyenne de 4.9/5."
+      answer: "Tous les véhicules sur Nomadly passent par un processus de vérification strict : contrôle technique à jour, assurance vérifiée, photos validées, propriétaire certifié."
     },
     {
       question: "Quelle assurance pour une location entre particuliers ?",
@@ -110,7 +107,7 @@ const LocationEntreParticuliers = () => {
     },
     {
       question: "Que faire en cas de problème pendant la location ?",
-      answer: "Notre support client 24/7 est disponible par téléphone et chat. En cas de panne, l'assistance routière est incluse dans l'assurance. Pour tout problème, nous intervenons rapidement. 98% des soucis sont résolus en moins de 2 heures."
+      answer: "Notre support client est disponible par téléphone et chat. En cas de panne, l'assistance routière est incluse dans l'assurance. Pour tout problème, nous intervenons rapidement."
     },
     {
       question: "Comment se passe la remise des clés entre particuliers ?",
@@ -131,7 +128,7 @@ const LocationEntreParticuliers = () => {
     <div className="min-h-screen flex flex-col">
       <SEOHead
         title="Location Camping-Car Entre Particuliers Portugal | -40% vs Agences"
-        description="🚐 Location camping-car & van entre particuliers au Portugal. Économisez 30-40% vs agences. 500+ véhicules vérifiés, assurance incluse, propriétaires certifiés. Dès 55€/jour. N°1 location P2P."
+        description="🚐 Location camping-car & van entre particuliers au Portugal. Véhicules vérifiés, assurance incluse, propriétaires certifiés. N°1 location P2P."
         keywords="location camping-car entre particuliers, location van entre particuliers, location p2p portugal, camping-car particulier portugal, van aménagé particulier, louer camping-car propriétaire, location économique camping-car, fourgon particulier, combi vw particulier"
         canonicalUrl="/location-entre-particuliers"
         structuredData={structuredData}
@@ -145,15 +142,15 @@ const LocationEntreParticuliers = () => {
         productName="Location Camping-Car Entre Particuliers Portugal"
         description="Location de camping-cars et vans entre particuliers au Portugal. Économisez jusqu'à 40% par rapport aux agences traditionnelles."
         priceRange={{ min: 55, max: 200 }}
-        reviewCount={1847}
-        ratingValue={4.9}
+        reviewCount={stats?.total_reviews}
+        ratingValue={stats?.average_owner_rating}
       />
       <ServiceStructuredData
         serviceName="Location Camping-Car P2P Portugal"
         description="Louez un camping-car directement auprès de particuliers vérifiés. Économies garanties, assurance incluse."
         areaServed={["Portugal", "Algarve", "Lisbonne", "Porto", "Faro", "Lagos"]}
         priceRange="55-200"
-        aggregateRating={{ ratingValue: 4.9, reviewCount: 1847 }}
+        aggregateRating={stats?.total_reviews && stats.total_reviews > 0 ? { ratingValue: stats.average_owner_rating, reviewCount: stats.total_reviews } : undefined}
       />
       <FAQStructuredData faqs={p2pFAQs} />
       <Navbar />
@@ -198,10 +195,10 @@ const LocationEntreParticuliers = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-lg p-3 border">
-                  <Star className="h-5 w-5 text-yellow-500" />
+                  <Shield className="h-5 w-5 text-green-500" />
                   <div>
-                    <div className="font-semibold text-sm">4.8/5</div>
-                    <div className="text-xs text-muted-foreground">+1200 avis</div>
+                    <div className="font-semibold text-sm">Assurance</div>
+                    <div className="text-xs text-muted-foreground">Tous risques incluse</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-lg p-3 border">
@@ -264,12 +261,12 @@ const LocationEntreParticuliers = () => {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               <div>
-                <div className="text-4xl font-bold text-primary mb-2">500+</div>
+                <div className="text-4xl font-bold text-primary mb-2">{vehicleCount}</div>
                 <div className="text-muted-foreground">Véhicules vérifiés</div>
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary mb-2">98%</div>
-                <div className="text-muted-foreground">Clients satisfaits</div>
+                <div className="text-4xl font-bold text-primary mb-2">✓</div>
+                <div className="text-muted-foreground">Assurance incluse</div>
               </div>
               <div>
                 <div className="text-4xl font-bold text-primary mb-2">24/7</div>
@@ -297,7 +294,7 @@ const LocationEntreParticuliers = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {[
-                { step: 1, title: "Trouvez votre véhicule", description: "Parcourez 500+ camping-cars de propriétaires vérifiés au Portugal." },
+                { step: 1, title: "Trouvez votre véhicule", description: "Parcourez nos camping-cars de propriétaires vérifiés au Portugal." },
                 { step: 2, title: "Réservez en ligne", description: "Paiement sécurisé, assurance tous risques incluse automatiquement." },
                 { step: 3, title: "Échangez avec le propriétaire", description: "Organisez la remise et recevez les meilleurs conseils locaux." },
                 { step: 4, title: "Partez à l'aventure", description: "Récupérez les clés et explorez le Portugal en toute liberté." }
@@ -323,7 +320,7 @@ const LocationEntreParticuliers = () => {
                   Camping-Cars de Particuliers au Portugal
                 </h2>
                 <p className="text-muted-foreground mt-2">
-                  {campervans?.length || 500}+ véhicules de propriétaires vérifiés
+                  {campervans?.length || 0} véhicules de propriétaires vérifiés
                 </p>
               </div>
               <Link to="/campervans">
@@ -427,7 +424,7 @@ const LocationEntreParticuliers = () => {
               Prêt à Louer Votre Camping-Car ?
             </h2>
             <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-              Rejoignez les milliers de voyageurs qui économisent grâce à la location entre particuliers.
+              Rejoignez les voyageurs qui économisent grâce à la location entre particuliers.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link to="/campervans">

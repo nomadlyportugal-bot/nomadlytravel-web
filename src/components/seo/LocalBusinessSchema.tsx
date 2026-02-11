@@ -19,11 +19,11 @@ const LocalBusinessSchema = ({
   latitude,
   longitude,
   priceRange = "€€",
-  ratingValue = 4.8,
-  reviewCount = 1247,
+  ratingValue,
+  reviewCount,
   url
 }: LocalBusinessSchemaProps) => {
-  const structuredData = {
+  const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `https://nomadly.lovable.app${url || ""}#localbusiness`,
@@ -52,12 +52,6 @@ const LocalBusinessSchema = ({
       "addressCountry": "PT",
       "addressRegion": areaName
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": ratingValue,
-      "reviewCount": reviewCount,
-      "bestRating": "5"
-    },
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
@@ -82,6 +76,16 @@ const LocalBusinessSchema = ({
       "https://www.instagram.com/nomadlyportugal"
     ]
   };
+
+  // Only include aggregateRating when we have real reviews
+  if (reviewCount && reviewCount > 0 && ratingValue && ratingValue > 0) {
+    structuredData.aggregateRating = {
+      "@type": "AggregateRating",
+      "ratingValue": ratingValue,
+      "reviewCount": reviewCount,
+      "bestRating": "5"
+    };
+  }
 
   return (
     <Helmet>

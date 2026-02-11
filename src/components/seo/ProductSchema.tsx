@@ -2,11 +2,6 @@ import { Helmet } from "react-helmet";
 
 const BASE_URL = "https://nomadly.lovable.app";
 
-/**
- * Product Schema avec AggregateOffer - Optimisé pour les Rich Snippets Google
- * Affiche prix, disponibilité et notes directement dans les résultats de recherche
- */
-
 interface ProductSchemaProps {
   productName?: string;
   description?: string;
@@ -17,12 +12,12 @@ interface ProductSchemaProps {
 
 const ProductSchema = ({
   productName = "Location Camping-Car Portugal",
-  description = "Location de camping-car et van aménagé pas cher au Portugal. Algarve, Lisbonne, Porto. Location entre particuliers économique.",
+  description = "Location de camping-car et van aménagé au Portugal. Algarve, Lisbonne, Porto. Location entre particuliers.",
   priceRange = { min: 65, max: 200 },
-  reviewCount = 1247,
-  ratingValue = 4.8
+  reviewCount,
+  ratingValue
 }: ProductSchemaProps) => {
-  const productSchema = {
+  const productSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${BASE_URL}/#product`,
@@ -45,50 +40,25 @@ const ProductSchema = ({
       "priceCurrency": "EUR",
       "lowPrice": priceRange.min.toString(),
       "highPrice": priceRange.max.toString(),
-      "offerCount": "500",
       "availability": "https://schema.org/InStock",
       "priceValidUntil": new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       "seller": {
         "@type": "Organization",
         "name": "Nomadly"
       }
-    },
-    "aggregateRating": {
+    }
+  };
+
+  // Only include aggregateRating when we have real reviews
+  if (reviewCount && reviewCount > 0 && ratingValue && ratingValue > 0) {
+    productSchema.aggregateRating = {
       "@type": "AggregateRating",
       "ratingValue": ratingValue.toString(),
       "reviewCount": reviewCount.toString(),
       "bestRating": "5",
       "worstRating": "1"
-    },
-    "review": [
-      {
-        "@type": "Review",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Marie L."
-        },
-        "reviewBody": "Excellente expérience de location de camping-car en Algarve. Le van était impeccable et le propriétaire très accueillant. Prix imbattable!"
-      },
-      {
-        "@type": "Review",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Pierre D."
-        },
-        "reviewBody": "Location de van pas cher au Portugal, parfait pour notre road trip en famille. Recommandé à 100%!"
-      }
-    ]
-  };
+    };
+  }
 
   return (
     <Helmet>
