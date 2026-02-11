@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
-import { Loader2, Car, User, Plus, CalendarDays, MessageSquare, ChevronRight, Menu } from "lucide-react";
+import { Loader2, Car, User, Plus, CalendarDays, MessageSquare, ChevronRight, Menu, LogOut } from "lucide-react";
 import { useBookings } from "@/hooks/useBookings";
 import { useOwnerBookings } from "@/hooks/useOwnerBookings";
 import { useOwnerCampervans } from "@/hooks/useOwnerCampervans";
@@ -51,6 +51,7 @@ interface SidebarContentProps {
   activeSection: MenuSection;
   onMenuClick: (section: MenuSection) => void;
   onAddVehicle: () => void;
+  onSignOut: () => void;
 }
 
 const SidebarContent = ({ 
@@ -60,7 +61,8 @@ const SidebarContent = ({
   menuItems, 
   activeSection, 
   onMenuClick,
-  onAddVehicle
+  onAddVehicle,
+  onSignOut
 }: SidebarContentProps) => (
   <div className="flex flex-col h-full">
     {/* User Info */}
@@ -145,12 +147,24 @@ const SidebarContent = ({
         </Button>
       </div>
     )}
+
+    {/* Logout Button */}
+    <div className={cn("p-4", !isOwner && "border-t border-border/50")}>
+      <Button 
+        variant="ghost"
+        className="w-full h-12 text-base text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+        onClick={onSignOut}
+      >
+        <LogOut className="mr-2 h-5 w-5" />
+        Déconnexion
+      </Button>
+    </div>
   </div>
 );
 
 const UnifiedDashboard = () => {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { data: userRole, isLoading: roleLoading } = useUserRole(user?.id);
   const isOwner = userRole?.isOwner || false;
   
@@ -255,6 +269,7 @@ const UnifiedDashboard = () => {
     activeSection,
     onMenuClick: handleMenuClick,
     onAddVehicle: handleAddVehicle,
+    onSignOut: signOut,
   };
 
   const renderContent = () => {
