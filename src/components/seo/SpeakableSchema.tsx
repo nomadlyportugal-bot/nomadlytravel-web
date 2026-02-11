@@ -17,10 +17,10 @@ const SpeakableSchema = ({
   headline = "Location Camping-Car Portugal Pas Cher - Nomadly",
   description = "Louez un camping-car ou van aménagé pas cher au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto dès 65€/jour. Assurance incluse.",
   speakableText = [
-    "Nomadly est la plateforme numéro 1 de location de camping-cars entre particuliers au Portugal.",
-    "Louez un van aménagé pas cher en Algarve à partir de 65 euros par jour, assurance incluse.",
-    "Plus de 500 véhicules vérifiés disponibles à Lisbonne, Porto et en Algarve.",
-    "Économisez jusqu'à 40 pourcent par rapport aux agences traditionnelles de location."
+    "Nomadly est une plateforme de location de camping-cars entre particuliers au Portugal.",
+    "Louez un van aménagé en Algarve, assurance incluse.",
+    "Véhicules vérifiés disponibles à Lisbonne, Porto et en Algarve.",
+    "Économisez par rapport aux agences traditionnelles de location grâce au modèle entre particuliers."
   ]
 }: SpeakableSchemaProps) => {
   const speakableSchema = {

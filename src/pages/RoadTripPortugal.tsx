@@ -109,7 +109,7 @@ const itineraries = [
 
 // HowTo steps pour schema
 const howToSteps = [
-  { name: "Choisir son camping-car", text: "Parcourez notre catalogue de 500+ véhicules. Vans 2 places dès 55€/jour, camping-cars familiaux dès 85€/jour. Tous vérifiés avec assurance incluse." },
+  { name: "Choisir son camping-car", text: "Parcourez notre catalogue de véhicules. Vans 2 places, camping-cars familiaux. Tous vérifiés avec assurance incluse." },
   { name: "Planifier l'itinéraire", text: "Choisissez entre Algarve (7 jours), Portugal complet (14 jours), ou créez votre propre parcours. Téléchargez nos itinéraires PDF gratuits." },
   { name: "Réserver les aires", text: "Utilisez Park4Night ou camping-car.pt pour repérer les aires. En été, réservez les campings populaires à l'avance." },
   { name: "Préparer le véhicule", text: "Le propriétaire vous fait le tour du camping-car. Vérifiez eau, gaz, électricité. Téléchargez les apps utiles : Park4Night, Maps.me, Waze." },
@@ -212,7 +212,7 @@ const RoadTripPortugal = () => {
                 </div>
                 <div className="flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-full px-4 py-2 border">
                   <Car className="h-4 w-4 text-primary" />
-                  <span className="text-sm">500+ véhicules</span>
+                  <span className="text-sm">Véhicules vérifiés</span>
                 </div>
               </div>
 

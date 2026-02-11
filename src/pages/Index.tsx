@@ -26,10 +26,10 @@ import {
 const websiteStructuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "Nomadly - Location Camping-Car Portugal Pas Cher",
+  "name": "Nomadly - Location Camping-Car Portugal",
   "alternateName": ["Location Van Algarve", "Camping-Car Entre Particuliers Portugal"],
   "url": "https://nomadly.lovable.app",
-  "description": "Location de camping-car et van aménagé pas cher au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto dès 65€/jour. Meilleur prix garanti.",
+  "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "inLanguage": ["fr-FR", "pt-PT", "en-US", "es-ES"],
   "publisher": {
     "@type": "Organization",
@@ -52,16 +52,16 @@ const websiteStructuredData = {
 // HowTo Steps optimisés pour Featured Snippets Google
 const howToSteps = [
   { 
-    name: "Recherchez votre camping-car pas cher", 
-    text: "Sélectionnez votre destination au Portugal (Algarve, Lisbonne, Porto) et vos dates pour trouver le camping-car ou van aménagé idéal au meilleur prix. Plus de 500 véhicules économiques disponibles." 
+    name: "Recherchez votre camping-car", 
+    text: "Sélectionnez votre destination au Portugal (Algarve, Lisbonne, Porto) et vos dates pour trouver le camping-car ou van aménagé idéal." 
   },
   { 
     name: "Réservez en ligne de façon sécurisée", 
-    text: "Choisissez vos options, ajoutez l'assurance tous risques incluse et finalisez votre réservation de location camping-car pas cher en toute sécurité via notre plateforme." 
+    text: "Choisissez vos options, ajoutez l'assurance tous risques incluse et finalisez votre réservation en toute sécurité via notre plateforme." 
   },
   { 
     name: "Récupérez et partez à l'aventure", 
-    text: "Récupérez votre camping-car ou van aménagé directement chez le propriétaire particulier et partez à l'aventure sur les routes du Portugal. Location économique garantie." 
+    text: "Récupérez votre camping-car ou van aménagé directement chez le propriétaire particulier et partez à l'aventure sur les routes du Portugal." 
   }
 ];
 
@@ -70,9 +70,9 @@ const Index = () => {
     <div className="min-h-screen">
       {/* SEO Head - Meta Tags Optimisés */}
       <SEOHead
-        title="Location Camping-Car Portugal Pas Cher | Algarve dès 65€/jour"
-        description="🚐 Location camping-car & van aménagé pas cher au Portugal. Algarve, Lisbonne, Porto dès 65€/jour. Location entre particuliers, +500 véhicules vérifiés, assurance incluse. N°1 location économique."
-        keywords="location camping-car algarve, location camping-car portugal pas cher, location van entre particuliers, location camping-car economique, van aménagé portugal, road trip algarve, camping-car lisbonne pas cher"
+        title="Location Camping-Car Portugal | Algarve dès 65€/jour"
+        description="🚐 Location camping-car & van aménagé au Portugal. Algarve, Lisbonne, Porto dès 65€/jour. Location entre particuliers, véhicules vérifiés, assurance incluse."
+        keywords="location camping-car algarve, location camping-car portugal, location van entre particuliers, van aménagé portugal, road trip algarve, camping-car lisbonne"
         canonicalUrl="/"
         ogType="website"
         structuredData={websiteStructuredData}
@@ -86,11 +86,9 @@ const Index = () => {
       
       {/* Product Schema avec AggregateOffer - Prix dans les SERPs */}
       <ProductSchema 
-        productName="Location Camping-Car Portugal - Van Aménagé Pas Cher"
-        description="Location de camping-car et van aménagé pas cher au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Dès 65€/jour assurance incluse."
+        productName="Location Camping-Car Portugal - Van Aménagé"
+        description="Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse."
         priceRange={{ min: 65, max: 200 }}
-        reviewCount={1247}
-        ratingValue={4.8}
       />
       
       {/* Catalogue de produits - Carrousel Google */}
@@ -98,17 +96,16 @@ const Index = () => {
       
       {/* Service Schema optimisé */}
       <ServiceStructuredData
-        serviceName="Location Camping-Car & Van Pas Cher Portugal - Meilleur Prix"
-        description="Plateforme n°1 de location de camping-cars et vans aménagés pas cher au Portugal. Location économique entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse, meilleur prix garanti dès 65€/jour."
+        serviceName="Location Camping-Car & Van Portugal"
+        description="Plateforme de location de camping-cars et vans aménagés au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse."
         areaServed={["Portugal", "Algarve", "Lisbonne", "Porto", "Faro", "Lagos", "Sintra", "Cascais", "Albufeira", "Portimão"]}
         priceRange="65-200"
-        aggregateRating={{ ratingValue: 4.8, reviewCount: 1247 }}
       />
       
       {/* HowTo Schema pour Featured Snippets */}
       <HowToStructuredData
-        name="Comment louer un camping-car pas cher au Portugal"
-        description="Guide complet pour louer un camping-car ou van aménagé pas cher au Portugal. Location économique entre particuliers."
+        name="Comment louer un camping-car au Portugal"
+        description="Guide complet pour louer un camping-car ou van aménagé au Portugal. Location entre particuliers."
         steps={howToSteps}
         totalTime="PT10M"
       />

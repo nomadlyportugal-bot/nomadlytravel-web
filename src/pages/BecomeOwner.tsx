@@ -37,7 +37,7 @@ const BecomeOwner = () => {
     <>
       <SEOHead
         title="Devenir Loueur - Gagnez jusqu'à 15 000€/an avec Votre Camping-Car"
-        description="Rejoignez 500+ propriétaires qui rentabilisent leur camping-car sur Nomadly. Assurance tous risques incluse, contrats automatiques, paiement sécurisé. Commission 15% seulement. Calculez vos revenus potentiels."
+        description="Rejoignez les propriétaires qui rentabilisent leur camping-car sur Nomadly. Assurance tous risques incluse, contrats automatiques, paiement sécurisé. Calculez vos revenus potentiels."
         keywords="louer camping-car, revenus camping-car, location entre particuliers, camping-car rentable, devenir loueur, gagner argent camping-car, rentabiliser camping-car, location van aménagé"
         canonicalUrl="/become-owner"
       />

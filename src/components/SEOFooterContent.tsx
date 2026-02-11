@@ -1,23 +1,22 @@
 import { Link } from "react-router-dom";
+import { usePlatformStats } from "@/hooks/usePlatformStats";
 
-/**
- * SEO Footer Content - Optimisé pour les mots-clés longue traîne et le maillage interne
- * Objectif : Renforcer le positionnement sur "location camping-car algarve", "pas cher", "entre particuliers"
- * + Nouveaux mots-clés : road trip, surf trip, van aménagé, fourgon, combi, familial
- */
 const SEOFooterContent = () => {
+  const { data: stats } = usePlatformStats();
+
+  const vehicleCount = stats?.total_campervans || 0;
+  const reviewCount = stats?.total_reviews || 0;
+  const avgRating = stats?.average_owner_rating || 0;
+
   return (
     <section className="py-12 bg-muted/30 border-t">
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
-          {/* Titre SEO optimisé */}
           <h2 className="text-2xl md:text-3xl font-bold text-center mb-8 text-foreground">
             Location de Camping-Car au Portugal - Votre Aventure Commence Ici
           </h2>
 
-          {/* Grille de contenu SEO avec liens internes */}
           <div className="grid md:grid-cols-4 gap-6 mb-12">
-            {/* Colonne 1 - Locations par région */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-foreground">
                 📍 Par Destination
@@ -56,7 +55,6 @@ const SEOFooterContent = () => {
               </ul>
             </div>
 
-            {/* Colonne 2 - Types de location */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-foreground">
                 💰 Nos Offres
@@ -64,12 +62,12 @@ const SEOFooterContent = () => {
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li>
                   <Link to="/location-camping-car-pas-cher" className="hover:text-primary transition-colors">
-                    Location <strong>pas cher</strong> dès 65€/jour
+                    Location <strong>économique</strong>
                   </Link>
                 </li>
                 <li>
                   <Link to="/location-entre-particuliers" className="hover:text-primary transition-colors">
-                    <strong>Entre particuliers</strong> -40%
+                    <strong>Entre particuliers</strong>
                   </Link>
                 </li>
                 <li>
@@ -95,7 +93,6 @@ const SEOFooterContent = () => {
               </ul>
             </div>
 
-            {/* Colonne 3 - Expériences */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-foreground">
                 🌊 Expériences
@@ -134,7 +131,6 @@ const SEOFooterContent = () => {
               </ul>
             </div>
 
-            {/* Colonne 4 - Ressources */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-foreground">
                 📚 Ressources
@@ -169,34 +165,32 @@ const SEOFooterContent = () => {
             </div>
           </div>
 
-          {/* Contenu textuel SEO - Mots-clés longue traîne enrichis */}
           <div className="prose prose-sm max-w-none text-muted-foreground">
             <h3 className="text-lg font-semibold text-foreground mb-4">
-              Nomadly - La Plateforme N°1 de Location de Camping-Cars au Portugal
+              Nomadly - Plateforme de Location de Camping-Cars au Portugal
             </h3>
             <p className="mb-4">
               Découvrez le Portugal en toute liberté avec <strong>Nomadly</strong>, la plateforme de référence 
-              pour la <strong>location de camping-car pas cher</strong> au Portugal. Que vous rêviez d'un 
+              pour la <strong>location de camping-car</strong> au Portugal. Que vous rêviez d'un 
               <strong> road trip en Algarve</strong>, d'un <strong>surf trip à Sagres</strong>, ou d'explorer 
               les vignobles du <strong>Douro depuis Porto</strong>, nous avons le véhicule parfait.
             </p>
             <p className="mb-4">
               Notre modèle de <strong>location entre particuliers</strong> vous permet d'économiser 
-              <strong> 30-40% par rapport aux agences</strong>. Prix dès <strong>65€/jour</strong>, 
-              assurance incluse. Choisissez votre style : <strong>van aménagé 2 personnes</strong> pour les couples, 
+              par rapport aux agences. Assurance incluse. Choisissez votre style : <strong>van aménagé 2 personnes</strong> pour les couples, 
               <strong> fourgon aménagé</strong> avec douche pour le confort, <strong>combi Volkswagen</strong> vintage 
               pour l'authenticité, ou <strong>camping-car familial 4-6 places</strong> pour les vacances en famille.
             </p>
             <p className="mb-4">
               Récupérez votre véhicule à l'<strong>aéroport de Faro</strong>, à <strong>Lisbonne</strong>, 
-              <strong> Porto</strong> ou <strong>Lagos</strong>. Plus de <strong>500 véhicules vérifiés</strong>, 
-              propriétaires certifiés, support 24/7. Note moyenne <strong>4.8/5</strong> sur 1 200+ avis.
-            </p>
-            <p className="text-xs text-muted-foreground/60">
-              Mots-clés : location camping-car algarve, location camping-car portugal pas cher, location van aménagé, 
-              location entre particuliers, road trip portugal, surf trip algarve, camping-car aéroport faro, 
-              van lagos, fourgon aménagé portugal, combi volkswagen portugal, camping-car familial, vacances plage portugal, 
-              route des vins douro camping-car, meilleur prix location van.
+              <strong> Porto</strong> ou <strong>Lagos</strong>.
+              {vehicleCount > 0 && (
+                <> <strong>{vehicleCount} véhicules vérifiés</strong> disponibles.</>
+              )}
+              {reviewCount > 0 && avgRating > 0 && (
+                <> Note moyenne <strong>{avgRating.toFixed(1)}/5</strong> sur {reviewCount} avis.</>
+              )}
+              {' '}Propriétaires certifiés, support disponible.
             </p>
           </div>
         </div>
