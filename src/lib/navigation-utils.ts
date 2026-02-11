@@ -5,13 +5,23 @@ interface NavLink {
   hideForOwners?: boolean;
   showOnlyForOwners?: boolean;
   showOnlyForAdmins?: boolean;
+  children?: NavLink[];
 }
+
+export type { NavLink };
 
 export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin: boolean = false): NavLink[] => {
   const allLinks: NavLink[] = [
     { href: "/campervans", labelKey: "nav.campervans" },
     { href: "/itineraries", labelKey: "nav.itineraries" },
-    { href: "/community", labelKey: "nav.community" },
+    { 
+      href: "/community", 
+      labelKey: "nav.community",
+      children: [
+        { href: "/community", labelKey: "nav.community" },
+        { href: "/kids", labelKey: "nav.kidsQuest" },
+      ]
+    },
     { href: "/guides", labelKey: "nav.guides" },
     {
       href: "/messages",
