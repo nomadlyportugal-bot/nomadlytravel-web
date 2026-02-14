@@ -80,43 +80,44 @@ const Navbar = () => {
   }, [user?.id, isOwner, navigate, queryClient]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
-        isScrolled ? "bg-background/95 backdrop-blur-md shadow-md" : "bg-background/80 backdrop-blur-sm"
-      }`}
-    >
-      <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link to="/" className="text-2xl font-bold text-primary hover:text-primary-hover transition-colors">
-          Nomadly
-        </Link>
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+          isScrolled ? "bg-background/95 backdrop-blur-md shadow-md" : "bg-background/80 backdrop-blur-sm"
+        }`}
+      >
+        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <Link to="/" className="text-2xl font-bold text-primary hover:text-primary-hover transition-colors">
+            Nomadly
+          </Link>
 
-        {/* Desktop Navigation */}
-        <ul className="hidden md:flex items-center gap-8">
-          <NavLinks links={navLinks} />
-        </ul>
+          {/* Desktop Navigation */}
+          <ul className="hidden md:flex items-center gap-8">
+            <NavLinks links={navLinks} />
+          </ul>
 
-        <div className="hidden md:flex items-center gap-2">
-          <UserMenu user={user} isOwner={isOwner} />
-        </div>
+          <div className="hidden md:flex items-center gap-2">
+            <UserMenu user={user} isOwner={isOwner} />
+          </div>
 
-        {/* Mobile Menu Button - 44px minimum touch target */}
-        <button
-          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-foreground touch-manipulation active:opacity-70 transition-opacity"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          aria-expanded={isMobileMenuOpen}
-        >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </nav>
+          {/* Mobile Menu Button - 44px minimum touch target */}
+          <button
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-foreground touch-manipulation active:opacity-70 transition-opacity"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </nav>
+      </header>
 
-      {/* Mobile Menu - Full height with safe areas */}
+      {/* Mobile Menu - Outside header to avoid clipping */}
       {isMobileMenuOpen && (
         <div 
-          className="md:hidden fixed inset-x-0 top-[64px] bottom-0 bg-background border-t border-border animate-fade-in overflow-y-auto"
+          className="md:hidden fixed inset-x-0 top-[64px] bottom-0 z-[999] bg-background border-t border-border overflow-y-auto"
           style={{ 
             paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 20px)',
-            maxHeight: 'calc(100vh - 64px)'
           }}
         >
           <ul className="container mx-auto px-4 py-6 space-y-2">
@@ -136,7 +137,7 @@ const Navbar = () => {
           </ul>
         </div>
       )}
-    </header>
+    </>
   );
 };
 
