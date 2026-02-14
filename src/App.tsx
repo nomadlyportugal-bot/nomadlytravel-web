@@ -50,6 +50,7 @@ import LocationEntreParticuliers from "./pages/LocationEntreParticuliers";
 import LocationPasCher from "./pages/LocationPasCher";
 import RoadTripPortugal from "./pages/RoadTripPortugal";
 import KidsQuest from "./pages/KidsQuest";
+import KidsColoriages from "./pages/KidsColoriages";
 const queryClient = new QueryClient();
 
 // Component to handle automatic language detection
@@ -77,6 +78,7 @@ const routeComponents = [
   { path: "location-camping-car-pas-cher", element: <LocationPasCher /> },
   { path: "road-trip-portugal", element: <RoadTripPortugal /> },
   { path: "kids", element: <KidsQuest /> },
+  { path: "kids/coloriages", element: <KidsColoriages /> },
   { path: "bookings", element: <MyBookings /> },
   { path: "my-bookings", element: <MyBookings /> },
   { path: "bookings/:id", element: <BookingDetail /> },
