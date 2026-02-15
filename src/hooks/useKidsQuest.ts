@@ -412,55 +412,69 @@ export const useAssignDailyMission = () => {
 
 // Internal: check and award badges
 async function checkAndAwardBadges(kidId: string, parentId: string) {
-  // Get completed missions count per element
-  const { data: completed } = await supabase
-    .from("kids_completed_missions")
-    .select("mission_id, kids_missions(element_id)")
-    .eq("kid_id", kidId);
+  try {
+    // Get completed missions with their element_id via a separate query
+    const { data: completedMissions } = await supabase
+      .from("kids_completed_missions")
+      .select("mission_id")
+      .eq("kid_id", kidId);
 
-  if (!completed) return;
+    if (!completedMissions || completedMissions.length === 0) return;
 
-  const totalCompleted = completed.length;
+    const missionIds = completedMissions.map((c) => c.mission_id);
+    
+    // Get element_id for each completed mission
+    const { data: missionDetails } = await supabase
+      .from("kids_missions")
+      .select("id, element_id")
+      .in("id", missionIds);
 
-  // Get all badges
-  const { data: badges } = await supabase.from("kids_badges").select("*");
-  if (!badges) return;
+    if (!missionDetails) return;
 
-  // Get already earned
-  const { data: earned } = await supabase
-    .from("kids_earned_badges")
-    .select("badge_id")
-    .eq("kid_id", kidId);
-  const earnedIds = (earned || []).map((e) => e.badge_id);
+    const totalCompleted = completedMissions.length;
 
-  // Count per element
-  const elementCounts: Record<string, number> = {};
-  for (const c of completed) {
-    const elementId = (c as any).kids_missions?.element_id;
-    if (elementId) {
-      elementCounts[elementId] = (elementCounts[elementId] || 0) + 1;
-    }
-  }
+    // Get all badges
+    const { data: badges } = await supabase.from("kids_badges").select("*");
+    if (!badges) return;
 
-  // Check each badge
-  for (const badge of badges) {
-    if (earnedIds.includes(badge.id)) continue;
+    // Get already earned
+    const { data: earned } = await supabase
+      .from("kids_earned_badges")
+      .select("badge_id")
+      .eq("kid_id", kidId);
+    const earnedIds = (earned || []).map((e) => e.badge_id);
 
-    let shouldAward = false;
-
-    if (badge.badge_type === "element" && badge.element_id) {
-      const count = elementCounts[badge.element_id] || 0;
-      shouldAward = count >= badge.required_missions;
-    } else if (badge.badge_type === "special") {
-      shouldAward = totalCompleted >= badge.required_missions;
+    // Count per element
+    const elementCounts: Record<string, number> = {};
+    for (const m of missionDetails) {
+      if (m.element_id) {
+        elementCounts[m.element_id] = (elementCounts[m.element_id] || 0) + 1;
+      }
     }
 
-    if (shouldAward) {
-      await supabase.from("kids_earned_badges").insert({
-        kid_id: kidId,
-        badge_id: badge.id,
-      });
+    // Check each badge
+    for (const badge of badges) {
+      if (earnedIds.includes(badge.id)) continue;
+
+      let shouldAward = false;
+
+      if (badge.badge_type === "element" && badge.element_id) {
+        const count = elementCounts[badge.element_id] || 0;
+        shouldAward = count >= badge.required_missions;
+      } else if (badge.badge_type === "special") {
+        shouldAward = totalCompleted >= badge.required_missions;
+      }
+
+      if (shouldAward) {
+        await supabase.from("kids_earned_badges").insert({
+          kid_id: kidId,
+          badge_id: badge.id,
+        });
+      }
     }
+  } catch (e) {
+    console.error("Badge check failed:", e);
+    // Don't throw - badge errors shouldn't block mission validation
   }
 }
 
