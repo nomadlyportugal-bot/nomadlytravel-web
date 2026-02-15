@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 
@@ -79,6 +80,37 @@ export const KidsLanding = () => {
           ))}
         </div>
       </div>
+
+      {/* Coloring section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="mb-16"
+      >
+        <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-amber-50 to-sky-50">
+          <CardContent className="p-6 sm:p-10 flex flex-col sm:flex-row items-center gap-6">
+            <div className="flex-1 text-center sm:text-left">
+              <Badge className="mb-3 bg-pink-100 text-pink-700 border-pink-200">🎨 Nouveauté</Badge>
+              <h2 className="text-2xl font-bold mb-2">40 coloriages pour s'amuser !</h2>
+              <p className="text-muted-foreground mb-4">
+                Camping-cars, animaux, volcans, fusées… Vos enfants colorient directement sur l'écran, 
+                sans salir la table du camping-car ! 🖍️
+              </p>
+              <Button size="lg" onClick={() => navigate("/kids/coloriages")} className="gap-2">
+                🎨 Découvrir les coloriages
+              </Button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 shrink-0">
+              {["🚐", "🐬", "🌋", "🐉", "🏰", "🪐"].map((emoji, i) => (
+                <div key={i} className="w-14 h-14 rounded-xl bg-white shadow flex items-center justify-center text-2xl">
+                  {emoji}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
 
       {/* CTA */}
       <div className="text-center">

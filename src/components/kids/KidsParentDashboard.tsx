@@ -6,7 +6,8 @@ import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Eye, Sparkles } from "lucide-react";
+import { Plus, Trash2, Eye, Sparkles, Palette } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import {
   KidsProfile,
   useCreateKidProfile,
@@ -34,6 +35,7 @@ interface Props {
 }
 
 export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, onSwitchToChildView }: Props) => {
+  const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAge, setNewAge] = useState("7");
@@ -157,6 +159,22 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
           onSwitchToChildView={() => onSwitchToChildView(selectedKid.id)}
         />
       )}
+
+      {/* Coloring shortcut */}
+      <Card className="bg-gradient-to-r from-amber-50 to-pink-50 border-0 shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+        onClick={() => navigate("/kids/coloriages")}
+      >
+        <CardContent className="p-4 sm:p-6 flex items-center gap-4">
+          <div className="text-4xl">🎨</div>
+          <div className="flex-1">
+            <h3 className="font-bold">40 coloriages interactifs</h3>
+            <p className="text-sm text-muted-foreground">Camping-cars, animaux, volcans… à colorier sur l'écran !</p>
+          </div>
+          <Button variant="outline" size="sm" className="shrink-0 gap-1">
+            <Palette className="h-4 w-4" /> Ouvrir
+          </Button>
+        </CardContent>
+      </Card>
 
       {!selectedKid && kids.length > 0 && (
         <Card className="border-dashed">
