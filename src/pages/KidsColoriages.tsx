@@ -2,13 +2,20 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ColoringCanvas from "@/components/kids/ColoringCanvas";
 import { COLORING_PAGES, ELEMENT_COLORS, type ColoringPage } from "@/lib/coloring-pages-data";
 
 const ELEMENT_FILTERS = ["all", "camping", "vent", "eau", "pierre", "feu", "etoiles"] as const;
+
+const px = {
+  orange: "hsl(25, 90%, 55%)",
+  orangeGrad: "linear-gradient(135deg, hsl(25, 90%, 55%), hsl(35, 95%, 55%))",
+  text: "hsl(25, 50%, 25%)",
+  textSoft: "hsl(25, 30%, 45%)",
+  textMuted: "hsl(25, 20%, 55%)",
+};
 
 const KidsColoriages = () => {
   const navigate = useNavigate();
@@ -19,11 +26,11 @@ const KidsColoriages = () => {
     ? COLORING_PAGES
     : COLORING_PAGES.filter(p => p.element === filter);
 
+  const pageBg = "linear-gradient(160deg, hsl(40, 100%, 92%) 0%, hsl(30, 95%, 88%) 40%, hsl(200, 70%, 92%) 100%)";
+
   if (selectedPage) {
     return (
-      <div className="min-h-screen" style={{
-        background: "linear-gradient(180deg, hsl(45, 80%, 95%) 0%, hsl(199, 60%, 95%) 100%)"
-      }}>
+      <div className="min-h-screen" style={{ background: pageBg }}>
         <Navbar />
         <main className="container mx-auto px-4 py-6 pt-20">
           <ColoringCanvas page={selectedPage} onBack={() => setSelectedPage(null)} />
@@ -33,9 +40,7 @@ const KidsColoriages = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{
-      background: "linear-gradient(180deg, hsl(45, 80%, 95%) 0%, hsl(199, 60%, 95%) 100%)"
-    }}>
+    <div className="min-h-screen" style={{ background: pageBg }}>
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-20">
         {/* Header */}
@@ -44,18 +49,28 @@ const KidsColoriages = () => {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <div className="text-5xl mb-3">🎨</div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-2"
-            style={{ color: "hsl(25, 70%, 35%)", fontFamily: "'Nunito', cursive, sans-serif" }}
+          <div className="text-6xl mb-4">🎨</div>
+          <h1
+            className="text-3xl sm:text-4xl font-black mb-2"
+            style={{
+              background: "linear-gradient(135deg, hsl(25, 90%, 45%), hsl(35, 95%, 50%), hsl(15, 85%, 50%))",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
           >
             Mes Coloriages
           </h1>
-          <p className="text-muted-foreground max-w-lg mx-auto">
+          <p className="max-w-lg mx-auto text-sm" style={{ color: px.textSoft }}>
             100 dessins sur le thème du camping et de l'aventure ! 
             Choisis un coloriage, sélectionne tes couleurs et amuse-toi ! 🖍️
           </p>
 
-          <Button variant="ghost" className="mt-3" onClick={() => navigate("/kids")}>
+          <Button
+            variant="ghost"
+            className="mt-3 rounded-xl font-semibold"
+            onClick={() => navigate("/kids")}
+            style={{ color: px.orange }}
+          >
             ← Retour aux P'tits Nomades
           </Button>
         </motion.div>
@@ -69,26 +84,33 @@ const KidsColoriages = () => {
             const isActive = filter === el;
 
             return (
-              <button
+              <motion.button
                 key={el}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setFilter(el)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all"
                 style={{
-                  background: isActive ? info.bg : "white",
+                  background: isActive
+                    ? `linear-gradient(135deg, ${info.bg}, hsl(35, 60%, 92%))`
+                    : "rgba(255, 255, 255, 0.75)",
                   color: info.text,
-                  border: `2px solid ${isActive ? info.text : "transparent"}`,
-                  boxShadow: isActive ? "0 2px 8px rgba(0,0,0,0.1)" : "none",
+                  border: isActive ? `2.5px solid ${info.text}` : "1.5px solid rgba(255,255,255,0.6)",
+                  boxShadow: isActive
+                    ? "0 4px 16px rgba(180, 120, 60, 0.15)"
+                    : "0 4px 12px rgba(180, 120, 60, 0.08)",
+                  backdropFilter: "blur(8px)",
                 }}
               >
                 <span>{info.emoji}</span>
                 <span>{info.name}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
         {/* Results count */}
-        <p className="text-center text-sm text-muted-foreground mb-6">
+        <p className="text-center text-sm mb-6 font-medium" style={{ color: px.textMuted }}>
           {filteredPages.length} coloriage{filteredPages.length > 1 ? "s" : ""}
         </p>
 
@@ -101,12 +123,21 @@ const KidsColoriages = () => {
                 key={page.id}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.03 }}
+                transition={{ delay: i * 0.02 }}
+                whileHover={{ scale: 1.05, y: -4 }}
                 onClick={() => setSelectedPage(page)}
-                className="group bg-white rounded-2xl p-3 shadow-md hover:shadow-xl transition-all duration-200 border-2 hover:scale-105 text-left"
-                style={{ borderColor: elInfo.bg }}
+                className="group rounded-3xl p-3.5 text-left transition-all"
+                style={{
+                  background: "rgba(255, 255, 255, 0.8)",
+                  border: "1.5px solid rgba(255,255,255,0.7)",
+                  boxShadow: "0 6px 24px rgba(180, 120, 60, 0.1)",
+                  backdropFilter: "blur(8px)",
+                }}
               >
-                <div className="aspect-square bg-muted/30 rounded-xl mb-2 flex items-center justify-center overflow-hidden">
+                <div
+                  className="aspect-square rounded-2xl mb-2.5 flex items-center justify-center overflow-hidden"
+                  style={{ background: "hsl(40, 50%, 96%)" }}
+                >
                   <img
                     src={page.image}
                     alt={page.title}
@@ -117,18 +148,17 @@ const KidsColoriages = () => {
 
                 <div className="flex items-center gap-1.5">
                   <span className="text-lg">{page.emoji}</span>
-                  <span className="text-xs font-semibold truncate" style={{ color: elInfo.text }}>
+                  <span className="text-xs font-bold truncate" style={{ color: px.text }}>
                     {page.title}
                   </span>
                 </div>
 
-                <Badge
-                  variant="secondary"
-                  className="mt-1 text-[10px] px-2 py-0"
+                <span
+                  className="inline-block mt-1.5 text-[10px] px-2.5 py-0.5 rounded-full font-bold"
                   style={{ background: elInfo.bg, color: elInfo.text }}
                 >
                   {elInfo.name}
-                </Badge>
+                </span>
               </motion.button>
             );
           })}
