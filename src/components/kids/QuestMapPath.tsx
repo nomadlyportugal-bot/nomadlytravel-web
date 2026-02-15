@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 interface Mission {
   id: string;
@@ -14,194 +15,215 @@ interface Props {
   scene: { accent: string; accentGlow: string; skyTop: string };
   selectedMission: string | null;
   onSelectMission: (id: string | null) => void;
+  onValidateMission?: (missionId: string, xpReward: number) => void;
+  isValidating?: boolean;
 }
 
-export const QuestMapPath = ({ missions, completedIds, scene, selectedMission, onSelectMission }: Props) => {
+export const QuestMapPath = ({
+  missions,
+  completedIds,
+  scene,
+  selectedMission,
+  onSelectMission,
+  onValidateMission,
+  isValidating,
+}: Props) => {
   if (missions.length === 0) return null;
 
-  // Serpentine layout positions
-  const getNodePosition = (index: number, total: number) => {
-    const isEven = index % 2 === 0;
-    // Zigzag: left-center-right pattern
-    const patterns = [25, 55, 75, 45]; // percentage from left
-    const x = patterns[index % patterns.length];
-    return { x, isLeft: x < 50 };
-  };
-
   return (
-    <div className="relative" style={{ minHeight: `${missions.length * 110 + 40}px` }}>
-      {/* Winding path SVG */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 0 }}
-        viewBox={`0 0 400 ${missions.length * 110 + 40}`}
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="4" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        {missions.map((_, i) => {
-          if (i === 0) return null;
-          const prev = getNodePosition(i - 1, missions.length);
-          const curr = getNodePosition(i, missions.length);
-          const y1 = (i - 1) * 110 + 40;
-          const y2 = i * 110 + 40;
-          const x1 = prev.x * 4;
-          const x2 = curr.x * 4;
-          const cp1y = y1 + 40;
-          const cp2y = y2 - 40;
+    <div className="relative py-4">
+      {/* Vertical glowing path line */}
+      <div
+        className="absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2 rounded-full"
+        style={{
+          background: `linear-gradient(180deg, ${scene.accent}44, ${scene.accent}22)`,
+          boxShadow: `0 0 12px ${scene.accentGlow}`,
+        }}
+      />
+
+      {/* Mission nodes — alternating left/right */}
+      <div className="space-y-4">
+        {missions.map((mission, i) => {
+          const done = completedIds.has(mission.id);
+          const prevDone = i === 0 || completedIds.has(missions[i - 1].id);
+          const isUnlocked = done || prevDone;
+          const isSelected = selectedMission === mission.id;
+          const isLeft = i % 2 === 0;
 
           return (
-            <path
-              key={i}
-              d={`M ${x1} ${y1} C ${x1} ${cp1y}, ${x2} ${cp2y}, ${x2} ${y2}`}
-              fill="none"
-              stroke="rgba(255,255,255,0.5)"
-              strokeWidth="4"
-              strokeDasharray={completedIds.has(missions[i].id) ? "0" : "8 8"}
-              filter="url(#glow)"
-            />
-          );
-        })}
-      </svg>
-
-      {/* Mission nodes */}
-      {missions.map((mission, i) => {
-        const pos = getNodePosition(i, missions.length);
-        const done = completedIds.has(mission.id);
-        const isFirst = i === 0;
-        const prevDone = i === 0 || completedIds.has(missions[i - 1].id);
-        const isUnlocked = done || (prevDone && !done);
-        const isSelected = selectedMission === mission.id;
-
-        return (
-          <motion.div
-            key={mission.id}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: i * 0.08, type: "spring", stiffness: 120 }}
-            className="absolute"
-            style={{
-              left: `${pos.x}%`,
-              top: `${i * 110 + 10}px`,
-              transform: "translateX(-50%)",
-              zIndex: 10,
-            }}
-          >
-            {/* Node circle */}
-            <motion.button
-              whileHover={isUnlocked ? { scale: 1.15 } : {}}
-              whileTap={isUnlocked ? { scale: 0.95 } : {}}
-              onClick={() => isUnlocked && onSelectMission(isSelected ? null : mission.id)}
-              className="relative"
+            <motion.div
+              key={mission.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.06, type: "spring", stiffness: 120 }}
+              className="relative flex items-center gap-3"
+              style={{
+                flexDirection: isLeft ? "row" : "row-reverse",
+                paddingLeft: isLeft ? "0" : "0",
+              }}
             >
-              {/* Glow ring for active missions */}
-              {isUnlocked && !done && (
-                <motion.div
-                  animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0, 0.5] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="absolute inset-0 rounded-full"
+              {/* Label side */}
+              <div className="flex-1 min-w-0" style={{ textAlign: isLeft ? "right" : "left" }}>
+                <span
+                  className="inline-block text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm max-w-full truncate"
                   style={{
-                    background: scene.accentGlow,
-                    width: "72px",
-                    height: "72px",
-                    top: "-4px",
-                    left: "-4px",
+                    background: done
+                      ? "rgba(220, 252, 231, 0.95)"
+                      : "rgba(255, 255, 255, 0.9)",
+                    color: done ? "#16a34a" : "#374151",
+                    backdropFilter: "blur(4px)",
+                    border: done ? "1.5px solid #bbf7d0" : "1.5px solid #e5e7eb",
                   }}
-                />
-              )}
+                >
+                  {mission.title}
+                </span>
+              </div>
 
-              <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-lg relative"
-                style={{
-                  background: done
-                    ? `radial-gradient(circle, #4ade80, #22c55e)`
-                    : isUnlocked
-                    ? `radial-gradient(circle, ${scene.accent}ee, ${scene.accent})`
-                    : "linear-gradient(135deg, #d1d5db, #9ca3af)",
-                  border: done ? "3px solid #16a34a" : isUnlocked ? `3px solid ${scene.accent}` : "3px solid #9ca3af",
-                  boxShadow: done
-                    ? "0 4px 15px rgba(34,197,94,0.4)"
-                    : isUnlocked
-                    ? `0 4px 15px ${scene.accentGlow}`
-                    : "0 2px 8px rgba(0,0,0,0.15)",
-                }}
-              >
-                {!isUnlocked ? (
-                  <span className="text-xl">🔒</span>
-                ) : done ? (
-                  <span className="text-xl">✅</span>
-                ) : (
-                  <span className="text-xl">{mission.emoji}</span>
+              {/* Node circle — centered on the path */}
+              <div className="relative shrink-0 z-10">
+                {/* Pulse ring for active */}
+                {isUnlocked && !done && (
+                  <motion.div
+                    animate={{ scale: [1, 1.4, 1], opacity: [0.4, 0, 0.4] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="absolute inset-0 rounded-full"
+                    style={{ background: scene.accentGlow }}
+                  />
+                )}
+
+                <motion.button
+                  whileHover={isUnlocked ? { scale: 1.15 } : {}}
+                  whileTap={isUnlocked ? { scale: 0.9 } : {}}
+                  onClick={() =>
+                    isUnlocked && onSelectMission(isSelected ? null : mission.id)
+                  }
+                  className="w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-lg relative"
+                  style={{
+                    background: done
+                      ? "radial-gradient(circle, #4ade80, #22c55e)"
+                      : isUnlocked
+                      ? `radial-gradient(circle, ${scene.accent}ee, ${scene.accent})`
+                      : "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
+                    border: done
+                      ? "3px solid #16a34a"
+                      : isUnlocked
+                      ? `3px solid ${scene.accent}`
+                      : "3px solid #94a3b8",
+                    boxShadow: done
+                      ? "0 4px 15px rgba(34,197,94,0.35)"
+                      : isUnlocked
+                      ? `0 4px 15px ${scene.accentGlow}`
+                      : "0 2px 8px rgba(0,0,0,0.1)",
+                  }}
+                >
+                  {!isUnlocked ? "🔒" : done ? "✅" : mission.emoji}
+                </motion.button>
+
+                {/* XP stars */}
+                {(done || isUnlocked) && (
+                  <div className="flex items-center justify-center gap-0.5 mt-1">
+                    <span className="text-[10px]">⭐</span>
+                    <span className="text-[10px] font-bold text-amber-600">
+                      {mission.xp_reward}
+                    </span>
+                  </div>
                 )}
               </div>
 
-              {/* Stars indicator */}
-              {(done || isUnlocked) && (
-                <div className="flex items-center justify-center gap-0.5 mt-1">
-                  <span className="text-[10px]">⭐</span>
-                  <span className="text-[10px] font-bold text-amber-600">{mission.xp_reward}</span>
-                </div>
-              )}
-            </motion.button>
+              {/* Empty space on the other side for balance */}
+              <div className="flex-1" />
+            </motion.div>
+          );
+        })}
+      </div>
 
-            {/* Mission label */}
-            <div
-              className="absolute whitespace-nowrap"
-              style={{
-                top: "50%",
-                transform: "translateY(-50%)",
-                ...(pos.isLeft
-                  ? { left: "calc(100% + 12px)" }
-                  : { right: "calc(100% + 12px)", textAlign: "right" }),
-              }}
-            >
-              <span
-                className="text-xs font-bold px-2 py-1 rounded-lg shadow-sm"
-                style={{
-                  background: done ? "rgba(240,253,244,0.9)" : "rgba(255,255,255,0.85)",
-                  color: done ? "#16a34a" : "#374151",
-                  backdropFilter: "blur(4px)",
-                }}
-              >
-                {mission.title}
-              </span>
-            </div>
-
-            {/* Expanded mission detail */}
-            <AnimatePresence>
-              {isSelected && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.9 }}
-                  className="absolute left-1/2 -translate-x-1/2 w-56 rounded-2xl p-3 shadow-xl bg-white/95 backdrop-blur border border-gray-100"
-                  style={{ top: "calc(100% + 16px)", zIndex: 20 }}
-                >
-                  <div className="text-center">
-                    <span className="text-3xl">{mission.emoji}</span>
-                    <h4 className="font-extrabold text-sm text-gray-800 mt-1">{mission.title}</h4>
-                    <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">{mission.description}</p>
-                    <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200">
-                      <span className="text-xs">⭐</span>
-                      <span className="text-xs font-bold text-amber-600">+{mission.xp_reward} XP</span>
-                    </div>
-                    {done && (
-                      <div className="mt-1 text-xs font-bold text-green-600">✓ Terminée !</div>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        );
-      })}
+      {/* Selected mission detail popover */}
+      <AnimatePresence>
+        {selectedMission && (
+          <SelectedMissionDetail
+            mission={missions.find((m) => m.id === selectedMission)!}
+            done={completedIds.has(selectedMission)}
+            isUnlocked={true}
+            scene={scene}
+            onClose={() => onSelectMission(null)}
+            onValidate={onValidateMission}
+            isValidating={isValidating}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };
+
+function SelectedMissionDetail({
+  mission,
+  done,
+  isUnlocked,
+  scene,
+  onClose,
+  onValidate,
+  isValidating,
+}: {
+  mission: { id: string; emoji: string; title: string; description: string; xp_reward: number };
+  done: boolean;
+  isUnlocked: boolean;
+  scene: { accent: string };
+  onClose: () => void;
+  onValidate?: (missionId: string, xpReward: number) => void;
+  isValidating?: boolean;
+}) {
+  if (!mission) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-6"
+      style={{ background: "rgba(0,0,0,0.3)", backdropFilter: "blur(4px)" }}
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.8, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.8, y: 20 }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xs rounded-3xl p-6 bg-white shadow-2xl text-center"
+      >
+        <motion.div
+          animate={{ y: [0, -6, 0] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          className="text-5xl mb-3"
+        >
+          {mission.emoji}
+        </motion.div>
+        <h3 className="font-extrabold text-lg text-gray-800">{mission.title}</h3>
+        <p className="text-sm text-gray-500 mt-2 leading-relaxed">{mission.description}</p>
+        <div className="mt-4 inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-300">
+          <span className="text-base">⭐</span>
+          <span className="text-base font-extrabold text-amber-600">+{mission.xp_reward} XP</span>
+        </div>
+
+        {done ? (
+          <div className="mt-4 text-base font-bold text-green-600">✓ Mission terminée !</div>
+        ) : isUnlocked && onValidate ? (
+          <Button
+            onClick={() => onValidate(mission.id, mission.xp_reward)}
+            disabled={isValidating}
+            className="w-full mt-4 h-12 rounded-2xl font-bold text-white text-base border-0 shadow-lg"
+            style={{ background: `linear-gradient(135deg, ${scene.accent}, #22c55e)` }}
+          >
+            {isValidating ? "Validation..." : "✅ Valider cette mission !"}
+          </Button>
+        ) : null}
+
+        <button
+          onClick={onClose}
+          className="mt-3 text-sm text-gray-400 hover:text-gray-600 font-medium"
+        >
+          Fermer
+        </button>
+      </motion.div>
+    </motion.div>
+  );
+}
