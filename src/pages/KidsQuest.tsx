@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { KidsParentDashboard } from "@/components/kids/KidsParentDashboard";
 import { KidsChildView } from "@/components/kids/KidsChildView";
 import { KidsLanding } from "@/components/kids/KidsLanding";
-import { Button } from "@/components/ui/button";
+import treasureMap from "@/assets/kids-treasure-map.png";
 
 const KidsQuest = () => {
   const { user, loading: authLoading } = useAuth();
@@ -18,13 +18,12 @@ const KidsQuest = () => {
 
   if (authLoading || kidsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30,30%,18%)" }}>
+        <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
       </div>
     );
   }
 
-  // Not logged in → show landing
   if (!user) {
     return (
       <>
@@ -43,7 +42,6 @@ const KidsQuest = () => {
 
   const selectedKid = kids.find((k) => k.id === selectedKidId);
 
-  // Child view = full immersive, no navbar clutter
   if (viewMode === "child" && selectedKid) {
     return (
       <>
@@ -68,18 +66,29 @@ const KidsQuest = () => {
         title="Les P'tits Nomades - Aventure Enfants | Nomadly"
         description="Gérez les aventures de vos P'tits Nomades"
       />
-      <div className="min-h-screen flex flex-col" style={{
-        background: "linear-gradient(180deg, hsl(45, 80%, 95%) 0%, hsl(180, 40%, 95%) 100%)"
-      }}>
+      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30,30%,18%)" }}>
         <Navbar />
-        <main className="flex-1 pt-16">
-          <div className="max-w-xl mx-auto p-4 sm:p-6">
-            {/* Header */}
+        <main className="flex-1 pt-16 relative">
+          {/* Subtle treasure map background */}
+          <div
+            className="absolute inset-0 opacity-[0.06] pointer-events-none"
+            style={{
+              backgroundImage: `url(${treasureMap})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
+
+          <div className="relative max-w-xl mx-auto p-4 sm:p-6">
+            {/* Header Pixar style */}
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-extrabold tracking-tight flex items-center justify-center gap-2">
+              <h1
+                className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center gap-2"
+                style={{ color: "hsl(45, 90%, 85%)", textShadow: "0 2px 8px rgba(0,0,0,0.4)" }}
+              >
                 🏕️ Les P'tits Nomades
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-sm mt-1" style={{ color: "hsl(40, 60%, 65%)" }}>
                 Gérez les quêtes de vos explorateurs
               </p>
             </div>

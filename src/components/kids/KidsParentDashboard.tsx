@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -25,6 +24,21 @@ import {
   AVATAR_OPTIONS,
 } from "@/hooks/useKidsQuest";
 import { motion } from "framer-motion";
+
+// Pixar color palette
+const pixar = {
+  cardBg: "hsl(35, 50%, 22%)",
+  cardBorder: "hsl(35, 40%, 30%)",
+  cardBgLight: "hsl(35, 45%, 26%)",
+  textPrimary: "hsl(45, 90%, 85%)",
+  textSecondary: "hsl(40, 50%, 65%)",
+  textMuted: "hsl(40, 30%, 50%)",
+  accent: "hsl(35, 80%, 50%)",
+  accentGlow: "hsl(35, 90%, 60%)",
+  badgeBg: "hsl(35, 60%, 28%)",
+  progressBg: "hsl(35, 30%, 18%)",
+  inputBg: "hsl(30, 30%, 15%)",
+};
 
 interface Props {
   userId: string;
@@ -71,45 +85,67 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
             key={kid.id}
             layout
             onClick={() => onSelectKid(kid.id)}
-            className={`shrink-0 flex flex-col items-center gap-1 p-3 rounded-2xl transition-all min-w-[80px] ${
-              selectedKidId === kid.id
-                ? "bg-white shadow-lg ring-2 ring-primary/40 scale-105"
-                : "bg-white/60 hover:bg-white/80 shadow-sm"
-            }`}
+            className="shrink-0 flex flex-col items-center gap-1 p-3 rounded-2xl transition-all min-w-[80px]"
+            style={{
+              background: selectedKidId === kid.id
+                ? `linear-gradient(135deg, ${pixar.cardBgLight}, ${pixar.cardBg})`
+                : "hsla(35, 40%, 25%, 0.5)",
+              border: selectedKidId === kid.id
+                ? `2px solid ${pixar.accentGlow}`
+                : `1px solid ${pixar.cardBorder}`,
+              boxShadow: selectedKidId === kid.id
+                ? `0 0 20px hsla(35, 80%, 50%, 0.3)`
+                : "none",
+              transform: selectedKidId === kid.id ? "scale(1.05)" : "scale(1)",
+            }}
           >
-            <div className="text-4xl">{kid.avatar_emoji}</div>
-            <span className="font-bold text-xs truncate max-w-[70px]">{kid.name}</span>
-            <Badge variant="secondary" className="text-[10px] px-1.5">
+            <div className="text-4xl drop-shadow-lg">{kid.avatar_emoji}</div>
+            <span className="font-bold text-xs truncate max-w-[70px]" style={{ color: pixar.textPrimary }}>
+              {kid.name}
+            </span>
+            <span
+              className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
+              style={{ background: pixar.badgeBg, color: pixar.accentGlow }}
+            >
               ⭐ {kid.total_xp}
-            </Badge>
+            </span>
           </motion.button>
         ))}
 
         {/* Add button */}
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
-            <button className="shrink-0 flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-primary/5 transition-all min-w-[80px] min-h-[100px]">
-              <Plus className="h-6 w-6 text-muted-foreground" />
-              <span className="text-[10px] text-muted-foreground">Ajouter</span>
+            <button
+              className="shrink-0 flex flex-col items-center justify-center gap-1 p-3 rounded-2xl transition-all min-w-[80px] min-h-[100px] hover:scale-105"
+              style={{
+                border: `2px dashed ${pixar.textMuted}`,
+                color: pixar.textMuted,
+              }}
+            >
+              <Plus className="h-6 w-6" />
+              <span className="text-[10px]">Ajouter</span>
             </button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent style={{ background: "hsl(30, 30%, 15%)", border: `1px solid ${pixar.cardBorder}` }}>
             <DialogHeader>
-              <DialogTitle>Nouveau P'tit Nomade 🏕️</DialogTitle>
+              <DialogTitle style={{ color: pixar.textPrimary }}>Nouveau P'tit Nomade 🏕️</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Prénom</label>
+                <label className="text-sm font-medium mb-2 block" style={{ color: pixar.textSecondary }}>Prénom</label>
                 <Input
                   placeholder="Prénom de l'enfant"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
+                  style={{ background: pixar.inputBg, borderColor: pixar.cardBorder, color: pixar.textPrimary }}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-2 block">Âge</label>
+                <label className="text-sm font-medium mb-2 block" style={{ color: pixar.textSecondary }}>Âge</label>
                 <Select value={newAge} onValueChange={setNewAge}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger style={{ background: pixar.inputBg, borderColor: pixar.cardBorder, color: pixar.textPrimary }}>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {Array.from({ length: 11 }, (_, i) => i + 3).map((age) => (
                       <SelectItem key={age} value={String(age)}>{age} ans</SelectItem>
@@ -118,22 +154,29 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium mb-2 block">Avatar</label>
+                <label className="text-sm font-medium mb-2 block" style={{ color: pixar.textSecondary }}>Avatar</label>
                 <div className="flex flex-wrap gap-2">
                   {AVATAR_OPTIONS.map((emoji) => (
                     <button
                       key={emoji}
                       onClick={() => setNewAvatar(emoji)}
-                      className={`text-3xl p-2 rounded-lg transition-all ${
-                        newAvatar === emoji ? "bg-primary/20 ring-2 ring-primary" : "hover:bg-muted"
-                      }`}
+                      className="text-3xl p-2 rounded-lg transition-all"
+                      style={{
+                        background: newAvatar === emoji ? "hsla(35, 80%, 50%, 0.3)" : "transparent",
+                        border: newAvatar === emoji ? `2px solid ${pixar.accent}` : "2px solid transparent",
+                      }}
                     >
                       {emoji}
                     </button>
                   ))}
                 </div>
               </div>
-              <Button onClick={handleCreate} className="w-full" disabled={createKid.isPending}>
+              <Button
+                onClick={handleCreate}
+                className="w-full font-bold text-white border-0"
+                disabled={createKid.isPending}
+                style={{ background: `linear-gradient(135deg, hsl(35, 80%, 45%), hsl(25, 80%, 45%))` }}
+              >
                 {createKid.isPending ? "Création..." : "Créer le profil 🎉"}
               </Button>
             </div>
@@ -158,25 +201,34 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
       )}
 
       {/* Coloring shortcut */}
-      <Card className="bg-gradient-to-r from-amber-50 to-pink-50 border-0 shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+      <div
+        className="rounded-2xl p-4 flex items-center gap-4 cursor-pointer transition-all hover:scale-[1.02]"
+        style={{
+          background: "linear-gradient(135deg, hsl(35, 60%, 25%), hsl(340, 30%, 25%))",
+          border: `1px solid ${pixar.cardBorder}`,
+          boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+        }}
         onClick={() => navigate("/kids/coloriages")}
       >
-        <CardContent className="p-4 flex items-center gap-4">
-          <div className="text-3xl">🎨</div>
-          <div className="flex-1">
-            <h3 className="font-bold text-sm">40 coloriages interactifs</h3>
-            <p className="text-xs text-muted-foreground">Camping-cars, animaux, volcans…</p>
-          </div>
-          <Button variant="outline" size="sm" className="shrink-0 gap-1">
-            <Palette className="h-4 w-4" /> Ouvrir
-          </Button>
-        </CardContent>
-      </Card>
+        <div className="text-3xl">🎨</div>
+        <div className="flex-1">
+          <h3 className="font-bold text-sm" style={{ color: pixar.textPrimary }}>100 coloriages interactifs</h3>
+          <p className="text-xs" style={{ color: pixar.textMuted }}>Camping-cars, animaux, volcans…</p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 gap-1 border-amber-600/50 hover:bg-amber-600/20"
+          style={{ color: pixar.accentGlow }}
+        >
+          <Palette className="h-4 w-4" /> Ouvrir
+        </Button>
+      </div>
 
       {!selectedKid && kids.length > 0 && (
-        <div className="text-center py-8 text-muted-foreground">
+        <div className="text-center py-8">
           <div className="text-4xl mb-3">👆</div>
-          <p className="text-sm">Sélectionnez un P'tit Nomade pour gérer sa quête</p>
+          <p className="text-sm" style={{ color: pixar.textMuted }}>Sélectionnez un P'tit Nomade pour gérer sa quête</p>
         </div>
       )}
     </div>
@@ -237,113 +289,161 @@ function KidDetailPanel({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4"
     >
-      {/* Header with quest actions */}
-      <Card className="bg-white/90 border-0 shadow-md">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <div className="text-4xl">{kid.avatar_emoji}</div>
-              <div>
-                <h2 className="text-lg font-bold">{kid.name}</h2>
-                <p className="text-xs text-muted-foreground">
-                  {currentElement?.emoji} Nomade {currentElement?.name || "du Vent"} · {getLevelName(kid.current_level)}
-                </p>
+      {/* Header card */}
+      <div
+        className="rounded-2xl p-4"
+        style={{
+          background: `linear-gradient(135deg, ${pixar.cardBgLight}, ${pixar.cardBg})`,
+          border: `1px solid ${pixar.cardBorder}`,
+          boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+        }}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="text-4xl drop-shadow-lg">{kid.avatar_emoji}</div>
+            <div>
+              <h2 className="text-lg font-bold" style={{ color: pixar.textPrimary }}>{kid.name}</h2>
+              <p className="text-xs" style={{ color: pixar.textSecondary }}>
+                {currentElement?.emoji} Nomade {currentElement?.name || "du Vent"} · {getLevelName(kid.current_level)}
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-1.5">
+            <Button
+              size="sm"
+              onClick={onSwitchToChildView}
+              className="gap-1 font-bold text-white border-0"
+              style={{ background: `linear-gradient(135deg, ${pixar.accent}, hsl(25, 80%, 45%))` }}
+            >
+              <Eye className="h-3.5 w-3.5" /> Quête
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={onDelete}
+              style={{ color: "hsl(0, 60%, 60%)" }}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+
+        {/* XP */}
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-xs">
+            <span className="font-medium" style={{ color: pixar.accentGlow }}>⭐ {kid.total_xp} XP</span>
+            <span style={{ color: pixar.textMuted }}>→ {nextLevel} XP</span>
+          </div>
+          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: pixar.progressBg }}>
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="h-full rounded-full"
+              style={{ background: `linear-gradient(90deg, ${pixar.accent}, ${pixar.accentGlow})` }}
+            />
+          </div>
+        </div>
+
+        {/* Element pills */}
+        <div className="flex gap-1.5 mt-3 overflow-x-auto pb-1">
+          {elements.map((el: any) => {
+            const count = completed.filter(
+              (c: any) => allMissions.find((m: any) => m.id === c.mission_id)?.element_id === el.id
+            ).length;
+            const isActive = el.id === kid.current_element_id;
+            return (
+              <div
+                key={el.id}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium shrink-0"
+                style={{
+                  background: isActive ? "hsla(35, 80%, 50%, 0.2)" : "hsla(35, 30%, 30%, 0.5)",
+                  color: isActive ? pixar.accentGlow : pixar.textMuted,
+                  border: isActive ? `1px solid ${pixar.accent}` : "1px solid transparent",
+                }}
+              >
+                <span>{el.emoji}</span>
+                <span>{count}</span>
               </div>
-            </div>
-            <div className="flex gap-1.5">
-              <Button variant="default" size="sm" onClick={onSwitchToChildView} className="gap-1">
-                <Eye className="h-3.5 w-3.5" /> Quête
-              </Button>
-              <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={onDelete}>
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-
-          {/* XP */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
-              <span className="font-medium">⭐ {kid.total_xp} XP</span>
-              <span className="text-muted-foreground">→ {nextLevel} XP</span>
-            </div>
-            <Progress value={progress} className="h-2.5" />
-          </div>
-
-          {/* Element pills */}
-          <div className="flex gap-1.5 mt-3 overflow-x-auto pb-1">
-            {elements.map((el: any) => {
-              const count = completed.filter(
-                (c: any) => allMissions.find((m: any) => m.id === c.mission_id)?.element_id === el.id
-              ).length;
-              const isActive = el.id === kid.current_element_id;
-              return (
-                <div
-                  key={el.id}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${
-                    isActive ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  <span>{el.emoji}</span>
-                  <span>{count}</span>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Daily mission */}
-      <Card className="bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" />
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, hsla(35, 60%, 30%, 0.8), hsla(25, 50%, 25%, 0.8))`,
+          border: `1px solid hsla(35, 80%, 50%, 0.3)`,
+          boxShadow: "0 0 20px hsla(35, 80%, 50%, 0.1)",
+        }}
+      >
+        <div className="p-3 pb-1">
+          <h3 className="text-sm font-bold flex items-center gap-2" style={{ color: pixar.accentGlow }}>
+            <Sparkles className="h-4 w-4" />
             Mission du jour
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </h3>
+        </div>
+        <div className="px-3 pb-3">
           {todayMissionDetail && !todayDailyMission?.is_completed ? (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{todayMissionDetail.emoji}</span>
                 <div>
-                  <h4 className="font-medium text-sm">{todayMissionDetail.title}</h4>
-                  <p className="text-xs text-muted-foreground">{todayMissionDetail.description}</p>
+                  <h4 className="font-medium text-sm" style={{ color: pixar.textPrimary }}>{todayMissionDetail.title}</h4>
+                  <p className="text-xs" style={{ color: pixar.textMuted }}>{todayMissionDetail.description}</p>
                 </div>
               </div>
               <Button
                 size="sm"
                 onClick={() => handleValidate(todayMissionDetail.id, todayMissionDetail.xp_reward)}
                 disabled={validateMission.isPending}
+                className="text-white border-0 font-bold"
+                style={{ background: `linear-gradient(135deg, hsl(120, 50%, 35%), hsl(140, 50%, 30%))` }}
               >
                 ✅ Valider
               </Button>
             </div>
           ) : todayDailyMission?.is_completed ? (
-            <div className="text-center py-2 text-muted-foreground">
+            <div className="text-center py-2">
               <span className="text-2xl">🎉</span>
-              <p className="text-xs mt-1">Mission du jour accomplie !</p>
+              <p className="text-xs mt-1" style={{ color: pixar.textMuted }}>Mission du jour accomplie !</p>
             </div>
           ) : (
             <div className="text-center py-2">
-              <p className="text-xs text-muted-foreground mb-2">Pas encore de mission aujourd'hui</p>
-              <Button size="sm" variant="outline" onClick={handleAssignDaily}>
+              <p className="text-xs mb-2" style={{ color: pixar.textMuted }}>Pas encore de mission aujourd'hui</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleAssignDaily}
+                style={{ borderColor: pixar.accent, color: pixar.accentGlow }}
+              >
                 🎲 Générer une mission
               </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Available missions */}
-      <Card className="bg-white/90 border-0 shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">
+      <div
+        className="rounded-2xl"
+        style={{
+          background: pixar.cardBg,
+          border: `1px solid ${pixar.cardBorder}`,
+          boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+        }}
+      >
+        <div className="p-3 pb-2">
+          <h3 className="text-sm font-bold" style={{ color: pixar.textPrimary }}>
             Missions · {currentElement?.emoji} {currentElement?.name}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </h3>
+        </div>
+        <div className="px-3 pb-3">
           {availableMissions.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-3">
+            <p className="text-xs text-center py-3" style={{ color: pixar.textMuted }}>
               Toutes les missions terminées ! 🎉
             </p>
           ) : (
@@ -351,17 +451,25 @@ function KidDetailPanel({
               {availableMissions.slice(0, 5).map((mission: any) => (
                 <div
                   key={mission.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
+                  className="flex items-center justify-between p-2.5 rounded-xl transition-colors"
+                  style={{
+                    background: "hsla(35, 30%, 30%, 0.5)",
+                  }}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="text-lg shrink-0">{mission.emoji}</span>
                     <div className="min-w-0">
-                      <h4 className="font-medium text-xs truncate">{mission.title}</h4>
-                      <p className="text-[10px] text-muted-foreground truncate">{mission.description}</p>
+                      <h4 className="font-medium text-xs truncate" style={{ color: pixar.textPrimary }}>{mission.title}</h4>
+                      <p className="text-[10px] truncate" style={{ color: pixar.textMuted }}>{mission.description}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Badge variant="secondary" className="text-[10px] px-1.5">+{mission.xp_reward}</Badge>
+                    <span
+                      className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
+                      style={{ background: pixar.badgeBg, color: pixar.accentGlow }}
+                    >
+                      +{mission.xp_reward}
+                    </span>
                     <Button
                       size="sm"
                       variant="ghost"
@@ -376,28 +484,37 @@ function KidDetailPanel({
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Badges */}
-      <Card className="bg-white/90 border-0 shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">
+      <div
+        className="rounded-2xl"
+        style={{
+          background: pixar.cardBg,
+          border: `1px solid ${pixar.cardBorder}`,
+          boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+        }}
+      >
+        <div className="p-3 pb-2">
+          <h3 className="text-sm font-bold" style={{ color: pixar.textPrimary }}>
             🏅 Badges ({earnedBadges.length}/{badges.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </h3>
+        </div>
+        <div className="px-3 pb-3">
           <div className="flex flex-wrap gap-1.5">
             {badges.map((badge: any) => {
               const earned = earnedBadges.some((e: any) => e.badge_id === badge.id);
               return (
                 <div
                   key={badge.id}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs ${
-                    earned
-                      ? "bg-primary/10 text-primary font-medium"
-                      : "bg-muted/50 text-muted-foreground opacity-40"
-                  }`}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs"
+                  style={{
+                    background: earned ? "hsla(35, 80%, 50%, 0.15)" : "hsla(35, 20%, 25%, 0.5)",
+                    color: earned ? pixar.accentGlow : pixar.textMuted,
+                    opacity: earned ? 1 : 0.4,
+                    fontWeight: earned ? 600 : 400,
+                  }}
                   title={badge.description}
                 >
                   <span className="text-base">{badge.emoji}</span>
@@ -406,8 +523,8 @@ function KidDetailPanel({
               );
             })}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   );
 }
