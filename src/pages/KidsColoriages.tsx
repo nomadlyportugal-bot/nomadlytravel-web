@@ -51,7 +51,7 @@ const KidsColoriages = () => {
             Mes Coloriages
           </h1>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            40 dessins sur le thème du camping et de l'aventure ! 
+            100 dessins sur le thème du camping et de l'aventure ! 
             Choisis un coloriage, sélectionne tes couleurs et amuse-toi ! 🖍️
           </p>
 

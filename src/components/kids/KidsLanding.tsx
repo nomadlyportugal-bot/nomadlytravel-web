@@ -81,8 +81,9 @@ export const KidsLanding = () => {
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.8 + i * 0.15, type: "spring", stiffness: 200 }}
-              className="absolute z-10"
+              className="absolute z-10 cursor-pointer"
               style={{ top: step.top, left: step.left }}
+              onClick={() => navigate(i === 0 ? "/auth" : "/auth")}
             >
               <div className="relative group">
                 {/* Glow ring for first node */}
