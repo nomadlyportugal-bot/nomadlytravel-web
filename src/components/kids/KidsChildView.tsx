@@ -17,15 +17,15 @@ import { motion } from "framer-motion";
 import treasureMap from "@/assets/kids-treasure-map.png";
 
 const pixar = {
-  cardBg: "hsl(35, 50%, 22%)",
-  cardBorder: "hsl(35, 40%, 30%)",
-  cardBgLight: "hsl(35, 45%, 26%)",
-  textPrimary: "hsl(45, 90%, 85%)",
-  textSecondary: "hsl(40, 50%, 65%)",
-  textMuted: "hsl(40, 30%, 50%)",
-  accent: "hsl(35, 80%, 50%)",
-  accentGlow: "hsl(35, 90%, 60%)",
-  progressBg: "hsl(35, 30%, 18%)",
+  cardBg: "hsl(35, 40%, 32%)",
+  cardBorder: "hsl(35, 35%, 42%)",
+  cardBgLight: "hsl(35, 42%, 38%)",
+  textPrimary: "hsl(45, 100%, 95%)",
+  textSecondary: "hsl(40, 60%, 78%)",
+  textMuted: "hsl(40, 35%, 65%)",
+  accent: "hsl(35, 85%, 55%)",
+  accentGlow: "hsl(35, 95%, 65%)",
+  progressBg: "hsl(35, 25%, 25%)",
 };
 
 interface Props {
@@ -55,7 +55,7 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const currentElementIndex = elements.findIndex((e) => e.id === kid.current_element_id);
 
   return (
-    <div className="min-h-screen relative" style={{ background: "hsl(30,30%,18%)" }}>
+    <div className="min-h-screen relative" style={{ background: "hsl(30, 28%, 26%)" }}>
       {/* Subtle map background */}
       <div
         className="absolute inset-0 opacity-[0.06] pointer-events-none"

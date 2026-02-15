@@ -18,7 +18,7 @@ const KidsQuest = () => {
 
   if (authLoading || kidsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30,30%,18%)" }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30, 28%, 26%)" }}>
         <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
       </div>
     );
@@ -66,7 +66,7 @@ const KidsQuest = () => {
         title="Les P'tits Nomades - Aventure Enfants | Nomadly"
         description="Gérez les aventures de vos P'tits Nomades"
       />
-      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30,30%,18%)" }}>
+      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30, 28%, 26%)" }}>
         <Navbar />
         <main className="flex-1 pt-16 relative">
           {/* Subtle treasure map background */}
