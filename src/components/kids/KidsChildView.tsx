@@ -12,7 +12,9 @@ import {
   getAvatarSrc,
   useAllKidsMissions,
   getXpForNextLevel,
+  useValidateMission,
 } from "@/hooks/useKidsQuest";
+import { useAuth } from "@/hooks/useAuth";
 import { motion, AnimatePresence } from "framer-motion";
 import { QuestMapPath } from "./QuestMapPath";
 import { QuestHUD } from "./QuestHUD";
@@ -59,6 +61,8 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const { data: badges = [] } = useKidsBadges();
   const { data: dailyMissions = [] } = useKidsDailyMissions(kid.id);
   const { data: allMissions = [] } = useAllKidsMissions();
+  const { user } = useAuth();
+  const validateMission = useValidateMission();
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [selectedMission, setSelectedMission] = useState<string | null>(null);
 
@@ -179,6 +183,15 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
           scene={scene}
           selectedMission={selectedMission}
           onSelectMission={setSelectedMission}
+          onValidateMission={(missionId, xpReward) => {
+            if (user) {
+              validateMission.mutate(
+                { kidId: kid.id, missionId, parentId: user.id, xpReward },
+                { onSuccess: () => setSelectedMission(null) }
+              );
+            }
+          }}
+          isValidating={validateMission.isPending}
         />
 
         {/* Element selector (other worlds) */}
