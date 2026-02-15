@@ -1,6 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +14,19 @@ import {
   getXpForNextLevel,
 } from "@/hooks/useKidsQuest";
 import { motion } from "framer-motion";
+import treasureMap from "@/assets/kids-treasure-map.png";
+
+const pixar = {
+  cardBg: "hsl(35, 50%, 22%)",
+  cardBorder: "hsl(35, 40%, 30%)",
+  cardBgLight: "hsl(35, 45%, 26%)",
+  textPrimary: "hsl(45, 90%, 85%)",
+  textSecondary: "hsl(40, 50%, 65%)",
+  textMuted: "hsl(40, 30%, 50%)",
+  accent: "hsl(35, 80%, 50%)",
+  accentGlow: "hsl(35, 90%, 60%)",
+  progressBg: "hsl(35, 30%, 18%)",
+};
 
 interface Props {
   kid: KidsProfile;
@@ -41,37 +52,65 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
     ? allMissions.find((m) => m.id === todayDailyMission.mission_id)
     : null;
 
-  // Get current element index
   const currentElementIndex = elements.findIndex((e) => e.id === kid.current_element_id);
 
   return (
-    <div className="min-h-screen" style={{
-      background: "linear-gradient(180deg, hsl(45, 80%, 95%) 0%, hsl(180, 40%, 92%) 50%, hsl(250, 40%, 92%) 100%)"
-    }}>
-      <div className="max-w-md mx-auto px-4 pb-8">
+    <div className="min-h-screen relative" style={{ background: "hsl(30,30%,18%)" }}>
+      {/* Subtle map background */}
+      <div
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
+        style={{
+          backgroundImage: `url(${treasureMap})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      />
+
+      <div className="relative max-w-md mx-auto px-4 pb-8">
         {/* Top bar */}
-        <div className="flex items-center justify-between py-4 sticky top-16 z-10 backdrop-blur-md bg-white/60 rounded-b-2xl px-3 -mx-1">
-          <Button variant="ghost" size="sm" onClick={onBack}>
+        <div
+          className="flex items-center justify-between py-4 sticky top-16 z-10 rounded-b-2xl px-3 -mx-1 backdrop-blur-md"
+          style={{ background: "hsla(30, 30%, 15%, 0.8)" }}
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            style={{ color: pixar.textSecondary }}
+          >
             <ArrowLeft className="h-4 w-4 mr-1" /> Retour
           </Button>
           <div className="flex items-center gap-2">
             <span className="text-xl">{kid.avatar_emoji}</span>
-            <span className="font-bold text-sm">{kid.name}</span>
+            <span className="font-bold text-sm" style={{ color: pixar.textPrimary }}>{kid.name}</span>
           </div>
-          <Badge className="text-xs px-2">⭐ {kid.total_xp}</Badge>
+          <span
+            className="text-xs px-2 py-1 rounded-full font-bold"
+            style={{ background: "hsla(35, 60%, 28%, 0.8)", color: pixar.accentGlow }}
+          >
+            ⭐ {kid.total_xp}
+          </span>
         </div>
 
-        {/* XP Progress bar */}
+        {/* XP Progress */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="mt-4 mb-6"
         >
-          <div className="flex items-center justify-between text-xs mb-1.5 text-muted-foreground">
-            <span className="font-bold">{getLevelName(kid.current_level)}</span>
-            <span>{kid.total_xp}/{nextLevel} XP</span>
+          <div className="flex items-center justify-between text-xs mb-1.5">
+            <span className="font-bold" style={{ color: pixar.accentGlow }}>{getLevelName(kid.current_level)}</span>
+            <span style={{ color: pixar.textMuted }}>{kid.total_xp}/{nextLevel} XP</span>
           </div>
-          <Progress value={progress} className="h-3 rounded-full" />
+          <div className="h-3 rounded-full overflow-hidden" style={{ background: pixar.progressBg }}>
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="h-full rounded-full"
+              style={{ background: `linear-gradient(90deg, ${pixar.accent}, ${pixar.accentGlow})` }}
+            />
+          </div>
         </motion.div>
 
         {/* Daily Mission Banner */}
@@ -79,34 +118,44 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="mb-6"
+            className="mb-6 rounded-2xl overflow-hidden p-4 text-center"
+            style={{
+              background: `linear-gradient(135deg, hsla(35, 60%, 30%, 0.8), hsla(25, 50%, 25%, 0.8))`,
+              border: `2px solid hsla(35, 80%, 50%, 0.4)`,
+              boxShadow: "0 0 30px hsla(35, 80%, 50%, 0.15)",
+            }}
           >
-            <Card className="border-2 border-primary/40 overflow-hidden bg-gradient-to-r from-primary/10 to-accent/10">
-              <CardContent className="p-4 text-center">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">
-                  🎯 Mission du jour
-                </div>
-                <div className="text-4xl my-2">{todayMissionDetail.emoji}</div>
-                <h3 className="font-bold text-base">{todayMissionDetail.title}</h3>
-                <p className="text-xs text-muted-foreground mt-1">{todayMissionDetail.description}</p>
-                <Badge variant="secondary" className="mt-2">+{todayMissionDetail.xp_reward} XP</Badge>
-              </CardContent>
-            </Card>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: pixar.accentGlow }}>
+              🎯 Mission du jour
+            </div>
+            <div className="text-4xl my-2">{todayMissionDetail.emoji}</div>
+            <h3 className="font-bold text-base" style={{ color: pixar.textPrimary }}>{todayMissionDetail.title}</h3>
+            <p className="text-xs mt-1" style={{ color: pixar.textMuted }}>{todayMissionDetail.description}</p>
+            <span
+              className="inline-block mt-2 text-xs px-2 py-0.5 rounded-full font-bold"
+              style={{ background: "hsla(35, 60%, 28%, 0.8)", color: pixar.accentGlow }}
+            >
+              +{todayMissionDetail.xp_reward} XP
+            </span>
           </motion.div>
         )}
 
         {todayDailyMission?.is_completed && (
-          <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="mb-6">
-            <Card className="border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-accent/5">
-              <CardContent className="p-4 text-center">
-                <div className="text-4xl mb-1">🎉</div>
-                <h3 className="font-bold text-sm">Mission du jour terminée !</h3>
-              </CardContent>
-            </Card>
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            className="mb-6 rounded-2xl p-4 text-center"
+            style={{
+              background: `linear-gradient(135deg, ${pixar.cardBgLight}, ${pixar.cardBg})`,
+              border: `2px solid hsla(35, 80%, 50%, 0.3)`,
+            }}
+          >
+            <div className="text-4xl mb-1">🎉</div>
+            <h3 className="font-bold text-sm" style={{ color: pixar.textPrimary }}>Mission du jour terminée !</h3>
           </motion.div>
         )}
 
-        {/* ── Quest Path ── */}
+        {/* Quest Path */}
         <div className="relative">
           {elements.map((el, elIdx) => {
             const isActive = el.id === kid.current_element_id;
@@ -117,7 +166,6 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
             const elTotal = elMissions.length;
             const elProgress = elTotal > 0 ? (elCompleted / elTotal) * 100 : 0;
 
-            // Badge for this element
             const elementBadge = badges.find((b) => b.element_id === el.id);
             const badgeEarned = elementBadge
               ? earnedBadges.some((eb) => eb.badge_id === elementBadge.id)
@@ -133,34 +181,56 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
               >
                 {/* Vertical connector */}
                 {elIdx < elements.length - 1 && (
-                  <div className="absolute left-7 top-full w-1 h-6 z-0"
+                  <div
+                    className="absolute left-7 top-full w-1 h-6 z-0 rounded-full"
                     style={{
                       background: isPast
-                        ? "hsl(var(--primary))"
-                        : "hsl(var(--muted-foreground) / 0.15)"
+                        ? pixar.accent
+                        : "hsla(35, 20%, 30%, 0.3)"
                     }}
                   />
                 )}
 
                 {/* Element node */}
-                <div className={`relative flex items-start gap-4 p-4 rounded-2xl mb-6 transition-all ${
-                  isActive
-                    ? "bg-white shadow-lg border-2 border-primary/30 scale-[1.02]"
-                    : isPast
-                    ? "bg-white/80 shadow-sm border border-primary/10"
-                    : "bg-muted/40 opacity-50"
-                }`}>
-                  {/* Circle indicator */}
-                  <div className={`relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-2xl ${
-                    isActive
-                      ? "bg-primary/15 ring-2 ring-primary/40 ring-offset-2"
+                <div
+                  className="relative flex items-start gap-4 p-4 rounded-2xl mb-6 transition-all"
+                  style={{
+                    background: isActive
+                      ? `linear-gradient(135deg, ${pixar.cardBgLight}, ${pixar.cardBg})`
                       : isPast
-                      ? "bg-primary/10"
-                      : "bg-muted"
-                  }`}>
+                      ? "hsla(35, 40%, 25%, 0.6)"
+                      : "hsla(35, 20%, 20%, 0.3)",
+                    border: isActive
+                      ? `2px solid hsla(35, 80%, 50%, 0.4)`
+                      : isPast
+                      ? `1px solid hsla(35, 40%, 30%, 0.3)`
+                      : "1px solid transparent",
+                    boxShadow: isActive ? "0 8px 32px rgba(0,0,0,0.3)" : "none",
+                    opacity: isFuture ? 0.4 : 1,
+                    transform: isActive ? "scale(1.02)" : "scale(1)",
+                  }}
+                >
+                  {/* Circle indicator */}
+                  <div
+                    className="relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-2xl"
+                    style={{
+                      background: isActive
+                        ? "hsla(35, 80%, 50%, 0.2)"
+                        : isPast
+                        ? "hsla(35, 60%, 40%, 0.15)"
+                        : "hsla(35, 20%, 25%, 0.5)",
+                      border: isActive
+                        ? `2px solid ${pixar.accent}`
+                        : "2px solid transparent",
+                      boxShadow: isActive ? `0 0 15px hsla(35, 80%, 50%, 0.3)` : "none",
+                    }}
+                  >
                     {isFuture ? "🔒" : el.emoji}
                     {isPast && (
-                      <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <div
+                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
+                        style={{ background: pixar.accent }}
+                      >
                         <span className="text-[10px] text-white">✓</span>
                       </div>
                     )}
@@ -168,7 +238,8 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
                       <motion.div
                         animate={{ scale: [1, 1.3, 1] }}
                         transition={{ repeat: Infinity, duration: 2 }}
-                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center"
+                        className="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
+                        style={{ background: pixar.accentGlow }}
                       >
                         <span className="text-[10px] text-white">▶</span>
                       </motion.div>
@@ -178,17 +249,23 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-sm">{el.name}</h3>
-                      {badgeEarned && (
-                        <span className="text-sm">{elementBadge?.emoji}</span>
-                      )}
+                      <h3 className="font-bold text-sm" style={{ color: pixar.textPrimary }}>{el.name}</h3>
+                      {badgeEarned && <span className="text-sm">{elementBadge?.emoji}</span>}
                     </div>
-                    <p className="text-xs text-muted-foreground mb-2">{el.description}</p>
+                    <p className="text-xs mb-2" style={{ color: pixar.textMuted }}>{el.description}</p>
 
                     {/* Progress */}
                     <div className="flex items-center gap-2">
-                      <Progress value={isPast ? 100 : isFuture ? 0 : elProgress} className="h-2 flex-1" />
-                      <span className="text-[10px] font-bold text-muted-foreground shrink-0">
+                      <div className="h-2 flex-1 rounded-full overflow-hidden" style={{ background: pixar.progressBg }}>
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${isPast ? 100 : isFuture ? 0 : elProgress}%`,
+                            background: `linear-gradient(90deg, ${pixar.accent}, ${pixar.accentGlow})`,
+                          }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold shrink-0" style={{ color: pixar.textMuted }}>
                         {elCompleted}/{elTotal}
                       </span>
                     </div>
@@ -203,11 +280,15 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
                               key={mission.id}
                               initial={{ scale: 0 }}
                               animate={{ scale: 1 }}
-                              className={`w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-default transition-all ${
-                                done
-                                  ? "bg-primary/15 ring-1 ring-primary/30"
-                                  : "bg-muted/60 ring-1 ring-muted-foreground/10"
-                              }`}
+                              className="w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-default transition-all"
+                              style={{
+                                background: done
+                                  ? "hsla(35, 80%, 50%, 0.2)"
+                                  : "hsla(35, 20%, 25%, 0.5)",
+                                border: done
+                                  ? `1px solid hsla(35, 80%, 50%, 0.4)`
+                                  : "1px solid hsla(35, 30%, 30%, 0.3)",
+                              }}
                               title={mission.title}
                             >
                               {done ? "✅" : mission.emoji}
@@ -215,7 +296,10 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
                           );
                         })}
                         {elMissions.length > 8 && (
-                          <div className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold bg-muted/60 text-muted-foreground">
+                          <div
+                            className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-bold"
+                            style={{ background: "hsla(35, 20%, 25%, 0.5)", color: pixar.textMuted }}
+                          >
                             +{elMissions.length - 8}
                           </div>
                         )}
@@ -234,49 +318,60 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
             transition={{ delay: elements.length * 0.12 + 0.2 }}
             className="text-center py-4"
           >
-            <div className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl ${
-              currentElementIndex >= elements.length - 1 && completed.length > 0
-                ? "bg-gradient-to-r from-yellow-100 to-amber-100 shadow-lg"
-                : "bg-muted/30 opacity-40"
-            }`}>
+            <div
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl"
+              style={{
+                background: currentElementIndex >= elements.length - 1 && completed.length > 0
+                  ? `linear-gradient(135deg, hsla(40, 70%, 30%, 0.8), hsla(35, 60%, 25%, 0.8))`
+                  : "hsla(35, 20%, 20%, 0.3)",
+                border: `1px solid hsla(35, 60%, 40%, 0.3)`,
+                opacity: currentElementIndex >= elements.length - 1 && completed.length > 0 ? 1 : 0.4,
+                boxShadow: currentElementIndex >= elements.length - 1 && completed.length > 0
+                  ? "0 0 30px hsla(40, 70%, 50%, 0.2)"
+                  : "none",
+              }}
+            >
               <span className="text-3xl">🏆</span>
               <div className="text-left">
-                <div className="font-bold text-sm">Maître Nomade</div>
-                <div className="text-[10px] text-muted-foreground">Termine tous les éléments</div>
+                <div className="font-bold text-sm" style={{ color: pixar.textPrimary }}>Maître Nomade</div>
+                <div className="text-[10px]" style={{ color: pixar.textMuted }}>Termine tous les éléments</div>
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Badges Collection */}
+        {/* Badges */}
         {earnedBadges.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
+            className="mt-4 rounded-2xl p-4"
+            style={{
+              background: pixar.cardBg,
+              border: `1px solid ${pixar.cardBorder}`,
+              boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+            }}
           >
-            <Card className="mt-4 border-0 shadow-md bg-white/90">
-              <CardContent className="p-4">
-                <h3 className="font-bold text-sm mb-3 text-center">🏅 Mes badges</h3>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {earnedBadges.map((eb) => {
-                    const badge = badges.find((b) => b.id === eb.badge_id);
-                    if (!badge) return null;
-                    return (
-                      <motion.div
-                        key={eb.id}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="flex flex-col items-center gap-0.5 p-2 rounded-xl bg-primary/5 w-16"
-                      >
-                        <span className="text-2xl">{badge.emoji}</span>
-                        <span className="text-[9px] font-medium text-center leading-tight">{badge.name}</span>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+            <h3 className="font-bold text-sm mb-3 text-center" style={{ color: pixar.textPrimary }}>🏅 Mes badges</h3>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {earnedBadges.map((eb) => {
+                const badge = badges.find((b) => b.id === eb.badge_id);
+                if (!badge) return null;
+                return (
+                  <motion.div
+                    key={eb.id}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="flex flex-col items-center gap-0.5 p-2 rounded-xl w-16"
+                    style={{ background: "hsla(35, 80%, 50%, 0.1)" }}
+                  >
+                    <span className="text-2xl">{badge.emoji}</span>
+                    <span className="text-[9px] font-medium text-center leading-tight" style={{ color: pixar.accentGlow }}>{badge.name}</span>
+                  </motion.div>
+                );
+              })}
+            </div>
           </motion.div>
         )}
 
@@ -285,45 +380,53 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7 }}
-          className="mt-4"
+          className="mt-4 rounded-2xl p-4 flex items-center gap-3 cursor-pointer transition-all hover:scale-[1.02]"
+          style={{
+            background: "linear-gradient(135deg, hsl(35, 60%, 25%), hsl(340, 30%, 25%))",
+            border: `1px solid ${pixar.cardBorder}`,
+            boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+          }}
+          onClick={() => navigate("/kids/coloriages")}
         >
-          <Card
-            className="border-0 shadow-md bg-gradient-to-r from-amber-50 to-pink-50 cursor-pointer hover:shadow-lg transition-shadow"
-            onClick={() => navigate("/kids/coloriages")}
-          >
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="text-3xl">🎨</div>
-              <div className="flex-1">
-                <div className="font-bold text-sm">40 coloriages</div>
-                <div className="text-[10px] text-muted-foreground">Camping-cars, animaux, volcans…</div>
-              </div>
-              <div className="text-lg">→</div>
-            </CardContent>
-          </Card>
+          <div className="text-3xl">🎨</div>
+          <div className="flex-1">
+            <div className="font-bold text-sm" style={{ color: pixar.textPrimary }}>100 coloriages</div>
+            <div className="text-[10px]" style={{ color: pixar.textMuted }}>Camping-cars, animaux, volcans…</div>
+          </div>
+          <div className="text-lg" style={{ color: pixar.accentGlow }}>→</div>
         </motion.div>
 
         {/* Recent completed */}
         {completed.length > 0 && (
-          <Card className="mt-4 border-0 shadow-sm bg-white/80">
-            <CardContent className="p-4">
-              <h3 className="font-bold text-xs mb-2 text-muted-foreground uppercase tracking-wider">
-                Dernières missions ✅
-              </h3>
-              <div className="space-y-1.5">
-                {completed.slice(0, 4).map((c) => {
-                  const mission = allMissions.find((m) => m.id === c.mission_id);
-                  if (!mission) return null;
-                  return (
-                    <div key={c.id} className="flex items-center gap-2 text-sm">
-                      <span>{mission.emoji}</span>
-                      <span className="flex-1 truncate text-xs">{mission.title}</span>
-                      <Badge variant="secondary" className="text-[10px] px-1.5">+{c.xp_earned}</Badge>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+          <div
+            className="mt-4 rounded-2xl p-4"
+            style={{
+              background: pixar.cardBg,
+              border: `1px solid ${pixar.cardBorder}`,
+            }}
+          >
+            <h3 className="font-bold text-xs mb-2 uppercase tracking-wider" style={{ color: pixar.textMuted }}>
+              Dernières missions ✅
+            </h3>
+            <div className="space-y-1.5">
+              {completed.slice(0, 4).map((c) => {
+                const mission = allMissions.find((m) => m.id === c.mission_id);
+                if (!mission) return null;
+                return (
+                  <div key={c.id} className="flex items-center gap-2 text-sm">
+                    <span>{mission.emoji}</span>
+                    <span className="flex-1 truncate text-xs" style={{ color: pixar.textPrimary }}>{mission.title}</span>
+                    <span
+                      className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
+                      style={{ background: "hsla(35, 60%, 28%, 0.8)", color: pixar.accentGlow }}
+                    >
+                      +{c.xp_earned}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
     </div>
