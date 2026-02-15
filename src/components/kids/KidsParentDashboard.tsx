@@ -20,6 +20,7 @@ import {
   getLevelName,
   getXpForNextLevel,
   AVATAR_OPTIONS,
+  getAvatarSrc,
 } from "@/hooks/useKidsQuest";
 import { motion } from "framer-motion";
 
@@ -58,7 +59,7 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newAge, setNewAge] = useState("7");
-  const [newAvatar, setNewAvatar] = useState("🧒");
+  const [newAvatar, setNewAvatar] = useState("girl");
 
   const { data: elements = [] } = useKidsElements();
   const { data: allMissions = [] } = useAllKidsMissions();
@@ -96,7 +97,7 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
                 boxShadow: active ? px.cardShadowHover : px.cardShadow,
               }}
             >
-              <div className="text-5xl drop-shadow-sm">{kid.avatar_emoji}</div>
+              <img src={getAvatarSrc(kid.avatar_emoji) || undefined} alt={kid.name} className="w-14 h-14 rounded-full object-cover drop-shadow-sm" />
               <span className="font-bold text-xs truncate max-w-[75px]" style={{ color: px.text }}>{kid.name}</span>
               <span
                 className="text-[10px] px-2 py-0.5 rounded-full font-bold"
@@ -154,17 +155,18 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
               <div>
                 <label className="text-sm font-semibold mb-2 block" style={{ color: px.textSoft }}>Avatar</label>
                 <div className="flex flex-wrap gap-2">
-                  {AVATAR_OPTIONS.map((emoji) => (
+                  {AVATAR_OPTIONS.map((avatar) => (
                     <button
-                      key={emoji}
-                      onClick={() => setNewAvatar(emoji)}
-                      className="text-3xl p-2 rounded-xl transition-all"
+                      key={avatar.id}
+                      onClick={() => setNewAvatar(avatar.id)}
+                      className="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all"
                       style={{
-                        background: newAvatar === emoji ? "hsl(35, 90%, 88%)" : "transparent",
-                        border: newAvatar === emoji ? `2px solid ${px.orange}` : "2px solid transparent",
+                        background: newAvatar === avatar.id ? "hsl(35, 90%, 88%)" : "transparent",
+                        border: newAvatar === avatar.id ? `2px solid ${px.orange}` : "2px solid transparent",
                       }}
                     >
-                      {emoji}
+                      <img src={avatar.src} alt={avatar.label} className="w-12 h-12 rounded-full object-cover" />
+                      <span className="text-[9px] font-medium" style={{ color: px.textSoft }}>{avatar.label}</span>
                     </button>
                   ))}
                 </div>
@@ -275,7 +277,7 @@ function KidDetailPanel({
       <div className="rounded-3xl p-5" style={cardStyle}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="text-5xl drop-shadow-sm">{kid.avatar_emoji}</div>
+            <img src={getAvatarSrc(kid.avatar_emoji) || undefined} alt={kid.name} className="w-14 h-14 rounded-full object-cover drop-shadow-sm" />
             <div>
               <h2 className="text-lg font-black" style={{ color: px.text }}>{kid.name}</h2>
               <p className="text-xs font-medium" style={{ color: px.textSoft }}>
