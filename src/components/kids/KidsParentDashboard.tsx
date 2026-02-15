@@ -25,19 +25,19 @@ import {
 } from "@/hooks/useKidsQuest";
 import { motion } from "framer-motion";
 
-// Pixar color palette
+// Pixar color palette — warm & luminous
 const pixar = {
-  cardBg: "hsl(35, 50%, 22%)",
-  cardBorder: "hsl(35, 40%, 30%)",
-  cardBgLight: "hsl(35, 45%, 26%)",
-  textPrimary: "hsl(45, 90%, 85%)",
-  textSecondary: "hsl(40, 50%, 65%)",
-  textMuted: "hsl(40, 30%, 50%)",
-  accent: "hsl(35, 80%, 50%)",
-  accentGlow: "hsl(35, 90%, 60%)",
-  badgeBg: "hsl(35, 60%, 28%)",
-  progressBg: "hsl(35, 30%, 18%)",
-  inputBg: "hsl(30, 30%, 15%)",
+  cardBg: "hsl(35, 40%, 32%)",
+  cardBorder: "hsl(35, 35%, 42%)",
+  cardBgLight: "hsl(35, 42%, 38%)",
+  textPrimary: "hsl(45, 100%, 95%)",
+  textSecondary: "hsl(40, 60%, 78%)",
+  textMuted: "hsl(40, 35%, 65%)",
+  accent: "hsl(35, 85%, 55%)",
+  accentGlow: "hsl(35, 95%, 65%)",
+  badgeBg: "hsl(35, 50%, 38%)",
+  progressBg: "hsl(35, 25%, 25%)",
+  inputBg: "hsl(30, 30%, 22%)",
 };
 
 interface Props {
