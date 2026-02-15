@@ -440,8 +440,41 @@ export const getXpForNextLevel = (level: number): number => {
   }
 };
 
-// Avatar options
-export const AVATAR_OPTIONS = [
-  "🧒", "👧", "👦", "🧒🏻", "👧🏻", "👦🏻", "🧒🏽", "👧🏽", "👦🏽", 
-  "🧒🏿", "👧🏿", "👦🏿", "🦸", "🧙", "🧝", "🦊", "🐻", "🦁"
+// Avatar options - Pixar style images
+import avatarGirl from "@/assets/avatars/girl.png";
+import avatarBoy from "@/assets/avatars/boy.png";
+import avatarSuperheroGirl from "@/assets/avatars/superhero-girl.png";
+import avatarSuperheroBoy from "@/assets/avatars/superhero-boy.png";
+import avatarBear from "@/assets/avatars/bear.png";
+import avatarRabbit from "@/assets/avatars/rabbit.png";
+import avatarTiger from "@/assets/avatars/tiger.png";
+import avatarEagle from "@/assets/avatars/eagle.png";
+import avatarNinja from "@/assets/avatars/ninja.png";
+import avatarPrincess from "@/assets/avatars/princess.png";
+import avatarAlien from "@/assets/avatars/alien.png";
+
+export interface AvatarOption {
+  id: string;
+  label: string;
+  src: string;
+}
+
+export const AVATAR_OPTIONS: AvatarOption[] = [
+  { id: "girl", label: "Fille", src: avatarGirl },
+  { id: "boy", label: "Garçon", src: avatarBoy },
+  { id: "superhero-girl", label: "Super Héroïne", src: avatarSuperheroGirl },
+  { id: "superhero-boy", label: "Super Héros", src: avatarSuperheroBoy },
+  { id: "bear", label: "Ours", src: avatarBear },
+  { id: "rabbit", label: "Lapin", src: avatarRabbit },
+  { id: "tiger", label: "Tigre", src: avatarTiger },
+  { id: "eagle", label: "Aigle", src: avatarEagle },
+  { id: "ninja", label: "Ninja", src: avatarNinja },
+  { id: "princess", label: "Princesse", src: avatarPrincess },
+  { id: "alien", label: "Alien", src: avatarAlien },
 ];
+
+// Helper to get avatar src from id (stored in avatar_emoji field)
+export const getAvatarSrc = (avatarId: string): string | null => {
+  const avatar = AVATAR_OPTIONS.find((a) => a.id === avatarId);
+  return avatar?.src || null;
+};

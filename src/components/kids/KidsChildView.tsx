@@ -8,6 +8,7 @@ import {
   useKidsEarnedBadges,
   useKidsBadges,
   useKidsDailyMissions,
+  getAvatarSrc,
   useAllKidsMissions,
   getLevelName,
   getXpForNextLevel,
@@ -76,7 +77,7 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
             <ArrowLeft className="h-4 w-4 mr-1" /> Retour
           </Button>
           <div className="flex items-center gap-2">
-            <span className="text-xl">{kid.avatar_emoji}</span>
+            <img src={getAvatarSrc(kid.avatar_emoji) || undefined} alt={kid.name} className="w-7 h-7 rounded-full object-cover" />
             <span className="font-bold text-sm" style={{ color: px.text }}>{kid.name}</span>
           </div>
           <span className="text-xs px-2.5 py-1 rounded-full font-bold"
