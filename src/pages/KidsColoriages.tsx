@@ -106,20 +106,13 @@ const KidsColoriages = () => {
                 className="group bg-white rounded-2xl p-3 shadow-md hover:shadow-xl transition-all duration-200 border-2 hover:scale-105 text-left"
                 style={{ borderColor: elInfo.bg }}
               >
-                {/* Mini preview */}
                 <div className="aspect-square bg-muted/30 rounded-xl mb-2 flex items-center justify-center overflow-hidden">
-                  <svg viewBox={page.viewBox} className="w-full h-full p-2">
-                    {page.regions.map((region) => (
-                      <path
-                        key={region.id}
-                        d={region.d}
-                        fill="white"
-                        stroke="hsl(0, 0%, 70%)"
-                        strokeWidth="2"
-                        strokeLinejoin="round"
-                      />
-                    ))}
-                  </svg>
+                  <img
+                    src={page.image}
+                    alt={page.title}
+                    className="w-full h-full object-contain p-1"
+                    loading="lazy"
+                  />
                 </div>
 
                 <div className="flex items-center gap-1.5">
