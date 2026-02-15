@@ -288,7 +288,7 @@ export const useValidateMission = () => {
       // Update kid XP
       const { data: kid } = await supabase
         .from("kids_profiles")
-        .select("total_xp")
+        .select("total_xp, current_element_id")
         .eq("id", kidId)
         .single();
 
@@ -308,17 +308,61 @@ export const useValidateMission = () => {
         .eq("mission_id", missionId)
         .eq("assigned_date", today);
 
+      // Check if all missions for current element are now completed
+      let advancedToNext: string | null = null;
+      if (kid?.current_element_id) {
+        const { data: elementMissions } = await supabase
+          .from("kids_missions")
+          .select("id")
+          .eq("element_id", kid.current_element_id);
+
+        const { data: completedMissions } = await supabase
+          .from("kids_completed_missions")
+          .select("mission_id")
+          .eq("kid_id", kidId);
+
+        const completedSet = new Set((completedMissions || []).map((c) => c.mission_id));
+        const allDone = (elementMissions || []).every((m) => completedSet.has(m.id));
+
+        if (allDone) {
+          // Find next element
+          const { data: elements } = await supabase
+            .from("kids_elements")
+            .select("id, display_order")
+            .order("display_order");
+
+          if (elements) {
+            const currentEl = elements.find((e) => e.id === kid.current_element_id);
+            const nextEl = currentEl
+              ? elements.find((e) => e.display_order > currentEl.display_order)
+              : null;
+
+            if (nextEl) {
+              await supabase
+                .from("kids_profiles")
+                .update({ current_element_id: nextEl.id })
+                .eq("id", kidId);
+              advancedToNext = nextEl.id;
+            }
+          }
+        }
+      }
+
       // Check for new badges
       await checkAndAwardBadges(kidId, parentId);
 
-      return { xpEarned: xpReward };
+      return { xpEarned: xpReward, advancedToNext };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["kids-completed-missions"] });
       queryClient.invalidateQueries({ queryKey: ["kids-profiles"] });
       queryClient.invalidateQueries({ queryKey: ["kids-daily-missions"] });
       queryClient.invalidateQueries({ queryKey: ["kids-earned-badges"] });
-      toast({ title: `+${data.xpEarned} XP ! 🌟`, description: "Mission validée avec succès !" });
+      if (data.advancedToNext) {
+        toast({ title: "🎉 Monde terminé !", description: "Tu passes au monde suivant ! Bravo !" });
+      } else {
+        toast({ title: `+${data.xpEarned} XP ! 🌟`, description: "Mission validée avec succès !" });
+      }
     },
     onError: (error: any) => {
       toast({ variant: "destructive", title: "Erreur", description: error.message });
