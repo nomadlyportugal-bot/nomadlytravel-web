@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +15,7 @@ import {
   useValidateMission,
 } from "@/hooks/useKidsQuest";
 import { useAuth } from "@/hooks/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { QuestMapPath } from "./QuestMapPath";
 import { QuestHUD } from "./QuestHUD";
@@ -55,6 +56,7 @@ interface Props {
 
 export const KidsChildView = ({ kid, onBack }: Props) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: elements = [] } = useKidsElements();
   const { data: completed = [] } = useKidsCompletedMissions(kid.id);
   const { data: earnedBadges = [] } = useKidsEarnedBadges(kid.id);
@@ -78,6 +80,25 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const currentMissions = currentElement
     ? allMissions.filter((m) => m.element_id === currentElement.id)
     : [];
+
+  // Auto-detect stuck state: all current missions done but not advanced
+  const allCurrentDone = currentMissions.length > 0 && currentMissions.every((m) => completedIds.has(m.id));
+  const nextElement = currentElementIndex >= 0 ? elements[currentElementIndex + 1] : null;
+
+  useEffect(() => {
+    if (allCurrentDone && nextElement && !showWorldComplete) {
+      // Auto-advance in DB
+      import("@/integrations/supabase/client").then(({ supabase }) => {
+        supabase
+          .from("kids_profiles")
+          .update({ current_element_id: nextElement.id })
+          .eq("id", kid.id)
+          .then(() => {
+            setShowWorldComplete(true);
+          });
+      });
+    }
+  }, [allCurrentDone, nextElement?.id, kid.id]);
 
   const todayDailyMission = dailyMissions[0];
   const todayMissionDetail = todayDailyMission
@@ -380,7 +401,11 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
                 Tu passes au monde suivant ! 🚀
               </motion.div>
               <Button
-                onClick={() => setShowWorldComplete(false)}
+                onClick={() => {
+                  setShowWorldComplete(false);
+                  queryClient.invalidateQueries({ queryKey: ["kids-profiles"] });
+                  queryClient.invalidateQueries({ queryKey: ["kids-completed-missions"] });
+                }}
                 className="mt-6 w-full h-12 rounded-2xl font-bold text-white text-base border-0 shadow-lg"
                 style={{ background: `linear-gradient(135deg, ${scene.accent}, #fbbf24)` }}
               >
