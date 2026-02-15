@@ -11,24 +11,45 @@ import {
   useKidsDailyMissions,
   getAvatarSrc,
   useAllKidsMissions,
-  getLevelName,
   getXpForNextLevel,
 } from "@/hooks/useKidsQuest";
 import { motion, AnimatePresence } from "framer-motion";
+import { QuestMapPath } from "./QuestMapPath";
+import { QuestHUD } from "./QuestHUD";
+import { QuestBadgeModal } from "./QuestBadgeModal";
+import { QuestDailyMission } from "./QuestDailyMission";
+
+// Element scene configs — sky/cloud themes per element
+export const elementScenes: Record<string, {
+  skyTop: string; skyBottom: string; accent: string; accentGlow: string;
+  particles: string[]; bannerBg: string; icon: string;
+}> = {
+  "Vent": {
+    skyTop: "#87CEEB", skyBottom: "#E0F4FF", accent: "#4ECB71", accentGlow: "#4ECB7155",
+    particles: ["🍃", "🌿", "🦋", "🍂"], bannerBg: "#8B6914", icon: "🌬️",
+  },
+  "Eau": {
+    skyTop: "#5DADE2", skyBottom: "#D6EAF8", accent: "#3B82F6", accentGlow: "#3B82F655",
+    particles: ["💧", "🐚", "🐟", "🌊"], bannerBg: "#2E86C1", icon: "🌊",
+  },
+  "Pierre": {
+    skyTop: "#F5CBA7", skyBottom: "#FEF5E7", accent: "#E67E22", accentGlow: "#E67E2255",
+    particles: ["🪨", "💎", "⛏️", "🌋"], bannerBg: "#A04000", icon: "🪨",
+  },
+  "Feu": {
+    skyTop: "#F1948A", skyBottom: "#FDEDEC", accent: "#E74C3C", accentGlow: "#E74C3C55",
+    particles: ["🔥", "✨", "💫", "⚡"], bannerBg: "#922B21", icon: "🔥",
+  },
+  "Étoiles": {
+    skyTop: "#A893DB", skyBottom: "#EDE7F6", accent: "#8E44AD", accentGlow: "#8E44AD55",
+    particles: ["⭐", "🌟", "🪐", "💜"], bannerBg: "#6C3483", icon: "⭐",
+  },
+};
 
 interface Props {
   kid: KidsProfile;
   onBack: () => void;
 }
-
-// Element theme colors — bright and kid-friendly
-const elementThemes: Record<string, { bg: string; accent: string; accentLight: string; icon: string }> = {
-  "Vent": { bg: "#E8F4FD", accent: "#4ECDC4", accentLight: "#B2F0EA", icon: "🌬️" },
-  "Eau": { bg: "#E0F2FE", accent: "#3B82F6", accentLight: "#BFDBFE", icon: "🌊" },
-  "Pierre": { bg: "#FEF3E2", accent: "#F59E0B", accentLight: "#FDE68A", icon: "🪨" },
-  "Feu": { bg: "#FEE2E2", accent: "#EF4444", accentLight: "#FECACA", icon: "🔥" },
-  "Étoiles": { bg: "#F3E8FF", accent: "#8B5CF6", accentLight: "#DDD6FE", icon: "⭐" },
-};
 
 export const KidsChildView = ({ kid, onBack }: Props) => {
   const navigate = useNavigate();
@@ -38,15 +59,20 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const { data: badges = [] } = useKidsBadges();
   const { data: dailyMissions = [] } = useKidsDailyMissions(kid.id);
   const { data: allMissions = [] } = useAllKidsMissions();
-  const [expandedElement, setExpandedElement] = useState<string | null>(null);
   const [showBadgeModal, setShowBadgeModal] = useState(false);
+  const [selectedMission, setSelectedMission] = useState<string | null>(null);
 
   const currentElement = elements.find((e) => e.id === kid.current_element_id);
+  const scene = currentElement ? elementScenes[currentElement.name] || elementScenes["Vent"] : elementScenes["Vent"];
   const nextLevel = getXpForNextLevel(kid.current_level);
   const progress = Math.min((kid.total_xp / nextLevel) * 100, 100);
   const completedIds = new Set(completed.map((c) => c.mission_id));
   const currentElementIndex = elements.findIndex((e) => e.id === kid.current_element_id);
-  const theme = currentElement ? elementThemes[currentElement.name] || elementThemes["Vent"] : elementThemes["Vent"];
+
+  // Get missions for current element
+  const currentMissions = currentElement
+    ? allMissions.filter((m) => m.element_id === currentElement.id)
+    : [];
 
   const todayDailyMission = dailyMissions[0];
   const todayMissionDetail = todayDailyMission
@@ -54,312 +80,228 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
     : null;
 
   return (
-    <div className="min-h-screen" style={{ background: theme.bg }}>
-      {/* Top bar — bright and simple */}
-      <div className="sticky top-16 z-20 px-3 py-3 flex items-center justify-between"
-        style={{ background: `${theme.bg}ee`, backdropFilter: "blur(12px)" }}>
-        <Button variant="ghost" size="sm" onClick={onBack}
-          className="rounded-full h-10 w-10 p-0 bg-white shadow-md hover:shadow-lg text-gray-600 hover:text-gray-800">
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-
-        {/* Character HUD */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white shadow-md">
-          <img src={getAvatarSrc(kid.avatar_emoji) || undefined} alt={kid.name}
-            className="w-8 h-8 rounded-full object-cover ring-2" style={{ borderColor: theme.accent }} />
-          <div>
-            <span className="font-bold text-xs text-gray-800">{kid.name}</span>
-            <div className="flex items-center gap-1">
-              <div className="h-1.5 w-14 rounded-full bg-gray-200 overflow-hidden">
-                <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }}
-                  transition={{ duration: 1 }}
-                  className="h-full rounded-full" style={{ background: theme.accent }} />
-              </div>
-              <span className="text-[9px] font-bold" style={{ color: theme.accent }}>Lv.{kid.current_level}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* XP + Badges */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 shadow-sm border border-amber-200">
-            <span className="text-xs">⭐</span>
-            <span className="text-xs font-extrabold text-amber-600">{kid.total_xp}</span>
-          </div>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => setShowBadgeModal(true)}
-            className="relative h-9 w-9 rounded-full bg-white shadow-md flex items-center justify-center">
-            <span className="text-base">🏅</span>
-            {earnedBadges.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center">
-                {earnedBadges.length}
-              </span>
-            )}
-          </motion.button>
-        </div>
+    <div
+      className="min-h-screen relative overflow-hidden"
+      style={{
+        background: `linear-gradient(180deg, ${scene.skyTop} 0%, ${scene.skyBottom} 60%, #ffffff 100%)`,
+      }}
+    >
+      {/* Floating clouds */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-white/30 select-none"
+            style={{
+              fontSize: `${60 + i * 20}px`,
+              top: `${5 + i * 12}%`,
+              left: `${-10 + (i % 3) * 35}%`,
+            }}
+            animate={{ x: [0, 80, 0] }}
+            transition={{ duration: 20 + i * 5, repeat: Infinity, ease: "linear" }}
+          >
+            ☁️
+          </motion.div>
+        ))}
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pb-8 pt-2">
-        {/* Current world title */}
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-5">
-          <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3, repeat: Infinity }}
-            className="inline-block text-5xl mb-1">{currentElement?.emoji || "🌬️"}</motion.div>
-          <h1 className="text-2xl font-extrabold text-gray-800">
-            Monde : {currentElement?.name || "Vent"}
-          </h1>
-          <p className="text-sm text-gray-500 mt-0.5">{currentElement?.description}</p>
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {scene.particles.map((p, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-2xl select-none"
+            style={{ left: `${15 + i * 20}%`, top: `${10 + i * 18}%` }}
+            animate={{
+              y: [0, -30, 0],
+              x: [0, 15, -15, 0],
+              rotate: [0, 20, -20, 0],
+              opacity: [0.4, 0.8, 0.4],
+            }}
+            transition={{ duration: 4 + i, repeat: Infinity, delay: i * 0.8 }}
+          >
+            {p}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Top HUD */}
+      <QuestHUD
+        kid={kid}
+        scene={scene}
+        progress={progress}
+        earnedBadgesCount={earnedBadges.length}
+        onBack={onBack}
+        onShowBadges={() => setShowBadgeModal(true)}
+      />
+
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-8 pt-2">
+        {/* Wooden banner title */}
+        <motion.div
+          initial={{ y: -30, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="text-center mb-6"
+        >
+          <div
+            className="inline-block px-8 py-3 rounded-xl shadow-lg relative"
+            style={{
+              background: `linear-gradient(135deg, #A0722A, #C4943D, #A0722A)`,
+              border: "3px solid #7A5518",
+            }}
+          >
+            {/* Wood grain texture lines */}
+            <div className="absolute inset-0 rounded-xl overflow-hidden opacity-20">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-px bg-black/30" style={{ marginTop: `${6 + i * 8}px` }} />
+              ))}
+            </div>
+            {/* Leaf decorations */}
+            <span className="absolute -top-2 -left-3 text-2xl rotate-[-30deg]">🌿</span>
+            <span className="absolute -top-2 -right-3 text-2xl rotate-[30deg]">🍃</span>
+            <h1 className="text-xl font-extrabold text-white drop-shadow-md relative z-10">
+              Aventure : {currentElement?.name || "Vent"}
+            </h1>
+          </div>
+          <p className="text-sm text-gray-600 mt-2 font-medium">{currentElement?.description}</p>
         </motion.div>
 
-        {/* Daily mission — highlighted card */}
-        {todayMissionDetail && !todayDailyMission?.is_completed && (
-          <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            className="mb-5 rounded-2xl overflow-hidden shadow-lg border-2"
-            style={{ background: "white", borderColor: theme.accent }}>
-            <div className="px-4 py-2 flex items-center gap-2" style={{ background: theme.accentLight }}>
-              <span className="text-sm">🎯</span>
-              <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: theme.accent }}>
-                Mission du jour
-              </span>
-            </div>
-            <div className="p-4 text-center">
-              <motion.div animate={{ y: [0, -6, 0], rotate: [0, 5, -5, 0] }}
-                transition={{ repeat: Infinity, duration: 3 }}
-                className="text-5xl mb-2 inline-block">{todayMissionDetail.emoji}</motion.div>
-              <h3 className="font-extrabold text-base text-gray-800">{todayMissionDetail.title}</h3>
-              <p className="text-xs text-gray-500 mt-1">{todayMissionDetail.description}</p>
-              <div className="mt-3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-50 border border-amber-200">
-                <span className="text-sm">⭐</span>
-                <span className="text-sm font-extrabold text-amber-600">+{todayMissionDetail.xp_reward} XP</span>
-              </div>
-            </div>
-          </motion.div>
-        )}
+        {/* Daily mission */}
+        <QuestDailyMission
+          todayMissionDetail={todayMissionDetail}
+          todayDailyMission={todayDailyMission}
+          scene={scene}
+        />
 
-        {todayDailyMission?.is_completed && (
-          <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }}
-            className="mb-5 rounded-2xl p-5 text-center bg-green-50 border-2 border-green-200 shadow-md">
-            <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 2 }} className="text-5xl mb-2">🎉</motion.div>
-            <p className="font-extrabold text-green-700 text-sm">Mission du jour terminée !</p>
-            <p className="text-xs text-green-500 mt-1">Reviens demain pour une nouvelle aventure</p>
-          </motion.div>
-        )}
+        {/* Quest Map — serpentine path with mission nodes */}
+        <QuestMapPath
+          missions={currentMissions}
+          completedIds={completedIds}
+          scene={scene}
+          selectedMission={selectedMission}
+          onSelectMission={setSelectedMission}
+        />
 
-        {/* Quest path — bright cards */}
-        <div className="space-y-3">
-          {elements.map((el, elIdx) => {
-            const isActive = el.id === kid.current_element_id;
-            const isPast = elIdx < currentElementIndex;
-            const isFuture = elIdx > currentElementIndex;
-            const isExpanded = expandedElement === el.id;
-            const elMissions = allMissions.filter((m) => m.element_id === el.id);
-            const elCompleted = elMissions.filter((m) => completedIds.has(m.id)).length;
-            const elTotal = elMissions.length;
-            const elProgress = elTotal > 0 ? (elCompleted / elTotal) * 100 : 0;
-            const elTheme = elementThemes[el.name] || elementThemes["Vent"];
-            const elementBadge = badges.find((b) => b.element_id === el.id);
-            const badgeEarned = elementBadge ? earnedBadges.some((eb) => eb.badge_id === elementBadge.id) : false;
+        {/* Element selector (other worlds) */}
+        <div className="mt-6">
+          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 text-center">
+            Tous les mondes
+          </h3>
+          <div className="flex justify-center gap-2 flex-wrap">
+            {elements.map((el, i) => {
+              const isActive = el.id === kid.current_element_id;
+              const isPast = i < currentElementIndex;
+              const isFuture = i > currentElementIndex;
+              const elScene = elementScenes[el.name] || elementScenes["Vent"];
+              const elMissions = allMissions.filter((m) => m.element_id === el.id);
+              const elDone = elMissions.filter((m) => completedIds.has(m.id)).length;
 
-            return (
-              <motion.div key={el.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: elIdx * 0.08, type: "spring", stiffness: 100 }}>
-
-                <motion.button
-                  whileHover={!isFuture ? { scale: 1.01, y: -2 } : {}}
-                  whileTap={!isFuture ? { scale: 0.99 } : {}}
-                  onClick={() => !isFuture && setExpandedElement(isExpanded ? null : el.id)}
-                  className="w-full text-left rounded-2xl overflow-hidden transition-all shadow-md"
-                  style={{
-                    background: isFuture ? "#f3f4f6" : "white",
-                    border: isActive ? `3px solid ${elTheme.accent}` : isPast ? "3px solid #86efac" : "2px solid #e5e7eb",
-                    opacity: isFuture ? 0.5 : 1,
-                    boxShadow: isActive ? `0 4px 20px ${elTheme.accent}30` : "0 2px 8px rgba(0,0,0,0.06)",
-                  }}>
-
-                  <div className="p-4 flex items-center gap-4">
-                    {/* Element icon */}
-                    <motion.div
-                      animate={isActive ? { rotate: [0, 8, -8, 0] } : {}}
-                      transition={{ duration: 4, repeat: Infinity }}
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-sm"
-                      style={{
-                        background: isPast ? "#dcfce7" : isActive ? elTheme.accentLight : "#f9fafb",
-                        border: isActive ? `2px solid ${elTheme.accent}` : "2px solid #e5e7eb",
-                      }}>
-                      {isFuture ? "🔒" : el.emoji}
-                    </motion.div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-base text-gray-800">{el.name}</h3>
-                        {badgeEarned && <span className="text-sm">{elementBadge?.emoji}</span>}
-                        {isActive && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold text-white"
-                            style={{ background: elTheme.accent }}>EN COURS</span>
-                        )}
-                        {isPast && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold text-green-700 bg-green-100">✓ FINI</span>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-500 mt-0.5">{el.description}</p>
-
-                      {/* Progress */}
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="h-2.5 flex-1 rounded-full bg-gray-100 overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${isPast ? 100 : isFuture ? 0 : elProgress}%` }}
-                            transition={{ duration: 1 }}
-                            className="h-full rounded-full"
-                            style={{ background: isPast ? "#4ade80" : elTheme.accent }} />
-                        </div>
-                        <span className="text-[11px] font-bold text-gray-400">
-                          {isPast ? elTotal : elCompleted}/{elTotal}
-                        </span>
-                      </div>
-                    </div>
-
-                    {!isFuture && (
-                      <motion.div animate={{ rotate: isExpanded ? 90 : 0 }}
-                        className="text-gray-300 text-2xl font-light shrink-0">›</motion.div>
-                    )}
+              return (
+                <motion.div
+                  key={el.id}
+                  whileHover={!isFuture ? { scale: 1.1, y: -4 } : {}}
+                  whileTap={!isFuture ? { scale: 0.95 } : {}}
+                  className="flex flex-col items-center gap-1 cursor-pointer"
+                  style={{ opacity: isFuture ? 0.35 : 1 }}
+                >
+                  <div
+                    className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-md"
+                    style={{
+                      background: isActive
+                        ? `radial-gradient(circle, ${elScene.accent}, ${elScene.skyTop})`
+                        : isPast ? "#dcfce7" : "#f1f5f9",
+                      border: isActive ? `3px solid ${elScene.accent}` : "3px solid #e2e8f0",
+                      boxShadow: isActive ? `0 0 20px ${elScene.accentGlow}` : "0 2px 8px rgba(0,0,0,0.1)",
+                    }}
+                  >
+                    {isFuture ? "🔒" : el.emoji}
                   </div>
-                </motion.button>
-
-                {/* Expanded missions list */}
-                <AnimatePresence>
-                  {isExpanded && !isFuture && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                      className="overflow-hidden">
-                      <div className="pt-2 space-y-1.5">
-                        {elMissions.map((mission, mIdx) => {
-                          const done = completedIds.has(mission.id);
-                          return (
-                            <motion.div key={mission.id}
-                              initial={{ x: -15, opacity: 0 }}
-                              animate={{ x: 0, opacity: 1 }}
-                              transition={{ delay: mIdx * 0.03 }}
-                              className="flex items-center gap-3 px-4 py-3 rounded-xl shadow-sm"
-                              style={{
-                                background: done ? "#f0fdf4" : "white",
-                                border: done ? "1.5px solid #bbf7d0" : "1.5px solid #f3f4f6",
-                              }}>
-                              <span className="text-xl shrink-0">{done ? "✅" : mission.emoji}</span>
-                              <div className="flex-1 min-w-0">
-                                <h4 className={`font-bold text-sm ${done ? "text-gray-400 line-through" : "text-gray-800"}`}>
-                                  {mission.title}
-                                </h4>
-                                <p className="text-[11px] text-gray-400 truncate">{mission.description}</p>
-                              </div>
-                              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0"
-                                style={{
-                                  background: done ? "#dcfce7" : "#fffbeb",
-                                  color: done ? "#16a34a" : "#d97706",
-                                }}>
-                                {done ? "✓" : "⭐"} {mission.xp_reward}
-                              </div>
-                            </motion.div>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
+                  <span className="text-[10px] font-bold text-gray-600">{el.name}</span>
+                  {!isFuture && (
+                    <span className="text-[9px] text-gray-400">{elDone}/{elMissions.length}</span>
                   )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
-
-          {/* Trophy */}
-          <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: elements.length * 0.08 + 0.2 }}
-            className="text-center pt-4">
-            <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3, repeat: Infinity }} className="inline-block">
-              <div className="w-16 h-16 rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg"
-                style={{
-                  background: completed.length >= allMissions.length && allMissions.length > 0
-                    ? "linear-gradient(135deg, #fbbf24, #f59e0b)" : "#f3f4f6",
-                  border: "3px solid #e5e7eb",
-                  opacity: completed.length >= allMissions.length && allMissions.length > 0 ? 1 : 0.3,
-                }}>🏆</div>
-            </motion.div>
-            <p className="text-sm font-extrabold text-gray-400 mt-2">Maître Nomade</p>
-          </motion.div>
+                  {isActive && (
+                    <motion.div
+                      animate={{ scale: [1, 1.3, 1] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ background: elScene.accent }}
+                    />
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
 
+        {/* Trophy */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="text-center mt-8"
+        >
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 3, repeat: Infinity }}
+            className="inline-block"
+          >
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center text-4xl mx-auto shadow-xl"
+              style={{
+                background:
+                  completed.length >= allMissions.length && allMissions.length > 0
+                    ? "linear-gradient(135deg, #fbbf24, #f59e0b)"
+                    : "linear-gradient(135deg, #f1f5f9, #e2e8f0)",
+                border: "4px solid #fbbf24",
+                opacity:
+                  completed.length >= allMissions.length && allMissions.length > 0 ? 1 : 0.4,
+              }}
+            >
+              🏆
+            </div>
+          </motion.div>
+          <div
+            className="mt-2 inline-block px-6 py-1.5 rounded-full text-sm font-extrabold shadow-md"
+            style={{
+              background: "linear-gradient(135deg, #fbbf24, #f59e0b)",
+              color: "#7c2d12",
+              opacity: completed.length >= allMissions.length && allMissions.length > 0 ? 1 : 0.5,
+            }}
+          >
+            Maître Nomade
+          </div>
+        </motion.div>
+
         {/* Coloring link */}
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-          className="mt-6 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-white shadow-md border-2 border-purple-200"
-          onClick={() => navigate("/kids/coloriages")}>
-          <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 3, repeat: Infinity }}
-            className="text-3xl">🎨</motion.div>
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="mt-6 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-white/80 backdrop-blur shadow-lg border-2 border-purple-200"
+          onClick={() => navigate("/kids/coloriages")}
+        >
+          <motion.div
+            animate={{ rotate: [0, 15, -15, 0] }}
+            transition={{ duration: 3, repeat: Infinity }}
+            className="text-3xl"
+          >
+            🎨
+          </motion.div>
           <div className="flex-1">
             <div className="font-bold text-sm text-gray-800">100 coloriages</div>
-            <div className="text-[11px] text-gray-400">Camping-cars, animaux, volcans…</div>
+            <div className="text-[11px] text-gray-500">Camping-cars, animaux, volcans…</div>
           </div>
           <span className="text-xl text-gray-300">→</span>
         </motion.div>
-
-        {/* Recent completed */}
-        {completed.length > 0 && (
-          <div className="mt-4 rounded-2xl p-4 bg-white shadow-sm border border-gray-100">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-300 mb-3">Dernières missions ✅</h3>
-            <div className="space-y-2">
-              {completed.slice(0, 4).map((c) => {
-                const mission = allMissions.find((m) => m.id === c.mission_id);
-                if (!mission) return null;
-                return (
-                  <div key={c.id} className="flex items-center gap-2">
-                    <span className="text-sm">{mission.emoji}</span>
-                    <span className="flex-1 truncate text-xs font-medium text-gray-600">{mission.title}</span>
-                    <span className="text-[10px] text-amber-500 font-bold">+{c.xp_earned}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Badge modal */}
-      <AnimatePresence>
-        {showBadgeModal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(6px)" }}
-            onClick={() => setShowBadgeModal(false)}>
-            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-3xl p-6 bg-white shadow-2xl">
-              <h3 className="text-lg font-extrabold text-gray-800 text-center mb-4">🏅 Mes Badges</h3>
-              <div className="grid grid-cols-3 gap-3">
-                {badges.map((badge) => {
-                  const earned = earnedBadges.some((e) => e.badge_id === badge.id);
-                  return (
-                    <motion.div key={badge.id} whileHover={earned ? { scale: 1.1 } : {}}
-                      className="flex flex-col items-center gap-1 p-3 rounded-2xl text-center"
-                      style={{
-                        background: earned ? "#fffbeb" : "#f9fafb",
-                        border: earned ? "2px solid #fbbf24" : "2px solid #f3f4f6",
-                        opacity: earned ? 1 : 0.35,
-                      }}>
-                      <span className="text-3xl">{badge.emoji}</span>
-                      <span className="text-[9px] font-bold text-gray-600 leading-tight">{badge.name}</span>
-                    </motion.div>
-                  );
-                })}
-              </div>
-              <Button onClick={() => setShowBadgeModal(false)}
-                className="w-full mt-4 rounded-2xl font-bold" style={{ background: theme.accent, color: "white" }}>
-                Fermer
-              </Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <QuestBadgeModal
+        show={showBadgeModal}
+        onClose={() => setShowBadgeModal(false)}
+        badges={badges}
+        earnedBadges={earnedBadges}
+        accent={scene.accent}
+      />
     </div>
   );
 };
