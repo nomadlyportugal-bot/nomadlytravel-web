@@ -8,7 +8,6 @@ import { Loader2 } from "lucide-react";
 import { KidsParentDashboard } from "@/components/kids/KidsParentDashboard";
 import { KidsChildView } from "@/components/kids/KidsChildView";
 import { KidsLanding } from "@/components/kids/KidsLanding";
-import treasureMap from "@/assets/kids-treasure-map.png";
 
 const KidsQuest = () => {
   const { user, loading: authLoading } = useAuth();
@@ -18,7 +17,7 @@ const KidsQuest = () => {
 
   if (authLoading || kidsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30,30%,18%)" }}>
+      <div className="min-h-screen flex items-center justify-center bg-sky-50">
         <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
       </div>
     );
@@ -66,13 +65,8 @@ const KidsQuest = () => {
         title="Les P'tits Nomades - Aventure Enfants | Nomadly"
         description="Gérez les aventures de vos P'tits Nomades"
       />
-      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30,30%,18%)" }}>
+      <div className="min-h-screen flex flex-col bg-sky-50">
         <Navbar />
-        {/* Treasure map background overlay */}
-        <div className="fixed inset-0 pointer-events-none z-0">
-          <img src={treasureMap} alt="" className="w-full h-full object-cover opacity-[0.04]" />
-        </div>
-
         <main className="flex-1 pt-16 relative z-10">
           <div className="max-w-xl mx-auto p-4 sm:p-6">
             <KidsParentDashboard
