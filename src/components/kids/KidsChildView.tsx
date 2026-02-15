@@ -65,6 +65,7 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const validateMission = useValidateMission();
   const [showBadgeModal, setShowBadgeModal] = useState(false);
   const [selectedMission, setSelectedMission] = useState<string | null>(null);
+  const [showWorldComplete, setShowWorldComplete] = useState(false);
 
   const currentElement = elements.find((e) => e.id === kid.current_element_id);
   const scene = currentElement ? elementScenes[currentElement.name] || elementScenes["Vent"] : elementScenes["Vent"];
@@ -187,7 +188,14 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
             if (user) {
               validateMission.mutate(
                 { kidId: kid.id, missionId, parentId: user.id, xpReward },
-                { onSuccess: () => setSelectedMission(null) }
+                {
+                  onSuccess: (data) => {
+                    setSelectedMission(null);
+                    if (data.advancedToNext) {
+                      setShowWorldComplete(true);
+                    }
+                  },
+                }
               );
             }
           }}
@@ -315,6 +323,73 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
         earnedBadges={earnedBadges}
         accent={scene.accent}
       />
+
+      {/* World complete celebration overlay */}
+      <AnimatePresence>
+        {showWorldComplete && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(8px)" }}
+          >
+            <motion.div
+              initial={{ scale: 0.3, rotate: -10 }}
+              animate={{ scale: 1, rotate: 0 }}
+              exit={{ scale: 0.3, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 150, damping: 15 }}
+              className="w-full max-w-xs rounded-3xl p-8 bg-white shadow-2xl text-center relative overflow-hidden"
+            >
+              {/* Confetti particles */}
+              {["🎉", "⭐", "🌟", "🎊", "✨", "🏅", "💫", "🥳"].map((emoji, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute text-2xl"
+                  initial={{ opacity: 0, y: 0, x: 0 }}
+                  animate={{
+                    opacity: [0, 1, 0],
+                    y: [-20, -80 - i * 15],
+                    x: [(i % 2 === 0 ? -1 : 1) * (20 + i * 10)],
+                    rotate: [0, 360],
+                  }}
+                  transition={{ duration: 1.5, delay: i * 0.1, repeat: 2 }}
+                  style={{ left: "45%", top: "40%" }}
+                >
+                  {emoji}
+                </motion.div>
+              ))}
+
+              <motion.div
+                animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 1, repeat: 2 }}
+                className="text-7xl mb-4"
+              >
+                🎉
+              </motion.div>
+              <h2 className="text-2xl font-extrabold text-gray-800">Monde terminé !</h2>
+              <p className="text-gray-500 mt-2 text-sm">
+                Bravo, tu as complété toutes les missions !
+              </p>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="mt-3 text-base font-bold text-gray-600"
+              >
+                Tu passes au monde suivant ! 🚀
+              </motion.div>
+              <Button
+                onClick={() => setShowWorldComplete(false)}
+                className="mt-6 w-full h-12 rounded-2xl font-bold text-white text-base border-0 shadow-lg"
+                style={{ background: `linear-gradient(135deg, ${scene.accent}, #fbbf24)` }}
+              >
+                Continuer l'aventure ! 🗺️
+              </Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
