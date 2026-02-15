@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { KidsParentDashboard } from "@/components/kids/KidsParentDashboard";
 import { KidsChildView } from "@/components/kids/KidsChildView";
 import { KidsLanding } from "@/components/kids/KidsLanding";
+import treasureMap from "@/assets/kids-treasure-map.png";
 
 const KidsQuest = () => {
   const { user, loading: authLoading } = useAuth();
@@ -17,11 +18,8 @@ const KidsQuest = () => {
 
   if (authLoading || kidsLoading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg, hsl(40, 100%, 92%) 0%, hsl(30, 100%, 88%) 50%, hsl(20, 90%, 85%) 100%)" }}
-      >
-        <Loader2 className="h-8 w-8 animate-spin" style={{ color: "hsl(25, 90%, 55%)" }} />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30,30%,18%)" }}>
+        <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
       </div>
     );
   }
@@ -68,30 +66,15 @@ const KidsQuest = () => {
         title="Les P'tits Nomades - Aventure Enfants | Nomadly"
         description="Gérez les aventures de vos P'tits Nomades"
       />
-      <div
-        className="min-h-screen flex flex-col"
-        style={{ background: "linear-gradient(160deg, hsl(40, 100%, 92%) 0%, hsl(30, 95%, 88%) 40%, hsl(200, 70%, 92%) 100%)" }}
-      >
+      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30,30%,18%)" }}>
         <Navbar />
-        <main className="flex-1 pt-16">
-          <div className="max-w-xl mx-auto p-4 sm:p-6">
-            {/* Header */}
-            <div className="text-center mb-8">
-              <h1
-                className="text-3xl sm:text-4xl font-black tracking-tight"
-                style={{
-                  background: "linear-gradient(135deg, hsl(25, 90%, 45%), hsl(35, 95%, 50%), hsl(15, 85%, 50%))",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                🏕️ Les P'tits Nomades
-              </h1>
-              <p className="text-sm mt-1" style={{ color: "hsl(25, 40%, 45%)" }}>
-                Gérez les quêtes de vos explorateurs
-              </p>
-            </div>
+        {/* Treasure map background overlay */}
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <img src={treasureMap} alt="" className="w-full h-full object-cover opacity-[0.04]" />
+        </div>
 
+        <main className="flex-1 pt-16 relative z-10">
+          <div className="max-w-xl mx-auto p-4 sm:p-6">
             <KidsParentDashboard
               userId={user.id}
               kids={kids}
