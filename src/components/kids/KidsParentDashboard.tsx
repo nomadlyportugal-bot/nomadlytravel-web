@@ -24,7 +24,7 @@ import {
   getXpForNextLevel,
   AVATAR_OPTIONS,
 } from "@/hooks/useKidsQuest";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 interface Props {
   userId: string;
@@ -64,41 +64,38 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
 
   return (
     <div className="space-y-6">
-      {/* Kids list */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      {/* Kids list as quest avatars */}
+      <div className="flex gap-3 overflow-x-auto pb-2">
         {kids.map((kid) => (
-          <motion.div key={kid.id} layout>
-            <Card
-              className={`cursor-pointer transition-all ${
-                selectedKidId === kid.id ? "ring-2 ring-primary shadow-lg" : "hover:shadow-md"
-              }`}
-              onClick={() => onSelectKid(kid.id)}
-            >
-              <CardContent className="p-4 text-center">
-                <div className="text-4xl mb-2">{kid.avatar_emoji}</div>
-                <h3 className="font-bold text-sm truncate">{kid.name}</h3>
-                <p className="text-xs text-muted-foreground">{kid.age} ans</p>
-                <Badge variant="secondary" className="mt-2 text-xs">
-                  {kid.total_xp} XP
-                </Badge>
-              </CardContent>
-            </Card>
-          </motion.div>
+          <motion.button
+            key={kid.id}
+            layout
+            onClick={() => onSelectKid(kid.id)}
+            className={`shrink-0 flex flex-col items-center gap-1 p-3 rounded-2xl transition-all min-w-[80px] ${
+              selectedKidId === kid.id
+                ? "bg-white shadow-lg ring-2 ring-primary/40 scale-105"
+                : "bg-white/60 hover:bg-white/80 shadow-sm"
+            }`}
+          >
+            <div className="text-4xl">{kid.avatar_emoji}</div>
+            <span className="font-bold text-xs truncate max-w-[70px]">{kid.name}</span>
+            <Badge variant="secondary" className="text-[10px] px-1.5">
+              ⭐ {kid.total_xp}
+            </Badge>
+          </motion.button>
         ))}
 
         {/* Add button */}
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
-            <Card className="cursor-pointer border-dashed hover:border-primary hover:bg-primary/5 transition-all">
-              <CardContent className="p-4 flex flex-col items-center justify-center h-full min-h-[140px]">
-                <Plus className="h-8 w-8 text-muted-foreground mb-2" />
-                <span className="text-sm text-muted-foreground">Ajouter</span>
-              </CardContent>
-            </Card>
+            <button className="shrink-0 flex flex-col items-center justify-center gap-1 p-3 rounded-2xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-primary/5 transition-all min-w-[80px] min-h-[100px]">
+              <Plus className="h-6 w-6 text-muted-foreground" />
+              <span className="text-[10px] text-muted-foreground">Ajouter</span>
+            </button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nouveau P'tit Nomade</DialogTitle>
+              <DialogTitle>Nouveau P'tit Nomade 🏕️</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-4">
               <div>
@@ -164,11 +161,11 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
       <Card className="bg-gradient-to-r from-amber-50 to-pink-50 border-0 shadow-md cursor-pointer hover:shadow-lg transition-shadow"
         onClick={() => navigate("/kids/coloriages")}
       >
-        <CardContent className="p-4 sm:p-6 flex items-center gap-4">
-          <div className="text-4xl">🎨</div>
+        <CardContent className="p-4 flex items-center gap-4">
+          <div className="text-3xl">🎨</div>
           <div className="flex-1">
-            <h3 className="font-bold">40 coloriages interactifs</h3>
-            <p className="text-sm text-muted-foreground">Camping-cars, animaux, volcans… à colorier sur l'écran !</p>
+            <h3 className="font-bold text-sm">40 coloriages interactifs</h3>
+            <p className="text-xs text-muted-foreground">Camping-cars, animaux, volcans…</p>
           </div>
           <Button variant="outline" size="sm" className="shrink-0 gap-1">
             <Palette className="h-4 w-4" /> Ouvrir
@@ -177,12 +174,10 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
       </Card>
 
       {!selectedKid && kids.length > 0 && (
-        <Card className="border-dashed">
-          <CardContent className="py-12 text-center text-muted-foreground">
-            <div className="text-4xl mb-3">👆</div>
-            <p>Sélectionnez un P'tit Nomade pour voir sa progression</p>
-          </CardContent>
-        </Card>
+        <div className="text-center py-8 text-muted-foreground">
+          <div className="text-4xl mb-3">👆</div>
+          <p className="text-sm">Sélectionnez un P'tit Nomade pour gérer sa quête</p>
+        </div>
       )}
     </div>
   );
@@ -212,22 +207,18 @@ function KidDetailPanel({
   const validateMission = useValidateMission();
   const assignDaily = useAssignDailyMission();
 
-  const currentElement = elements.find((e) => e.id === kid.current_element_id);
+  const currentElement = elements.find((e: any) => e.id === kid.current_element_id);
   const nextLevel = getXpForNextLevel(kid.current_level);
   const progress = Math.min((kid.total_xp / nextLevel) * 100, 100);
+  const completedIds = completed.map((c: any) => c.mission_id);
 
-  // Get completed mission IDs
-  const completedIds = completed.map((c) => c.mission_id);
-
-  // Missions for current element, not yet completed
   const availableMissions = allMissions.filter(
-    (m) => m.element_id === kid.current_element_id && !completedIds.includes(m.id)
+    (m: any) => m.element_id === kid.current_element_id && !completedIds.includes(m.id)
   );
 
-  // Today's daily mission details
   const todayDailyMission = dailyMissions[0];
   const todayMissionDetail = todayDailyMission
-    ? allMissions.find((m) => m.id === todayDailyMission.mission_id)
+    ? allMissions.find((m: any) => m.id === todayDailyMission.mission_id)
     : null;
 
   const handleAssignDaily = () => {
@@ -246,49 +237,49 @@ function KidDetailPanel({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4"
     >
-      {/* Progress overview */}
-      <Card>
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
+      {/* Header with quest actions */}
+      <Card className="bg-white/90 border-0 shadow-md">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
               <div className="text-4xl">{kid.avatar_emoji}</div>
               <div>
-                <h2 className="text-xl font-bold">{kid.name}</h2>
-                <p className="text-sm text-muted-foreground">
+                <h2 className="text-lg font-bold">{kid.name}</h2>
+                <p className="text-xs text-muted-foreground">
                   {currentElement?.emoji} Nomade {currentElement?.name || "du Vent"} · {getLevelName(kid.current_level)}
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={onSwitchToChildView}>
-                <Eye className="h-4 w-4 mr-1" /> Vue enfant
+            <div className="flex gap-1.5">
+              <Button variant="default" size="sm" onClick={onSwitchToChildView} className="gap-1">
+                <Eye className="h-3.5 w-3.5" /> Quête
               </Button>
-              <Button variant="ghost" size="icon" className="text-destructive" onClick={onDelete}>
-                <Trash2 className="h-4 w-4" />
+              <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={onDelete}>
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
 
-          {/* XP Progress */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="font-medium">{kid.total_xp} XP</span>
-              <span className="text-muted-foreground">Prochain niveau : {nextLevel} XP</span>
+          {/* XP */}
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-xs">
+              <span className="font-medium">⭐ {kid.total_xp} XP</span>
+              <span className="text-muted-foreground">→ {nextLevel} XP</span>
             </div>
-            <Progress value={progress} className="h-3" />
+            <Progress value={progress} className="h-2.5" />
           </div>
 
-          {/* Element progress */}
-          <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
-            {elements.map((el) => {
+          {/* Element pills */}
+          <div className="flex gap-1.5 mt-3 overflow-x-auto pb-1">
+            {elements.map((el: any) => {
               const count = completed.filter(
-                (c) => allMissions.find((m) => m.id === c.mission_id)?.element_id === el.id
+                (c: any) => allMissions.find((m: any) => m.id === c.mission_id)?.element_id === el.id
               ).length;
               const isActive = el.id === kid.current_element_id;
               return (
                 <div
                   key={el.id}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium shrink-0 ${
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium shrink-0 ${
                     isActive ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -303,8 +294,8 @@ function KidDetailPanel({
 
       {/* Daily mission */}
       <Card className="bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
             Mission du jour
           </CardTitle>
@@ -315,8 +306,8 @@ function KidDetailPanel({
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{todayMissionDetail.emoji}</span>
                 <div>
-                  <h4 className="font-medium">{todayMissionDetail.title}</h4>
-                  <p className="text-sm text-muted-foreground">{todayMissionDetail.description}</p>
+                  <h4 className="font-medium text-sm">{todayMissionDetail.title}</h4>
+                  <p className="text-xs text-muted-foreground">{todayMissionDetail.description}</p>
                 </div>
               </div>
               <Button
@@ -330,11 +321,11 @@ function KidDetailPanel({
           ) : todayDailyMission?.is_completed ? (
             <div className="text-center py-2 text-muted-foreground">
               <span className="text-2xl">🎉</span>
-              <p className="text-sm mt-1">Mission du jour accomplie !</p>
+              <p className="text-xs mt-1">Mission du jour accomplie !</p>
             </div>
           ) : (
             <div className="text-center py-2">
-              <p className="text-sm text-muted-foreground mb-3">Pas encore de mission aujourd'hui</p>
+              <p className="text-xs text-muted-foreground mb-2">Pas encore de mission aujourd'hui</p>
               <Button size="sm" variant="outline" onClick={handleAssignDaily}>
                 🎲 Générer une mission
               </Button>
@@ -344,36 +335,37 @@ function KidDetailPanel({
       </Card>
 
       {/* Available missions */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
-            Missions disponibles · {currentElement?.emoji} {currentElement?.name}
+      <Card className="bg-white/90 border-0 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">
+            Missions · {currentElement?.emoji} {currentElement?.name}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {availableMissions.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              Toutes les missions de cet élément sont terminées ! 🎉
+            <p className="text-xs text-muted-foreground text-center py-3">
+              Toutes les missions terminées ! 🎉
             </p>
           ) : (
-            <div className="space-y-2">
-              {availableMissions.slice(0, 5).map((mission) => (
+            <div className="space-y-1.5">
+              {availableMissions.slice(0, 5).map((mission: any) => (
                 <div
                   key={mission.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-xl shrink-0">{mission.emoji}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-lg shrink-0">{mission.emoji}</span>
                     <div className="min-w-0">
-                      <h4 className="font-medium text-sm truncate">{mission.title}</h4>
-                      <p className="text-xs text-muted-foreground truncate">{mission.description}</p>
+                      <h4 className="font-medium text-xs truncate">{mission.title}</h4>
+                      <p className="text-[10px] text-muted-foreground truncate">{mission.description}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant="secondary" className="text-xs">+{mission.xp_reward} XP</Badge>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Badge variant="secondary" className="text-[10px] px-1.5">+{mission.xp_reward}</Badge>
                     <Button
                       size="sm"
                       variant="ghost"
+                      className="h-7 w-7 p-0"
                       onClick={() => handleValidate(mission.id, mission.xp_reward)}
                       disabled={validateMission.isPending}
                     >
@@ -388,27 +380,27 @@ function KidDetailPanel({
       </Card>
 
       {/* Badges */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">
-            Badges ({earnedBadges.length}/{badges.length})
+      <Card className="bg-white/90 border-0 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">
+            🏅 Badges ({earnedBadges.length}/{badges.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {badges.map((badge) => {
-              const earned = earnedBadges.some((e) => e.badge_id === badge.id);
+          <div className="flex flex-wrap gap-1.5">
+            {badges.map((badge: any) => {
+              const earned = earnedBadges.some((e: any) => e.badge_id === badge.id);
               return (
                 <div
                   key={badge.id}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs ${
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs ${
                     earned
                       ? "bg-primary/10 text-primary font-medium"
-                      : "bg-muted/50 text-muted-foreground opacity-50"
+                      : "bg-muted/50 text-muted-foreground opacity-40"
                   }`}
                   title={badge.description}
                 >
-                  <span className="text-lg">{badge.emoji}</span>
+                  <span className="text-base">{badge.emoji}</span>
                   <span>{badge.name}</span>
                 </div>
               );
