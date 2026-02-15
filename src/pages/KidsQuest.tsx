@@ -8,7 +8,6 @@ import { Loader2 } from "lucide-react";
 import { KidsParentDashboard } from "@/components/kids/KidsParentDashboard";
 import { KidsChildView } from "@/components/kids/KidsChildView";
 import { KidsLanding } from "@/components/kids/KidsLanding";
-import treasureMap from "@/assets/kids-treasure-map.png";
 
 const KidsQuest = () => {
   const { user, loading: authLoading } = useAuth();
@@ -18,8 +17,11 @@ const KidsQuest = () => {
 
   if (authLoading || kidsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(30, 28%, 26%)" }}>
-        <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "linear-gradient(135deg, hsl(40, 100%, 92%) 0%, hsl(30, 100%, 88%) 50%, hsl(20, 90%, 85%) 100%)" }}
+      >
+        <Loader2 className="h-8 w-8 animate-spin" style={{ color: "hsl(25, 90%, 55%)" }} />
       </div>
     );
   }
@@ -66,29 +68,26 @@ const KidsQuest = () => {
         title="Les P'tits Nomades - Aventure Enfants | Nomadly"
         description="Gérez les aventures de vos P'tits Nomades"
       />
-      <div className="min-h-screen flex flex-col" style={{ background: "hsl(30, 28%, 26%)" }}>
+      <div
+        className="min-h-screen flex flex-col"
+        style={{ background: "linear-gradient(160deg, hsl(40, 100%, 92%) 0%, hsl(30, 95%, 88%) 40%, hsl(200, 70%, 92%) 100%)" }}
+      >
         <Navbar />
-        <main className="flex-1 pt-16 relative">
-          {/* Subtle treasure map background */}
-          <div
-            className="absolute inset-0 opacity-[0.06] pointer-events-none"
-            style={{
-              backgroundImage: `url(${treasureMap})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          />
-
-          <div className="relative max-w-xl mx-auto p-4 sm:p-6">
-            {/* Header Pixar style */}
-            <div className="text-center mb-6">
+        <main className="flex-1 pt-16">
+          <div className="max-w-xl mx-auto p-4 sm:p-6">
+            {/* Header */}
+            <div className="text-center mb-8">
               <h1
-                className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center gap-2"
-                style={{ color: "hsl(45, 90%, 85%)", textShadow: "0 2px 8px rgba(0,0,0,0.4)" }}
+                className="text-3xl sm:text-4xl font-black tracking-tight"
+                style={{
+                  background: "linear-gradient(135deg, hsl(25, 90%, 45%), hsl(35, 95%, 50%), hsl(15, 85%, 50%))",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
               >
                 🏕️ Les P'tits Nomades
               </h1>
-              <p className="text-sm mt-1" style={{ color: "hsl(40, 60%, 65%)" }}>
+              <p className="text-sm mt-1" style={{ color: "hsl(25, 40%, 45%)" }}>
                 Gérez les quêtes de vos explorateurs
               </p>
             </div>
