@@ -16,7 +16,7 @@ export const KidsLanding = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[hsl(30,30%,18%)]">
+    <div className="min-h-screen bg-sky-50">
       {/* Hero image */}
       <div className="relative w-full overflow-hidden">
         <motion.img
@@ -30,7 +30,7 @@ export const KidsLanding = () => {
         />
         <div
           className="absolute inset-x-0 bottom-0 h-28"
-          style={{ background: "linear-gradient(to top, hsl(30,30%,18%) 0%, transparent 100%)" }}
+          style={{ background: "linear-gradient(to top, hsl(200,60%,96%) 0%, transparent 100%)" }}
         />
         {/* Title overlay */}
         <motion.div
@@ -42,7 +42,7 @@ export const KidsLanding = () => {
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-lg">
             Les P'tits Nomades
           </h1>
-          <p className="text-sm text-white/80 mt-1 drop-shadow">
+          <p className="text-sm text-white/90 mt-1 drop-shadow">
             Transforme ton voyage en <span className="font-bold text-amber-300">quête épique</span> !
           </p>
         </motion.div>
@@ -54,7 +54,7 @@ export const KidsLanding = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-center text-amber-300/80 text-xs font-bold uppercase tracking-[0.2em] mb-3"
+          className="text-center text-gray-500 text-xs font-bold uppercase tracking-[0.2em] mb-3"
         >
           🗺️ La Carte de ta Quête
         </motion.p>
@@ -64,17 +64,15 @@ export const KidsLanding = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
-          className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-800/40"
+          className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-sky-200"
           style={{ aspectRatio: "1/2" }}
         >
-          {/* Map background */}
           <img
             src={treasureMap}
             alt="Carte au trésor"
             className="absolute inset-0 w-full h-full object-cover"
           />
 
-          {/* Quest nodes on the map */}
           {questSteps.map((step, i) => (
             <motion.div
               key={step.name}
@@ -83,41 +81,35 @@ export const KidsLanding = () => {
               transition={{ delay: 0.8 + i * 0.15, type: "spring", stiffness: 200 }}
               className="absolute z-10 cursor-pointer"
               style={{ top: step.top, left: step.left }}
-              onClick={() => navigate(i === 0 ? "/auth" : "/auth")}
+              onClick={() => navigate("/auth")}
             >
               <div className="relative group">
-                {/* Glow ring for first node */}
                 {i === 0 && (
                   <motion.div
                     animate={{ scale: [1, 1.3, 1], opacity: [0.6, 0, 0.6] }}
                     transition={{ repeat: Infinity, duration: 2 }}
-                    className="absolute -inset-2 rounded-full bg-amber-400/40"
+                    className="absolute -inset-2 rounded-full bg-green-400/40"
                   />
                 )}
-
-                {/* Node circle */}
                 <div
                   className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-2xl shadow-xl border-3 ${
                     i === 0
-                      ? "bg-gradient-to-br from-amber-100 to-amber-50 border-amber-400 ring-2 ring-amber-300/50"
-                      : "bg-white/90 border-stone-300 opacity-70"
+                      ? "bg-gradient-to-br from-green-100 to-green-50 border-green-400 ring-2 ring-green-300/50"
+                      : "bg-white/90 border-gray-300 opacity-70"
                   }`}
                 >
                   {i === 0 ? step.emoji : <span className="text-lg">🔒</span>}
                 </div>
-
-                {/* Label */}
                 <div
                   className={`absolute left-1/2 -translate-x-1/2 mt-1 whitespace-nowrap text-center ${
                     i === 0 ? "" : "opacity-60"
                   }`}
                 >
                   <div
-                    className="font-extrabold text-xs px-2 py-0.5 rounded-full inline-block"
+                    className="font-extrabold text-xs px-2 py-0.5 rounded-full inline-block shadow-sm"
                     style={{
-                      background: i === 0 ? "hsl(30, 80%, 25%)" : "hsl(30, 20%, 30%)",
-                      color: i === 0 ? "hsl(45, 90%, 85%)" : "hsl(40, 30%, 70%)",
-                      textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                      background: i === 0 ? "hsl(200, 70%, 45%)" : "hsl(210, 15%, 55%)",
+                      color: "white",
                     }}
                   >
                     {step.name}
@@ -127,7 +119,6 @@ export const KidsLanding = () => {
             </motion.div>
           ))}
 
-          {/* Final trophy */}
           <motion.div
             initial={{ opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -139,10 +130,7 @@ export const KidsLanding = () => {
               🏆
             </div>
             <div className="text-center mt-1">
-              <span
-                className="font-extrabold text-[10px] px-2 py-0.5 rounded-full inline-block"
-                style={{ background: "hsl(40, 70%, 25%)", color: "hsl(45, 90%, 80%)" }}
-              >
+              <span className="font-extrabold text-[10px] px-2 py-0.5 rounded-full inline-block bg-amber-500 text-white shadow-sm">
                 Maître Nomade
               </span>
             </div>
@@ -159,16 +147,11 @@ export const KidsLanding = () => {
           {[
             { emoji: "🎯", label: "Missions" },
             { emoji: "🏅", label: "Badges" },
-            { emoji: "🎨", label: "40 coloriages" },
+            { emoji: "🎨", label: "100 coloriages" },
           ].map((f) => (
             <div
               key={f.label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-              style={{
-                background: "hsl(35, 50%, 22%)",
-                color: "hsl(45, 80%, 80%)",
-                border: "1px solid hsl(35, 40%, 30%)",
-              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 shadow-sm"
             >
               <span>{f.emoji}</span>
               <span>{f.label}</span>
@@ -192,10 +175,10 @@ export const KidsLanding = () => {
           </Button>
           <Button
             variant="ghost"
-            className="w-full text-amber-300/70 hover:text-amber-200 hover:bg-white/5"
+            className="w-full text-gray-500 hover:text-gray-700 hover:bg-gray-100"
             onClick={() => navigate("/kids/coloriages")}
           >
-            🎨 Découvrir les 40 coloriages gratuits
+            🎨 Découvrir les 100 coloriages gratuits
           </Button>
         </motion.div>
       </div>
