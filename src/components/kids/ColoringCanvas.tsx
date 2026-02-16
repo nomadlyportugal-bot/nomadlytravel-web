@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { KIDS_COLORS, type ColoringPage } from "@/lib/coloring-pages-data";
-import { RotateCcw, Check } from "lucide-react";
+import { KIDS_COLORS, ELEMENT_COLORS, type ColoringPage } from "@/lib/coloring-pages-data";
+import { RotateCcw, Check, ArrowLeft, Download } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface ColoringCanvasProps {
   page: ColoringPage;
@@ -14,7 +15,8 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
   const originalDataRef = useRef<ImageData | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // Load the image onto the canvas
+  const elInfo = ELEMENT_COLORS[page.element];
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -35,7 +37,6 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
     img.src = page.image;
   }, [page.image]);
 
-  // Flood fill algorithm
   const floodFill = useCallback((startX: number, startY: number, fillColor: string) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -47,7 +48,6 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
     const width = canvas.width;
     const height = canvas.height;
 
-    // Parse fill color
     const tempCanvas = document.createElement("canvas");
     tempCanvas.width = 1;
     tempCanvas.height = 1;
@@ -57,16 +57,12 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
     const fillData = tempCtx.getImageData(0, 0, 1, 1).data;
     const fillR = fillData[0], fillG = fillData[1], fillB = fillData[2];
 
-    // Get the color at the starting point
     const startIdx = (startY * width + startX) * 4;
     const startR = data[startIdx];
     const startG = data[startIdx + 1];
     const startB = data[startIdx + 2];
 
-    // Don't fill if clicking on a dark line (outlines)
     if (startR < 80 && startG < 80 && startB < 80) return;
-
-    // Don't fill if same color
     if (startR === fillR && startG === fillG && startB === fillB) return;
 
     const tolerance = 40;
@@ -132,58 +128,147 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
     ctx.putImageData(originalDataRef.current, 0, 0);
   };
 
+  const handleDownload = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `coloriage-${page.title}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
   return (
     <div className="max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <Button variant="ghost" onClick={onBack} className="text-sm">
-          ← Retour
-        </Button>
-        <h2 className="text-xl font-bold flex items-center gap-2">
-          <span className="text-2xl">{page.emoji}</span>
-          {page.title}
-        </h2>
-        <Button variant="outline" size="sm" onClick={handleReset}>
-          <RotateCcw className="w-4 h-4 mr-1" />
-          Effacer
-        </Button>
-      </div>
+      {/* Header with wooden banner */}
+      <motion.div
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="text-center mb-5"
+      >
+        <div className="flex items-center justify-between mb-3">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="text-sm text-sky-700 hover:text-sky-900 hover:bg-sky-100/50 rounded-xl"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Retour
+          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              className="rounded-xl border-sky-200 text-sky-700 hover:bg-sky-50"
+            >
+              <Download className="w-4 h-4 mr-1" />
+              Sauver
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleReset}
+              className="rounded-xl border-amber-200 text-amber-700 hover:bg-amber-50"
+            >
+              <RotateCcw className="w-4 h-4 mr-1" />
+              Effacer
+            </Button>
+          </div>
+        </div>
+
+        {/* Wooden title banner */}
+        <div
+          className="inline-block px-8 py-3 rounded-xl shadow-lg relative"
+          style={{
+            background: "linear-gradient(135deg, #A0722A, #C4943D, #A0722A)",
+            border: "3px solid #7A5518",
+          }}
+        >
+          <div className="absolute inset-0 rounded-xl overflow-hidden opacity-20">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-px bg-black/30" style={{ marginTop: `${5 + i * 9}px` }} />
+            ))}
+          </div>
+          <span className="absolute -top-2 -left-3 text-xl rotate-[-30deg]">🌿</span>
+          <span className="absolute -top-2 -right-3 text-xl rotate-[30deg]">🍃</span>
+          <h2 className="text-lg sm:text-xl font-extrabold text-white drop-shadow-md relative z-10 flex items-center gap-2">
+            <span className="text-2xl">{page.emoji}</span>
+            {page.title}
+          </h2>
+        </div>
+
+        {/* Element badge */}
+        <div className="mt-2">
+          <span
+            className="inline-block text-xs px-3 py-1 rounded-full font-bold"
+            style={{ background: elInfo.bg, color: elInfo.text }}
+          >
+            {elInfo.emoji} {elInfo.name}
+          </span>
+        </div>
+      </motion.div>
 
       {/* Canvas */}
-      <div className="bg-white rounded-2xl shadow-lg p-2 sm:p-4 mb-4 border-4"
-        style={{ borderColor: "hsl(40, 80%, 85%)" }}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.1 }}
+        className="rounded-2xl shadow-xl p-2 sm:p-3 mb-4 relative overflow-hidden"
+        style={{
+          background: "rgba(255,255,255,0.9)",
+          border: "3px solid hsl(40, 80%, 85%)",
+          backdropFilter: "blur(10px)",
+        }}
       >
         <canvas
           ref={canvasRef}
           className="w-full h-auto rounded-xl cursor-crosshair touch-none"
-          style={{ maxHeight: "60vh", imageRendering: "auto" }}
+          style={{ maxHeight: "55vh", imageRendering: "auto" }}
           onClick={handleCanvasClick}
           onTouchStart={handleCanvasClick}
         />
         {!isReady && (
-          <div className="flex items-center justify-center py-20 text-muted-foreground">
+          <div className="flex items-center justify-center py-20 text-gray-400">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              className="text-3xl mr-3"
+            >
+              🎨
+            </motion.div>
             Chargement du coloriage...
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Color Palette */}
-      <div className="bg-white rounded-2xl shadow-md p-4 border-2"
-        style={{ borderColor: "hsl(40, 80%, 88%)" }}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="rounded-2xl shadow-lg p-4 relative overflow-hidden"
+        style={{
+          background: "rgba(255,255,255,0.85)",
+          border: "2px solid rgba(255,255,255,0.6)",
+          backdropFilter: "blur(10px)",
+        }}
       >
-        <p className="text-sm font-medium text-muted-foreground mb-3 text-center">
+        <p className="text-sm font-bold text-gray-500 mb-3 text-center">
           🎨 Choisis ta couleur et clique sur une zone blanche !
         </p>
         <div className="flex flex-wrap gap-2 justify-center">
           {KIDS_COLORS.map((color) => (
-            <button
+            <motion.button
               key={color}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 transition-transform duration-150 flex items-center justify-center"
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.9 }}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-150"
               style={{
                 backgroundColor: color,
-                borderColor: selectedColor === color ? "#333" : "#ddd",
-                transform: selectedColor === color ? "scale(1.2)" : "scale(1)",
-                boxShadow: selectedColor === color ? "0 2px 8px rgba(0,0,0,0.2)" : "none",
+                border: selectedColor === color ? "3px solid #333" : "2px solid rgba(0,0,0,0.1)",
+                boxShadow: selectedColor === color
+                  ? "0 0 0 3px rgba(255,255,255,0.8), 0 4px 12px rgba(0,0,0,0.2)"
+                  : "0 2px 6px rgba(0,0,0,0.1)",
               }}
               onClick={() => setSelectedColor(color)}
               aria-label={`Couleur ${color}`}
@@ -191,10 +276,19 @@ const ColoringCanvas = ({ page, onBack }: ColoringCanvasProps) => {
               {selectedColor === color && (
                 <Check className="w-4 h-4" style={{ color: isLightColor(color) ? "#333" : "#fff" }} />
               )}
-            </button>
+            </motion.button>
           ))}
         </div>
-      </div>
+
+        {/* Current color indicator */}
+        <div className="flex items-center justify-center gap-2 mt-3">
+          <span className="text-xs text-gray-400 font-medium">Couleur active :</span>
+          <div
+            className="w-6 h-6 rounded-full border-2 border-gray-300 shadow-sm"
+            style={{ backgroundColor: selectedColor }}
+          />
+        </div>
+      </motion.div>
     </div>
   );
 };
