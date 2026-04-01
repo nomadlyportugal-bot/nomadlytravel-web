@@ -32,10 +32,10 @@ const Community = () => {
       
       <CommunityHero />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <main className="flex-1 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-zinc-50 via-white to-zinc-50 dark:from-zinc-950 dark:via-black dark:to-zinc-950 px-4 py-12">
+        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Left Sidebar - Desktop only */}
-          <aside className="hidden lg:block lg:col-span-3 space-y-6">
+          <aside className="hidden lg:block lg:col-span-3 space-y-8 sticky top-24 h-fit">
             {user && <CommunityProfileCard />}
           </aside>
 
@@ -46,19 +46,28 @@ const Community = () => {
               onValueChange={(v) => setSelectedType(v === "all" ? undefined : v)}
               className="w-full"
             >
-              <TabsList className="w-full grid grid-cols-5 mb-6 h-auto p-1">
-                <TabsTrigger value="all" className="text-sm py-2">
-                  Tout
-                </TabsTrigger>
-                {Object.entries(postTypeConfig).map(([type, config]) => (
-                  <TabsTrigger key={type} value={type} className="text-sm py-2">
-                    <span className="hidden md:inline">{config.icon} {config.label}</span>
-                    <span className="md:hidden">{config.icon}</span>
+              <div className="sticky top-20 z-40 bg-background/40 backdrop-blur-xl rounded-[2.5rem] border p-2 mb-12 shadow-sm border-white/20">
+                <TabsList className="w-full grid grid-cols-5 bg-transparent h-12 p-0">
+                  <TabsTrigger 
+                    value="all" 
+                    className="rounded-2xl data-[state=active]:bg-background data-[state=active]:shadow-sm font-bold text-xs uppercase tracking-widest transition-all"
+                  >
+                    Tout
                   </TabsTrigger>
-                ))}
-              </TabsList>
+                  {Object.entries(postTypeConfig).map(([type, config]) => (
+                    <TabsTrigger 
+                      key={type} 
+                      value={type} 
+                      className="rounded-2xl data-[state=active]:bg-background data-[state=active]:shadow-sm font-bold text-xs transition-all gap-2"
+                    >
+                      <span>{config.icon}</span>
+                      <span className="hidden md:inline uppercase tracking-widest text-[10px]">{config.label}</span>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
 
-              <TabsContent value={selectedType || "all"} className="mt-0">
+              <TabsContent value={selectedType || "all"} className="mt-0 outline-none">
                 <PostFeed filters={{ postType: selectedType }} />
               </TabsContent>
             </Tabs>

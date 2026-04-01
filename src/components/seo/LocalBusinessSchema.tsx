@@ -26,12 +26,12 @@ const LocalBusinessSchema = ({
   const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": `https://nomadly.lovable.app${url || ""}#localbusiness`,
+    "@id": `https://nomadlytravel.com${url || ""}#localbusiness`,
     "name": name,
     "description": description,
-    "url": `https://nomadly.lovable.app${url || ""}`,
-    "logo": "https://nomadly.lovable.app/icon-512.png",
-    "image": "https://nomadly.lovable.app/icon-512.png",
+    "url": `https://nomadlytravel.com${url || ""}`,
+    "logo": "https://nomadlytravel.com/icon-512.png",
+    "image": "https://nomadlytravel.com/icon-512.png",
     "priceRange": priceRange,
     "areaServed": {
       "@type": "Place",

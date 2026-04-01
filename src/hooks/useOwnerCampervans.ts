@@ -66,6 +66,37 @@ export const useCreateCampervan = () => {
   });
 };
 
+export const useDeleteCampervan = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("campervans")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+      return id;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["owner-campervans"] });
+      toast({
+        title: "Supprimé !",
+        description: "L'annonce a été définitivement supprimée.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Erreur lors de la suppression",
+        description: error.message,
+      });
+    },
+  });
+};
+
 export const useUpdateCampervan = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();

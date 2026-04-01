@@ -32,7 +32,7 @@ const CampervansAlgarve = () => {
     "@type": "LocalBusiness",
     "name": "Nomadly - Location Camping-Car Algarve",
     "description": "Location de camping-cars et vans aménagés pas cher en Algarve, Portugal. Meilleur prix garanti dès 65€/jour.",
-    "url": "https://nomadly.lovable.app/campervans/algarve",
+    "url": "https://nomadlytravel.com/campervans/algarve",
     "areaServed": {
       "@type": "Place",
       "name": "Algarve, Portugal",
@@ -74,7 +74,7 @@ const CampervansAlgarve = () => {
       <FAQStructuredData faqs={algarveFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section Algarve */}
         <section className="relative bg-gradient-to-br from-orange-500/10 via-background to-blue-500/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

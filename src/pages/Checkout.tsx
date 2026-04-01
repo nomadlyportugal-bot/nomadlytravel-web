@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { StripeProvider } from "@/components/payments/StripeProvider";
-import { PaymentForm } from "@/components/payments/PaymentForm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowLeft, Calendar, MapPin, Truck, AlertCircle } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Truck, AlertCircle, Shield, CreditCard, DollarSign, CheckCircle, ShieldAlert } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useCreatePaymentIntent, useCreatePayPalOrder } from "@/hooks/useStripeConnect";
+import { StripePaymentDialog } from "@/components/checkout/StripePaymentDialog";
+import { toast } from "sonner";
 
 interface BookingDetails {
   id: string;
@@ -21,6 +23,7 @@ interface BookingDetails {
   status: string;
   campervan: {
     id: string;
+    owner_id: string;
     name: string;
     brand: string;
     model: string;
@@ -29,22 +32,31 @@ interface BookingDetails {
   };
 }
 
-interface PaymentIntent {
-  clientSecret: string;
-  amount: number;
-  platformFee: number;
-  ownerAmount: number;
+interface OwnerPaymentSettings {
+  paypal_email: string | null;
+  stripe_account_id: string | null;
+  charges_enabled: boolean;
+  deposit_amount: number;
 }
+
+
 
 const Checkout = () => {
   const { bookingId } = useParams<{ bookingId: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  
+
   const [booking, setBooking] = useState<BookingDetails | null>(null);
-  const [paymentIntent, setPaymentIntent] = useState<PaymentIntent | null>(null);
+  const [ownerSettings, setOwnerSettings] = useState<OwnerPaymentSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "paypal" | "direct">("direct");
   const [error, setError] = useState<string | null>(null);
+  const [stripeDialogOpen, setStripeDialogOpen] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+
+  const createPaymentIntent = useCreatePaymentIntent();
+  const createPayPalOrder = useCreatePayPalOrder();
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -53,11 +65,11 @@ const Checkout = () => {
     }
 
     if (user && bookingId) {
-      fetchBookingAndCreatePayment();
+      fetchBooking();
     }
   }, [user, authLoading, bookingId]);
 
-  const fetchBookingAndCreatePayment = async () => {
+  const fetchBooking = async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -73,6 +85,7 @@ const Checkout = () => {
           status,
           campervan:campervans(
             id,
+            owner_id,
             name,
             brand,
             model,
@@ -105,19 +118,18 @@ const Checkout = () => {
 
       setBooking(bookingData as unknown as BookingDetails);
 
-      // Create payment intent
-      const { data: paymentData, error: paymentError } = await supabase.functions.invoke(
-        "create-payment-intent",
-        {
-          body: { bookingId },
-        }
-      );
+      // Fetch owner payment settings
+      const { data: settingsData } = await (supabase
+        .from("owner_payment_settings" as any)
+        .select("paypal_email, stripe_account_id, charges_enabled, deposit_amount")
+        .eq("owner_id", bookingData.campervan.owner_id as any)
+        .maybeSingle() as any);
 
-      if (paymentError || paymentData?.error) {
-        throw new Error(paymentData?.error || "Erreur lors de la création du paiement");
+      if (settingsData) {
+        setOwnerSettings(settingsData as OwnerPaymentSettings);
+        if (settingsData.charges_enabled) setPaymentMethod("stripe");
+        else if (settingsData.paypal_email) setPaymentMethod("paypal");
       }
-
-      setPaymentIntent(paymentData);
     } catch (err) {
       console.error("Checkout error:", err);
       setError(err instanceof Error ? err.message : "Une erreur est survenue");
@@ -126,8 +138,74 @@ const Checkout = () => {
     }
   };
 
-  const handlePaymentSuccess = () => {
-    navigate(`/payment-success?booking_id=${bookingId}`);
+  const handleConfirmBooking = async () => {
+    if (paymentMethod === "stripe") {
+      handleStripePayment();
+      return;
+    }
+
+    if (paymentMethod === "paypal") {
+      handlePayPalPayment();
+      return;
+    }
+
+    try {
+      setIsConfirming(true);
+      
+      const { error: updateError } = await supabase
+        .from("bookings")
+        .update({ status: "confirmed" })
+        .eq("id", bookingId);
+
+      if (updateError) throw updateError;
+
+      navigate(`/payment-success?booking_id=${bookingId}&mode=direct`);
+    } catch (err) {
+      console.error("Confirmation error:", err);
+      setError("Erreur lors de la confirmation de la réservation");
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const handleStripePayment = async () => {
+    if (!bookingId) return;
+    
+    setIsConfirming(true);
+    try {
+      const result = await createPaymentIntent.mutateAsync(bookingId);
+      setClientSecret(result.clientSecret);
+      setStripeDialogOpen(true);
+    } catch (err: any) {
+      console.error("Stripe initialization error:", err);
+      toast.error("Erreur lors de l'initialisation du paiement Stripe");
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const handlePayPalPayment = async () => {
+    if (!bookingId) return;
+
+    setIsConfirming(true);
+    try {
+      const result = await createPayPalOrder.mutateAsync(bookingId);
+      // For now, we'll redirect to a simplified PayPal payment page or show instructions
+      // Ideally, we'd use the PayPal SDK here
+      const paypalUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(result.paypalEmail)}&item_name=${encodeURIComponent("Nomadly: " + result.merchantName)}&amount=${result.amount}&currency_code=${result.currency}&return=${encodeURIComponent(window.location.origin + "/payment-success?booking_id=" + bookingId)}&no_shipping=1`;
+      
+      window.location.href = paypalUrl;
+    } catch (err: any) {
+      console.error("PayPal initialization error:", err);
+      toast.error("Erreur lors de l'initialisation du paiement PayPal");
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const onStripeSuccess = async () => {
+    setStripeDialogOpen(false);
+    navigate(`/payment-success?booking_id=${bookingId}&mode=stripe`);
   };
 
   if (authLoading || isLoading) {
@@ -186,7 +264,7 @@ const Checkout = () => {
     );
   }
 
-  if (!booking || !paymentIntent) {
+  if (!booking) {
     return null;
   }
 
@@ -267,26 +345,119 @@ const Checkout = () => {
             </CardContent>
           </Card>
 
-          {/* Payment Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Paiement</CardTitle>
+          {/* Confirmation Form */}
+          <Card className="border-t-4 border-t-primary">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-primary" />
+                Paiement Sécurisé Direct
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <StripeProvider clientSecret={paymentIntent.clientSecret}>
-                <PaymentForm
-                  amount={paymentIntent.amount}
-                  bookingId={booking.id}
-                  onSuccess={handlePaymentSuccess}
-                />
-              </StripeProvider>
+            <CardContent className="space-y-6">
+              {/* ZERO COMMISSION BADGE */}
+              <div className="bg-green-500/10 text-green-600 dark:text-green-400 p-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 border border-green-200 dark:border-green-900/50">
+                <CheckCircle className="h-4 w-4" />
+                0% Commission Nomadly : Vous payez le prix juste
+              </div>
+
+              {/* PAYMENT OPTION SELECTION */}
+              <div className="space-y-4">
+                <Label className="text-sm font-bold">Méthode de paiement souhaitée :</Label>
+                <div className="grid gap-3">
+                  {ownerSettings?.charges_enabled && (
+                    <button
+                      onClick={() => setPaymentMethod("stripe")}
+                      className={`p-4 rounded-xl border-2 text-left flex items-center justify-between transition-all ${
+                        paymentMethod === "stripe" ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <CreditCard className="h-5 w-5 text-primary" />
+                        <div>
+                          <p className="font-bold">Carte Bancaire (Stripe)</p>
+                          <p className="text-xs text-muted-foreground">Paiement sécurisé instantané</p>
+                        </div>
+                      </div>
+                      {paymentMethod === "stripe" && <CheckCircle className="h-5 w-5 text-primary fill-primary text-white" />}
+                    </button>
+                  )}
+
+                  {ownerSettings?.paypal_email && (
+                    <button
+                      onClick={() => setPaymentMethod("paypal")}
+                      className={`p-4 rounded-xl border-2 text-left flex items-center justify-between transition-all ${
+                        paymentMethod === "paypal" ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <DollarSign className="h-5 w-5 text-blue-500" />
+                        <div>
+                          <p className="font-bold">PayPal Direct</p>
+                          <p className="text-xs text-muted-foreground">Vers : {ownerSettings.paypal_email}</p>
+                        </div>
+                      </div>
+                      {paymentMethod === "paypal" && <CheckCircle className="h-5 w-5 text-primary fill-primary text-white" />}
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => setPaymentMethod("direct")}
+                    className={`p-4 rounded-xl border-2 text-left flex items-center justify-between transition-all ${
+                      paymentMethod === "direct" ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Truck className="h-5 w-5 text-amber-500" />
+                      <div>
+                        <p className="font-bold">Remise en main propre</p>
+                        <p className="text-xs text-muted-foreground">Paiement lors du check-in</p>
+                      </div>
+                    </div>
+                    {paymentMethod === "direct" && <CheckCircle className="h-5 w-5 text-primary fill-primary text-white" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* ZERO LIABILITY DISCLAIMER (CRITICAL) */}
+              <div className="bg-muted/50 p-4 rounded-xl space-y-2 border border-dashed">
+                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1">
+                  <ShieldAlert className="h-3 w-3" />
+                  Clause de Non-Responsabilité
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Le paiement est effectué directement au propriétaire. Nomadly n'est qu'un outil de gestion et n'assume aucune responsabilité en cas de litige, sinistre ou problème lié au transfert de fonds.
+                </p>
+              </div>
+
+              <div className="space-y-4 pt-2">
+                <Button 
+                  className="w-full h-14 text-lg font-bold shadow-xl hover-glow transition-all"
+                  onClick={handleConfirmBooking}
+                  disabled={isConfirming}
+                >
+                  {isConfirming ? "Traitement..." : paymentMethod === "direct" ? "Confirmer sans paiement en ligne" : `Payer ${booking.total_price.toFixed(2)} €`}
+                </Button>
+                <p className="text-[10px] text-center text-muted-foreground">
+                  En cliquant, vous acceptez les conditions de location du propriétaire et les mentions légales de Nomadly.
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
+
+        {clientSecret && (
+          <StripePaymentDialog
+            open={stripeDialogOpen}
+            onOpenChange={setStripeDialogOpen}
+            clientSecret={clientSecret}
+            amount={booking.total_price * 100}
+            onSuccess={onStripeSuccess}
+          />
+        )}
       </main>
       <Footer />
     </div>
   );
-};
+}
 
 export default Checkout;

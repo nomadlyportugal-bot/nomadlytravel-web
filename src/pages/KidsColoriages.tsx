@@ -44,7 +44,7 @@ const KidsColoriages = () => {
             </motion.div>
           ))}
         </div>
-        <main className="container mx-auto px-4 py-6 pt-20 relative z-10">
+        <main className="container mx-auto px-4 py-6 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] relative z-10">
           <ColoringCanvas page={selectedPage} onBack={() => setSelectedPage(null)} />
         </main>
       </div>
@@ -95,7 +95,7 @@ const KidsColoriages = () => {
         ))}
       </div>
 
-      <main className="container mx-auto px-4 py-8 pt-20 relative z-10">
+      <main className="container mx-auto px-4 py-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] relative z-10">
         {/* Header with wooden banner */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}

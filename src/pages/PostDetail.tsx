@@ -84,7 +84,7 @@ export default function PostDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 pt-24 max-w-3xl space-y-6">
+        <div className="container mx-auto px-4 py-12 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))] max-w-3xl space-y-6">
           <Skeleton className="h-96 w-full rounded-xl" />
           <Skeleton className="h-64 w-full rounded-xl" />
         </div>
@@ -96,7 +96,7 @@ export default function PostDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 pt-24 text-center">
+        <div className="container mx-auto px-4 py-12 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))] text-center">
           <h1 className="text-2xl font-bold mb-4">Publication non trouvée</h1>
           <Button onClick={() => navigate("/community")}>Retour à la communauté</Button>
         </div>
@@ -139,7 +139,7 @@ export default function PostDetail() {
         }}
       />
       <Navbar />
-      <main className="container mx-auto px-4 py-12 pt-24 max-w-3xl space-y-6">
+      <main className="container mx-auto px-4 py-12 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))] max-w-3xl space-y-6">
         <Button
           variant="ghost"
           className="mb-2"

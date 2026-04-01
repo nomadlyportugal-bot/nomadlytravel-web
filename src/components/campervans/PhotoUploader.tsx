@@ -8,6 +8,7 @@ interface PhotoFile {
   file: File;
   preview: string;
   order: number;
+  isExisting?: boolean; // true = already saved in DB, file object is a placeholder
 }
 
 interface PhotoUploaderProps {
@@ -16,10 +17,10 @@ interface PhotoUploaderProps {
   maxPhotos?: number;
 }
 
-export const PhotoUploader = ({ 
-  photos, 
-  onPhotosChange, 
-  maxPhotos = 15 
+export const PhotoUploader = ({
+  photos,
+  onPhotosChange,
+  maxPhotos = 15
 }: PhotoUploaderProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
@@ -33,12 +34,12 @@ export const PhotoUploader = ({
 
     const newPhotos: PhotoFile[] = filesToAdd
       .filter(file => {
-        // Check if file is empty
+        // Check if file is empty — skip for new uploads only
         if (file.size === 0) {
-          console.warn(`File ${file.name} is empty (0 bytes)`);
+          console.warn(`File ${file.name} is empty (0 bytes), skipping`);
           return false;
         }
-        if (!file.type.startsWith('image/')) {
+        if (!file.type.startsWith('image/') && file.type !== '') {
           console.warn(`File ${file.name} is not an image`);
           return false;
         }
@@ -51,7 +52,8 @@ export const PhotoUploader = ({
       .map((file, index) => ({
         file,
         preview: URL.createObjectURL(file),
-        order: photos.length + index
+        order: photos.length + index,
+        isExisting: false,
       }));
 
     if (newPhotos.length < filesToAdd.length) {
@@ -89,16 +91,16 @@ export const PhotoUploader = ({
   const movePhoto = useCallback((index: number, direction: 'up' | 'down') => {
     const newPhotos = [...photos];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    
+
     if (targetIndex < 0 || targetIndex >= newPhotos.length) return;
 
     [newPhotos[index], newPhotos[targetIndex]] = [newPhotos[targetIndex], newPhotos[index]];
-    
+
     // Update orders
     newPhotos.forEach((photo, i) => {
       photo.order = i;
     });
-    
+
     onPhotosChange(newPhotos);
   }, [photos, onPhotosChange]);
 
@@ -112,8 +114,8 @@ export const PhotoUploader = ({
           onDragLeave={handleDragLeave}
           className={cn(
             "relative border-2 border-dashed rounded-xl p-8 transition-all duration-200",
-            isDragging 
-              ? "border-primary bg-primary/5 scale-[1.02]" 
+            isDragging
+              ? "border-primary bg-primary/5 scale-[1.02]"
               : "border-border hover:border-primary/50 hover:bg-muted/30"
           )}
         >
@@ -125,9 +127,9 @@ export const PhotoUploader = ({
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             id="photo-upload"
           />
-          
-          <label 
-            htmlFor="photo-upload" 
+
+          <label
+            htmlFor="photo-upload"
             className="flex flex-col items-center justify-center cursor-pointer"
           >
             <div className="p-4 bg-primary/10 rounded-full mb-4">
@@ -137,15 +139,15 @@ export const PhotoUploader = ({
                 <ImageIcon className="h-10 w-10 text-primary" />
               )}
             </div>
-            
+
             <h3 className="text-lg font-semibold mb-2">
               {isDragging ? "Déposez vos photos ici" : "Ajoutez des photos"}
             </h3>
-            
+
             <p className="text-sm text-muted-foreground text-center mb-2">
               Glissez-déposez ou cliquez pour sélectionner
             </p>
-            
+
             <p className="text-xs text-muted-foreground">
               {photos.length} / {maxPhotos} photos • JPG, PNG, WEBP
             </p>
@@ -169,8 +171,8 @@ export const PhotoUploader = ({
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {photos.map((photo, index) => (
-              <Card 
-                key={index} 
+              <Card
+                key={index}
                 className={cn(
                   "relative group overflow-hidden transition-all hover:shadow-lg",
                   index === 0 && "ring-2 ring-primary ring-offset-2"
@@ -182,7 +184,7 @@ export const PhotoUploader = ({
                     alt={`Photo ${index + 1}`}
                     className="w-full h-full object-cover"
                   />
-                  
+
                   {/* Overlay */}
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
                     {/* Order buttons */}
@@ -208,7 +210,7 @@ export const PhotoUploader = ({
                         </Button>
                       )}
                     </div>
-                    
+
                     {/* Delete button */}
                     <Button
                       size="icon"
@@ -226,7 +228,7 @@ export const PhotoUploader = ({
                       Photo principale
                     </div>
                   )}
-                  
+
                   {/* Photo number */}
                   <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
                     #{index + 1}

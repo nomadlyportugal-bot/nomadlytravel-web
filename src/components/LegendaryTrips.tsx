@@ -54,7 +54,7 @@ const LegendaryTrips = () => {
   };
 
   return (
-    <section ref={ref} className="py-24 bg-background">
+    <section ref={ref} className="py-12 md:py-24 bg-background">
       <div className="container">
         <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-primary/10 text-primary rounded-full">
@@ -68,7 +68,7 @@ const LegendaryTrips = () => {
 
         <div className={`grid md:grid-cols-3 gap-6 mb-12 ${inView ? "animate-fade-in stagger-2" : "opacity-0"}`}>
           {trips.map((trip, index) => (
-            <Card 
+            <Card
               key={index}
               className="group border-0 overflow-hidden cursor-pointer hover-lift"
               onClick={() => navigate("/itineraries")}
@@ -77,7 +77,7 @@ const LegendaryTrips = () => {
               <CardContent className="p-0 relative">
                 <div className="relative h-96 overflow-hidden">
                   {/* Background image - Using img tag for SEO indexing */}
-                  <img 
+                  <img
                     src={trip.image}
                     alt={`${t(trip.titleKey)} - Road trip ${trip.country} - ${t(trip.durationKey)}`}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -108,7 +108,7 @@ const LegendaryTrips = () => {
                       <p className="text-white/80 text-sm mb-4 line-clamp-2">
                         {t(trip.descKey)}
                       </p>
-                      
+
                       <div className="flex items-center gap-4 text-sm text-white/70 mb-4">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-4 w-4" />
@@ -132,12 +132,11 @@ const LegendaryTrips = () => {
           ))}
         </div>
 
-        <div className={`text-center ${inView ? "animate-fade-in stagger-3" : "opacity-0"}`}>
-          <Button 
+        <div className={`text-center mt-8 ${inView ? "animate-fade-in stagger-3" : "opacity-0"}`}>
+          <Button
             variant="outline"
-            size="lg"
             onClick={() => navigate("/itineraries")}
-            className="group"
+            className="group w-full max-w-[280px] sm:w-auto px-8 h-12 text-sm sm:text-base rounded-full shadow-sm hover:shadow-md transition-all"
           >
             {t("legendaryTrips.discoverAll")}
             <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />

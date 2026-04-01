@@ -134,7 +134,17 @@
     "cancelled": "Cancelada",
     "checkIn": "Inspección de entrega",
     "checkOut": "Inspección de devolución",
-    "contract": "Contrato de alquiler"
+    "contract": "Contrato de alquiler",
+    "mileageStart": "Kilometraje inicial",
+    "mileageEnd": "Kilometraje final",
+    "fuelLevel": "Nivel de combustible",
+    "damageReported": "Daños constatados",
+    "damageDescription": "Descripción de los daños",
+    "damagePhotos": "Fotos de los daños",
+    "invalidMileage": "Kilometraje final inválido",
+    "minPhotosRequired": "Fotos del vehículo: {{count}}/{{min}} mínimo",
+    "damageDescRequired": "Descripción de los daños requerida",
+    "damagePhotoRequired": "Se requiere al menos 1 foto de los daños"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -176,6 +186,7 @@
     "legal": "Aviso Legal",
     "cookies": "Cookies",
     "manageCookies": "Gestionar cookies",
+    "pricing": "Tarifas",
     "rights": "Todos los derechos reservados.",
     "partners": "Nuestros socios"
   },

@@ -61,10 +61,10 @@ const HeroSearch = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-12">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pb-8">
       {/* Background Image - Optimized for LCP */}
       <div className="absolute inset-0">
-        <img 
+        <img
           src={heroImage}
           alt="Famille heureuse voyageant en camping-car sur la côte portugaise au coucher du soleil - Location van aménagé Nomadly"
           className="w-full h-full object-cover"
@@ -73,26 +73,23 @@ const HeroSearch = () => {
           decoding="sync"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background" />
+        {/* Lighter overlay — let the stunning photo speak */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
       </div>
-
-      {/* Floating Elements */}
-      <div className="absolute top-32 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-32 right-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl animate-float" style={{ animationDelay: "2s" }} />
 
       {/* Content */}
       <div className="container relative z-10 px-4">
         <div className="max-w-5xl mx-auto text-center">
           {/* Headline */}
           <div className="mb-8 animate-slide-up">
-            <span className="inline-block px-4 py-2 mb-6 text-sm font-medium bg-primary/10 text-primary rounded-full border border-primary/20">
+            <span className="inline-block px-4 py-2 mb-6 text-sm font-medium bg-white/15 text-white rounded-full border border-white/25 backdrop-blur-md">
               ✨ {t("hero.badge")}
             </span>
-            <h1 className="mb-6 text-4xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tighter">
+            <h1 className="mb-4 text-2xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tighter text-white drop-shadow-lg">
               {t("hero.title")}
-              <span className="block text-gradient">{t("hero.titleHighlight")}</span>
+              <span className="block text-gradient drop-shadow-lg">{t("hero.titleHighlight")}</span>
             </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-2xl text-white/85 max-w-2xl mx-auto leading-relaxed drop-shadow-md">
               {t("hero.subtitle")}
             </p>
           </div>
@@ -140,7 +137,7 @@ const HeroSearch = () => {
                     </PopoverContent>
                   </Popover>
                 </div>
-                
+
                 {/* Travelers */}
                 <div className="w-full md:w-32">
                   <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
@@ -158,7 +155,7 @@ const HeroSearch = () => {
 
                 {/* Search Button */}
                 <div className="flex items-end">
-                  <Button 
+                  <Button
                     size="lg"
                     onClick={handleSearch}
                     className="w-full md:w-auto h-12 px-8 text-base font-semibold hover-glow group"
@@ -191,26 +188,26 @@ const HeroSearch = () => {
             </div>
           )}
 
-          {/* Scroll indicator - above trust indicators */}
+          {/* Scroll indicator */}
           <div className="mb-6 animate-bounce">
-            <div className="w-6 h-10 mx-auto rounded-full border-2 border-muted-foreground/30 flex justify-center pt-2">
-              <div className="w-1 h-2 bg-muted-foreground/50 rounded-full" />
+            <div className="w-6 h-10 mx-auto rounded-full border-2 border-white/40 flex justify-center pt-2">
+              <div className="w-1 h-2 bg-white/60 rounded-full" />
             </div>
           </div>
 
           {/* Trust Indicators - Compact */}
           <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-fade-in stagger-4">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
-              <Shield className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">{t("hero.insuranceIncluded")}</span>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+              <Shield className="h-4 w-4 text-white" />
+              <span className="text-sm font-medium text-white">{t("hero.insuranceIncluded")}</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
-              <Clock className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">{t("hero.freeCancellation")}</span>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+              <Clock className="h-4 w-4 text-white" />
+              <span className="text-sm font-medium text-white">{t("hero.freeCancellation")}</span>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
-              <Star className="h-4 w-4 text-amber-500" />
-              <span className="text-sm font-medium">{t("hero.verifiedVehicles")}</span>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+              <Star className="h-4 w-4 text-amber-400" />
+              <span className="text-sm font-medium text-white">{t("hero.verifiedVehicles")}</span>
             </div>
           </div>
         </div>

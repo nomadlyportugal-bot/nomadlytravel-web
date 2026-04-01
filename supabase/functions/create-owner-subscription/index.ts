@@ -41,36 +41,39 @@ serve(async (req) => {
     const token = authHeader.replace("Bearer ", "");
     const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
-    
+
+    const { campervan_id } = await req.json();
+    if (!campervan_id) throw new Error("campervan_id est requis");
+
     const user = userData.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
-    // Check if user is an owner (has campervans)
-    const { data: campervans, error: campervansError } = await supabaseClient
+    // Check if campervan belongs to user
+    const { data: campervan, error: campervanError } = await supabaseClient
       .from("campervans")
-      .select("id")
+      .select("id, name")
+      .eq("id", campervan_id)
       .eq("owner_id", user.id)
-      .limit(1);
+      .single();
 
-    if (campervansError) throw new Error("Error checking owner status");
-    if (!campervans || campervans.length === 0) {
-      throw new Error("Vous devez d'abord ajouter un camping-car pour vous abonner");
+    if (campervanError || !campervan) {
+      throw new Error("Camping-car introuvable ou vous n'en êtes pas le propriétaire");
     }
-    logStep("Owner status verified");
+    logStep("Campervan ownership verified", { campervan_id });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
     // Check if customer already exists
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
     let customerId: string | undefined;
-    
+
     if (customers.data.length > 0) {
       customerId = customers.data[0].id;
       logStep("Existing Stripe customer found", { customerId });
     }
 
-    const origin = req.headers.get("origin") || "https://nomadly.lovable.app";
+    const origin = req.headers.get("origin") || "https://nomadlytravel.com";
 
     // Create subscription checkout session
     const session = await stripe.checkout.sessions.create({
@@ -83,15 +86,18 @@ serve(async (req) => {
         },
       ],
       mode: "subscription",
-      success_url: `${origin}/dashboard?subscription=success`,
-      cancel_url: `${origin}/dashboard?subscription=canceled`,
+      success_url: `${origin}/dashboard?subscription=success&campervan_id=${campervan_id}`,
+      cancel_url: `${origin}/dashboard?subscription=canceled&campervan_id=${campervan_id}`,
       metadata: {
         user_id: user.id,
-        subscription_type: "owner_monthly",
+        campervan_id: campervan_id,
+        subscription_type: "campervan_monthly",
       },
       subscription_data: {
+        trial_period_days: 180,
         metadata: {
           user_id: user.id,
+          campervan_id: campervan_id,
         },
       },
     });

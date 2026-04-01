@@ -42,8 +42,8 @@ const Guides = () => {
         structuredData={structuredData}
       />
       <Navbar />
-      
-      <main className="flex-1 pt-16">
+
+      <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]">
         {/* Hero */}
         <section className="relative py-20 overflow-hidden bg-gradient-to-br from-primary/5 to-background">
           <div className="container mx-auto px-4 text-center">
@@ -143,8 +143,8 @@ const Guides = () => {
                 <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
                   Découvrez notre flotte de camping-cars et réservez votre véhicule dès maintenant
                 </p>
-                <Button size="lg" asChild>
-                  <Link to="/campervans">Voir les camping-cars disponibles</Link>
+                <Button size="lg" className="w-full sm:w-auto h-auto whitespace-normal py-4 px-6 text-center" asChild>
+                  <Link to="/campervans">Voir les camping-cars</Link>
                 </Button>
               </div>
             </div>

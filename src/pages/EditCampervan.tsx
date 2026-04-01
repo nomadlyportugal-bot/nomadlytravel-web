@@ -12,15 +12,19 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateCampervan } from "@/hooks/useOwnerCampervans";
-import { useCampervan, Campervan } from "@/hooks/useCampervans";
-import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package, Languages } from "lucide-react";
+import { useCampervan, Campervan, useOwnCampervan } from "@/hooks/useCampervans";
+import { ArrowLeft, ArrowRight, Check, Info, MapPin, Euro, Image as ImageIcon, Package, Languages, ShieldCheck, ExternalLink, Scan, Home, Smartphone } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
-import { PhotoUploader } from "@/components/campervans/PhotoUploader";
-import { uploadMultipleCampervanPhotos } from "@/lib/storage-utils";
+import {
+  uploadCampervanPhoto,
+  uploadMultipleCampervanPhotos,
+  uploadVirtualTour
+} from "@/lib/storage-utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PeriodPricingDialog } from "@/components/campervans/PeriodPricingDialog";
 import { PricingPeriodCard } from "@/components/campervans/PricingPeriodCard";
 import { OptionSelector } from "@/components/campervans/OptionSelector";
@@ -29,6 +33,9 @@ import { validatePeriodOverlap } from "@/hooks/useCampervanPricing";
 import { useAuth } from "@/hooks/useAuth";
 import { TranslationsSection } from "@/components/campervans/TranslationsSection";
 import { useCampervanTranslations } from "@/hooks/useCampervanTranslations";
+import NomadlyScanner from "@/integrations/capacitor/NomadlyScanner";
+import { Capacitor } from "@capacitor/core";
+import { PhotoUploader } from "@/components/campervans/PhotoUploader";
 
 const formSchema = z.object({
   name: z.string().min(3, "Le nom doit contenir au moins 3 caractères"),
@@ -45,6 +52,8 @@ const formSchema = z.object({
   description: z.string().min(20, "La description doit contenir au moins 20 caractères"),
   video_url: z.string().url("Lien invalide").optional().or(z.literal("")),
   virtual_tour_url: z.string().url("Lien invalide").optional().or(z.literal("")),
+  is_for_sale: z.boolean().default(false),
+  sale_price: z.coerce.number().min(0).optional().nullable(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -56,7 +65,7 @@ interface PhotoFile {
 }
 
 interface Translation {
-  language: 'en' | 'pt' | 'es';
+  language: 'en' | 'pt' | 'es' | 'fr' | 'de' | 'nl' | 'it';
   name: string;
   description: string;
 }
@@ -65,9 +74,10 @@ const steps = [
   { id: 1, title: "Informations", icon: Info },
   { id: 2, title: "Localisation", icon: MapPin },
   { id: 3, title: "Photos", icon: ImageIcon },
-  { id: 4, title: "Prix", icon: Euro },
-  { id: 5, title: "Options", icon: Package },
-  { id: 6, title: "Traductions", icon: Languages },
+  { id: 4, title: "Visite 3D", icon: Scan },
+  { id: 5, title: "Prix", icon: Euro },
+  { id: 6, title: "Options", icon: Package },
+  { id: 7, title: "Traductions", icon: Languages },
 ];
 
 const EditCampervan = () => {
@@ -75,7 +85,7 @@ const EditCampervan = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const updateCampervan = useUpdateCampervan();
-  const { data: campervanData, isLoading: campervanLoading } = useCampervan(id || "");
+  const { data: campervanData, isLoading: campervanLoading } = useOwnCampervan(id);
   const { data: existingTranslations } = useCampervanTranslations(id);
   const { user, loading: authLoading } = useAuth();
   const [campervan, setCampervan] = useState<Database["public"]["Tables"]["campervans"]["Row"] | null>(null);
@@ -113,35 +123,17 @@ const EditCampervan = () => {
       description: "",
       video_url: "",
       virtual_tour_url: "",
+      is_for_sale: false,
+      sale_price: null,
     },
   });
 
-  // Fetch full campervan data with all fields
+  // Fetch full campervan data - use campervanData directly since useOwnCampervan already returns all fields
   useEffect(() => {
-    const fetchFullCampervan = async () => {
-      if (!id || !campervanData) return;
-      
-      const { data, error } = await supabase
-        .from('campervans')
-        .select('*')
-        .eq('id', id)
-        .single();
-      
-      if (error) {
-        toast({
-          variant: "destructive",
-          title: "Erreur",
-          description: "Impossible de charger le camping-car",
-        });
-        navigate("/dashboard");
-        return;
-      }
-      
-      setCampervan(data);
-    };
-    
-    fetchFullCampervan();
-  }, [id, campervanData, navigate, toast]);
+    if (campervanData && !campervan) {
+      setCampervan(campervanData as any);
+    }
+  }, [campervanData, campervan]);
 
   // Load existing campervan data
   useEffect(() => {
@@ -164,6 +156,8 @@ const EditCampervan = () => {
         description: campervan.description || "",
         video_url: campervan.video_url || "",
         virtual_tour_url: campervan.virtual_tour_url || "",
+        is_for_sale: campervan.is_for_sale || false,
+        sale_price: campervan.sale_price || null,
       });
 
       // Load existing photos and check main photo
@@ -178,6 +172,7 @@ const EditCampervan = () => {
           file: new File([], `photo-${index}.jpg`),
           preview: photo.photo_url,
           order: index,
+          isExisting: true, // already in DB, placeholder file — don't filter by size
         }));
         setPhotos(photoFiles);
       }
@@ -235,13 +230,62 @@ const EditCampervan = () => {
     loadCampervanData();
   }, [campervan, form, dataLoaded]);
 
+  const handleStartScan = async () => {
+    try {
+      await NomadlyScanner.startScan({
+        mode: 'lidar',
+        tourName: form.getValues('name') || 'Mon Camping-Car'
+      });
+    } catch (error: any) {
+      console.error("Scan error:", error);
+      const errorMsg = error?.message || error?.errorMessage || String(error);
+      toast({
+        variant: "destructive",
+        title: "Scanner non disponible",
+        description: errorMsg,
+      });
+    }
+  };
+
+  const handleStartInteriorScan = async () => {
+    try {
+      await NomadlyScanner.startScan({
+        mode: 'panorama360',
+        tourName: (form.getValues('name') || 'Mon Camping-Car') + ' - Intérieur'
+      });
+    } catch (error: any) {
+      console.error("Interior scan error:", error);
+      const errorMsg = error?.message || error?.errorMessage || String(error);
+      toast({
+        variant: "destructive",
+        title: "Scanner intérieur non disponible",
+        description: errorMsg,
+      });
+    }
+  };
+
+  useEffect(() => {
+    const setupListener = async () => {
+      await NomadlyScanner.addListener('scanComplete', (data) => {
+        if (data.url) {
+          form.setValue('virtual_tour_url', data.url);
+          toast({
+            title: "Scan terminé !",
+            description: "La visite virtuelle a été mise à jour.",
+          });
+        }
+      });
+    };
+    setupListener();
+  }, []);
+
   // Load existing translations when they're fetched
   useEffect(() => {
     if (existingTranslations && existingTranslations.length > 0) {
-      const loadedTranslations: Translation[] = ['en', 'pt', 'es'].map(lang => {
+      const loadedTranslations: Translation[] = ['en', 'pt', 'es', 'fr', 'de', 'nl', 'it'].map(lang => {
         const existing = existingTranslations.find(t => t.language === lang);
         return {
-          language: lang as 'en' | 'pt' | 'es',
+          language: lang as any,
           name: existing?.name || '',
           description: existing?.description || '',
         };
@@ -252,7 +296,7 @@ const EditCampervan = () => {
 
   const validateStep = async (step: number): Promise<boolean> => {
     let fields: (keyof FormValues)[] = [];
-    
+
     switch (step) {
       case 1:
         fields = ["name", "brand", "model", "year", "license_plate", "capacity", "description"];
@@ -263,11 +307,16 @@ const EditCampervan = () => {
       case 3:
         return true;
       case 4:
-        fields = ["price_per_day"];
-        break;
-      case 5:
         return true;
+      case 5:
+        fields = ["price_per_day"];
+        if (form.getValues('is_for_sale')) {
+          fields.push("sale_price");
+        }
+        break;
       case 6:
+        return true;
+      case 7:
         return true;
     }
 
@@ -290,10 +339,10 @@ const EditCampervan = () => {
 
   const onSubmit = async (values: FormValues) => {
     if (!id || !campervan) return;
-    
+
     setIsSubmitting(true);
     setUploadProgress(10);
-    
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Vous devez être connecté");
@@ -316,13 +365,34 @@ const EditCampervan = () => {
           latitude: values.latitude || null,
           longitude: values.longitude || null,
           video_url: values.video_url || null,
-          virtual_tour_url: values.virtual_tour_url || null,
+          virtual_tour_url: values.virtual_tour_url?.startsWith('file:') ? null : (values.virtual_tour_url || null),
+          is_for_sale: values.is_for_sale,
+          sale_price: values.is_for_sale ? values.sale_price : null,
         }
       });
 
+      // NOUVEAU: Upload de la visite virtuelle si c'est un lien local (scan)
+      if (values.virtual_tour_url && values.virtual_tour_url.startsWith('file:')) {
+        setUploadProgress(25);
+        try {
+          const publicTourUrl = await uploadVirtualTour(values.virtual_tour_url, user.id, id);
+          await supabase
+            .from('campervans')
+            .update({ virtual_tour_url: publicTourUrl })
+            .eq('id', id);
+        } catch (error) {
+          console.error("Erreur upload visite virtuelle:", error);
+          toast({
+            variant: "destructive",
+            title: "Erreur sauvegarde visite 3D",
+            description: "Le camping-car a été mis à jour mais la visite 3D n'a pas pu être sauvegardée.",
+          });
+        }
+      }
+
       // Step 2: Handle photos - delete old and insert new/existing
       setUploadProgress(40);
-      
+
       // Delete all existing photos from database
       await supabase
         .from('campervan_photos')
@@ -332,9 +402,9 @@ const EditCampervan = () => {
       // Separate existing photos (already uploaded) from new photos (to upload)
       const existingPhotos = photos.filter(p => p.file.size === 0 && p.preview.startsWith('http'));
       const newPhotos = photos.filter(p => p.file.size > 0);
-      
+
       let allPhotoUrls: string[] = [];
-      
+
       // Keep existing photo URLs in their order
       existingPhotos.forEach(p => {
         allPhotoUrls[p.order] = p.preview;
@@ -345,7 +415,7 @@ const EditCampervan = () => {
         setUploadProgress(50);
         const photoFiles = newPhotos.map(p => p.file);
         const uploadedUrls = await uploadMultipleCampervanPhotos(photoFiles, user.id, id);
-        
+
         // Place new photos at their correct order positions
         newPhotos.forEach((p, i) => {
           allPhotoUrls[p.order] = uploadedUrls[i];
@@ -460,7 +530,7 @@ const EditCampervan = () => {
       }
 
       setUploadProgress(100);
-      
+
       toast({
         title: "Succès !",
         description: `Votre camping-car "${values.name}" a été mis à jour.`,
@@ -469,7 +539,7 @@ const EditCampervan = () => {
       setTimeout(() => {
         navigate("/dashboard");
       }, 500);
-      
+
     } catch (error: any) {
       console.error("Error updating campervan:", error);
       toast({
@@ -553,8 +623,8 @@ const EditCampervan = () => {
         description="Modifiez votre camping-car sur Nomadly"
       />
       <Navbar />
-      
-      <div className="flex-1 bg-gradient-to-br from-background via-muted/20 to-background pt-20">
+
+      <div className="flex-1 bg-gradient-to-br from-background via-muted/20 to-background pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         <div className="container mx-auto px-4 py-8 md:py-16">
           <Button
             variant="ghost"
@@ -575,48 +645,52 @@ const EditCampervan = () => {
               </p>
             </div>
 
-            {/* Progress Steps */}
+            {/* Progress Steps — Clean Numbered Dots */}
             <div className="mb-8">
-              <div className="flex justify-between items-center mb-4">
+              <div className="hidden lg:flex items-center justify-between mb-2">
                 {steps.map((step, index) => {
-                  const StepIcon = step.icon;
                   const isActive = step.id === currentStep;
                   const isCompleted = step.id < currentStep;
-                  
+
                   return (
                     <div key={step.id} className="flex items-center flex-1">
-                      <div className="flex flex-col items-center flex-1">
+                      <div className="flex flex-col items-center">
                         <div
-                          className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-                            isActive
-                              ? "bg-primary text-primary-foreground shadow-lg scale-110"
-                              : isCompleted
-                              ? "bg-primary/20 text-primary"
+                          className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${isActive
+                            ? "bg-primary text-white shadow-md ring-4 ring-primary/20"
+                            : isCompleted
+                              ? "bg-primary text-white"
                               : "bg-muted text-muted-foreground"
-                          }`}
+                            }`}
                         >
                           {isCompleted ? (
-                            <Check className="w-6 h-6" />
+                            <Check className="w-4 h-4" />
                           ) : (
-                            <StepIcon className="w-6 h-6" />
+                            step.id
                           )}
                         </div>
-                        <span className={`text-xs mt-2 font-medium ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+                        <span className={`text-xs mt-1.5 font-medium ${isActive ? 'text-primary' : isCompleted ? 'text-primary/70' : 'text-muted-foreground'}`}>
                           {step.title}
                         </span>
                       </div>
                       {index < steps.length - 1 && (
                         <div
-                          className={`h-1 flex-1 mx-2 rounded transition-all ${
-                            isCompleted ? "bg-primary" : "bg-muted"
-                          }`}
+                          className={`h-0.5 flex-1 mx-3 rounded transition-all ${isCompleted ? "bg-primary" : "bg-muted"
+                            }`}
                         />
                       )}
                     </div>
                   );
                 })}
               </div>
-              <Progress value={progress} className="h-2" />
+              {/* Mobile: simple progress bar */}
+              <div className="lg:hidden">
+                <Progress value={progress} className="h-2" />
+                <div className="flex justify-between mt-2 text-sm font-medium text-muted-foreground">
+                  <span>Étape {currentStep} sur {steps.length}</span>
+                  <span>{steps[currentStep - 1].title}</span>
+                </div>
+              </div>
             </div>
 
             {/* Form Card */}
@@ -629,7 +703,7 @@ const EditCampervan = () => {
                   Étape {currentStep} sur {steps.length}
                 </CardDescription>
               </CardHeader>
-              
+
               <CardContent>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -643,10 +717,10 @@ const EditCampervan = () => {
                             <FormItem>
                               <FormLabel>Nom du camping-car *</FormLabel>
                               <FormControl>
-                                <Input 
-                                  placeholder="Ex: Camping-car familial 6 places" 
+                                <Input
+                                  placeholder="Ex: Camping-car familial 6 places"
                                   className="text-lg"
-                                  {...field} 
+                                  {...field}
                                 />
                               </FormControl>
                               <FormDescription>
@@ -752,49 +826,25 @@ const EditCampervan = () => {
                           )}
                         />
 
-                        <div className="space-y-4 p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <h3 className="font-semibold text-sm">Médias (optionnel)</h3>
-                          <FormField
-                            control={form.control}
-                            name="video_url"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Vidéo YouTube</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="https://www.youtube.com/watch?v=..."
-                                    type="url"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormDescription>
-                                  Ajoutez une vidéo de présentation
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="virtual_tour_url"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Tour virtuel 360°</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    placeholder="https://..."
-                                    type="url"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormDescription>
-                                  Lien vers un tour virtuel du véhicule
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                        <div className="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+                          <div className="space-y-2 flex-1">
+                            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 flex items-center gap-2">
+                              <ShieldCheck className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                              Assurance Location
+                            </h3>
+                            <p className="text-sm text-blue-800/80 dark:text-blue-200/80">
+                              Vous n'avez pas d'assurance couvrant la location ? Profitez d'une couverture complète avec notre partenaire de confiance à des tarifs préférentiels.
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="default"
+                            className="bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap"
+                            onClick={() => window.open('https://example.com/insurance', '_blank')}
+                          >
+                            Découvrir l'offre
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -844,7 +894,7 @@ const EditCampervan = () => {
                             <Badge variant="secondary">Optionnel</Badge>
                             Coordonnées GPS
                           </h4>
-                          
+
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <FormField
                               control={form.control}
@@ -853,11 +903,11 @@ const EditCampervan = () => {
                                 <FormItem>
                                   <FormLabel>Latitude</FormLabel>
                                   <FormControl>
-                                    <Input 
-                                      type="number" 
-                                      step="0.000001" 
-                                      placeholder="48.8566" 
-                                      {...field} 
+                                    <Input
+                                      type="number"
+                                      step="0.000001"
+                                      placeholder="48.8566"
+                                      {...field}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -872,11 +922,11 @@ const EditCampervan = () => {
                                 <FormItem>
                                   <FormLabel>Longitude</FormLabel>
                                   <FormControl>
-                                    <Input 
-                                      type="number" 
-                                      step="0.000001" 
-                                      placeholder="2.3522" 
-                                      {...field} 
+                                    <Input
+                                      type="number"
+                                      step="0.000001"
+                                      placeholder="2.3522"
+                                      {...field}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -891,50 +941,204 @@ const EditCampervan = () => {
                     {/* Step 3: Photos */}
                     {currentStep === 3 && (
                       <div className="space-y-6 animate-fade-in">
-                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                          <p className="text-sm text-muted-foreground">
-                            <ImageIcon className="inline h-4 w-4 mr-2 text-primary" />
-                            Les photos existantes sont conservées. Ajoutez-en de nouvelles si besoin.
-                          </p>
+                        <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-lg flex gap-3 text-blue-800 mb-4">
+                          <Info className="h-5 w-5 shrink-0" />
+                          <p className="text-sm">Ajoutez de belles photos pour augmenter vos chances de location. La première photo sera la couverture.</p>
                         </div>
-
-                        <PhotoUploader 
-                          photos={photos} 
+                        <PhotoUploader
+                          photos={photos}
                           onPhotosChange={setPhotos}
                           maxPhotos={15}
                         />
-                      </div>
-                    )}
-
-                    {/* Step 4: Prix */}
-                    {currentStep === 4 && (
-                      <div className="space-y-6 animate-fade-in">
                         <FormField
                           control={form.control}
-                          name="price_per_day"
+                          name="video_url"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>💰 Prix de base par nuit *</FormLabel>
+                              <FormLabel>Lien vidéo YouTube (optionnel)</FormLabel>
                               <FormControl>
-                                <div className="relative">
-                                  <Input 
-                                    type="number" 
-                                    min="10" 
-                                    className="text-4xl font-bold text-center pr-16"
-                                    {...field} 
-                                  />
-                                  <span className="absolute right-6 top-1/2 -translate-y-1/2 text-4xl font-bold text-muted-foreground">
-                                    €
-                                  </span>
-                                </div>
+                                <Input placeholder="https://youtube.com/..." {...field} />
                               </FormControl>
-                              <FormDescription className="text-center">
-                                Ce prix s'applique par défaut
-                              </FormDescription>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
+                      </div>
+                    )}
+
+                    {/* STEP 4: VISITE 3D (NOUVEAU) */}
+                    {currentStep === 4 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 text-center">
+                          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Scan className="w-8 h-8 text-primary" />
+                          </div>
+                          <h3 className="text-lg font-semibold mb-2">Visite virtuelle 3D</h3>
+
+                          {Capacitor.getPlatform() === 'ios' ? (
+                            <>
+                              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                                Offrez une visite immersive de votre véhicule. Choisissez le type de scan adapté.
+                              </p>
+                              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                <Button
+                                  type="button"
+                                  size="lg"
+                                  className="gap-2"
+                                  onClick={handleStartInteriorScan}
+                                >
+                                  <Home className="w-4 h-4" />
+                                  Scanner l'Intérieur
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="lg"
+                                  variant="outline"
+                                  className="gap-2"
+                                  onClick={handleStartScan}
+                                >
+                                  <Scan className="w-4 h-4" />
+                                  Scanner l'Extérieur
+                                </Button>
+                              </div>
+                              {form.watch('virtual_tour_url') && (
+                                <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm font-medium">
+                                  ✅ Visite 3D capturée avec succès
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <p className="text-muted-foreground mb-4 max-w-md mx-auto text-sm">
+                                Le scanner 3D LiDAR et la photogrammétrie sont disponibles uniquement sur l'application iOS Nomadly.
+                              </p>
+                              <div className="bg-blue-50 border border-blue-100 rounded-2xl p-6 flex flex-col items-center gap-4 text-blue-800 mb-4 transition-all hover:shadow-md">
+                                <Smartphone className="h-8 w-8 text-blue-600" />
+                                <div className="text-center">
+                                  <p className="font-bold mb-1">Utilisez l'application Nomadly</p>
+                                  <p className="text-xs text-blue-700/70 max-w-[300px]">Pour capturer une visite 3D réaliste de votre camping-car, téléchargez notre application officielle.</p>
+                                </div>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm" 
+                                  className="rounded-full gap-2 border-blue-200 hover:border-blue-400 text-blue-700 bg-white"
+                                  onClick={() => window.open('https://apps.apple.com/app/nomadly', '_blank')}
+                                >
+                                  <ArrowRight className="w-4 h-4" />
+                                  Installer l'Application
+                                </Button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="relative">
+                          <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                          </div>
+                          <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-background px-2 text-muted-foreground">
+                              Ou ajouter un lien existant
+                            </span>
+                          </div>
+                        </div>
+
+                        <FormField
+                          control={form.control}
+                          name="virtual_tour_url"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Lien visite virtuelle (Matterport, etc.)</FormLabel>
+                              <FormControl>
+                                <Input placeholder="https://my.matterport.com/show/..." {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    )}
+
+                    {/* Step 5: Prix */}
+                    {currentStep === 5 && (
+                      <div className="space-y-8 animate-fade-in">
+                        <div className="bg-card border rounded-lg p-6 space-y-6">
+                          <FormField
+                            control={form.control}
+                            name="price_per_day"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-lg font-semibold">Prix par jour (€) *</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Input
+                                      type="number"
+                                      min="10"
+                                      className="pl-10 h-14 text-lg"
+                                      {...field}
+                                    />
+                                    <Euro className="absolute left-3 top-4 h-6 w-6 text-muted-foreground" />
+                                  </div>
+                                </FormControl>
+                                <FormDescription>Prix minimum: 10€</FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          {/* OPTION À VENDRE */}
+                          <div className="space-y-4 pt-4 border-t">
+                            <h3 className="font-semibold flex items-center gap-2">
+                              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Nouveau</Badge>
+                              Vente du véhicule
+                            </h3>
+
+                            <FormField
+                              control={form.control}
+                              name="is_for_sale"
+                              render={({ field }) => (
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                  <FormControl>
+                                    <Checkbox
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                  <div className="space-y-1 leading-none">
+                                    <FormLabel className="text-base font-bold text-amber-600">
+                                      Activer l'option de vente
+                                    </FormLabel>
+                                    <FormDescription className="text-xs">
+                                      <span className="block font-semibold text-green-600 mb-1">✓ Inclus dans votre pack à 39€ (0% commission)</span>
+                                      Permettez aux locataires de tester avant d'acheter. Idéal pour votre flotte Nomadly. Les acheteurs vous contacteront via la messagerie.
+                                    </FormDescription>
+                                  </div>
+                                </FormItem>
+                              )}
+                            />
+
+                            {form.watch("is_for_sale") && (
+                              <FormField
+                                control={form.control}
+                                name="sale_price"
+                                render={({ field }) => (
+                                  <FormItem className="animate-fade-in">
+                                    <FormLabel>Prix de vente (€) *</FormLabel>
+                                    <FormControl>
+                                      <Input
+                                        type="number"
+                                        min="0"
+                                        placeholder="Ex: 45000"
+                                        {...field}
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            )}
+                          </div>
+                        </div>
 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
@@ -948,7 +1152,7 @@ const EditCampervan = () => {
                             type="button"
                             variant="outline"
                             onClick={() => setPeriodDialogOpen(true)}
-                            className="w-full"
+                            className="w-full h-12"
                           >
                             + Ajouter une période spéciale
                           </Button>
@@ -974,8 +1178,8 @@ const EditCampervan = () => {
                       </div>
                     )}
 
-                    {/* Step 5: Options */}
-                    {currentStep === 5 && (
+                    {/* Step 6: Options */}
+                    {currentStep === 6 && (
                       <div className="space-y-6 animate-fade-in">
                         <OptionSelector
                           selectedOptions={selectedOptions}
@@ -984,12 +1188,14 @@ const EditCampervan = () => {
                       </div>
                     )}
 
-                    {/* Step 6: Translations */}
-                    {currentStep === 6 && (
+                    {/* Step 7: Translations */}
+                    {currentStep === 7 && (
                       <div className="space-y-6 animate-fade-in">
                         <TranslationsSection
                           translations={translations}
                           onChange={setTranslations}
+                          sourceName={form.getValues("name")}
+                          sourceDescription={form.getValues("description")}
                         />
                       </div>
                     )}
@@ -1012,38 +1218,39 @@ const EditCampervan = () => {
                           type="button"
                           variant="outline"
                           onClick={prevStep}
+                          className="flex-1 h-12 md:h-10 md:flex-none px-2 xs:px-4"
                           disabled={isSubmitting}
-                          className="flex-1"
                         >
-                          <ArrowLeft className="w-4 h-4 mr-2" />
-                          Précédent
+                          <ArrowLeft className="mr-1 xs:mr-2 h-4 w-4" />
+                          <span className="text-sm xs:text-base">Précédent</span>
                         </Button>
                       )}
-                      
+
                       {currentStep < steps.length ? (
                         <Button
                           type="button"
                           onClick={nextStep}
+                          className="flex-1 h-12 md:h-10 md:flex-none md:ml-auto px-2 xs:px-4"
                           disabled={isSubmitting}
-                          className="flex-1"
                         >
-                          Suivant
-                          <ArrowRight className="w-4 h-4 ml-2" />
+                          <span className="text-sm xs:text-base">Suivant</span>
+                          <ArrowRight className="ml-1 xs:ml-2 h-4 w-4" />
                         </Button>
                       ) : (
                         <Button
                           type="submit"
-                          disabled={isSubmitting}
-                          className="flex-1"
+                          className="flex-1 h-12 md:h-10 md:flex-none md:ml-auto bg-green-600 hover:bg-green-700 px-2 xs:px-4"
+                          disabled={isSubmitting || uploadProgress > 0}
                         >
                           {isSubmitting ? (
                             <>
-                              <span className="animate-pulse">Mise à jour...</span>
+                              <span className="animate-spin mr-2">⏳</span>
+                              <span className="text-sm xs:text-base">{uploadProgress > 0 ? `${uploadProgress}%` : "Enregistrement..."}</span>
                             </>
                           ) : (
                             <>
-                              <Check className="w-4 h-4 mr-2" />
-                              Enregistrer les modifications
+                              <Check className="mr-1 xs:mr-2 h-4 w-4" />
+                              <span className="text-sm xs:text-base">Enregistrer</span>
                             </>
                           )}
                         </Button>
@@ -1056,7 +1263,7 @@ const EditCampervan = () => {
           </div>
         </div>
       </div>
-      
+
       <Footer />
     </div>
   );

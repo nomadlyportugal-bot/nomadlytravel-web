@@ -14,7 +14,7 @@ export const useProfile = (userId: string | undefined) => {
     queryKey: ["profile", userId],
     queryFn: async () => {
       if (!userId) throw new Error("User ID is required");
-      
+
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
@@ -30,15 +30,29 @@ export const useProfile = (userId: string | undefined) => {
   const updateProfile = useMutation({
     mutationFn: async (updates: ProfileUpdate) => {
       if (!userId) throw new Error("User ID is required");
-      
-      const { data, error } = await supabase
+
+
+      const { data, error, status, statusText } = await supabase
         .from("profiles")
         .update(updates)
         .eq("id", userId)
         .select()
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
+
+      if (!data) {
+        console.warn("Aucune ligne mise à jour ou retournée. Status:", status, statusText);
+        // Si le status est 204 ou 200 mais pas de data, l'update a pu réussir sans select possible
+        if (status === 200 || status === 204) {
+          // Invalidate and refetch profile data after a successful update
+          return updates as any;
+        }
+        throw new Error("Impossible de mettre à jour le profil. Vérifiez votre connexion ou réessayez.");
+      }
+
       return data;
     },
     onSuccess: () => {

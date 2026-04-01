@@ -36,18 +36,18 @@ const LocationEntreParticuliers = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "@id": "https://nomadly.lovable.app/location-entre-particuliers#service",
+    "@id": "https://nomadlytravel.com/location-entre-particuliers#service",
     "name": "Location Camping-Car Entre Particuliers Portugal - P2P",
     "alternateName": ["Location Van P2P", "Camping-Car Particulier Portugal", "Location C2C Portugal"],
     "description": "Plateforme de location de camping-cars et vans aménagés entre particuliers au Portugal. Véhicules vérifiés, assurance incluse, propriétaires certifiés.",
-    "url": "https://nomadly.lovable.app/location-entre-particuliers",
+    "url": "https://nomadlytravel.com/location-entre-particuliers",
     "serviceType": "Peer-to-peer vehicle rental",
     "category": "Location de véhicules récréatifs",
     "provider": {
       "@type": "Organization",
       "name": "Nomadly",
-      "url": "https://nomadly.lovable.app",
-      "logo": "https://nomadly.lovable.app/icon-512.png",
+      "url": "https://nomadlytravel.com",
+      "logo": "https://nomadlytravel.com/icon-512.png",
       "sameAs": ["https://www.facebook.com/nomadlyportugal", "https://www.instagram.com/nomadlyportugal"]
     },
     "areaServed": [
@@ -76,7 +76,7 @@ const LocationEntreParticuliers = () => {
         { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Combi VW vintage", "description": "Location de combi Volkswagen entre particuliers dès 85€/jour" } }
       ]
     },
-    "termsOfService": "https://nomadly.lovable.app/terms",
+    "termsOfService": "https://nomadlytravel.com/terms",
     "slogan": "Économisez 40% sur votre location de camping-car"
   };
 
@@ -155,7 +155,7 @@ const LocationEntreParticuliers = () => {
       <FAQStructuredData faqs={p2pFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section */}
         <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

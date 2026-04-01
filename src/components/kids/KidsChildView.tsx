@@ -26,26 +26,32 @@ import { QuestDailyMission } from "./QuestDailyMission";
 export const elementScenes: Record<string, {
   skyTop: string; skyBottom: string; accent: string; accentGlow: string;
   particles: string[]; bannerBg: string; icon: string;
+  themeName: string; textureOverlay: string;
 }> = {
   "Vent": {
     skyTop: "#87CEEB", skyBottom: "#E0F4FF", accent: "#4ECB71", accentGlow: "#4ECB7155",
     particles: ["🍃", "🌿", "🦋", "🍂"], bannerBg: "#8B6914", icon: "🌬️",
+    themeName: "Plaines du Vent", textureOverlay: "opacity-10",
   },
   "Eau": {
     skyTop: "#5DADE2", skyBottom: "#D6EAF8", accent: "#3B82F6", accentGlow: "#3B82F655",
     particles: ["💧", "🐚", "🐟", "🌊"], bannerBg: "#2E86C1", icon: "🌊",
+    themeName: "Lagon Bleu", textureOverlay: "opacity-20",
   },
   "Pierre": {
     skyTop: "#F5CBA7", skyBottom: "#FEF5E7", accent: "#E67E22", accentGlow: "#E67E2255",
     particles: ["🪨", "💎", "⛏️", "🌋"], bannerBg: "#A04000", icon: "🪨",
+    themeName: "Montagnes d'Or", textureOverlay: "opacity-15",
   },
   "Feu": {
     skyTop: "#F1948A", skyBottom: "#FDEDEC", accent: "#E74C3C", accentGlow: "#E74C3C55",
     particles: ["🔥", "✨", "💫", "⚡"], bannerBg: "#922B21", icon: "🔥",
+    themeName: "Cratère Ardent", textureOverlay: "opacity-20",
   },
   "Étoiles": {
     skyTop: "#A893DB", skyBottom: "#EDE7F6", accent: "#8E44AD", accentGlow: "#8E44AD55",
     particles: ["⭐", "🌟", "🪐", "💜"], bannerBg: "#6C3483", icon: "⭐",
+    themeName: "Ciel des Légendes", textureOverlay: "opacity-25",
   },
 };
 
@@ -73,7 +79,7 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
   const scene = currentElement ? elementScenes[currentElement.name] || elementScenes["Vent"] : elementScenes["Vent"];
   const nextLevel = getXpForNextLevel(kid.current_level);
   const progress = Math.min((kid.total_xp / nextLevel) * 100, 100);
-  const completedIds = new Set(completed.map((c) => c.mission_id));
+  const completedIds = new Set<string>(completed.map((c) => c.mission_id));
   const currentElementIndex = elements.findIndex((e) => e.id === kid.current_element_id);
 
   // Get missions for current element
@@ -107,11 +113,20 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
 
   return (
     <div
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-hidden font-sans"
       style={{
+        paddingTop: "calc(2.5rem + env(safe-area-inset-top))",
         background: `linear-gradient(180deg, ${scene.skyTop} 0%, ${scene.skyBottom} 60%, #ffffff 100%)`,
       }}
     >
+      {/* GLOBAL PARCHMENT OVERLAY */}
+      <div className="absolute inset-0 pointer-events-none opacity-40 mix-blend-multiply"
+        style={{ backgroundImage: 'url("https://www.transparenttextures.com/patterns/parchment.png")' }} />
+
+      {/* MAP TEXTURE OVERLAY (WORLD SPECIFIC) */}
+      <div className={`absolute inset-0 pointer-events-none ${scene.textureOverlay} mix-blend-overlay`}
+        style={{ backgroundImage: 'url("https://www.transparenttextures.com/patterns/old-map.png")' }} />
+
       {/* Floating clouds */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {[...Array(6)].map((_, i) => (
@@ -161,11 +176,9 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
         onShowBadges={() => setShowBadgeModal(true)}
       />
 
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-8 pt-2">
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
         {/* Wooden banner title */}
         <motion.div
-          initial={{ y: -30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
           className="text-center mb-6"
         >
           <div
@@ -176,19 +189,28 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
             }}
           >
             {/* Wood grain texture lines */}
-            <div className="absolute inset-0 rounded-xl overflow-hidden opacity-20">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-px bg-black/30" style={{ marginTop: `${6 + i * 8}px` }} />
+            <div className="absolute inset-0 rounded-xl overflow-hidden opacity-30">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="h-px bg-yellow-900/40" style={{ marginTop: `${4 + i * 6}px`, transform: `skewX(${i % 2 === 0 ? 5 : -5}deg)` }} />
               ))}
             </div>
             {/* Leaf decorations */}
-            <span className="absolute -top-2 -left-3 text-2xl rotate-[-30deg]">🌿</span>
-            <span className="absolute -top-2 -right-3 text-2xl rotate-[30deg]">🍃</span>
-            <h1 className="text-xl font-extrabold text-white drop-shadow-md relative z-10">
-              Aventure : {currentElement?.name || "Vent"}
+            <span className="absolute -top-3 -left-4 text-3xl rotate-[-30deg] filter drop-shadow">🌿</span>
+            <span className="absolute -top-3 -right-4 text-3xl rotate-[30deg] filter drop-shadow">🍃</span>
+            {/* Rope decorations */}
+            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-16 h-8 border-t-4 border-l-4 border-r-4 border-amber-800/40 rounded-t-full pointer-events-none" />
+
+            <h1 className="text-2xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10 uppercase tracking-wide">
+              {scene.themeName}
             </h1>
           </div>
-          <p className="text-sm text-gray-600 mt-2 font-medium">{currentElement?.description}</p>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            className="text-sm text-amber-900/70 mt-3 font-bold italic px-6 leading-tight">
+            "{currentElement?.description}"
+          </motion.p>
         </motion.div>
 
         {/* Daily mission */}
@@ -314,11 +336,53 @@ export const KidsChildView = ({ kid, onBack }: Props) => {
           </div>
         </motion.div>
 
+        {/* Noma Run shortcut */}
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="mt-6 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-amber-50 shadow-lg border-2 border-amber-300"
+          onClick={() => navigate("/kids/game?game=noma-run")}
+        >
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 0] }}
+            transition={{ duration: 4, repeat: Infinity }}
+            className="text-3xl"
+          >
+            🚐
+          </motion.div>
+          <div className="flex-1">
+            <div className="font-bold text-sm text-amber-900">Noma Run</div>
+            <div className="text-[11px] text-amber-700/80">Endless runner en camping-car !</div>
+          </div>
+          <span className="text-xl text-amber-500">→</span>
+        </motion.div>
+
+        {/* Eco Noma shortcut */}
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="mt-4 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-green-50 shadow-lg border-2 border-green-300"
+          onClick={() => navigate("/kids/game?game=eco-noma")}
+        >
+          <motion.div
+            animate={{ scale: [1, 1.1, 1] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="text-3xl"
+          >
+            ♻️
+          </motion.div>
+          <div className="flex-1">
+            <div className="font-bold text-sm text-green-900">Eco Noma</div>
+            <div className="text-[11px] text-green-700/80">Nettoie la plage et sauve la planète !</div>
+          </div>
+          <span className="text-xl text-green-500">→</span>
+        </motion.div>
+
         {/* Coloring link */}
         <motion.div
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="mt-6 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-white/80 backdrop-blur shadow-lg border-2 border-purple-200"
+          className="mt-4 rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-white/80 backdrop-blur shadow-lg border-2 border-purple-200"
           onClick={() => navigate("/kids/coloriages")}
         >
           <motion.div

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle, Calendar, ArrowRight, Home } from "lucide-react";
+import { CheckCircle, Calendar, ArrowRight, Home, Shield } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -80,11 +80,11 @@ const PaymentSuccess = () => {
               </div>
 
               {/* Success Message */}
-              <div className="space-y-2">
-                <h1 className="text-2xl font-bold text-primary">Paiement confirmé !</h1>
+              <div className="space-y-3">
+                <h1 className="text-2xl font-bold text-primary">Demande de réservation envoyée !</h1>
                 <p className="text-muted-foreground">
-                  Votre réservation a été enregistrée avec succès. Les fonds ont été réservés 
-                  et seront débités après le check-in.
+                  Votre demande a bien été transmise au propriétaire. 
+                  Conformément au concept Nomadly, le paiement se fera directement auprès de lui.
                 </p>
               </div>
 
@@ -122,7 +122,7 @@ const PaymentSuccess = () => {
 
                   <div className="border-t pt-3">
                     <div className="flex justify-between font-semibold">
-                      <span>Total payé</span>
+                      <span>Total à payer directement</span>
                       <span className="text-primary">{booking.total_price.toFixed(2)} €</span>
                     </div>
                   </div>
@@ -130,20 +130,23 @@ const PaymentSuccess = () => {
               ) : null}
 
               {/* Next Steps */}
-              <div className="w-full bg-accent/50 rounded-lg p-4 text-left">
-                <h3 className="font-semibold mb-2">Prochaines étapes</h3>
-                <ul className="text-sm text-muted-foreground space-y-2">
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary">1.</span>
-                    <span>Le propriétaire va confirmer votre réservation</span>
+              <div className="w-full bg-accent/50 rounded-lg p-5 text-left border border-accent">
+                <h3 className="font-semibold mb-3 flex items-center gap-2">
+                  <Shield className="h-4 w-4 text-primary" />
+                  Prochaines étapes
+                </h3>
+                <ul className="text-sm text-muted-foreground space-y-3">
+                  <li className="flex items-start gap-3">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold mt-0.5 shrink-0">1</span>
+                    <span><strong>Le propriétaire vous contactera</strong> sous peu pour confirmer les dates et les modalités.</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary">2.</span>
-                    <span>Vous recevrez les détails pour le check-in</span>
+                  <li className="flex items-start gap-3">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold mt-0.5 shrink-0">2</span>
+                    <span><strong>Organisez le paiement direct</strong> (virement, espèces ou autre) directement avec lui, hors plateforme.</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary">3.</span>
-                    <span>Les fonds seront débités après la confirmation du check-in</span>
+                  <li className="flex items-start gap-3">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold mt-0.5 shrink-0">3</span>
+                    <span><strong>Validez les détails logistiques</strong> pour la remise du véhicule en Algarve.</span>
                   </li>
                 </ul>
               </div>

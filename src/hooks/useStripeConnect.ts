@@ -136,6 +136,38 @@ export const useCapturePayment = () => {
   });
 };
 
+export const useCreatePayPalOrder = () => {
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (bookingId: string) => {
+      const { data, error } = await supabase.functions.invoke(
+        "create-paypal-order",
+        {
+          body: { bookingId },
+        }
+      );
+
+      if (error) throw error;
+      return data as {
+        success: boolean;
+        paypalEmail: string;
+        amount: number;
+        currency: string;
+        bookingId: string;
+        merchantName: string;
+      };
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Erreur PayPal",
+        description: error.message,
+      });
+    },
+  });
+};
+
 export const useBookingPayment = (bookingId: string | undefined) => {
   return useQuery({
     queryKey: ["booking-payments", bookingId],

@@ -60,7 +60,7 @@ const Campervans = () => {
       "position": index + 1,
       "item": {
         "@type": "Vehicle",
-        "@id": `https://nomadly.lovable.app/campervans/${campervan.id}`,
+        "@id": `https://nomadlytravel.com/campervans/${campervan.id}`,
         "name": campervan.name,
         "brand": { "@type": "Brand", "name": campervan.brand },
         "model": campervan.model,
@@ -103,7 +103,7 @@ const Campervans = () => {
       />
       <BreadcrumbStructuredData items={[{ name: "Nos Camping-Cars", path: "/campervans" }]} />
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section */}
         <CampervansHero />
 

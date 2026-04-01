@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { getNavLinks } from "@/lib/navigation-utils";
@@ -18,7 +18,10 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
+
+  const isHomepage = location.pathname === "/";
 
   const navLinks = useMemo(
     () => getNavLinks(!!user, isOwner, isAdmin),
@@ -82,12 +85,10 @@ const Navbar = () => {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
-          isScrolled ? "bg-background/95 backdrop-blur-md shadow-md" : "bg-background/80 backdrop-blur-sm"
-        }`}
+        className="sticky top-0 left-0 right-0 z-[101] bg-white border-b border-gray-200 h-11"
       >
-        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold text-primary hover:text-primary-hover transition-colors">
+        <nav className="container mx-auto px-4 h-full flex items-center justify-between">
+          <Link to="/" className="text-base font-bold text-[#16a34a] flex items-center tracking-tighter">
             Nomadly
           </Link>
 
@@ -102,35 +103,34 @@ const Navbar = () => {
 
           {/* Mobile Menu Button - 44px minimum touch target */}
           <button
-            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-foreground touch-manipulation active:opacity-70 transition-opacity"
+            className="md:hidden w-11 h-11 flex items-center justify-center text-gray-700"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            aria-expanded={isMobileMenuOpen}
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </nav>
       </header>
 
-      {/* Mobile Menu - Outside header to avoid clipping */}
+      {/* Mobile Menu - Simple Overlay */}
       {isMobileMenuOpen && (
-        <div 
-          className="md:hidden fixed inset-x-0 top-[64px] bottom-0 z-[999] bg-background border-t border-border overflow-y-auto"
-          style={{ 
-            paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 20px)',
+        <div
+          className="md:hidden fixed inset-0 z-[100] bg-white overflow-y-auto"
+          style={{
+            paddingTop: '44px',
+            paddingBottom: 'env(safe-area-inset-bottom, 20px)',
           }}
         >
-          <ul className="container mx-auto px-4 py-6 space-y-2">
-            <NavLinks 
-              links={navLinks} 
-              isMobile 
-              onLinkClick={() => setIsMobileMenuOpen(false)} 
+          <ul className="px-4 py-4 space-y-4">
+            <NavLinks
+              links={navLinks}
+              isMobile
+              onLinkClick={() => setIsMobileMenuOpen(false)}
             />
-            <li className="pt-4 space-y-3 border-t border-border mt-4">
-              <UserMenu 
-                user={user} 
-                isOwner={isOwner} 
-                isMobile 
+            <li className="pt-4 border-t border-gray-100">
+              <UserMenu
+                user={user}
+                isOwner={isOwner}
+                isMobile
                 onActionClick={() => setIsMobileMenuOpen(false)}
               />
             </li>

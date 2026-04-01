@@ -7,7 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const PLATFORM_FEE_PERCENT = 12; // 12% platform commission
+const PLATFORM_FEE_PERCENT = 0; // 0% platform commission as per Nomadly concept
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -68,13 +68,13 @@ serve(async (req) => {
     }
 
     // Get owner's Stripe account
-    const { data: ownerStripeAccount } = await supabase
-      .from("owner_stripe_accounts")
+    const { data: ownerPaymentSettings } = await supabase
+      .from("owner_payment_settings")
       .select("*")
       .eq("owner_id", booking.campervan.owner_id)
       .single();
 
-    if (!ownerStripeAccount || !ownerStripeAccount.charges_enabled) {
+    if (!ownerPaymentSettings || !ownerPaymentSettings.charges_enabled) {
       throw new Error("Owner has not set up payment receiving. Please contact them.");
     }
 
@@ -99,7 +99,7 @@ serve(async (req) => {
       capture_method: "manual", // Hold funds, capture after check-in
       application_fee_amount: platformFeeCents,
       transfer_data: {
-        destination: ownerStripeAccount.stripe_account_id,
+        destination: ownerPaymentSettings.stripe_account_id,
       },
       metadata: {
         booking_id: bookingId,

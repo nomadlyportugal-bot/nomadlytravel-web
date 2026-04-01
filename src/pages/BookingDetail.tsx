@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,15 +36,19 @@ import {
   FileText,
   ImageIcon,
   XCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { format, differenceInHours } from "date-fns";
 import { fr } from "date-fns/locale";
+
+import { DetailedReviewForm } from "@/components/reviews/DetailedReviewForm";
 
 const BookingDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const cancelBooking = useCancelBooking();
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
@@ -60,6 +65,21 @@ const BookingDetail = () => {
         .single();
 
       if (error) throw error;
+      return data;
+    },
+    enabled: !!id,
+  });
+
+  const { data: evaluation, isLoading: evalLoading } = useQuery({
+    queryKey: ["host-evaluation", id],
+    queryFn: async () => {
+      if (!id) return null;
+      const { data, error } = await supabase
+        .from("host_evaluations")
+        .select("*")
+        .eq("booking_id", id)
+        .maybeSingle();
+      if (error) return null;
       return data;
     },
     enabled: !!id,
@@ -90,12 +110,12 @@ const BookingDetail = () => {
   const checkIn = checkIns?.[0];
   const checkOut = checkOuts?.[0];
 
-  const canCancel = booking && user && 
-    booking.user_id === user.id && 
+  const canCancel = booking && user &&
+    booking.user_id === user.id &&
     (booking.status === "pending" || booking.status === "confirmed") &&
     differenceInHours(new Date(booking.start_date), new Date()) > 48;
 
-  const hoursUntilStart = booking 
+  const hoursUntilStart = booking
     ? differenceInHours(new Date(booking.start_date), new Date())
     : 0;
 
@@ -112,7 +132,7 @@ const BookingDetail = () => {
       completed: { variant: "secondary", label: "Terminée" },
       cancelled: { variant: "destructive", label: "Annulée" },
     };
-    
+
     const config = variants[status] || variants.pending;
     return <Badge variant={config.variant}>{config.label}</Badge>;
   };
@@ -121,7 +141,7 @@ const BookingDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
           <div className="container mx-auto px-4 py-12">
             <Skeleton className="h-12 w-64 mb-8" />
             <div className="grid lg:grid-cols-3 gap-8">
@@ -143,7 +163,7 @@ const BookingDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
           <div className="container mx-auto px-4 py-12 text-center">
             <h1 className="mb-4">Réservation non trouvée</h1>
             <Button onClick={() => navigate("/bookings")}>
@@ -164,7 +184,7 @@ const BookingDetail = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         <section className="py-12 bg-muted/30">
           <div className="container mx-auto px-4">
             <Button
@@ -435,12 +455,45 @@ const BookingDetail = () => {
                 )}
 
                 {booking.status === "completed" && (
-                  <Card className="p-6 bg-primary/5 border-primary/20">
-                    <h2 className="text-xl font-bold mb-2">Laisser un avis</h2>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Partagez votre expérience avec la communauté
-                    </p>
-                    <Button>Rédiger un avis</Button>
+                  <Card className="p-8 border-none shadow-xl bg-gradient-to-br from-slate-50 to-white overflow-hidden relative">
+                    <div className="relative z-10">
+                      <h2 className="text-2xl font-black mb-2 flex items-center gap-2">
+                        <Star className="h-6 w-6 text-amber-500 fill-amber-500" />
+                        Certification Hôte Élite
+                      </h2>
+                      <p className="text-muted-foreground mb-6 text-sm leading-relaxed max-w-md">
+                        Votre voyage est terminé ! Aidez-nous à certifier cet hôte en partageant votre expérience détaillée.
+                        Vos notes sont essentielles pour la confiance sur Nomadly.
+                      </p>
+
+                      {evaluation ? (
+                        <div className="flex items-center gap-3 p-4 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 animate-in fade-in slide-in-from-bottom-2">
+                          <CheckCircle2 className="h-5 w-5" />
+                          <span className="font-bold text-sm">Évaluation Élite déjà soumise. Merci !</span>
+                        </div>
+                      ) : (
+                        <>
+                          {!showReviewForm ? (
+                            <Button
+                              size="lg"
+                              onClick={() => setShowReviewForm(true)}
+                              className="w-full h-14 rounded-2xl font-bold bg-slate-900 hover:bg-black shadow-lg shadow-slate-200 transition-all hover:scale-[1.02]"
+                            >
+                              Évaluer mon voyage
+                            </Button>
+                          ) : (
+                            <div className="animate-in fade-in zoom-in-95 duration-300">
+                              <DetailedReviewForm
+                                bookingId={booking.id}
+                                campervanId={booking.campervan_id}
+                                hostId={booking.campervan?.owner_id || ""}
+                                onSuccess={() => setShowReviewForm(false)}
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </Card>
                 )}
               </div>
@@ -501,15 +554,15 @@ const BookingDetail = () => {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Confirmer l'annulation ?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Cette action est irréversible. 
-                            {hoursUntilStart > 48 
-                              ? " Vous serez remboursé intégralement selon notre politique d'annulation." 
+                            Cette action est irréversible.
+                            {hoursUntilStart > 48
+                              ? " Vous serez remboursé intégralement selon notre politique d'annulation."
                               : " Des frais d'annulation peuvent s'appliquer."}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Retour</AlertDialogCancel>
-                          <AlertDialogAction 
+                          <AlertDialogAction
                             onClick={handleCancelBooking}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >

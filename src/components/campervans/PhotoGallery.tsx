@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,6 @@ interface PhotoGalleryProps {
 export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
   // Combine main photo with additional photos
   const allPhotos = [
     ...(mainPhoto ? [mainPhoto] : []),
@@ -41,12 +41,12 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
 
   return (
     <>
-      <div className="relative h-full">
+      <div className="relative h-full group">
         {/* Main Image */}
         <img
           src={allPhotos[selectedIndex]}
           alt={`${alt} - Photo ${selectedIndex + 1}`}
-          className="w-full h-full object-cover cursor-pointer"
+          className="w-full h-full object-cover cursor-pointer transition-transform duration-700 group-hover:scale-105"
           onClick={() => setIsFullscreen(true)}
         />
 
@@ -56,7 +56,7 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
             <Button
               variant="secondary"
               size="icon"
-              className="absolute left-4 top-1/2 -translate-y-1/2 opacity-80 hover:opacity-100"
+              className="absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 bg-background/40 backdrop-blur-md border-white/10 hover:bg-background/60 transition-all duration-300 shadow-lg"
               onClick={(e) => {
                 e.stopPropagation();
                 goToPrev();
@@ -67,7 +67,7 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
             <Button
               variant="secondary"
               size="icon"
-              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-80 hover:opacity-100"
+              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 bg-background/40 backdrop-blur-md border-white/10 hover:bg-background/60 transition-all duration-300 shadow-lg"
               onClick={(e) => {
                 e.stopPropagation();
                 goToNext();
@@ -82,23 +82,23 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
         <Button
           variant="secondary"
           size="icon"
-          className="absolute bottom-4 right-4 opacity-80 hover:opacity-100"
+          className="absolute bottom-6 right-6 bg-background/60 backdrop-blur-xl border-white/20 hover:bg-background/80 transition-all shadow-xl active:scale-95 z-10"
           onClick={() => setIsFullscreen(true)}
         >
-          <ZoomIn className="h-5 w-5" />
+          <ZoomIn className="h-5 w-5 text-primary" />
         </Button>
 
         {/* Thumbnail Dots */}
         {allPhotos.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2.5 p-2 rounded-full bg-black/20 backdrop-blur-md border border-white/10 z-10">
             {allPhotos.map((_, index) => (
               <button
                 key={index}
                 className={cn(
-                  "w-2 h-2 rounded-full transition-all",
+                  "w-1.5 h-1.5 rounded-full transition-all duration-300",
                   index === selectedIndex
-                    ? "bg-white w-6"
-                    : "bg-white/50 hover:bg-white/75"
+                    ? "bg-primary w-5"
+                    : "bg-white/40 hover:bg-white/70"
                 )}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -110,7 +110,7 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
         )}
 
         {/* Photo Counter */}
-        <div className="absolute top-4 right-4 bg-black/50 text-white text-sm px-3 py-1 rounded-full">
+        <div className="absolute top-6 right-6 bg-black/40 backdrop-blur-md border border-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg z-10">
           {selectedIndex + 1} / {allPhotos.length}
         </div>
       </div>

@@ -10,14 +10,16 @@ import { EliteBadge } from "./campervans/EliteBadge";
 interface CampervanCardProps {
   campervan: Campervan;
   index?: number;
+  isSaleMode?: boolean;
 }
 
-
-
-const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
+const CampervanCard = ({ campervan: rawCampervan, index = 0, isSaleMode = false }: CampervanCardProps) => {
   const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(false);
   const [imageError, setImageError] = useState(false);
+
+  // 🛡️ EMERGENCY LOCK: Force all vehicles to showcase mode for simulation
+  const campervan = { ...rawCampervan, is_showcase: true };
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -66,8 +68,18 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
             </Badge>
           )}
           {campervan.is_for_sale && (
-            <Badge className="bg-blue-500/80 backdrop-blur-md text-white border-none text-[10px] font-bold py-1 px-2.5 rounded-full shadow-lg">
+            <Badge className="bg-amber-500/80 backdrop-blur-md text-white border-none text-[10px] font-bold py-1 px-2.5 rounded-full shadow-lg">
               À VENDRE
+            </Badge>
+          )}
+          {campervan.is_fleet && (
+            <Badge className="bg-primary backdrop-blur-md text-white border-none text-[10px] font-bold py-1 px-2.5 rounded-full shadow-lg">
+              FLOTTE NOMADLY
+            </Badge>
+          )}
+          {campervan.is_showcase && (
+            <Badge className="bg-blue-500/80 backdrop-blur-md text-white border-none text-[10px] font-bold py-1 px-2.5 rounded-full shadow-lg">
+              BIENTÔT
             </Badge>
           )}
         </div>
@@ -75,11 +87,11 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
 
       </div>
 
-      <CardContent className="p-6">
+      <CardContent className="p-4 sm:p-6">
         {campervan.is_elite_host && <EliteBadge className="mb-2" />}
         <div className="flex justify-between items-start mb-4">
           <div className="space-y-1">
-            <h3 className="font-bold text-xl leading-tight group-hover:text-primary transition-colors duration-300 line-clamp-1">
+            <h3 className="font-bold text-lg md:text-xl leading-tight group-hover:text-primary transition-colors duration-300 line-clamp-1">
               {campervan.name}
             </h3>
             <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -89,10 +101,14 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
           </div>
           <div className="text-right">
             <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl font-black text-primary">{campervan.price_per_day}€</span>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">/j</span>
+              <span className="text-xl md:text-2xl font-black text-primary">
+                {isSaleMode ? campervan.sale_price?.toLocaleString() : campervan.price_per_day}€
+              </span>
+              {!isSaleMode && <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">/j</span>}
             </div>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">Assurance incluse</p>
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">
+              {isSaleMode ? "Prix de vente" : "Assurance incluse"}
+            </p>
           </div>
         </div>
 
@@ -115,7 +131,7 @@ const CampervanCard = ({ campervan, index = 0 }: CampervanCardProps) => {
               navigate(`/campervans/${campervan.id}`);
             }}
           >
-            Réserver
+            {isSaleMode ? "Acheter" : (campervan.is_showcase ? "Détails" : "Réserver")}
           </Button>
         </div>
       </CardContent>

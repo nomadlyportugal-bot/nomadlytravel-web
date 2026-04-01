@@ -31,8 +31,10 @@ export const useCreateOwnerSubscription = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("create-owner-subscription");
+    mutationFn: async (campervanId: string) => {
+      const { data, error } = await supabase.functions.invoke("create-owner-subscription", {
+        body: { campervan_id: campervanId }
+      });
 
       if (error) throw error;
       return data as { url: string };

@@ -36,7 +36,7 @@ const POPULAR_TAGS = [
 
 export const CreatePostDialog = () => {
   const [open, setOpen] = useState(false);
-  const [postType, setPostType] = useState<string>("");
+  const [postType, setPostType] = useState<string>("experience");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
@@ -67,7 +67,7 @@ export const CreatePostDialog = () => {
   };
 
   const handleSubmit = async () => {
-    if (!postType || !content) return;
+    if (!content) return;
 
     await createPost.mutateAsync({
       postType,
@@ -78,7 +78,7 @@ export const CreatePostDialog = () => {
     });
 
     // Reset form
-    setPostType("");
+    setPostType("experience");
     setTitle("");
     setContent("");
     setPhotos([]);
@@ -103,26 +103,6 @@ export const CreatePostDialog = () => {
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Post Type */}
-          <div>
-            <Label>Type de post</Label>
-            <Select value={postType} onValueChange={setPostType}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionnez un type" />
-              </SelectTrigger>
-              <SelectContent>
-                {POST_TYPES.map((type) => (
-                  <SelectItem key={type.value} value={type.value}>
-                    <div>
-                      <div>{type.label}</div>
-                      <div className="text-xs text-muted-foreground">{type.description}</div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           {/* Title */}
           <div>
             <Label>Titre (optionnel)</Label>
@@ -241,7 +221,7 @@ export const CreatePostDialog = () => {
           {/* Submit Button */}
           <Button
             onClick={handleSubmit}
-            disabled={!postType || !content || createPost.isPending}
+            disabled={!content || createPost.isPending}
             className="w-full"
           >
             {createPost.isPending ? "Publication..." : "Publier"}

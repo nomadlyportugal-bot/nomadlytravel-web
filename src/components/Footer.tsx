@@ -26,6 +26,7 @@ const Footer = () => {
     ],
     company: [
       { labelKey: "footer.about", href: "/about" },
+      { labelKey: "footer.pricing", href: "/pricing" },
       { labelKey: "footer.guides", href: "/guides" },
       { labelKey: "footer.careers", href: "#" },
       { labelKey: "footer.press", href: "#" },
@@ -46,7 +47,12 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-muted/50 border-t border-border">
+    <footer
+      className="bg-muted/50 border-t border-border"
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom, 20px)',
+      }}
+    >
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* Newsletter - Mobile optimized */}
         <div className="max-w-2xl mx-auto text-center mb-8 md:mb-12 pb-8 md:pb-12 border-b border-border">
@@ -76,30 +82,30 @@ const Footer = () => {
             </p>
             {/* Social links - Larger touch targets */}
             <div className="flex gap-4 mb-4 md:mb-6">
-              <a 
-                href="#" 
-                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors" 
+              <a
+                href="#"
+                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Facebook"
               >
                 <Facebook size={22} />
               </a>
-              <a 
-                href="#" 
-                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors" 
+              <a
+                href="#"
+                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram size={22} />
               </a>
-              <a 
-                href="#" 
-                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors" 
+              <a
+                href="#"
+                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Twitter"
               >
                 <Twitter size={22} />
               </a>
-              <a 
-                href="#" 
-                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors" 
+              <a
+                href="#"
+                className="p-2 -m-2 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Email"
               >
                 <Mail size={22} />
@@ -108,14 +114,13 @@ const Footer = () => {
             {/* Language selector - Larger buttons */}
             <div className="flex gap-2 text-sm">
               {SUPPORTED_LANGUAGES.map((lang) => (
-                <button 
+                <button
                   key={lang}
                   onClick={() => handleLanguageChange(lang)}
-                  className={`px-3 py-2 rounded font-semibold active:scale-95 transition-colors ${
-                    i18n.language === lang 
-                      ? "bg-primary text-primary-foreground" 
-                      : "border border-border hover:bg-muted"
-                  }`}
+                  className={`px-3 py-2 rounded font-semibold active:scale-95 transition-colors ${i18n.language === lang
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border hover:bg-muted"
+                    }`}
                 >
                   {lang.toUpperCase()}
                 </button>
@@ -129,8 +134,8 @@ const Footer = () => {
             <ul className="space-y-2 md:space-y-2">
               {footerLinks.platform.map((link) => (
                 <li key={link.labelKey}>
-                  <Link 
-                    to={link.href} 
+                  <Link
+                    to={link.href}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                   >
                     {t(link.labelKey)}
@@ -147,15 +152,15 @@ const Footer = () => {
               {footerLinks.company.map((link) => (
                 <li key={link.labelKey}>
                   {link.href.startsWith('/') ? (
-                    <Link 
-                      to={link.href} 
+                    <Link
+                      to={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
                       {t(link.labelKey)}
                     </Link>
                   ) : (
-                    <a 
-                      href={link.href} 
+                    <a
+                      href={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
                       {t(link.labelKey)}
@@ -173,15 +178,15 @@ const Footer = () => {
               {footerLinks.support.map((link) => (
                 <li key={link.labelKey}>
                   {link.href.startsWith('/') ? (
-                    <Link 
-                      to={link.href} 
+                    <Link
+                      to={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
                       {t(link.labelKey)}
                     </Link>
                   ) : (
-                    <a 
-                      href={link.href} 
+                    <a
+                      href={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
                       {t(link.labelKey)}
@@ -206,8 +211,8 @@ const Footer = () => {
                       {t(link.labelKey)}
                     </button>
                   ) : (
-                    <Link 
-                      to={link.href} 
+                    <Link
+                      to={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors py-1 inline-block"
                     >
                       {t(link.labelKey)}
@@ -218,9 +223,9 @@ const Footer = () => {
             </ul>
             {/* Livro de Reclamações - Portuguese Complaints Book */}
             <div className="mt-4 pt-4 border-t border-border">
-              <a 
-                href="https://www.livroreclamacoes.pt" 
-                target="_blank" 
+              <a
+                href="https://www.livroreclamacoes.pt"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Livro de Reclamações Eletrónico"
@@ -237,19 +242,9 @@ const Footer = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 flex-wrap">
             <span className="text-sm text-muted-foreground">{t("footer.partners")}</span>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <a 
-                href="https://iwwogroup.com" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
-                aria-label="IWWO - Marketplace Immobilier"
-              >
-                <span className="font-black text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">IWWO</span>
-                <span className="text-xs text-muted-foreground hidden sm:inline">Marketplace Immobilier</span>
-              </a>
-              <a 
-                href="https://guestalgarve.com" 
-                target="_blank" 
+              <a
+                href="https://guestalgarve.com"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-background border border-border hover:border-primary/50 transition-colors group"
                 aria-label="GuestAlgarve - Gestion de location de vacances"

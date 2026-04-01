@@ -158,7 +158,7 @@ const Settings = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
+        <main className="flex-1 container mx-auto px-4 py-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
           <Skeleton className="h-8 w-48 mb-6" />
           <Skeleton className="h-96 w-full max-w-2xl" />
         </main>
@@ -170,7 +170,7 @@ const Settings = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 container mx-auto px-4 py-8 pt-24">
+      <main className="flex-1 container mx-auto px-4 py-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
         <Button
           variant="ghost"
           className="mb-6"

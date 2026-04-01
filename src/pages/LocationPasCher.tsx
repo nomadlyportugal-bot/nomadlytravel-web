@@ -25,11 +25,11 @@ const LocationPasCher = () => {
     "@type": "Service",
     "name": "Location Camping-Car Pas Cher Portugal - Nomadly",
     "description": "Location de camping-car et van aménagé pas cher au Portugal. Les meilleurs prix du marché dès 65€/jour en Algarve, Lisbonne, Porto. Économisez jusqu'à 40%.",
-    "url": "https://nomadly.lovable.app/location-camping-car-pas-cher",
+    "url": "https://nomadlytravel.com/location-camping-car-pas-cher",
     "provider": {
       "@type": "Organization",
       "name": "Nomadly",
-      "url": "https://nomadly.lovable.app"
+      "url": "https://nomadlytravel.com"
     },
     "areaServed": {
       "@type": "Country",
@@ -110,7 +110,7 @@ const LocationPasCher = () => {
       <FAQStructuredData faqs={pasCherFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section - Focus Prix */}
         <section className="relative bg-gradient-to-br from-green-600/20 via-background to-primary/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

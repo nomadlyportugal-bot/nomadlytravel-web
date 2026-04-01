@@ -199,6 +199,30 @@ export const KidsParentDashboard = ({ userId, kids, selectedKidId, onSelectKid, 
         )}
       </AnimatePresence>
 
+      {/* Noma Run Game shortcut */}
+      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+        className="rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-amber-50 shadow-md border-2 border-amber-300"
+        onClick={() => navigate("/kids/game?game=noma-run")}>
+        <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 4, repeat: Infinity }} className="text-3xl">🚐</motion.div>
+        <div className="flex-1">
+          <h3 className="font-bold text-sm text-amber-900">Noma Run</h3>
+          <p className="text-[10px] text-amber-700/80">Esquive les obstacles et collecte les étoiles !</p>
+        </div>
+        <ChevronRight className="h-5 w-5 text-amber-500" />
+      </motion.div>
+
+      {/* Eco Noma Game shortcut */}
+      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+        className="rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-green-50 shadow-md border-2 border-green-300 mt-3"
+        onClick={() => navigate("/kids/game?game=eco-noma")}>
+        <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-3xl">♻️</motion.div>
+        <div className="flex-1">
+          <h3 className="font-bold text-sm text-green-900">Eco Noma</h3>
+          <p className="text-[10px] text-green-700/80">Nettoie la plage et sauve la planète !</p>
+        </div>
+        <ChevronRight className="h-5 w-5 text-green-500" />
+      </motion.div>
+
       {/* Coloring shortcut */}
       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
         className="rounded-2xl p-4 flex items-center gap-4 cursor-pointer bg-white shadow-md border-2 border-purple-200"

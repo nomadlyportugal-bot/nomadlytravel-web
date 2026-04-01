@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet";
 import { useLocation } from "react-router-dom";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "@/i18n/config";
 
-const BASE_URL = "https://nomadly.lovable.app";
+const BASE_URL = "https://nomadlytravel.com";
 
 const HreflangTags = () => {
   const location = useLocation();

@@ -41,7 +41,7 @@ serve(async (req) => {
 
     // Check if user already has a Stripe account
     const { data: existingAccount } = await supabase
-      .from("owner_stripe_accounts")
+      .from("owner_payment_settings")
       .select("*")
       .eq("owner_id", user.id)
       .single();
@@ -76,7 +76,7 @@ serve(async (req) => {
       );
 
       const { error: insertError } = await supabaseAdmin
-        .from("owner_stripe_accounts")
+        .from("owner_payment_settings")
         .insert({
           owner_id: user.id,
           stripe_account_id: stripeAccountId,

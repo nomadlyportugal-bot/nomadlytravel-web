@@ -31,7 +31,7 @@ const Privacy = () => {
         canonicalUrl="/privacy"
       />
       <Navbar />
-      <main className="flex-1 pt-20 pb-16 bg-background">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="mb-8">
@@ -63,8 +63,8 @@ const Privacy = () => {
                   </p>
                   <p className="mt-4">
                     <strong>Responsable de traitement :</strong> Nomadly<br />
-                    <strong>Adresse :</strong> [Adresse à compléter], Lisbonne, Portugal<br />
-                    <strong>Email :</strong> <a href="mailto:privacy@nomadly.com" className="text-primary underline">privacy@nomadly.com</a>
+                    <strong>Adresse :</strong> Lisbonne, Portugal<br />
+                    <strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a>
                   </p>
                 </LegalSection>
 
@@ -183,7 +183,7 @@ const Privacy = () => {
                   
                   <p className="mt-4 font-semibold">
                     Pour exercer vos droits, contactez-nous à{" "}
-                    <a href="mailto:privacy@nomadly.com" className="text-primary underline">privacy@nomadly.com</a>
+                    <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a>
                   </p>
                 </LegalSection>
 
@@ -217,8 +217,8 @@ const Privacy = () => {
                     Pour toute question concernant vos données personnelles ou pour exercer vos droits :
                   </p>
                   <p className="mt-4">
-                    <strong>Email :</strong> <a href="mailto:privacy@nomadly.com" className="text-primary underline">privacy@nomadly.com</a><br />
-                    <strong>Adresse :</strong> [Adresse à compléter], Lisbonne, Portugal
+                    <strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a><br />
+                    <strong>Adresse :</strong> Lisbonne, Portugal
                   </p>
                   <p className="mt-4">
                     Si vous estimez que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de l'autorité de contrôle compétente :

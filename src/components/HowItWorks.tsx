@@ -31,10 +31,10 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section ref={ref} className="py-20 md:py-28 bg-gradient-to-b from-muted/30 to-background relative overflow-hidden">
+    <section ref={ref} className="py-10 md:py-28 bg-gradient-to-b from-muted/30 to-background relative overflow-hidden">
       <div className="container relative">
         <div className={`text-center mb-16 ${inView ? "animate-slide-up" : "opacity-0"}`}>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
+          <h2 className="text-xl md:text-4xl lg:text-5xl font-bold mb-4">
             {t("howItWorks.title")}
           </h2>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">

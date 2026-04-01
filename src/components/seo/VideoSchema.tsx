@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet";
 
-const BASE_URL = "https://nomadly.lovable.app";
+const BASE_URL = "https://nomadlytravel.com";
 
 /**
  * Video Schema - Optimisé pour les Rich Snippets Vidéo Google

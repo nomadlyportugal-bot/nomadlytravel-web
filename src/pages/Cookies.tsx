@@ -28,7 +28,7 @@ const Cookies = () => {
         canonicalUrl="/cookies"
       />
       <Navbar />
-      <main className="flex-1 pt-20 pb-16 bg-background">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="mb-8">

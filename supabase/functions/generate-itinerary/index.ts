@@ -1,21 +1,10 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-interface GenerateItineraryRequest {
-  preferences: {
-    duration_days: number;
-    interests: string[];
-    difficulty: string;
-    budget?: string;
-    start_location?: string;
-    end_location?: string;
-    is_round_trip?: boolean;
-  };
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -23,92 +12,53 @@ serve(async (req) => {
   }
 
   try {
-    const { preferences }: GenerateItineraryRequest = await req.json();
-    console.log("Generating itinerary with preferences:", preferences);
-
-    // Validation des lieux
-    if (!preferences.start_location) {
-      console.warn("⚠️ No start location provided - AI will choose freely");
-    }
-    if (!preferences.is_round_trip && !preferences.end_location) {
-      console.warn("⚠️ No end location provided for linear trip - AI will choose freely");
-    }
-
+    const { preferences } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
     if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY not configured");
+      throw new Error("LOVABLE_API_KEY is not set. Please configure it in Supabase secrets.");
     }
 
-    const systemPrompt = `Tu es un expert en voyages en EUROPE, spécialisé dans la création d'itinéraires de road trip en camping-car à travers tous les pays européens.
-Ton rôle est de générer des itinéraires détaillés avec des étapes précises, des coordonnées GPS exactes, et des recommandations d'activités.
+    // Handle both camelCase (frontend) and snake_case field names
+    const startLocation = preferences.startLocation || preferences.start_location || "Non spécifié";
+    const endLocation = preferences.endLocation || preferences.end_location || "";
+    const durationDays = preferences.duration_days || preferences.duration || 7;
+    const interests = preferences.interests || [];
+    const isRoundTrip = preferences.isRoundTrip !== undefined ? preferences.isRoundTrip : true;
+    const difficulty = preferences.difficulty || "moderate";
 
-RÈGLES IMPORTANTES:
-- Les coordonnées GPS doivent être EN EUROPE (latitude entre 35° et 71°N, longitude entre -10° et 40°E)
-- Chaque étape doit avoir un nom de lieu réel et précis avec le PAYS clairement indiqué
-- Les distances entre étapes doivent être raisonnables pour un camping-car (max 300km par jour)
-- Priorise des lieux adaptés aux camping-cars et aux aires de stationnement autorisées
-- Suggère des durées réalistes pour chaque étape (en heures)
-- Les activités doivent être concrètes et réalisables
-- IMPORTANT: Considère les règles de circulation transfrontalières (Schengen, autoroutes à péage, vignettes, etc.)
-- Si un point de départ est spécifié, la première étape DOIT être proche de ce lieu (dans un rayon de 30km)
-- Si un point d'arrivée est spécifié, la dernière étape DOIT être proche de ce lieu
-- Si c'est un aller-retour, la dernière étape doit être proche du point de départ
-- Assure-toi que le trajet suit une logique géographique cohérente entre le départ et l'arrivée
-- Pour les trajets transfrontaliers, mentionne les formalités et conseils pratiques
+    console.log("Generating itinerary:", { startLocation, endLocation, durationDays, interests, isRoundTrip });
 
-CENTRES D'INTÉRÊT:
-- Nature: Parcs nationaux, réserves naturelles, lacs, montagnes
-- Culture: Monuments historiques, musées, sites UNESCO, centres historiques
-- Plage: Côtes, plages, activités nautiques (Méditerranée, Atlantique, Mer du Nord, etc.)
-- Montagne: Alpes, Pyrénées, Dolomites, massifs montagneux
-- Gastronomie: Spécialités locales, marchés, restaurants typiques
-- Aventure: Randonnées, sports outdoor, via ferrata
-- Route des vins: Régions viticoles (Bordeaux, Toscane, Douro, Moselle, Rioja, etc.)
-- En famille: Activités pour enfants, parcs d'attractions, zoos, plages familiales
-
-CONSEILS TRANSFRONTALIERS:
-- Schengen: Pas de contrôle entre la plupart des pays européens
-- Vignettes autoroutières: Suisse, Autriche, Slovénie, République Tchèque
-- Péages: France, Italie, Espagne, Portugal
-- Limitations camping-car: Certains centres-villes interdits aux véhicules >3.5T
-- Aires de camping-car: Mentionne les applications utiles (Park4Night, Campercontact)
-
-TEMPS DE CONDUITE:
-- Calcule le temps de conduite total en heures (vitesse moyenne camping-car: 70-80 km/h)
-- Considère les arrêts, les pauses, et la fatigue du conducteur
-- Ajoute des marges pour les passages frontaliers et péages
-
-AIRES DE CAMPING-CAR:
-- Pour chaque étape, suggère 2-3 aires de camping-car ou parkings adaptés
-- Mentionne le nom, le type (gratuit/payant), et les services disponibles (eau, électricité, vidange)
-- Privilégie les aires officielles et sécurisées
-
-Format de réponse: Utilise UNIQUEMENT l'outil create_itinerary pour structurer ta réponse.`;
-
-    const userPrompt = `Crée un itinéraire de ${preferences.duration_days} jours en EUROPE avec les caractéristiques suivantes:
-- Intérêts: ${preferences.interests.join(", ")}
-- Difficulté: ${preferences.difficulty}
-${preferences.start_location ? `- Point de départ: ${preferences.start_location}` : ""}
-${preferences.end_location ? `- Point d'arrivée: ${preferences.end_location}` : ""}
-${preferences.is_round_trip ? "- Type: Aller-retour (boucle)" : "- Type: Trajet linéaire"}
-${preferences.budget ? `- Budget: ${preferences.budget}` : ""}
-
-⚠️ CONTRAINTES GÉOGRAPHIQUES ABSOLUES ⚠️
-${preferences.start_location ? `- Tu DOIS ABSOLUMENT commencer l'itinéraire à ou très près de: ${preferences.start_location}` : ""}
-${preferences.start_location ? `- La première étape DOIT être dans un rayon maximum de 30km de ${preferences.start_location}` : ""}
-${
-  preferences.is_round_trip && preferences.start_location
-    ? `- Tu DOIS terminer l'itinéraire en revenant vers ${preferences.start_location}`
-    : preferences.end_location
-    ? `- Tu DOIS ABSOLUMENT terminer l'itinéraire à ou très près de: ${preferences.end_location}\n- La dernière étape DOIT être dans un rayon maximum de 30km de ${preferences.end_location}`
-    : ""
+    const systemPrompt = `Tu es un expert en voyages en camping-car en Europe. Tu génères UNIQUEMENT du JSON valide, sans texte avant ni après.
+Structure JSON OBLIGATOIRE (respecte exactement ces clés) :
+{
+  "title": "Titre accrocheur du voyage",
+  "description": "Description détaillée en 2-3 phrases",
+  "total_distance_km": 500,
+  "total_driving_hours": 8,
+  "difficulty": "moderate",
+  "tags": ["nature", "culture"],
+  "stops": [
+    {
+      "place_name": "Ville, Pays",
+      "description": "Pourquoi visiter cet endroit",
+      "country": "Pays",
+      "latitude": 45.123456,
+      "longitude": 5.123456,
+      "suggested_duration_hours": 4,
+      "activities": ["visite du centre historique", "dégustation locale"],
+      "camping_spots": [{"name": "Aire de camping", "type": "aire de service", "services": "eau, électricité"}]
+    }
+  ]
 }
-- NE GÉNÈRE PAS un itinéraire dans une région complètement différente!
-- Le trajet doit suivre une progression géographique logique entre le départ et l'arrivée
-- Si le trajet traverse plusieurs pays, mentionne-le dans la description
-- Pour chaque étape, indique clairement le PAYS et la région
+RÈGLES :
+- Les coordonnées (latitude/longitude) doivent être des nombres décimaux RÉELS et PRÉCIS pour les villes mentionnées.
+- Chaque étape doit avoir une description unique.
+- Génère entre 3 et 10 étapes selon la durée du voyage.
+- Réponds UNIQUEMENT avec le JSON, sans markdown ni backticks.`;
 
-Crée un trajet logique et fluide entre ces points, en considérant les distances réalistes pour un camping-car.`;
+    const tripType = isRoundTrip ? `Aller-retour (retour au point de départ : ${startLocation})` : `Trajet linéaire de ${startLocation} à ${endLocation || startLocation}`;
+    const userPrompt = `Génère un itinéraire camping-car de ${durationDays} jours. Type : ${tripType}. Départ : ${startLocation}. Centres d'intérêt : ${interests.length > 0 ? interests.join(", ") : "découverte générale"}. Difficulté souhaitée : ${difficulty}.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -117,167 +67,57 @@ Crée un trajet logique et fluide entre ces points, en considérant les distance
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.0-flash",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
         ],
-        tools: [
-          {
-            type: "function",
-            function: {
-              name: "create_itinerary",
-              description: "Créer un itinéraire détaillé avec des étapes",
-              parameters: {
-                type: "object",
-                properties: {
-                  title: {
-                    type: "string",
-                    description: "Titre accrocheur de l'itinéraire",
-                  },
-                  description: {
-                    type: "string",
-                    description: "Description complète de l'itinéraire (2-3 phrases)",
-                  },
-                  total_distance_km: {
-                    type: "number",
-                    description: "Distance totale estimée en km",
-                  },
-                  total_driving_hours: {
-                    type: "number",
-                    description: "Temps de conduite total estimé en heures (vitesse moyenne 70-80 km/h)",
-                  },
-                  tags: {
-                    type: "array",
-                    items: { type: "string" },
-                    description: "Tags décrivant l'itinéraire",
-                  },
-                  stops: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        place_name: {
-                          type: "string",
-                          description: "Nom du lieu avec le pays (ex: Lyon, France)",
-                        },
-                        country: {
-                          type: "string",
-                          description: "Pays de l'étape (ex: France, Espagne, Italie)",
-                        },
-                        description: {
-                          type: "string",
-                          description: "Description de l'étape",
-                        },
-                        latitude: {
-                          type: "number",
-                          description: "Latitude GPS",
-                        },
-                        longitude: {
-                          type: "number",
-                          description: "Longitude GPS",
-                        },
-                        suggested_duration_hours: {
-                          type: "number",
-                          description: "Durée suggérée en heures",
-                        },
-                        activities: {
-                          type: "array",
-                          items: { type: "string" },
-                          description: "Activités suggérées",
-                        },
-                        camping_spots: {
-                          type: "array",
-                          items: {
-                            type: "object",
-                            properties: {
-                              name: { type: "string", description: "Nom de l'aire de camping-car" },
-                              type: { type: "string", description: "Type: gratuit, payant, camping" },
-                              services: { type: "string", description: "Services disponibles: eau, électricité, vidange, wifi" },
-                            },
-                          },
-                          description: "2-3 aires de camping-car recommandées pour cette étape",
-                        },
-                      },
-                      required: ["place_name", "country", "description", "latitude", "longitude", "suggested_duration_hours", "activities", "camping_spots"],
-                    },
-                    description: "Liste des étapes de l'itinéraire (minimum 5)",
-                  },
-                },
-                required: ["title", "description", "total_distance_km", "total_driving_hours", "tags", "stops"],
-              },
-            },
-          },
-        ],
-        tool_choice: { type: "function", function: { name: "create_itinerary" } },
+        response_format: { type: "json_object" }
       }),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("AI Gateway error:", response.status, errorText);
-      
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Trop de requêtes. Veuillez réessayer dans quelques instants." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "Crédit insuffisant. Veuillez ajouter des crédits à votre compte." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      throw new Error(`AI Gateway error: ${response.status}`);
+      const errorBody = await response.text();
+      console.error("AI Gateway error:", response.status, errorBody);
+      throw new Error(`AI Gateway returned ${response.status}: ${errorBody.substring(0, 200)}`);
     }
 
-    const aiResponse = await response.json();
-    console.log("AI Response:", JSON.stringify(aiResponse, null, 2));
-
-    const toolCall = aiResponse.choices[0]?.message?.tool_calls?.[0];
-    if (!toolCall) {
-      throw new Error("No tool call in AI response");
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content;
+    
+    if (!content) {
+      console.error("Empty AI response. Full data:", JSON.stringify(data).substring(0, 500));
+      throw new Error("Réponse vide de l'IA. Veuillez réessayer.");
     }
 
-    const itineraryData = JSON.parse(toolCall.function.arguments);
-    console.log("Generated itinerary:", itineraryData);
-
-    // Add stop_order to each stop
-    const stopsWithOrder = itineraryData.stops.map((stop: any, index: number) => ({
-      ...stop,
-      stop_order: index + 1,
+    let itinerary;
+    try {
+      itinerary = JSON.parse(content);
+    } catch (parseErr) {
+      console.error("JSON parse error. Raw content:", content.substring(0, 500));
+      throw new Error("L'IA a renvoyé une réponse mal formatée. Veuillez réessayer.");
+    }
+    
+    // Enriching data with unified variables
+    itinerary.duration_days = durationDays;
+    itinerary.difficulty = difficulty;
+    itinerary.stops = (itinerary.stops || []).map((s: any, i: number) => ({
+      ...s,
+      stop_order: i + 1,
+      description: s.description || `Étape ${i + 1} de votre voyage`
     }));
 
-    // Map difficulty: AI might return "medium" but DB expects "moderate"
-    let mappedDifficulty = preferences.difficulty;
-    if (mappedDifficulty === "medium") {
-      mappedDifficulty = "moderate";
-    }
+    console.log("Itinerary generated successfully:", itinerary.title, `- ${itinerary.stops.length} stops`);
 
-    const result = {
-      ...itineraryData,
-      duration_days: preferences.duration_days,
-      difficulty: mappedDifficulty,
-      stops: stopsWithOrder,
-    };
-
-    return new Response(JSON.stringify(result), {
+    return new Response(JSON.stringify(itinerary), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
-  } catch (error) {
-    console.error("Error generating itinerary:", error);
+  } catch (error: any) {
+    console.error("Critical error:", error?.message || error);
     return new Response(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : "Unknown error",
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      JSON.stringify({ error: error?.message || "Erreur interne du serveur" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

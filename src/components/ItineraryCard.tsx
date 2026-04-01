@@ -67,7 +67,7 @@ const ItineraryCard = ({ itinerary, index = 0 }: ItineraryCardProps) => {
             className="rounded-full"
             onClick={(e) => {
               e.stopPropagation();
-              // TODO: Toggle favorite
+              // Favorite toggle logic here when ready
             }}
           >
             <Heart className="h-4 w-4" />

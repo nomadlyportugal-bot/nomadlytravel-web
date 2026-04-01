@@ -11,11 +11,13 @@ import KidsQuestPromo from "@/components/KidsQuestPromo";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import SEOFooterContent from "@/components/SEOFooterContent";
-import { 
-  GlobalStructuredData, 
-  HowToStructuredData, 
-  ServiceStructuredData, 
-  FAQStructuredData, 
+import VirtualTourPromo from "@/components/VirtualTourPromo";
+import ForSalePromo from "@/components/ForSalePromo";
+import {
+  GlobalStructuredData,
+  HowToStructuredData,
+  ServiceStructuredData,
+  FAQStructuredData,
   seoFAQs,
   ProductSchema,
   RentalCarSchema,
@@ -29,7 +31,7 @@ const websiteStructuredData = {
   "@type": "WebSite",
   "name": "Nomadly - Location Camping-Car Portugal",
   "alternateName": ["Location Van Algarve", "Camping-Car Entre Particuliers Portugal"],
-  "url": "https://nomadly.lovable.app",
+  "url": "https://nomadlytravel.com",
   "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "inLanguage": ["fr-FR", "pt-PT", "en-US", "es-ES"],
   "publisher": {
@@ -37,14 +39,14 @@ const websiteStructuredData = {
     "name": "Nomadly",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://nomadly.lovable.app/icon-512.png"
+      "url": "https://nomadlytravel.com/icon-512.png"
     }
   },
   "potentialAction": {
     "@type": "SearchAction",
     "target": {
       "@type": "EntryPoint",
-      "urlTemplate": "https://nomadly.lovable.app/campervans?search={search_term_string}"
+      "urlTemplate": "https://nomadlytravel.com/campervans?search={search_term_string}"
     },
     "query-input": "required name=search_term_string"
   }
@@ -52,17 +54,17 @@ const websiteStructuredData = {
 
 // HowTo Steps optimisés pour Featured Snippets Google
 const howToSteps = [
-  { 
-    name: "Recherchez votre camping-car", 
-    text: "Sélectionnez votre destination au Portugal (Algarve, Lisbonne, Porto) et vos dates pour trouver le camping-car ou van aménagé idéal." 
+  {
+    name: "Recherchez votre camping-car",
+    text: "Sélectionnez votre destination au Portugal (Algarve, Lisbonne, Porto) et vos dates pour trouver le camping-car ou van aménagé idéal."
   },
-  { 
-    name: "Réservez en ligne de façon sécurisée", 
-    text: "Choisissez vos options, ajoutez l'assurance tous risques incluse et finalisez votre réservation en toute sécurité via notre plateforme." 
+  {
+    name: "Réservez en ligne de façon sécurisée",
+    text: "Choisissez vos options, ajoutez l'assurance tous risques incluse et finalisez votre réservation en toute sécurité via notre plateforme."
   },
-  { 
-    name: "Récupérez et partez à l'aventure", 
-    text: "Récupérez votre camping-car ou van aménagé directement chez le propriétaire particulier et partez à l'aventure sur les routes du Portugal." 
+  {
+    name: "Récupérez et partez à l'aventure",
+    text: "Récupérez votre camping-car ou van aménagé directement chez le propriétaire particulier et partez à l'aventure sur les routes du Portugal."
   }
 ];
 
@@ -78,23 +80,23 @@ const Index = () => {
         ogType="website"
         structuredData={websiteStructuredData}
       />
-      
+
       {/* Structured Data Avancés pour Rich Snippets Google */}
       <GlobalStructuredData includeLocalBusiness={true} />
-      
+
       {/* AutoRental Schema - Spécifique location véhicules */}
       <RentalCarSchema />
-      
+
       {/* Product Schema avec AggregateOffer - Prix dans les SERPs */}
-      <ProductSchema 
+      <ProductSchema
         productName="Location Camping-Car Portugal - Van Aménagé"
         description="Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse."
         priceRange={{ min: 65, max: 200 }}
       />
-      
+
       {/* Catalogue de produits - Carrousel Google */}
       <OfferCatalogSchema />
-      
+
       {/* Service Schema optimisé */}
       <ServiceStructuredData
         serviceName="Location Camping-Car & Van Portugal"
@@ -102,7 +104,7 @@ const Index = () => {
         areaServed={["Portugal", "Algarve", "Lisbonne", "Porto", "Faro", "Lagos", "Sintra", "Cascais", "Albufeira", "Portimão"]}
         priceRange="65-200"
       />
-      
+
       {/* HowTo Schema pour Featured Snippets */}
       <HowToStructuredData
         name="Comment louer un camping-car au Portugal"
@@ -110,20 +112,22 @@ const Index = () => {
         steps={howToSteps}
         totalTime="PT10M"
       />
-      
+
       {/* FAQ Schema pour Rich Snippets FAQ */}
       <FAQStructuredData faqs={seoFAQs} />
-      
+
       {/* Speakable Schema pour recherche vocale */}
       <SpeakableSchema />
-      
+
       <Navbar />
       <main>
         {/* Section héro avec speakable class pour Google Assistant */}
         <HeroSearch />
         <CampervanSection />
+        <VirtualTourPromo /> {/* MISE EN AVANT TOUR VIRTUEL */}
         <CollectionsCarousel />
         <AdventureConfigurator />
+        <ForSalePromo /> {/* MISE EN AVANT VENTE */}
         <HowItWorks />
         <TestimonialsSection />
         <LegendaryTrips />

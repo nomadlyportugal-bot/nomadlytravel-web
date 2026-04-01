@@ -65,7 +65,7 @@ const TouristTripSchema = ({
     "provider": {
       "@type": "Organization",
       "name": "Nomadly",
-      "url": "https://nomadly.lovable.app"
+      "url": "https://nomadlytravel.com"
     },
     "audience": {
       "@type": "Audience",

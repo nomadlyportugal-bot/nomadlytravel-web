@@ -13,9 +13,17 @@ export type { NavLink };
 export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin: boolean = false): NavLink[] => {
   const allLinks: NavLink[] = [
     { href: "/campervans", labelKey: "nav.campervans" },
-    { href: "/itineraries", labelKey: "nav.itineraries" },
-    { 
-      href: "/community", 
+    { href: "/sales", labelKey: "nav.buy" },
+    {
+      href: "/itineraries",
+      labelKey: "nav.itineraries",
+      children: [
+        { href: "/itineraries", labelKey: "nav.itineraries" },
+        { href: "/navigator", labelKey: "nav.navigator" },
+      ]
+    },
+    {
+      href: "/community",
       labelKey: "nav.community",
       children: [
         { href: "/community", labelKey: "nav.community" },
@@ -23,13 +31,14 @@ export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin:
       ]
     },
     { href: "/guides", labelKey: "nav.guides" },
+    { href: "/pricing", labelKey: "footer.pricing" },
     {
       href: "/messages",
       labelKey: "nav.messages",
       requiresAuth: true,
     },
-    { 
-      href: "/become-owner", 
+    {
+      href: "/become-owner",
       labelKey: "nav.becomeOwner",
       hideForOwners: true,
     },

@@ -50,7 +50,7 @@ const CampervansLagos = () => {
       "@type": "LocalBusiness",
       "name": "Nomadly - Location Camping-Car Lagos Algarve",
       "description": "Location de camping-cars et vans aménagés à Lagos, Algarve. Explorez les falaises de Ponta da Piedade et les plus belles plages d'Europe. Dès 65€/jour.",
-      "url": "https://nomadly.lovable.app/campervans/lagos",
+      "url": "https://nomadlytravel.com/campervans/lagos",
       "areaServed": {
         "@type": "Place",
         "name": "Lagos, Algarve, Portugal",
@@ -96,7 +96,7 @@ const CampervansLagos = () => {
       <FAQStructuredData faqs={lagosFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section Lagos */}
         <section className="relative bg-gradient-to-br from-amber-500/10 via-background to-cyan-500/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

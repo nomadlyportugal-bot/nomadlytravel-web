@@ -6,17 +6,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { 
-  Eye, 
-  CheckCircle, 
-  XCircle, 
-  Search, 
-  MapPin, 
-  Users, 
+import {
+  Eye,
+  CheckCircle,
+  XCircle,
+  Search,
+  MapPin,
+  Users,
   Calendar,
   AlertCircle,
   Star,
-  Zap
+  Zap,
+  Gift
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -35,6 +36,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 type CampervanWithOwner = Tables<"campervans"> & {
+  subscription_status?: string | null;
   owner_profile?: {
     id: string;
     first_name: string | null;
@@ -58,7 +60,7 @@ export const AdminCampervanModeration = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      
+
       // Récupérer les profils des propriétaires
       if (data) {
         const ownerIds = [...new Set(data.map(c => c.owner_id))];
@@ -73,7 +75,7 @@ export const AdminCampervanModeration = () => {
           owner_profile: profiles?.find(p => p.id === campervan.owner_id)
         })) as CampervanWithOwner[];
       }
-      
+
       return [] as CampervanWithOwner[];
     },
   });
@@ -183,13 +185,39 @@ export const AdminCampervanModeration = () => {
     },
   });
 
+  const toggleSubscriptionMutation = useMutation({
+    mutationFn: async ({ id, newStatus }: { id: string; newStatus: string }) => {
+      const { error } = await supabase
+        .from("campervans")
+        .update({ subscription_status: newStatus } as any)
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-campervans"] });
+      toast({
+        title: "Abonnement modifié",
+        description: "L'abonnement du véhicule a été mis à jour avec succès",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: error.message || "Impossible de modifier l'abonnement",
+      });
+      console.error(error);
+    },
+  });
+
   const filteredCampervans = campervans?.filter((campervan) => {
     const matchesSearch = campervan.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       campervan.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
       campervan.location_city.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesPendingFilter = !showPendingOnly || !campervan.owner_verified;
-    
+
     return matchesSearch && matchesPendingFilter;
   });
 
@@ -250,8 +278,8 @@ export const AdminCampervanModeration = () => {
 
       <div className="space-y-3">
         {filteredCampervans?.map((campervan) => (
-          <Card 
-            key={campervan.id} 
+          <Card
+            key={campervan.id}
             className={`hover:shadow-md transition-shadow ${!campervan.owner_verified ? 'border-yellow-300 bg-yellow-50/30' : ''}`}
           >
             <CardContent className="p-4">
@@ -305,6 +333,15 @@ export const AdminCampervanModeration = () => {
                           ⚡ Électrique
                         </Badge>
                       )}
+                      {campervan.subscription_status === 'active' || campervan.subscription_status === 'trialing' ? (
+                        <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none">
+                          Abonné
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-muted-foreground border-dashed">
+                          Non abonné
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -328,7 +365,7 @@ export const AdminCampervanModeration = () => {
 
                   {campervan.owner_profile && (
                     <p className="text-xs text-muted-foreground mt-2">
-                      Propriétaire: {campervan.owner_profile.first_name} {campervan.owner_profile.last_name}
+                      Propriétaire: {campervan.owner_profile.first_name || ""} {campervan.owner_profile.last_name || "Utilisateur"}
                     </p>
                   )}
                 </div>
@@ -441,6 +478,33 @@ export const AdminCampervanModeration = () => {
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant={(campervan.subscription_status === 'active' || campervan.subscription_status === 'trialing') ? "default" : "outline"}
+                          onClick={() =>
+                            toggleSubscriptionMutation.mutate({
+                              id: campervan.id,
+                              newStatus: (campervan.subscription_status === 'active' || campervan.subscription_status === 'trialing')
+                                ? 'inactive'
+                                : 'active',
+                            })
+                          }
+                          className={(campervan.subscription_status === 'active' || campervan.subscription_status === 'trialing') ? "bg-blue-500 hover:bg-blue-600" : ""}
+                        >
+                          <Gift className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{(campervan.subscription_status === 'active' || campervan.subscription_status === 'trialing')
+                          ? "Révoquer l'abonnement"
+                          : "Offrir un abonnement (Passer Actif)"}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </CardContent>
@@ -468,7 +532,7 @@ export const AdminCampervanModeration = () => {
               Détails complets du camping-car
             </DialogDescription>
           </DialogHeader>
-          
+
           {selectedCampervan && (
             <div className="space-y-4">
               {selectedCampervan.main_photo_url && (

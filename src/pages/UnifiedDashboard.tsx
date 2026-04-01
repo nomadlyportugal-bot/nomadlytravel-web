@@ -24,15 +24,22 @@ import CampervanManagement from "@/components/owner/CampervanManagement";
 import BookingRequests from "@/components/owner/BookingRequests";
 import AvailabilityCalendar from "@/components/owner/AvailabilityCalendar";
 import OwnerCalendarStats from "@/components/owner/OwnerCalendarStats";
+import { PaymentSettings } from "@/components/owner/PaymentSettings";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { Camera, Scan, Banknote } from "lucide-react";
+import NomadlyScanner from "@/integrations/capacitor/NomadlyScanner";
+import { Capacitor } from "@capacitor/core";
+import { toast } from "sonner";
 
-type MenuSection = 
-  | "voyages" 
-  | "vehicules" 
-  | "demandes" 
-  | "calendrier" 
-  | "profil";
+type MenuSection =
+  | "voyages"
+  | "vehicules"
+  | "demandes"
+  | "calendrier"
+  | "paiements"
+  | "profil"
+  | "scanner";
 
 interface MenuItem {
   id: MenuSection;
@@ -54,12 +61,12 @@ interface SidebarContentProps {
   onSignOut: () => void;
 }
 
-const SidebarContent = ({ 
-  profile, 
-  user, 
-  isOwner, 
-  menuItems, 
-  activeSection, 
+const SidebarContent = ({
+  profile,
+  user,
+  isOwner,
+  menuItems,
+  activeSection,
   onMenuClick,
   onAddVehicle,
   onSignOut
@@ -110,8 +117,8 @@ const SidebarContent = ({
             <div className="flex items-center gap-2">
               <span className="font-medium">{item.label}</span>
               {item.badge && (
-                <Badge 
-                  variant={item.badgeVariant || "secondary"} 
+                <Badge
+                  variant={item.badgeVariant || "secondary"}
                   className="h-5 min-w-5 flex items-center justify-center text-xs"
                 >
                   {item.badge}
@@ -134,11 +141,11 @@ const SidebarContent = ({
         </button>
       ))}
     </nav>
-    
+
     {/* Add Vehicle Button */}
     {isOwner && (
       <div className="p-4 border-t border-border/50">
-        <Button 
+        <Button
           className="w-full h-12 text-base"
           onClick={onAddVehicle}
         >
@@ -150,7 +157,7 @@ const SidebarContent = ({
 
     {/* Logout Button */}
     <div className={cn("p-4", !isOwner && "border-t border-border/50")}>
-      <Button 
+      <Button
         variant="ghost"
         className="w-full h-12 text-base text-muted-foreground hover:text-destructive hover:bg-destructive/10"
         onClick={onSignOut}
@@ -167,16 +174,16 @@ const UnifiedDashboard = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { data: userRole, isLoading: roleLoading } = useUserRole(user?.id);
   const isOwner = userRole?.isOwner || false;
-  
+
   const { bookings = [] } = useBookings(user?.id);
   const { bookings: ownerBookings = [] } = useOwnerBookings(user?.id);
   const { data: campervans = [] } = useOwnerCampervans(user?.id);
   const { profile } = useProfile(user?.id);
-  
+
   const [activeSection, setActiveSection] = useState<MenuSection>(isOwner ? "vehicules" : "voyages");
   const [selectedCampervanId, setSelectedCampervanId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+
   // Sync language with user profile preference
   useSyncLanguageWithProfile(profile?.preferred_language);
 
@@ -209,50 +216,76 @@ const UnifiedDashboard = () => {
   }
 
   const pendingBookings = ownerBookings.filter(b => b.status === 'pending');
-  const activeBookingsCount = ownerBookings.filter(b => 
+  const activeBookingsCount = ownerBookings.filter(b =>
     b.status === 'confirmed' || b.status === 'in_progress'
   ).length;
   const selectedCampervan = campervans.find(c => c.id === selectedCampervanId);
 
   // Menu items configuration
   const menuItems: MenuItem[] = [
-    ...(isOwner ? [] : [{ 
-      id: "voyages" as MenuSection, 
-      label: "Mes voyages", 
-      icon: Car,
-      description: `${bookings.length} réservation${bookings.length > 1 ? 's' : ''}`,
-    }]),
+    ...(isOwner ? [] : [
+      {
+        id: "voyages" as MenuSection,
+        label: "Mes voyages",
+        icon: Car,
+        description: `${bookings.length} réservation${bookings.length > 1 ? 's' : ''}`,
+      }
+    ]),
     ...(isOwner ? [
-      { 
-        id: "vehicules" as MenuSection, 
-        label: "Mes véhicules", 
+      {
+        id: "vehicules" as MenuSection,
+        label: "Mes véhicules",
         icon: Car,
         description: `${campervans.length} véhicule${campervans.length > 1 ? 's' : ''}`,
       },
-      { 
-        id: "demandes" as MenuSection, 
-        label: "Demandes", 
+      {
+        id: "demandes" as MenuSection,
+        label: "Demandes",
         icon: MessageSquare,
         description: pendingBookings.length > 0 ? `${pendingBookings.length} en attente` : "Aucune en attente",
         badge: pendingBookings.length > 0 ? pendingBookings.length : undefined,
-        badgeVariant: "destructive" as const
+        badgeVariant: "destructive" as const,
       },
-      { 
-        id: "calendrier" as MenuSection, 
-        label: "Calendrier", 
+      {
+        id: "calendrier" as MenuSection,
+        label: "Calendrier",
         icon: CalendarDays,
         description: "Gérer les disponibilités",
       },
+      {
+        id: "paiements" as MenuSection,
+        label: "Paiements",
+        icon: Banknote,
+        description: "Stripe, PayPal & Caution",
+      },
     ] : []),
-    { 
-      id: "profil" as MenuSection, 
-      label: "Mon profil", 
+    {
+      id: "profil" as MenuSection,
+      label: "Mon profil",
       icon: User,
       description: "Paramètres du compte",
     },
+    ...(isOwner && Capacitor.isNativePlatform() ? [
+      {
+        id: "scanner" as MenuSection,
+        label: "Scanner Pro",
+        icon: Scan,
+        description: "Numérisation LiDAR 3D",
+      }
+    ] : []),
   ];
 
-  const handleMenuClick = (section: MenuSection) => {
+  const handleMenuClick = async (section: MenuSection) => {
+    if (section === "scanner") {
+      try {
+        toast.info("Initialisation du scanner LiDAR...");
+        await NomadlyScanner.startScan({ mode: 'lidar', tourName: 'Scan Véhicule' });
+      } catch (error) {
+        console.error("Scanner error:", error);
+        toast.error("Le scanner n'est disponible que sur les appareils iOS compatibles LiDAR.");
+      }
+      return;
+    }
     setActiveSection(section);
     setMobileMenuOpen(false);
   };
@@ -276,20 +309,20 @@ const UnifiedDashboard = () => {
     switch (activeSection) {
       case "voyages":
         return <TravelerSection bookings={bookings} userId={user?.id} />;
-      
+
       case "vehicules":
         return <CampervanManagement campervans={campervans} />;
-      
+
       case "demandes":
         return (
-          <BookingRequests 
+          <BookingRequests
             pendingBookings={pendingBookings}
-            activeBookings={ownerBookings.filter(b => 
+            activeBookings={ownerBookings.filter(b =>
               b.status === 'confirmed' || b.status === 'in_progress'
             )}
           />
         );
-      
+
       case "calendrier":
         if (campervans.length === 0) {
           return (
@@ -345,7 +378,7 @@ const UnifiedDashboard = () => {
                 </Select>
               </CardContent>
             </Card>
-            
+
             {selectedCampervan && (
               <>
                 <OwnerCalendarStats campervanId={selectedCampervan.id} />
@@ -357,10 +390,13 @@ const UnifiedDashboard = () => {
             )}
           </div>
         );
-      
+
+      case "paiements":
+        return <PaymentSettings />;
+
       case "profil":
         return <MeSection />;
-      
+
       default:
         return null;
     }
@@ -378,21 +414,21 @@ const UnifiedDashboard = () => {
 
   return (
     <>
-      <SEOHead 
+      <SEOHead
         title="Mon Espace - Nomadly"
         description="Gérez vos réservations, camping-cars et profil"
       />
       <div className="min-h-screen flex flex-col bg-muted/30">
         <Navbar />
-        <main className="flex-1 pt-16">
-          <div className="flex min-h-[calc(100vh-4rem)]">
+        <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]">
+          <div className="flex min-h-[calc(100vh-4rem-env(safe-area-inset-top,0px))]">
             {/* Sidebar Desktop */}
-            <aside className="hidden lg:flex flex-col w-72 bg-background border-r shrink-0 sticky top-16 h-[calc(100vh-4rem)]">
+            <aside className="hidden lg:flex flex-col w-72 bg-background border-r shrink-0 sticky h-[calc(100vh-5rem-env(safe-area-inset-top,0px))]" style={{ top: 'calc(5rem + env(safe-area-inset-top, 0px))' }}>
               <SidebarContent {...sidebarProps} />
             </aside>
 
             {/* Mobile Header with Menu */}
-            <div className="lg:hidden fixed top-16 left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-b">
+            <div className="lg:hidden fixed left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-b top-[calc(4rem+env(safe-area-inset-top,0px))] md:top-[calc(5rem+env(safe-area-inset-top,0px))]">
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
                   <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -411,8 +447,8 @@ const UnifiedDashboard = () => {
                   </div>
                 </div>
                 {isOwner && pendingBookings.length > 0 && activeSection !== "demandes" && (
-                  <Button 
-                    variant="destructive" 
+                  <Button
+                    variant="destructive"
                     size="sm"
                     onClick={() => setActiveSection("demandes")}
                   >
@@ -433,7 +469,7 @@ const UnifiedDashboard = () => {
                   <h1 className="text-3xl font-bold tracking-tight">{getPageTitle()}</h1>
                   <p className="text-muted-foreground mt-1">{getPageDescription()}</p>
                 </div>
-                
+
                 {renderContent()}
               </div>
             </div>

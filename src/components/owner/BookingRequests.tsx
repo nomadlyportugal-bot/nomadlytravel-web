@@ -134,32 +134,32 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                       <div className="flex items-center gap-2">
                         <User className="w-4 h-4 text-muted-foreground" />
                         <span className="text-sm font-medium">
-                          {booking.renter.first_name} {booking.renter.last_name}
+                          {booking.renter?.first_name || "Locataire"} {booking.renter?.last_name || "inconnu"}
                         </span>
                       </div>
                       
-                      {booking.renter.email && (
+                      {booking.renter?.email && (
                         <div className="flex items-center gap-2">
                           <Mail className="w-4 h-4 text-muted-foreground" />
                           <span className="text-sm">{booking.renter.email}</span>
                         </div>
                       )}
                       
-                      {booking.renter.phone && (
+                      {booking.renter?.phone && (
                         <div className="flex items-center gap-2">
                           <Phone className="w-4 h-4 text-muted-foreground" />
                           <span className="text-sm">{booking.renter.phone}</span>
                         </div>
                       )}
                       
-                      {booking.renter.date_of_birth && (
+                      {booking.renter?.date_of_birth && (
                         <div className="flex items-center gap-2">
                           <Cake className="w-4 h-4 text-muted-foreground" />
                           <span className="text-sm">{calculateAge(booking.renter.date_of_birth)} ans</span>
                         </div>
                       )}
                       
-                      {booking.renter.driving_license_number && (
+                      {booking.renter?.driving_license_number && (
                         <div className="col-span-full">
                           <div className="flex items-start gap-2">
                             <IdCard className="w-4 h-4 text-muted-foreground mt-0.5" />
@@ -184,14 +184,14 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                     </div>
                     
                     {/* Alerte permis expiré */}
-                    {booking.renter.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() && (
+                    {booking.renter?.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() && (
                       <div className="flex items-center gap-2 text-destructive mt-2 bg-destructive/10 p-2 rounded">
                         <AlertCircle className="w-4 h-4" />
                         <span className="text-xs font-medium">⚠️ Le permis de conduire est expiré - Réservation à refuser</span>
                       </div>
                     )}
                     
-                    {(!booking.renter.driving_license_number || !booking.renter.address) && (
+                    {(!booking.renter?.driving_license_number || !booking.renter?.address) && (
                       <div className="flex items-center gap-2 text-orange-600 mt-2">
                         <AlertCircle className="w-4 h-4" />
                         <span className="text-xs">Profil incomplet - demander au locataire de compléter ses informations (adresse, permis)</span>
@@ -232,7 +232,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   
                   <div className="flex gap-2 pt-2">
                     {/* Bloquer l'acceptation si permis expiré */}
-                    {booking.renter.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() ? (
+                    {booking.renter?.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() ? (
                       <>
                         <Button
                           disabled
@@ -373,8 +373,8 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
             <AlertDialogDescription>
               Vous êtes sur le point d'annuler la réservation de{" "}
               <strong>
-                {selectedBookingForCancel?.renter.first_name}{" "}
-                {selectedBookingForCancel?.renter.last_name}
+                {selectedBookingForCancel?.renter?.first_name || "Le locataire"}{" "}
+                {selectedBookingForCancel?.renter?.last_name || ""}
               </strong>
               . Cette action est irréversible et le locataire sera notifié.
             </AlertDialogDescription>

@@ -37,7 +37,7 @@ const AdventureConfigurator = () => {
 
   const handleViewSelection = () => {
     const params = new URLSearchParams();
-    
+
     const selectedDestination = destinations.find(d => d.value === destination);
     if (selectedDestination) {
       params.append("location", selectedDestination.filter);
@@ -72,11 +72,10 @@ const AdventureConfigurator = () => {
             {[1, 2, 3].map((step) => (
               <div
                 key={step}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
-                  completedSteps >= step 
-                    ? "bg-primary text-primary-foreground" 
-                    : "bg-muted text-muted-foreground"
-                }`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${completedSteps >= step
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
+                  }`}
               >
                 {completedSteps >= step ? (
                   <Check className="h-4 w-4" />
@@ -90,7 +89,7 @@ const AdventureConfigurator = () => {
             ))}
           </div>
 
-          <div className={`glass-card rounded-3xl p-6 md:p-10 ${inView ? "animate-scale-in stagger-2" : "opacity-0"}`}>
+          <div className={`glass-card rounded-[2rem] p-4 sm:p-6 md:p-10 ${inView ? "animate-scale-in stagger-2" : "opacity-0"}`}>
             {/* All 3 steps in one card */}
             <div className="space-y-8">
               {/* Destinations */}
@@ -99,16 +98,15 @@ const AdventureConfigurator = () => {
                   <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">1</span>
                   Où rêvez-vous d'aller ?
                 </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                   {destinations.map((dest) => (
                     <button
                       key={dest.value}
                       onClick={() => setDestination(dest.value)}
-                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
-                        destination === dest.value
-                          ? "border-primary bg-primary/10 shadow-md"
-                          : "border-border/50 bg-card hover:border-primary/50"
-                      }`}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${destination === dest.value
+                        ? "border-primary bg-primary/10 shadow-md"
+                        : "border-border/50 bg-card hover:border-primary/50"
+                        }`}
                     >
                       <span className="text-2xl mb-1 block">{dest.flag}</span>
                       <span className="font-medium">{dest.label}</span>
@@ -123,16 +121,15 @@ const AdventureConfigurator = () => {
                   <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">2</span>
                   Avec qui ?
                 </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                   {companionOptions.map((option) => (
                     <button
                       key={option.value}
                       onClick={() => setCompanions(option.value)}
-                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
-                        companions === option.value
-                          ? "border-primary bg-primary/10 shadow-md"
-                          : "border-border/50 bg-card hover:border-primary/50"
-                      }`}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${companions === option.value
+                        ? "border-primary bg-primary/10 shadow-md"
+                        : "border-border/50 bg-card hover:border-primary/50"
+                        }`}
                     >
                       <span className="text-2xl mb-1 block">{option.icon}</span>
                       <span className="font-medium">{option.label}</span>
@@ -143,24 +140,23 @@ const AdventureConfigurator = () => {
 
               {/* Style */}
               <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
                   <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">3</span>
                   Quel style ?
                 </h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {styles.map((styleOption) => (
                     <button
                       key={styleOption.value}
                       onClick={() => setStyle(styleOption.value)}
-                      className={`p-4 rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
-                        style === styleOption.value
-                          ? "border-primary bg-primary/10 shadow-md"
-                          : "border-border/50 bg-card hover:border-primary/50"
-                      }`}
+                      className={`p-6 rounded-2xl border-2 transition-all duration-200 hover:scale-[1.02] flex flex-col items-center sm:items-start text-center sm:text-left ${style === styleOption.value
+                        ? "border-primary bg-primary/10 shadow-lg scale-[1.03]"
+                        : "border-border/50 bg-card hover:border-primary/50"
+                        }`}
                     >
-                      <span className="text-2xl mb-1 block">{styleOption.icon}</span>
-                      <span className="font-medium block">{styleOption.label}</span>
-                      <span className="text-xs text-muted-foreground">{styleOption.desc}</span>
+                      <span className="text-4xl mb-3 block">{styleOption.icon}</span>
+                      <span className="font-bold text-lg block mb-1">{styleOption.label}</span>
+                      <span className="text-sm text-muted-foreground leading-snug">{styleOption.desc}</span>
                     </button>
                   ))}
                 </div>
@@ -168,18 +164,18 @@ const AdventureConfigurator = () => {
             </div>
 
             {/* CTA */}
-            <div className="mt-10 text-center">
+            <div className="mt-10 text-center px-2">
               <Button
                 size="lg"
                 onClick={handleViewSelection}
                 disabled={completedSteps < 3}
-                className="px-10 h-14 text-lg font-semibold hover-glow group"
+                className="w-full sm:w-auto sm:px-10 h-14 text-base sm:text-lg font-semibold hover-glow group whitespace-nowrap"
               >
-                Voir Ma Sélection
-                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                <span>Voir Ma Sélection</span>
+                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform shrink-0" />
               </Button>
               {completedSteps < 3 && (
-                <p className="mt-3 text-sm text-muted-foreground">
+                <p className="mt-3 text-xs sm:text-sm text-muted-foreground px-4">
                   Complétez les 3 étapes pour voir votre sélection
                 </p>
               )}

@@ -31,7 +31,7 @@ const CampervansLisbonne = () => {
     "@type": "LocalBusiness",
     "name": "Nomadly - Location Camping-Car Lisbonne",
     "description": "Location de camping-cars et vans aménagés pas cher à Lisbonne, Portugal. Meilleur prix garanti dès 75€/jour.",
-    "url": "https://nomadly.lovable.app/campervans/lisbonne",
+    "url": "https://nomadlytravel.com/campervans/lisbonne",
     "areaServed": {
       "@type": "Place",
       "name": "Lisbonne, Portugal",
@@ -73,7 +73,7 @@ const CampervansLisbonne = () => {
       <FAQStructuredData faqs={lisbonFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section Lisbonne */}
         <section className="relative bg-gradient-to-br from-yellow-500/10 via-background to-red-500/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

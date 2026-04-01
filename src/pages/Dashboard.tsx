@@ -7,13 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { EliteBadge } from "@/components/campervans/EliteBadge";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { 
-  User, 
-  Calendar, 
-  MapPin, 
-  TrendingUp, 
+import {
+  User,
+  Calendar,
+  MapPin,
+  TrendingUp,
   Car,
   Clock,
   CheckCircle,
@@ -41,7 +42,7 @@ export default function Dashboard() {
       completed: { label: "Terminée", variant: "outline" },
       cancelled: { label: "Annulée", variant: "destructive" },
     };
-    
+
     const config = variants[status] || { label: status, variant: "outline" };
     return <Badge variant={config.variant}>{config.label}</Badge>;
   };
@@ -68,15 +69,15 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
-      <main className="container mx-auto px-4 py-12 pt-24">
+
+      <main className="container mx-auto px-4 py-12 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
         {/* Header Section */}
         <div className="mb-8">
           <div className="flex items-start gap-6 mb-6">
             <div className="flex-shrink-0">
               {profile?.avatar_url ? (
-                <img 
-                  src={profile.avatar_url} 
+                <img
+                  src={profile.avatar_url}
                   alt={`${profile.first_name} ${profile.last_name}`}
                   className="w-24 h-24 rounded-full object-cover border-4 border-primary/20"
                 />
@@ -87,8 +88,9 @@ export default function Dashboard() {
               )}
             </div>
             <div className="flex-1">
-              <h1 className="text-4xl font-bold mb-2">
+              <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
                 Bonjour, {profile?.first_name || "Voyageur"} 👋
+                {(profile as any)?.is_elite_host && <EliteBadge showText={false} />}
               </h1>
               <p className="text-muted-foreground mb-4">
                 {profile?.bio || "Bienvenue sur votre tableau de bord Nomadly"}
@@ -164,13 +166,13 @@ export default function Dashboard() {
             <CardContent>
               <div className="space-y-4">
                 {activeBookings.map((booking) => (
-                  <div 
+                  <div
                     key={booking.id}
                     className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer"
                     onClick={() => navigate(`/bookings/${booking.id}`)}
                   >
                     {booking.campervan.main_photo_url && (
-                      <img 
+                      <img
                         src={booking.campervan.main_photo_url}
                         alt={booking.campervan.name}
                         className="w-24 h-24 rounded-lg object-cover"
@@ -224,13 +226,13 @@ export default function Dashboard() {
             <CardContent>
               <div className="space-y-4">
                 {pastBookings.slice(0, 5).map((booking) => (
-                  <div 
+                  <div
                     key={booking.id}
                     className="flex items-center gap-4 p-4 rounded-lg border bg-card/50 hover:bg-card transition-colors cursor-pointer"
                     onClick={() => navigate(`/bookings/${booking.id}`)}
                   >
                     {booking.campervan.main_photo_url && (
-                      <img 
+                      <img
                         src={booking.campervan.main_photo_url}
                         alt={booking.campervan.name}
                         className="w-20 h-20 rounded-lg object-cover opacity-75"
@@ -252,8 +254,8 @@ export default function Dashboard() {
                 ))}
               </div>
               {pastBookings.length > 5 && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full mt-4"
                   onClick={() => navigate("/my-bookings")}
                 >

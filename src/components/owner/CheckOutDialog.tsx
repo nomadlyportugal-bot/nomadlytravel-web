@@ -25,7 +25,8 @@ import { uploadMultipleCheckInPhotos } from "@/lib/checkin-storage";
 import { uploadSignature } from "@/lib/signature-storage";
 import { AlertTriangle, Info, Trash2, Camera } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import * as locales from "date-fns/locale";
+import { useTranslation } from "react-i18next";
 
 interface CheckOutDialogProps {
   open: boolean;
@@ -35,6 +36,9 @@ interface CheckOutDialogProps {
 }
 
 export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOutDialogProps) => {
+  const { t, i18n } = useTranslation();
+  const dateLocale = (locales as any)[i18n.language] || locales.enUS;
+  
   const { mutate: createCheckOut, isPending } = useCreateCheckOut();
   
   // Photos
@@ -100,16 +104,16 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
   const validationMessages = useMemo(() => {
     const messages: string[] = [];
     if (!mileageEnd || parseInt(mileageEnd) <= (checkIn?.mileage_start || 0)) {
-      messages.push("Kilométrage retour invalide");
+      messages.push(t('booking.invalidMileage'));
     }
     if (photos.length < 3) {
-      messages.push(`Photos du véhicule : ${photos.length}/3 minimum`);
+      messages.push(t('booking.minPhotosRequired', { count: photos.length, min: 3 }));
     }
     if (damageReported && damageDescription.trim().length === 0) {
-      messages.push("Description des dommages requise");
+      messages.push(t('booking.damageDescRequired'));
     }
     if (damageReported && damagePhotos.length === 0) {
-      messages.push("Au moins 1 photo des dommages requise");
+      messages.push(t('booking.damagePhotoRequired'));
     }
     return messages;
   }, [mileageEnd, photos, damageReported, damageDescription, damagePhotos, checkIn]);
@@ -198,25 +202,25 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
           <SelectItem value="excellent">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-green-500" />
-              Excellent
+              {t('condition.excellent')}
             </div>
           </SelectItem>
           <SelectItem value="good">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-blue-500" />
-              Bon
+              {t('condition.good')}
             </div>
           </SelectItem>
           <SelectItem value="fair">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-yellow-500" />
-              Acceptable
+              {t('condition.fair')}
             </div>
           </SelectItem>
           <SelectItem value="poor">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-red-500" />
-              Mauvais
+              {t('condition.poor')}
             </div>
           </SelectItem>
         </SelectContent>
@@ -243,9 +247,9 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Check-out - {booking?.campervans?.name}</DialogTitle>
+          <DialogTitle>{t('booking.checkOut')} - {booking?.campervans?.name}</DialogTitle>
           <DialogDescription>
-            Réservation du {booking && format(new Date(booking.start_date), 'd MMM yyyy', { locale: fr })} au {booking && format(new Date(booking.end_date), 'd MMM yyyy', { locale: fr })}
+            {t('common.from')} {booking && format(new Date(booking.start_date), 'd MMM yyyy', { locale: dateLocale })} {t('common.to')} {booking && format(new Date(booking.end_date), 'd MMM yyyy', { locale: dateLocale })}
           </DialogDescription>
         </DialogHeader>
 
@@ -264,18 +268,18 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
               {/* Check-in */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Check-in</CardTitle>
+                  <CardTitle className="text-sm">{t('booking.checkIn')}</CardTitle>
                   <CardDescription>
-                    {checkIn && format(new Date(checkIn.check_in_date), 'd MMM yyyy HH:mm', { locale: fr })}
+                    {checkIn && format(new Date(checkIn.check_in_date), 'd MMM yyyy HH:mm', { locale: dateLocale })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">Kilométrage départ</p>
+                    <p className="text-sm font-medium text-muted-foreground">{t('booking.mileageStart')}</p>
                     <p className="text-2xl font-bold">{checkIn?.mileage_start || 0} km</p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-2">Carburant</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">{t('booking.fuelLevel')}</p>
                     <Progress value={checkIn?.fuel_level_start || 0} className="h-2" />
                     <p className="text-sm text-muted-foreground mt-1">{checkIn?.fuel_level_start || 0}%</p>
                   </div>
@@ -295,12 +299,12 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
               {/* Check-out */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Check-out</CardTitle>
-                  <CardDescription>Maintenant</CardDescription>
+                  <CardTitle className="text-sm">{t('booking.checkOut')}</CardTitle>
+                  <CardDescription>{t('common.now')}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <Label htmlFor="mileage_end">Kilométrage retour *</Label>
+                    <Label htmlFor="mileage_end">{t('booking.mileageEnd')} *</Label>
                     <Input
                       id="mileage_end"
                       type="number"
@@ -316,7 +320,7 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
                     )}
                   </div>
                   <div>
-                    <Label>Carburant actuel</Label>
+                    <Label>{t('booking.fuelLevel')}</Label>
                     <div className="space-y-2">
                       <Slider
                         min={0}
@@ -370,27 +374,27 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
               <h3 className="font-semibold mb-4">État extérieur</h3>
               <div className="grid grid-cols-2 gap-4">
                 <ConditionSelect
-                  label="Avant"
+                  label={t('condition.front')}
                   value={exteriorCondition.front}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, front: v})}
                 />
                 <ConditionSelect
-                  label="Arrière"
+                  label={t('condition.rear')}
                   value={exteriorCondition.rear}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, rear: v})}
                 />
                 <ConditionSelect
-                  label="Côté gauche"
+                  label={t('condition.leftSide')}
                   value={exteriorCondition.left_side}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, left_side: v})}
                 />
                 <ConditionSelect
-                  label="Côté droit"
+                  label={t('condition.rightSide')}
                   value={exteriorCondition.right_side}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, right_side: v})}
                 />
                 <ConditionSelect
-                  label="Toit"
+                  label={t('condition.roof')}
                   value={exteriorCondition.roof}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, roof: v})}
                 />
@@ -407,27 +411,27 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
               <h3 className="font-semibold mb-4">État intérieur</h3>
               <div className="grid grid-cols-2 gap-4">
                 <ConditionSelect
-                  label="Sièges"
+                  label={t('condition.seats')}
                   value={interiorCondition.seats}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, seats: v})}
                 />
                 <ConditionSelect
-                  label="Tableau de bord"
+                  label={t('condition.dashboard')}
                   value={interiorCondition.dashboard}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, dashboard: v})}
                 />
                 <ConditionSelect
-                  label="Sol"
+                  label={t('condition.floor')}
                   value={interiorCondition.floor}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, floor: v})}
                 />
                 <ConditionSelect
-                  label="Cuisine"
+                  label={t('condition.kitchen')}
                   value={interiorCondition.kitchen}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, kitchen: v})}
                 />
                 <ConditionSelect
-                  label="Salle de bain"
+                  label={t('condition.bathroom')}
                   value={interiorCondition.bathroom}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, bathroom: v})}
                 />
@@ -446,67 +450,67 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
             <div className="grid grid-cols-2 gap-4">
               <CheckboxItem
                 id="spare_tire"
-                label="Roue de secours"
+                label={t('inventory.spare_tire')}
                 checked={equipment.spare_tire}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, spare_tire: checked})}
               />
               <CheckboxItem
                 id="jack"
-                label="Cric"
+                label={t('inventory.jack')}
                 checked={equipment.jack}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, jack: checked})}
               />
               <CheckboxItem
                 id="warning_triangle"
-                label="Triangle de signalisation"
+                label={t('inventory.warning_triangle')}
                 checked={equipment.warning_triangle}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, warning_triangle: checked})}
               />
               <CheckboxItem
                 id="first_aid_kit"
-                label="Trousse de premiers secours"
+                label={t('inventory.first_aid_kit')}
                 checked={equipment.first_aid_kit}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, first_aid_kit: checked})}
               />
               <CheckboxItem
                 id="fire_extinguisher"
-                label="Extincteur"
+                label={t('inventory.fire_extinguisher')}
                 checked={equipment.fire_extinguisher}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, fire_extinguisher: checked})}
               />
               <CheckboxItem
                 id="gas_bottles"
-                label="Bouteilles de gaz"
+                label={t('inventory.gas_bottles')}
                 checked={equipment.gas_bottles}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, gas_bottles: checked})}
               />
               <CheckboxItem
                 id="water_hose"
-                label="Tuyau d'eau"
+                label={t('inventory.water_hose')}
                 checked={equipment.water_hose}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, water_hose: checked})}
               />
               <CheckboxItem
                 id="electric_cable"
-                label="Câble électrique"
+                label={t('inventory.electric_cable')}
                 checked={equipment.electric_cable}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, electric_cable: checked})}
               />
               <CheckboxItem
                 id="leveling_blocks"
-                label="Cales de nivellement"
+                label={t('inventory.leveling_blocks')}
                 checked={equipment.leveling_blocks}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, leveling_blocks: checked})}
               />
               <CheckboxItem
                 id="outdoor_table"
-                label="Table extérieure"
+                label={t('inventory.outdoor_table')}
                 checked={equipment.outdoor_table}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, outdoor_table: checked})}
               />
               <CheckboxItem
                 id="outdoor_chairs"
-                label="Chaises extérieures"
+                label={t('inventory.outdoor_chairs')}
                 checked={equipment.outdoor_chairs}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, outdoor_chairs: checked})}
               />
@@ -527,7 +531,7 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
                   onCheckedChange={(checked) => setDamageReported(checked as boolean)}
                 />
                 <Label htmlFor="damage_reported" className="font-medium">
-                  Des dommages ont été constatés
+                  {t('booking.damageReported')}
                 </Label>
               </div>
               
@@ -554,11 +558,11 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <Label>Description des dommages *</Label>
+                    <Label>{t('booking.damageDescription')} *</Label>
                     <Textarea
                       value={damageDescription}
                       onChange={(e) => setDamageDescription(e.target.value)}
-                      placeholder="Description détaillée des dommages (localisation, gravité, circonstances...)"
+                      placeholder={t('booking.damageDescription') + "..."}
                       rows={4}
                       required={damageReported}
                     />
@@ -567,7 +571,7 @@ export const CheckOutDialog = ({ open, onOpenChange, booking, checkIn }: CheckOu
                   <div>
                     <Label className="flex items-center gap-2">
                       <Camera className="h-4 w-4" />
-                      Photos des dommages (min. 1) *
+                      {t('booking.damagePhotos')} (min. 1) *
                     </Label>
                     <p className="text-sm text-muted-foreground mb-3">
                       Prenez des photos claires des dommages constatés

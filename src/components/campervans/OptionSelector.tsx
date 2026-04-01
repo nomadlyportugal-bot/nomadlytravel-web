@@ -60,48 +60,61 @@ export const OptionSelector = ({ selectedOptions, onOptionsChange }: OptionSelec
     .slice(0, 6);
 
   return (
-    <div className="space-y-6">
-      <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-        <p className="text-sm text-muted-foreground">
-          🎁 Proposez des options à vos locataires (gratuites ou avec supplément)
+    <div className="space-y-12">
+      {/* Search Header */}
+      <div className="flex flex-col items-center text-center space-y-4 max-w-xl mx-auto mb-8">
+        <h3 className="text-2xl font-bold tracking-tight text-slate-900">
+          Personnalisez votre offre
+        </h3>
+        <p className="text-slate-500 text-sm">
+          Ajoutez des équipements inclus ou des options payantes pour augmenter vos revenus.
         </p>
-      </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="🔍 Rechercher une option..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10"
-        />
+        <div className="relative w-full mt-4">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+          <Input
+            placeholder="Rechercher par exemple: 'GPS', 'Vélo'..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-12 h-14 rounded-2xl border-slate-200 bg-white/50 backdrop-blur-sm focus:ring-primary/20 shadow-sm"
+          />
+        </div>
       </div>
 
       {/* Popular options */}
       {!search && (
-        <div className="space-y-3">
-          <h3 className="font-semibold flex items-center gap-2">
-            <Badge variant="secondary">Populaires</Badge>
-            Options les plus demandées
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-6 bg-primary rounded-full" />
+              <h4 className="font-bold text-lg text-slate-800">Options populaires</h4>
+            </div>
+            <Badge variant="outline" className="text-xs text-slate-500 bg-white shadow-sm border-slate-100">
+              Suggérées pour vous
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {popularOptions.map(option => (
-              <Button
+              <button
                 key={option.name}
-                variant="outline"
-                className="h-auto p-4 justify-start gap-3 hover:border-primary hover:bg-primary/5"
+                type="button"
+                className="group flex items-center p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300 text-left"
                 onClick={() => handleOptionClick(option)}
               >
-                <span className="text-2xl">{option.icon}</span>
-                <div className="flex-1 text-left">
-                  <p className="font-medium">{option.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Suggéré: {option.suggestedPrice}€/jour
+                <div className="w-14 h-14 bg-slate-50 rounded-xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                  {option.icon}
+                </div>
+                <div className="flex-1 ml-4">
+                  <p className="font-bold text-slate-900 leading-tight mb-0.5">{option.name}</p>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Suggéré: <span className="text-primary">{option.suggestedPrice}€</span>/jour
                   </p>
                 </div>
-                <Plus className="h-4 w-4 shrink-0" />
-              </Button>
+                <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                  <Plus className="h-4 w-4" />
+                </div>
+              </button>
             ))}
           </div>
         </div>

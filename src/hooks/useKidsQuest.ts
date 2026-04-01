@@ -293,9 +293,18 @@ export const useValidateMission = () => {
         .single();
 
       if (kid) {
+        const newXp = kid.total_xp + xpReward;
+        let newLevel = 1;
+        if (newXp >= 300) newLevel = 4;
+        else if (newXp >= 150) newLevel = 3;
+        else if (newXp >= 50) newLevel = 2;
+
         await supabase
           .from("kids_profiles")
-          .update({ total_xp: kid.total_xp + xpReward })
+          .update({ 
+            total_xp: newXp,
+            current_level: newLevel
+          })
           .eq("id", kidId);
       }
 

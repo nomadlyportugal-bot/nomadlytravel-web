@@ -170,19 +170,19 @@ const SEOFooterContent = () => {
               Nomadly - Plateforme de Location de Camping-Cars au Portugal
             </h3>
             <p className="mb-4">
-              Découvrez le Portugal en toute liberté avec <strong>Nomadly</strong>, la plateforme de référence 
-              pour la <strong>location de camping-car</strong> au Portugal. Que vous rêviez d'un 
-              <strong> road trip en Algarve</strong>, d'un <strong>surf trip à Sagres</strong>, ou d'explorer 
+              Découvrez le Portugal en toute liberté avec <strong>Nomadly</strong>, la plateforme de référence
+              pour la <strong>location de camping-car</strong> au Portugal. Que vous rêviez d'un
+              <strong> road trip en Algarve</strong>, d'un <strong>surf trip à Sagres</strong>, ou d'explorer
               les vignobles du <strong>Douro depuis Porto</strong>, nous avons le véhicule parfait.
             </p>
             <p className="mb-4">
-              Notre modèle de <strong>location entre particuliers</strong> vous permet d'économiser 
-              par rapport aux agences. Assurance incluse. Choisissez votre style : <strong>van aménagé 2 personnes</strong> pour les couples, 
-              <strong> fourgon aménagé</strong> avec douche pour le confort, <strong>combi Volkswagen</strong> vintage 
+              Notre modèle de <strong>location entre particuliers</strong> vous permet d'économiser
+              par rapport aux agences. Assurance incluse. Choisissez votre style : <strong>van aménagé 2 personnes</strong> pour les couples,
+              <strong> fourgon aménagé</strong> avec douche pour le confort, <strong>combi Volkswagen</strong> vintage
               pour l'authenticité, ou <strong>camping-car familial 4-6 places</strong> pour les vacances en famille.
             </p>
             <p className="mb-4">
-              Récupérez votre véhicule à l'<strong>aéroport de Faro</strong>, à <strong>Lisbonne</strong>, 
+              Récupéré votre véhicule à l'<strong>aéroport de Faro</strong>, à <strong>Lisbonne</strong>,
               <strong> Porto</strong> ou <strong>Lagos</strong>.
               {vehicleCount > 0 && (
                 <> <strong>{vehicleCount} véhicules vérifiés</strong> disponibles.</>
@@ -192,6 +192,34 @@ const SEOFooterContent = () => {
               )}
               {' '}Propriétaires certifiés, support disponible.
             </p>
+          </div>
+
+          <div className="mt-12 pt-8 border-t">
+            <h3 className="text-xl font-bold mb-6 text-foreground">
+              Questions Fréquentes - Location de Camping-Car au Portugal
+            </h3>
+            <div className="grid md:grid-cols-2 gap-8 text-sm">
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold text-foreground">Quel est le prix d'une location de camping-car au Portugal ?</h4>
+                  <p className="text-muted-foreground">Les tarifs commencent dès <strong>65€ par jour</strong> pour un van aménagé économique. En moyenne, comptez entre 80€ et 120€/jour selon la saison et le type de véhicule (fourgon, profilé ou capucine).</p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-foreground">L'assurance est-elle incluse dans la location ?</h4>
+                  <p className="text-muted-foreground">Oui, toutes les locations sur Nomadly incluent une <strong>assurance multirisque</strong> et une assistance 24/7. Les détails de la franchise dépendent du véhicule choisi.</p>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold text-foreground">Peut-on louer un camping-car entre particuliers en Algarve ?</h4>
+                  <p className="text-muted-foreground">Absolument. Nomadly est la plateforme n°1 pour la <strong>location entre particuliers en Algarve</strong>. Vous pouvez récupérer votre véhicule à Faro, Lagos ou Portimão directement auprès du propriétaire.</p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-foreground">Quels sont les avantages de Nomadly ?</h4>
+                  <p className="text-muted-foreground">Nous offrons les tarifs les plus bas du marché, des <strong>véhicules vérifiés</strong>, une plateforme sécurisée et un support client réactif disponible en plusieurs langues.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

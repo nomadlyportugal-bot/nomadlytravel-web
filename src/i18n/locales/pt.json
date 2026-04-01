@@ -32,6 +32,7 @@
   "nav": {
     "campervans": "Autocaravanas",
     "itineraries": "Itinerários",
+    "navigator": "GPS Nomadly",
     "community": "A Tribo",
     "guides": "Guias",
     "becomeOwner": "Tornar-se Proprietário",
@@ -134,7 +135,17 @@
     "cancelled": "Cancelada",
     "checkIn": "Inspeção de entrega",
     "checkOut": "Inspeção de devolução",
-    "contract": "Contrato de aluguer"
+    "contract": "Contrato de aluguer",
+    "mileageStart": "Quilometragem inicial",
+    "mileageEnd": "Quilometragem final",
+    "fuelLevel": "Nível de combustível",
+    "damageReported": "Danos constatados",
+    "damageDescription": "Descrição dos danos",
+    "damagePhotos": "Fotos dos danos",
+    "invalidMileage": "Quilometragem final inválida",
+    "minPhotosRequired": "Fotos do veículo: {{count}}/{{min}} mínimo",
+    "damageDescRequired": "Descrição dos danos necessária",
+    "damagePhotoRequired": "Pelo menos 1 foto dos danos necessária"
   },
   "auth": {
     "loginTitle": "Entrar",
@@ -176,6 +187,7 @@
     "legal": "Aviso Legal",
     "cookies": "Cookies",
     "manageCookies": "Gerir cookies",
+    "pricing": "Preços",
     "rights": "Todos os direitos reservados.",
     "partners": "Os nossos parceiros"
   },

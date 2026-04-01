@@ -85,7 +85,7 @@ const OwnerDashboard = () => {
         description="Gérez vos camping-cars et réservations"
       />
       <Navbar />
-      <div className="container mx-auto px-4 pt-24 pb-8">
+      <div className="container mx-auto px-4 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))] pb-8">
         <h1 className="text-4xl font-bold mb-8">Dashboard Propriétaire</h1>
 
         {/* Statistiques globales */}

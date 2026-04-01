@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet";
 
-const BASE_URL = "https://nomadly.lovable.app";
+const BASE_URL = "https://nomadlytravel.com";
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -18,26 +18,36 @@ const organizationSchema = {
   "image": `${BASE_URL}/og-image.jpg`,
   "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "foundingDate": "2024",
-  "slogan": "Location camping-car au Portugal - Entre particuliers",
+  "founder": {
+    "@type": "Person",
+    "name": "Gabriel"
+  },
+  "slogan": "Le n°1 de la location de camping-car entre particuliers au Portugal",
+  "vatID": "PT-PENDING",
+  "iso639language": ["fr", "pt", "en", "es"],
   "sameAs": [
     "https://www.facebook.com/nomadlyportugal",
     "https://www.instagram.com/nomadly_portugal",
-    "https://twitter.com/nomadly"
+    "https://twitter.com/nomadly",
+    "https://www.linkedin.com/company/nomadly"
   ],
   "contactPoint": [
     {
       "@type": "ContactPoint",
-      "telephone": "+351-XXX-XXX-XXX",
+      "telephone": "+351-PENDING",
       "contactType": "customer service",
+      "email": "contact@nomadlytravel.com",
       "availableLanguage": ["French", "Portuguese", "English", "Spanish"],
       "areaServed": "PT"
     }
   ],
   "address": {
     "@type": "PostalAddress",
-    "addressCountry": "PT",
+    "streetAddress": "PENDING_ADDRESS",
     "addressLocality": "Lisbonne",
-    "addressRegion": "Lisboa"
+    "addressRegion": "Lisboa",
+    "postalCode": "1000-001",
+    "addressCountry": "PT"
   },
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
@@ -57,7 +67,7 @@ const organizationSchema = {
         ]
       },
       {
-        "@type": "OfferCatalog", 
+        "@type": "OfferCatalog",
         "name": "Location Van Entre Particuliers",
         "itemListElement": [
           {
@@ -81,11 +91,11 @@ const localBusinessSchema = {
   "alternateName": "Location Van Algarve Entre Particuliers",
   "image": `${BASE_URL}/og-image.jpg`,
   "url": BASE_URL,
-  "telephone": "+351-XXX-XXX-XXX",
+  "telephone": "+351-PENDING",
   "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Rua da Liberdade",
+    "streetAddress": "PENDING_ADDRESS",
     "addressLocality": "Lisbonne",
     "postalCode": "1000-001",
     "addressRegion": "Lisboa",
@@ -189,7 +199,7 @@ type SchemaType = Record<string, unknown>;
 
 const GlobalStructuredData = ({ includeLocalBusiness = true }: GlobalStructuredDataProps) => {
   const schemas: SchemaType[] = [organizationSchema, websiteSchema];
-  
+
   if (includeLocalBusiness) {
     schemas.push(localBusinessSchema as SchemaType);
   }

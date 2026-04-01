@@ -1,6 +1,105 @@
 import jsPDF from 'jspdf';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import * as locales from 'date-fns/locale';
+
+const translations: Record<string, any> = {
+  fr: {
+    title: 'CONTRAT DE LOCATION DE CAMPING-CAR',
+    between: 'ENTRE LES SOUSSIGNÉS:',
+    owner: 'Propriétaire:',
+    renter: 'Locataire:',
+    vehicleDetails: 'VÉHICULE CONCERNÉ:',
+    vehicle: 'Véhicule:',
+    plate: 'Immatriculation:',
+    period: 'PÉRIODE DE LOCATION:',
+    from: 'Du',
+    to: 'au',
+    financials: 'CONDITIONS FINANCIÈRES:',
+    totalPrice: 'Prix total de la location:',
+    caution: 'Caution:',
+    insurance: 'ASSURANCE:',
+    company: 'Compagnie:',
+    policy: 'N° Police:',
+    legal: 'CLAUSES LÉGALES:',
+    article: 'Article',
+    additional: 'CONDITIONS SUPPLÉMENTAIRES:',
+    doneAt: 'Fait le',
+    ownerSig: 'Signature du propriétaire:',
+    renterSig: 'Signature du locataire:',
+  },
+  en: {
+    title: 'CAMPERVAN RENTAL CONTRACT',
+    between: 'BETWEEN THE UNDERSIGNED:',
+    owner: 'Owner:',
+    renter: 'Renter:',
+    vehicleDetails: 'VEHICLE DETAILS:',
+    vehicle: 'Vehicle:',
+    plate: 'Registration Plate:',
+    period: 'RENTAL PERIOD:',
+    from: 'From',
+    to: 'to',
+    financials: 'FINANCIAL TERMS:',
+    totalPrice: 'Total rental price:',
+    caution: 'Security deposit:',
+    insurance: 'INSURANCE:',
+    company: 'Company:',
+    policy: 'Policy No:',
+    legal: 'LEGAL CLAUSES:',
+    article: 'Article',
+    additional: 'ADDITIONAL TERMS:',
+    doneAt: 'Done on',
+    ownerSig: 'Owner signature:',
+    renterSig: 'Renter signature:',
+  },
+  pt: {
+    title: 'CONTRATO DE ALUGUER DE AUTOCARAVANA',
+    between: 'ENTRE OS ABAIXO ASSINADOS:',
+    owner: 'Proprietário:',
+    renter: 'Locatário:',
+    vehicleDetails: 'DETALHES DO VEÍCULO:',
+    vehicle: 'Veículo:',
+    plate: 'Matrícula:',
+    period: 'PERÍODO DE ALUGUER:',
+    from: 'De',
+    to: 'a',
+    financials: 'CONDIÇÕES FINANCEIRAS:',
+    totalPrice: 'Preço total do aluguer:',
+    caution: 'Caução:',
+    insurance: 'SEGURO:',
+    company: 'Companhia:',
+    policy: 'Nº Apólice:',
+    legal: 'CLÁUSULAS LEGAIS:',
+    article: 'Artigo',
+    additional: 'CONDIÇÕES ADICIONAIS:',
+    doneAt: 'Feito em',
+    ownerSig: 'Assinatura do proprietário:',
+    renterSig: 'Assinatura do locatário:',
+  },
+  es: {
+    title: 'CONTRATO DE ALQUILER DE AUTOCARAVANA',
+    between: 'ENTRE LOS ABAJO FIRMANTES:',
+    owner: 'Propietario:',
+    renter: 'Arrendatario:',
+    vehicleDetails: 'DETALLES DEL VEHÍCULO:',
+    vehicle: 'Vehículo:',
+    plate: 'Matrícula:',
+    period: 'PERÍODO DE ALQUILER:',
+    from: 'Del',
+    to: 'al',
+    financials: 'CONDICIONES FINANCIERAS:',
+    totalPrice: 'Precio total del alquiler:',
+    caution: 'Fianza:',
+    insurance: 'SEGURO:',
+    company: 'Compañía:',
+    policy: 'Nº Póliza:',
+    legal: 'CLÁUSULAS LEGALES:',
+    article: 'Artículo',
+    additional: 'CONDICIONES ADICIONALES:',
+    doneAt: 'Hecho el',
+    ownerSig: 'Firma del propietario:',
+    renterSig: 'Firma del arrendatario:',
+  }
+};
 
 interface ContractData {
   owner_name: string;
@@ -15,6 +114,7 @@ interface ContractData {
   insurance_policy_number?: string;
   legal_clauses: any;
   additional_terms?: string;
+  locale?: string;
 }
 
 export const generateContractPDF = async (data: ContractData): Promise<Blob> => {
@@ -22,69 +122,74 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const margin = 20;
   const maxWidth = pageWidth - 2 * margin;
-  let yPosition = 20;
+  const yPositionStart = 20;
+  let yPosition = yPositionStart;
+  
+  const lang = data.locale || 'fr';
+  const t = translations[lang] || translations.fr;
+  const dateLocale = (locales as any)[lang] || locales.fr;
 
   // Title
   pdf.setFontSize(20);
   pdf.setFont('helvetica', 'bold');
-  pdf.text('CONTRAT DE LOCATION DE CAMPING-CAR', pageWidth / 2, yPosition, { align: 'center' });
+  pdf.text(t.title, pageWidth / 2, yPosition, { align: 'center' });
   yPosition += 15;
 
   // Parties
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'bold');
-  pdf.text('ENTRE LES SOUSSIGNÉS:', margin, yPosition);
+  pdf.text(t.between, margin, yPosition);
   yPosition += 10;
 
   pdf.setFont('helvetica', 'normal');
-  pdf.text(`Propriétaire: ${data.owner_name}`, margin, yPosition);
+  pdf.text(`${t.owner} ${data.owner_name}`, margin, yPosition);
   yPosition += 7;
-  pdf.text(`Locataire: ${data.renter_name}`, margin, yPosition);
+  pdf.text(`${t.renter} ${data.renter_name}`, margin, yPosition);
   yPosition += 15;
 
   // Vehicle Details
   pdf.setFont('helvetica', 'bold');
-  pdf.text('VÉHICULE CONCERNÉ:', margin, yPosition);
+  pdf.text(t.vehicleDetails, margin, yPosition);
   yPosition += 10;
 
   pdf.setFont('helvetica', 'normal');
-  pdf.text(`Véhicule: ${data.campervan_name}`, margin, yPosition);
+  pdf.text(`${t.vehicle} ${data.campervan_name}`, margin, yPosition);
   yPosition += 7;
-  pdf.text(`Immatriculation: ${data.campervan_plate}`, margin, yPosition);
+  pdf.text(`${t.plate} ${data.campervan_plate}`, margin, yPosition);
   yPosition += 15;
 
   // Rental Period
   pdf.setFont('helvetica', 'bold');
-  pdf.text('PÉRIODE DE LOCATION:', margin, yPosition);
+  pdf.text(t.period, margin, yPosition);
   yPosition += 10;
 
   pdf.setFont('helvetica', 'normal');
-  const startDate = format(new Date(data.start_date), 'd MMMM yyyy', { locale: fr });
-  const endDate = format(new Date(data.end_date), 'd MMMM yyyy', { locale: fr });
-  pdf.text(`Du ${startDate} au ${endDate}`, margin, yPosition);
+  const startDate = format(new Date(data.start_date), 'd MMMM yyyy', { locale: dateLocale });
+  const endDate = format(new Date(data.end_date), 'd MMMM yyyy', { locale: dateLocale });
+  pdf.text(`${t.from} ${startDate} ${t.to} ${endDate}`, margin, yPosition);
   yPosition += 15;
 
   // Financial Terms
   pdf.setFont('helvetica', 'bold');
-  pdf.text('CONDITIONS FINANCIÈRES:', margin, yPosition);
+  pdf.text(t.financials, margin, yPosition);
   yPosition += 10;
 
   pdf.setFont('helvetica', 'normal');
-  pdf.text(`Prix total de la location: ${data.total_price}€`, margin, yPosition);
+  pdf.text(`${t.totalPrice} ${data.total_price}€`, margin, yPosition);
   yPosition += 7;
-  pdf.text(`Caution: ${data.caution_amount}€`, margin, yPosition);
+  pdf.text(`${t.caution} ${data.caution_amount}€`, margin, yPosition);
   yPosition += 15;
 
   // Insurance
   if (data.insurance_company && data.insurance_policy_number) {
     pdf.setFont('helvetica', 'bold');
-    pdf.text('ASSURANCE:', margin, yPosition);
+    pdf.text(t.insurance, margin, yPosition);
     yPosition += 10;
 
     pdf.setFont('helvetica', 'normal');
-    pdf.text(`Compagnie: ${data.insurance_company}`, margin, yPosition);
+    pdf.text(`${t.company} ${data.insurance_company}`, margin, yPosition);
     yPosition += 7;
-    pdf.text(`N° Police: ${data.insurance_policy_number}`, margin, yPosition);
+    pdf.text(`${t.policy} ${data.insurance_policy_number}`, margin, yPosition);
     yPosition += 15;
   }
 
@@ -95,7 +200,7 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
   }
 
   pdf.setFont('helvetica', 'bold');
-  pdf.text('CLAUSES LÉGALES:', margin, yPosition);
+  pdf.text(t.legal, margin, yPosition);
   yPosition += 10;
 
   pdf.setFont('helvetica', 'normal');
@@ -125,7 +230,7 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
 
       pdf.setFontSize(10);
       pdf.setFont('helvetica', 'bold');
-      const articleTitle = `Article ${article.number}: ${article.title}`;
+      const articleTitle = `${t.article} ${article.number}: ${article.title}`;
       pdf.text(articleTitle, margin, yPosition);
       yPosition += 7;
       
@@ -153,7 +258,7 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
 
     pdf.setFontSize(12);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('CONDITIONS SUPPLÉMENTAIRES:', margin, yPosition);
+    pdf.text(t.additional, margin, yPosition);
     yPosition += 10;
 
     pdf.setFontSize(10);
@@ -179,12 +284,12 @@ export const generateContractPDF = async (data: ContractData): Promise<Blob> => 
 
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'normal');
-  pdf.text(`Fait le ${format(new Date(), 'd MMMM yyyy', { locale: fr })}`, margin, yPosition);
+  pdf.text(`${t.doneAt} ${format(new Date(), 'd MMMM yyyy', { locale: dateLocale })}`, margin, yPosition);
   yPosition += 20;
 
   const signatureY = yPosition;
-  pdf.text('Signature du propriétaire:', margin, signatureY);
-  pdf.text('Signature du locataire:', pageWidth / 2 + 10, signatureY);
+  pdf.text(t.ownerSig, margin, signatureY);
+  pdf.text(t.renterSig, pageWidth / 2 + 10, signatureY);
 
   return pdf.output('blob');
 };

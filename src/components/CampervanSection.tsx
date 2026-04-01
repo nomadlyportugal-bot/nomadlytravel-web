@@ -25,7 +25,7 @@ const CampervanSection = () => {
   const hasFeatured = featuredCampervans && featuredCampervans.length > 0;
 
   return (
-    <section ref={ref} id="campervans" className="py-24 bg-background">
+    <section ref={ref} id="campervans" className="py-10 md:py-24 bg-background">
       <div className="container mx-auto px-4">
         <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           {hasFeatured && (

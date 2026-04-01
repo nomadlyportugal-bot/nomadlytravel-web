@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Shield, CreditCard, Headphones } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface HeroOwnerProps {
   onCalculate: () => void;
@@ -19,23 +20,32 @@ const HeroOwner = ({ onCalculate, onAddCampervan }: HeroOwnerProps) => {
           <p className="mb-8 text-xl text-primary-foreground/90 md:text-2xl">
             Rejoignez 500+ propriétaires qui louent déjà sur Nomadly
           </p>
-          
+
           <div className="mb-10 flex flex-wrap justify-center gap-4">
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               variant="secondary"
               className="text-lg font-semibold"
               onClick={onCalculate}
             >
               Calculer mes revenus potentiels
             </Button>
-            <Button 
+            <Button
               size="lg"
               className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg font-semibold"
               onClick={onAddCampervan}
             >
               Ajouter mon camping-car
             </Button>
+          </div>
+
+          <div className="mb-8">
+            <Link
+              to="/pricing"
+              className="text-primary-foreground/80 hover:text-primary-foreground underline underline-offset-4 transition-colors font-medium"
+            >
+              Voir nos tarifs (Offre de lancement : 6 mois offerts)
+            </Link>
           </div>
 
           <div className="flex flex-wrap justify-center gap-4">
@@ -54,7 +64,7 @@ const HeroOwner = ({ onCalculate, onAddCampervan }: HeroOwnerProps) => {
           </div>
         </div>
       </div>
-      
+
       {/* Decorative elements */}
       <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:30px_30px]" />
     </section>

@@ -31,16 +31,21 @@ export const useAuth = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, firstName: string, lastName: string, acceptNewsletter = false) => {
+  const signUp = async (email: string, password: string, firstName: string, lastName: string, phone?: string, acceptNewsletter = false) => {
     try {
+      const redirectTo = window.location.origin.includes('localhost')
+        ? `${window.location.origin}/`
+        : `https://nomadlytravel.com/`;
+
       const { error, data } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/`,
+          emailRedirectTo: redirectTo,
           data: {
             first_name: firstName,
             last_name: lastName,
+            phone: phone, // Capturing phone in metadata
             newsletter_opt_in: acceptNewsletter,
             terms_accepted_at: new Date().toISOString(),
           },
@@ -56,8 +61,14 @@ export const useAuth = () => {
         return { error };
       }
 
-      // Record terms acceptance in terms_acceptance table
+      // Explicitly update the profile with the phone number if the trigger doesn't handle it
       if (data.user) {
+        await supabase
+          .from("profiles")
+          .update({ phone: phone })
+          .eq("id", data.user.id);
+          
+        // Record terms acceptance in terms_acceptance table
         await supabase.from("terms_acceptance").insert({
           user_id: data.user.id,
           terms_version: "1.0",
@@ -84,12 +95,16 @@ export const useAuth = () => {
 
   const signIn = async (email: string, password: string, skipRoleRefresh = false) => {
     try {
+
+
+
       const { error, data } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
+
         toast({
           variant: "destructive",
           title: "Erreur de connexion",
@@ -97,6 +112,8 @@ export const useAuth = () => {
         });
         return { error };
       }
+
+
 
       toast({
         title: "Connexion réussie !",
@@ -150,8 +167,15 @@ export const useAuth = () => {
 
   const resetPassword = async (email: string) => {
     try {
+      const redirectTo = window.location.origin.includes('localhost')
+        ? `${window.location.origin}/auth?mode=reset`
+        : `https://nomadlytravel.com/auth?mode=reset`;
+
+
+
+
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth?mode=reset`,
+        redirectTo,
       });
 
       if (error) {

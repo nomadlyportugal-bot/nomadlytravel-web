@@ -226,6 +226,41 @@ serve(async (req) => {
         break;
       }
 
+      case "customer.subscription.created":
+      case "customer.subscription.updated": {
+        const subscription = event.data.object as Stripe.Subscription;
+        logStep("Subscription created or updated", { subscriptionId: subscription.id });
+        
+        const { user_id, campervan_id } = subscription.metadata;
+        if (!user_id) break;
+
+        const { error: subUpdateError } = await supabaseAdmin
+          .from("owner_subscriptions")
+          .upsert({
+            owner_id: user_id,
+            campervan_id: campervan_id, // If provided in metadata
+            stripe_subscription_id: subscription.id,
+            status: subscription.status === "active" ? "active" : (subscription.status === "trialing" ? "trial" : "expired"),
+            subscription_ends_at: new Date(subscription.current_period_end * 1000).toISOString(),
+          }, { onConflict: "stripe_subscription_id" });
+
+        if (subUpdateError) {
+          logStep("Failed to update owner subscription", { error: subUpdateError.message });
+        }
+        break;
+      }
+
+      case "customer.subscription.deleted": {
+        const subscription = event.data.object as Stripe.Subscription;
+        logStep("Subscription deleted", { subscriptionId: subscription.id });
+
+        await supabaseAdmin
+          .from("owner_subscriptions")
+          .update({ status: "canceled" })
+          .eq("stripe_subscription_id", subscription.id);
+        break;
+      }
+
       default:
         logStep("Unhandled event type", { type: event.type });
     }

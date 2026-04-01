@@ -18,7 +18,7 @@ export const CommunityHero = () => {
   const { data: stats } = useLiveStats();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-hover to-accent pt-20">
+    <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary-hover to-accent pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
       <div className="absolute inset-0 opacity-20">
         <img 
           src={communityImg} 

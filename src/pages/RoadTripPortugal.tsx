@@ -120,7 +120,7 @@ const RoadTripPortugal = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
-    "@id": "https://nomadly.lovable.app/road-trip-portugal#trip",
+    "@id": "https://nomadlytravel.com/road-trip-portugal#trip",
     "name": "Road Trip Portugal en Camping-Car - Guide Complet 2025",
     "alternateName": ["Voyage Portugal Van", "Circuit Portugal Camping-Car"],
     "description": "Guide complet pour organiser votre road trip au Portugal en camping-car ou van aménagé. Itinéraires 7-14 jours, budget détaillé, meilleurs spots, conseils pratiques. Location dès 65€/jour.",
@@ -146,7 +146,7 @@ const RoadTripPortugal = () => {
     "provider": {
       "@type": "Organization",
       "name": "Nomadly",
-      "url": "https://nomadly.lovable.app"
+      "url": "https://nomadlytravel.com"
     }
   };
 
@@ -182,7 +182,7 @@ const RoadTripPortugal = () => {
       <FAQStructuredData faqs={roadTripFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section */}
         <section className="relative bg-gradient-to-br from-green-600/10 via-background to-red-500/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

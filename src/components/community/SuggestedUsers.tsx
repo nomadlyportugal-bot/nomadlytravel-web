@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserPlus } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 export const SuggestedUsers = () => {
   const { data: users, isLoading } = useSuggestedUsers();
@@ -48,15 +49,19 @@ export const SuggestedUsers = () => {
 
           return (
             <div key={user.id} className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={user.avatar_url || undefined} />
-                <AvatarFallback className="bg-muted">
-                  {displayName.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <Link to={`/community/profile/${user.id}`} className="hover:opacity-80 transition-opacity">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={user.avatar_url || undefined} />
+                  <AvatarFallback className="bg-muted">
+                    {displayName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
               
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">{displayName}</p>
+                <Link to={`/community/profile/${user.id}`} className="hover:underline">
+                  <p className="font-medium text-sm truncate">{displayName}</p>
+                </Link>
                 <p className="text-xs text-muted-foreground">
                   {user.posts_count} posts
                 </p>

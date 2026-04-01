@@ -12,6 +12,9 @@ interface CreateBookingData {
   selected_options?: string[];
 }
 
+// 🛑 GLOBAL EMERGENCY KILL-SWITCH: Block ALL new bookings for now (simulated mode)
+const BLOCK_ALL_BOOKINGS = true;
+
 export const useCreateBooking = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -19,10 +22,36 @@ export const useCreateBooking = () => {
 
   return useMutation({
     mutationFn: async (bookingData: CreateBookingData) => {
+      // 🛡️ EMERGENCY LOCK: Stop all bookings immediately
+      if (BLOCK_ALL_BOOKINGS) {
+        throw new Error("Nomadly est actuellement en mode démonstration. Les réservations sont temporairement suspendues.");
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
-      
       if (!user) {
         throw new Error("Vous devez être connecté pour réserver");
+      }
+
+      // 🛡️ SECURITY: Verify profile is complete
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, phone")
+        .eq("id", user.id)
+        .single();
+
+      if (!profile?.first_name || !profile?.phone) {
+        throw new Error("Profil incomplet : Veuillez renseigner votre prénom et numéro de téléphone dans les paramètres avant de réserver.");
+      }
+
+      // 🛡️ SECURITY: Verify campervan is not a showcase vehicle
+      const { data: campervan } = await supabase
+        .from("campervans")
+        .select("is_showcase")
+        .eq("id", bookingData.campervan_id)
+        .single();
+
+      if (campervan?.is_showcase) {
+        throw new Error("Ce véhicule est actuellement en mode aperçu et n'est pas disponible à la réservation.");
       }
 
       const { selected_options, ...bookingFields } = bookingData;

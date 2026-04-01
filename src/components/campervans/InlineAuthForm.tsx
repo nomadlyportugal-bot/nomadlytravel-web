@@ -13,6 +13,7 @@ import { Lock, Eye, EyeOff } from "lucide-react";
 const signupSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  phone: z.string().min(10, "Le numéro de téléphone est requis (min 10 chiffres)"),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   acceptTerms: z.boolean().refine(val => val === true, "Vous devez accepter les conditions"),
@@ -41,6 +42,7 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
     defaultValues: {
       firstName: "",
       lastName: "",
+      phone: "",
       email: "",
       password: "",
       acceptTerms: false,
@@ -61,7 +63,7 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
       // Set flag to indicate we're adding a campervan
       sessionStorage.setItem('isAddingCampervan', 'true');
       
-      const result = await signUp(values.email, values.password, values.firstName, values.lastName);
+      const result = await signUp(values.email, values.password, values.firstName, values.lastName, values.phone);
       if (!result.error) {
         onSuccess();
       } else {
@@ -223,6 +225,25 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
                   )}
                 />
               </div>
+
+              <FormField
+                control={signupForm.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Numéro de téléphone</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="06 12 34 56 78"
+                        type="tel"
+                        autoComplete="tel"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={signupForm.control}

@@ -229,6 +229,47 @@ export const useConversations = (userId: string | undefined) => {
     conversations,
     isLoading,
     createConversation: createConversation.mutate,
+    getOrCreateConversation: async (participantId: string) => {
+      if (!userId) {
+        toast({
+          variant: "destructive",
+          title: "Connexion requise",
+          description: "Veuillez vous connecter pour envoyer un message.",
+        });
+        return null;
+      }
+
+      // 1. Check if a direct 1:1 conversation already exists
+      // Get current user's conversations
+      const { data: myParticipations, error: myError } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id")
+        .eq("user_id", userId);
+
+      if (myError) throw myError;
+
+      if (myParticipations && myParticipations.length > 0) {
+        const myConvIds = myParticipations.map(p => p.conversation_id);
+
+        // Find if target is in any of these
+        const { data: sharedParticipations, error: sharedError } = await supabase
+          .from("conversation_participants")
+          .select("conversation_id")
+          .in("conversation_id", myConvIds)
+          .eq("user_id", participantId);
+
+        if (sharedError) throw sharedError;
+
+        // If found, return the first one
+        if (sharedParticipations && sharedParticipations.length > 0) {
+          return sharedParticipations[0].conversation_id;
+        }
+      }
+
+      // 2. If not found, create new
+      const conversation = await createConversation.mutateAsync([participantId]);
+      return conversation.id;
+    },
     isCreating: createConversation.isPending,
     markAsRead: markAsRead.mutate,
   };

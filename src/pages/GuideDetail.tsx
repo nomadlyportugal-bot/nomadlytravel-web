@@ -50,8 +50,8 @@ const GuideDetail = () => {
 
   const currentIndex = allGuides?.findIndex(g => g.id === id) ?? -1;
   const prevGuide = currentIndex > 0 ? allGuides?.[currentIndex - 1] : null;
-  const nextGuide = currentIndex >= 0 && currentIndex < (allGuides?.length ?? 0) - 1 
-    ? allGuides?.[currentIndex + 1] 
+  const nextGuide = currentIndex >= 0 && currentIndex < (allGuides?.length ?? 0) - 1
+    ? allGuides?.[currentIndex + 1]
     : null;
 
   const suggestedGuides = allGuides?.filter(g => g.id !== id).slice(0, 3);
@@ -73,7 +73,7 @@ const GuideDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
           <div className="container mx-auto px-4 py-12">
             <Skeleton className="h-8 w-32 mb-8" />
             <Skeleton className="h-80 w-full rounded-2xl mb-8" />
@@ -95,7 +95,7 @@ const GuideDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20 flex items-center justify-center">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] flex items-center justify-center">
           <div className="text-center px-4">
             <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-muted flex items-center justify-center">
               <ChevronLeft className="h-12 w-12 text-muted-foreground" />
@@ -143,8 +143,8 @@ const GuideDetail = () => {
         structuredData={structuredData}
       />
       <Navbar />
-      
-      <main className="flex-1 pt-16">
+
+      <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]">
         {/* Hero */}
         <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
           <img
@@ -153,7 +153,7 @@ const GuideDetail = () => {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-          
+
           {/* Back button */}
           <div className="absolute top-6 left-6">
             <Button variant="secondary" size="sm" className="backdrop-blur-sm bg-background/80" asChild>
@@ -238,9 +238,9 @@ const GuideDetail = () => {
                   ),
                   img: ({ src, alt }) => (
                     <figure className="my-6">
-                      <img 
-                        src={src} 
-                        alt={alt || ''} 
+                      <img
+                        src={src}
+                        alt={alt || ''}
                         className="w-full rounded-xl shadow-lg"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = 'none';
@@ -264,7 +264,7 @@ const GuideDetail = () => {
               <h3 className="text-lg font-semibold mb-4">Continuer la lecture</h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 {prevGuide ? (
-                  <Link 
+                  <Link
                     to={`/guides/${prevGuide.id}`}
                     className="group p-4 rounded-xl border hover:border-primary/50 hover:bg-muted/50 transition-all"
                   >
@@ -280,7 +280,7 @@ const GuideDetail = () => {
                   <div />
                 )}
                 {nextGuide ? (
-                  <Link 
+                  <Link
                     to={`/guides/${nextGuide.id}`}
                     className="group p-4 rounded-xl border hover:border-primary/50 hover:bg-muted/50 transition-all text-right"
                   >
@@ -304,8 +304,8 @@ const GuideDetail = () => {
                 <h3 className="text-xl font-bold mb-6">Autres guides à découvrir</h3>
                 <div className="grid md:grid-cols-3 gap-6">
                   {suggestedGuides.map((suggestedGuide) => (
-                    <Link 
-                      key={suggestedGuide.id} 
+                    <Link
+                      key={suggestedGuide.id}
                       to={`/guides/${suggestedGuide.id}`}
                       className="group"
                     >
@@ -337,10 +337,10 @@ const GuideDetail = () => {
                 Découvrez notre flotte de camping-cars et réservez votre véhicule pour votre prochain road trip au Portugal
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" asChild>
+                <Button size="lg" className="w-full sm:w-auto" asChild>
                   <Link to="/campervans">Voir les camping-cars</Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild>
+                <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
                   <Link to="/guides">Tous les guides</Link>
                 </Button>
               </div>

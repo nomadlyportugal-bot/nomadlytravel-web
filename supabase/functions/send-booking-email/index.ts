@@ -156,7 +156,7 @@ const generateEmailHtml = (
       <div style="${contentStyle}">
         <p style="font-size: 16px; color: #475569; margin-bottom: 24px;">
           Bonjour ${renterName},<br><br>
-          Nous avons bien reçu votre paiement de ${formatPrice(booking.total_price)}. 
+          Votre paiement de ${formatPrice(booking.total_price)} a été transmis avec succès à ${ownerName}.
           Votre aventure peut commencer !
         </p>
         ${bookingDetails}
@@ -269,10 +269,10 @@ const generateEmailHtml = (
         </div>
         <div style="background: #ffffff; padding: 24px; text-align: center; border-radius: 0 0 12px 12px;">
           <p style="margin: 0; color: #94a3b8; font-size: 14px;">
-            VanLife Portugal - L'aventure vous attend 🚐
+            Nomadly - L'aventure en toute liberté 🚐
           </p>
           <p style="margin: 8px 0 0 0; color: #cbd5e1; font-size: 12px;">
-            Cet email a été envoyé automatiquement. Ne pas répondre.
+            Cet email a été envoyé par Nomadly. Le paiement de cette réservation est une transaction directe entre le locataire et le propriétaire.
           </p>
         </div>
       </div>
@@ -338,7 +338,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Send email to renter
     const emailResponse = await resend.emails.send({
-      from: "VanLife Portugal <onboarding@resend.dev>",
+      from: "Nomadly <onboarding@resend.dev>",
       to: [renter.email],
       subject: subject,
       html: html,
@@ -358,7 +358,7 @@ serve(async (req: Request): Promise<Response> => {
         <head><meta charset="utf-8"></head>
         <body style="margin: 0; padding: 20px; background: #f1f5f9; font-family: 'Segoe UI', sans-serif;">
           <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden;">
-            <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; padding: 30px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #16a34a 0%, #10b981 100%); color: white; padding: 30px; text-align: center;">
               <h1 style="margin: 0; font-size: 24px;">
                 ${emailType === "confirmation" ? "Nouvelle réservation ! 🎉" : "Paiement reçu ! 💰"}
               </h1>
@@ -367,13 +367,16 @@ serve(async (req: Request): Promise<Response> => {
               <p>Bonjour ${owner.first_name || ""},</p>
               <p>${emailType === "confirmation" 
                 ? `${renter.first_name || "Un voyageur"} a réservé votre van ${campervan.name}.`
-                : `Le paiement de ${formatPrice(booking.total_price)} a été reçu pour la réservation de ${renter.first_name || "votre client"}.`
+                : `Le paiement de ${formatPrice(booking.total_price)} a été reçu sur votre compte pour la réservation de ${renter.first_name || "votre client"}.`
               }</p>
+              <p style="font-size: 12px; color: #64748b; margin-top: 20px;">
+                <strong>Note :</strong> Nomadly prélève 0% de commission. La totalité de ce montant vous est destinée.
+              </p>
               <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
                 <p style="margin: 0;"><strong>Dates :</strong> ${formatDate(booking.start_date)} - ${formatDate(booking.end_date)}</p>
                 <p style="margin: 8px 0 0 0;"><strong>Montant :</strong> ${formatPrice(booking.total_price)}</p>
               </div>
-              <a href="https://vanlife.lovable.dev/owner-dashboard" style="display: inline-block; background: #059669; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+              <a href="https://abjzdbmysdekduuckbbk.lovableproject.com/dashboard" style="display: inline-block; background: #16a34a; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
                 Voir mes réservations
               </a>
             </div>
@@ -383,7 +386,7 @@ serve(async (req: Request): Promise<Response> => {
       `;
 
       await resend.emails.send({
-        from: "VanLife Portugal <onboarding@resend.dev>",
+        from: "Nomadly <onboarding@resend.dev>",
         to: [owner.email],
         subject: ownerSubject,
         html: ownerHtml,

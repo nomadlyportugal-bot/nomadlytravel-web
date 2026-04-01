@@ -41,34 +41,47 @@ serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        
-        if (session.mode === "subscription" && session.metadata?.subscription_type === "owner_monthly") {
+
+        if (session.mode === "subscription" && session.metadata?.subscription_type === "campervan_monthly") {
           const userId = session.metadata.user_id;
+          const campervanId = session.metadata.campervan_id;
           const subscriptionId = session.subscription as string;
           const customerId = session.customer as string;
 
-          logStep("Processing owner subscription", { userId, subscriptionId });
+          if (!campervanId) {
+            logStep("Error: No campervan_id in session metadata");
+            break;
+          }
+
+          logStep("Processing campervan subscription", { userId, campervanId, subscriptionId });
 
           // Get subscription details from Stripe
           const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-          const subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
+          let subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
+          let trialEnd = null;
+          let status = subscription.status;
 
-          // Update owner_subscriptions table
+          if (subscription.trial_end) {
+            trialEnd = new Date(subscription.trial_end * 1000).toISOString();
+            status = "trialing";
+          }
+
+          // Update campervans table
           const { error } = await supabase
-            .from("owner_subscriptions")
+            .from("campervans")
             .update({
-              status: "active",
-              stripe_customer_id: customerId,
+              subscription_status: status,
               stripe_subscription_id: subscriptionId,
-              subscription_started_at: new Date().toISOString(),
+              trial_ends_at: trialEnd,
               subscription_ends_at: subscriptionEnd,
             })
+            .eq("id", campervanId)
             .eq("owner_id", userId);
 
           if (error) {
-            logStep("Error updating subscription", { error });
+            logStep("Error updating campervan subscription", { error });
           } else {
-            logStep("Subscription activated", { userId });
+            logStep("Campervan subscription activated", { campervanId });
           }
         }
         break;
@@ -76,40 +89,43 @@ serve(async (req) => {
 
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
-        const userId = subscription.metadata?.user_id;
+        const campervanId = subscription.metadata?.campervan_id;
 
-        if (userId) {
+        if (campervanId) {
           const subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-          const status = subscription.status === "active" ? "active" : 
-                        subscription.status === "canceled" ? "canceled" : "expired";
+          let status = subscription.status === "active" ? "active" :
+            subscription.status === "trialing" ? "trialing" :
+              subscription.status === "canceled" ? "canceled" : "expired";
+
+          let trialEnd = subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;
 
           await supabase
-            .from("owner_subscriptions")
+            .from("campervans")
             .update({
-              status,
+              subscription_status: status,
               subscription_ends_at: subscriptionEnd,
+              trial_ends_at: trialEnd,
             })
-            .eq("owner_id", userId);
+            .eq("id", campervanId);
 
-          logStep("Subscription updated", { userId, status });
+          logStep("Campervan Subscription updated", { campervanId, status });
         }
         break;
       }
 
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
-        const userId = subscription.metadata?.user_id;
+        const campervanId = subscription.metadata?.campervan_id;
 
-        if (userId) {
+        if (campervanId) {
           await supabase
-            .from("owner_subscriptions")
+            .from("campervans")
             .update({
-              status: "canceled",
-              stripe_subscription_id: null,
+              subscription_status: "canceled",
             })
-            .eq("owner_id", userId);
+            .eq("id", campervanId);
 
-          logStep("Subscription canceled", { userId });
+          logStep("Campervan Subscription canceled", { campervanId });
         }
         break;
       }

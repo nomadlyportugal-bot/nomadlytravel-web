@@ -8,7 +8,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { usePlatformStats } from "@/hooks/usePlatformStats";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileCheck, Car, Users, TrendingUp, Loader2, Shield, DollarSign, Star, Calendar, BookOpen, MessageSquare, BarChart3, ChevronLeft, ChevronRight } from "lucide-react";
+import { FileCheck, Car, Users, TrendingUp, Loader2, Shield, DollarSign, Star, Calendar, BookOpen, MessageSquare, BarChart3, ChevronLeft, ChevronRight, Menu } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AdminDocumentValidation } from "@/components/admin/AdminDocumentValidation";
 import { AdminCampervanModeration } from "@/components/admin/AdminCampervanModeration";
@@ -18,6 +18,7 @@ import { AdminCommunityModeration } from "@/components/admin/AdminCommunityModer
 import { AdminGuidesManagement } from "@/components/admin/AdminGuidesManagement";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const menuItems = [
   { id: "documents", label: "Documents", icon: FileCheck, description: "Validation des documents propriétaires" },
@@ -39,6 +40,7 @@ const SuperAdmin = () => {
 
   const [activeSection, setActiveSection] = useState("documents");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
     if (roleLoading || !user) return;
@@ -140,83 +142,87 @@ const SuperAdmin = () => {
 
   const currentMenuItem = menuItems.find(item => item.id === activeSection);
 
+  const SidebarContent = ({ collapsed = false }: { collapsed?: boolean }) => (
+    <div className="flex flex-col h-full bg-card">
+      <div className={cn(
+        "p-4 border-b flex items-center gap-3",
+        collapsed && "justify-center"
+      )}>
+        <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+          <Shield className="h-5 w-5 text-primary" />
+        </div>
+        {!collapsed && (
+          <div className="overflow-hidden">
+            <h2 className="font-bold text-sm truncate">Super Admin</h2>
+            <p className="text-xs text-muted-foreground truncate">Gestion & Modération</p>
+          </div>
+        )}
+      </div>
+
+      {!collapsed && (
+        <div className="p-4 border-b space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Camping-cars</span>
+            <span className="font-semibold">{stats?.total_campervans || 0}</span>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Revenus</span>
+            <span className="font-semibold">{stats?.total_revenue_paid?.toFixed(0) || 0}€</span>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Note moyenne</span>
+            <span className="font-semibold">{stats?.average_owner_rating?.toFixed(1) || 0}⭐</span>
+          </div>
+        </div>
+      )}
+
+      <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+        {menuItems.map((item) => (
+          <Button
+            key={item.id}
+            variant={activeSection === item.id ? "secondary" : "ghost"}
+            className={cn(
+              "w-full justify-start gap-3 h-auto py-3",
+              collapsed && "justify-center px-2"
+            )}
+            onClick={() => {
+              setActiveSection(item.id);
+              setIsMobileOpen(false);
+            }}
+          >
+            <div className="relative">
+              <item.icon className={cn("h-4 w-4 shrink-0", activeSection === item.id && "text-primary")} />
+              {item.id === "documents" && (stats?.pending_documents || 0) > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-amber-500 text-[10px] font-bold text-white flex items-center justify-center">
+                  {stats?.pending_documents}
+                </span>
+              )}
+            </div>
+            {!collapsed && (
+              <span className="truncate text-sm">{item.label}</span>
+            )}
+          </Button>
+        ))}
+      </nav>
+    </div>
+  );
+
   return (
     <>
-      <SEOHead 
+      <SEOHead
         title="Super Admin - Nomadly"
         description="Interface d'administration Nomadly"
       />
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
-        <div className="flex-1 flex pt-16">
-          {/* Sidebar */}
+        <div className="flex-1 flex pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]">
+          {/* Desktop Sidebar */}
           <aside className={cn(
-            "sticky top-16 h-[calc(100vh-4rem)] border-r bg-card transition-all duration-300 flex flex-col",
+            "hidden md:flex sticky top-16 h-[calc(100vh-4rem)] border-r bg-card transition-all duration-300 flex-col",
             sidebarCollapsed ? "w-16" : "w-64"
           )}>
-            {/* Header */}
-            <div className={cn(
-              "p-4 border-b flex items-center gap-3",
-              sidebarCollapsed && "justify-center"
-            )}>
-              <div className="p-2 bg-primary/10 rounded-lg shrink-0">
-                <Shield className="h-5 w-5 text-primary" />
-              </div>
-              {!sidebarCollapsed && (
-                <div className="overflow-hidden">
-                  <h2 className="font-bold text-sm truncate">Super Admin</h2>
-                  <p className="text-xs text-muted-foreground truncate">Gestion & Modération</p>
-                </div>
-              )}
-            </div>
-
-            {/* Stats rapides */}
-            {!sidebarCollapsed && (
-              <div className="p-4 border-b space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Camping-cars</span>
-                  <span className="font-semibold">{stats?.total_campervans || 0}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Revenus</span>
-                  <span className="font-semibold">{stats?.total_revenue_paid?.toFixed(0) || 0}€</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Note moyenne</span>
-                  <span className="font-semibold">{stats?.average_owner_rating?.toFixed(1) || 0}⭐</span>
-                </div>
-              </div>
-            )}
-
-            {/* Navigation */}
-            <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-              {menuItems.map((item) => (
-                <Button
-                  key={item.id}
-                  variant={activeSection === item.id ? "secondary" : "ghost"}
-                  className={cn(
-                    "w-full justify-start gap-3 h-auto py-3",
-                    sidebarCollapsed && "justify-center px-2"
-                  )}
-                  onClick={() => setActiveSection(item.id)}
-                >
-                  <div className="relative">
-                    <item.icon className={cn("h-4 w-4 shrink-0", activeSection === item.id && "text-primary")} />
-                    {item.id === "documents" && (stats?.pending_documents || 0) > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-amber-500 text-[10px] font-bold text-white flex items-center justify-center">
-                        {stats?.pending_documents}
-                      </span>
-                    )}
-                  </div>
-                  {!sidebarCollapsed && (
-                    <span className="truncate text-sm">{item.label}</span>
-                  )}
-                </Button>
-              ))}
-            </nav>
-
-            {/* Toggle */}
-            <div className="p-2 border-t">
+            <SidebarContent collapsed={sidebarCollapsed} />
+            <div className="p-2 border-t mt-auto">
               <Button
                 variant="ghost"
                 size="sm"
@@ -229,10 +235,28 @@ const SuperAdmin = () => {
           </aside>
 
           {/* Main Content */}
-          <main className="flex-1 overflow-auto">
-            <div className="p-6 max-w-7xl mx-auto">
-              {/* Header section */}
-              <div className="mb-6">
+          <main className="flex-1 overflow-auto w-full">
+            <div className="p-4 md:p-6 max-w-7xl mx-auto">
+              {/* Mobile Header */}
+              <div className="md:hidden flex items-center justify-between mb-6 pb-4 border-b">
+                <div className="flex items-center gap-3">
+                  <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="outline" size="icon" className="shrink-0">
+                        <Menu className="h-5 w-5" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="p-0 w-72">
+                      <SidebarContent />
+                    </SheetContent>
+                  </Sheet>
+                  <h1 className="text-lg font-bold truncate">{currentMenuItem?.label}</h1>
+                </div>
+                {/* Mobile Quick Stats Badge or similar could go here */}
+              </div>
+
+              {/* Desktop Header section */}
+              <div className="hidden md:block mb-6">
                 <div className="flex items-center gap-3 mb-2">
                   {currentMenuItem && <currentMenuItem.icon className="h-6 w-6 text-primary" />}
                   <h1 className="text-2xl font-bold">{currentMenuItem?.label}</h1>

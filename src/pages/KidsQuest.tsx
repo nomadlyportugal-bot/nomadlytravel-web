@@ -31,7 +31,7 @@ const KidsQuest = () => {
           description="Transformez votre voyage en camping-car en aventure ludique pour vos enfants avec Les P'tits Nomades !"
         />
         <Navbar />
-        <main className="pt-16">
+        <main className="pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]">
           <KidsLanding />
         </main>
         <Footer />
@@ -49,7 +49,7 @@ const KidsQuest = () => {
           description="Parcours de quête interactif"
         />
         <Navbar />
-        <main className="pt-16">
+        <main className="pt-0">
           <KidsChildView
             kid={selectedKid}
             onBack={() => setViewMode("parent")}
@@ -67,7 +67,7 @@ const KidsQuest = () => {
       />
       <div className="min-h-screen flex flex-col bg-sky-50">
         <Navbar />
-        <main className="flex-1 pt-16 relative z-10">
+        <main className="flex-1 pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))] relative z-10">
           <div className="max-w-xl mx-auto p-4 sm:p-6">
             <KidsParentDashboard
               userId={user.id}

@@ -16,19 +16,19 @@ const SEOHead = ({
   description,
   keywords,
   canonicalUrl,
-  ogImage = "https://nomadly.lovable.app/og-image.jpg",
+  ogImage = "https://nomadlytravel.com/og-image.jpg",
   ogType = "website",
   structuredData,
   noIndex = false,
 }: SEOHeadProps) => {
   const fullTitle = `${title} | Nomadly - Location Camping-Car Portugal`;
-  const baseUrl = "https://nomadly.lovable.app";
+  const baseUrl = "https://nomadlytravel.com";
   const fullCanonicalUrl = canonicalUrl ? `${baseUrl}${canonicalUrl}` : baseUrl;
 
   // Handle both single object and array of structured data
   const renderStructuredData = () => {
     if (!structuredData) return null;
-    
+
     if (Array.isArray(structuredData)) {
       return structuredData.map((data, index) => (
         <script key={index} type="application/ld+json">
@@ -36,7 +36,7 @@ const SEOHead = ({
         </script>
       ));
     }
-    
+
     return (
       <script type="application/ld+json">
         {JSON.stringify(structuredData)}
@@ -52,13 +52,13 @@ const SEOHead = ({
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={fullCanonicalUrl} />
-      
+
       {/* Robots */}
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Preconnect for performance */}
-      <link rel="preconnect" href="https://abjzdbmysdekduuckbbk.supabase.co" />
-      <link rel="dns-prefetch" href="https://abjzdbmysdekduuckbbk.supabase.co" />
+      <link rel="preconnect" href="https://wmhmqxevbkdzvujauonr.supabase.co" />
+      <link rel="dns-prefetch" href="https://wmhmqxevbkdzvujauonr.supabase.co" />
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={ogType} />

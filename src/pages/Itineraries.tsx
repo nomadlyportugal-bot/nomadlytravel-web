@@ -65,7 +65,7 @@ const Itineraries = () => {
         structuredData={itinerariesStructuredData}
       />
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section */}
         <section className="py-16 bg-gradient-to-br from-primary/10 via-background to-background">
           <div className="container mx-auto px-4">

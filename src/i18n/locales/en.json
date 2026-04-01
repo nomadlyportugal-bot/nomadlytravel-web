@@ -134,7 +134,17 @@
     "cancelled": "Cancelled",
     "checkIn": "Check-in inspection",
     "checkOut": "Check-out inspection",
-    "contract": "Rental contract"
+    "contract": "Rental contract",
+    "mileageStart": "Start mileage",
+    "mileageEnd": "Return mileage",
+    "fuelLevel": "Fuel level",
+    "damageReported": "Damages found",
+    "damageDescription": "Damage description",
+    "damagePhotos": "Damage photos",
+    "invalidMileage": "Invalid return mileage",
+    "minPhotosRequired": "Vehicle photos: {{count}}/{{min}} minimum",
+    "damageDescRequired": "Damage description required",
+    "damagePhotoRequired": "At least 1 damage photo required"
   },
   "auth": {
     "loginTitle": "Login",
@@ -176,6 +186,7 @@
     "legal": "Legal Notice",
     "cookies": "Cookies",
     "manageCookies": "Manage cookies",
+    "pricing": "Pricing",
     "rights": "All rights reserved.",
     "partners": "Our partners"
   },
@@ -236,5 +247,60 @@
   "seo": {
     "homeTitle": "Campervan Rental Portugal - Nomadly",
     "homeDescription": "Rent a campervan in Portugal from private owners. +500 verified vehicles, insurance included, exclusive itineraries."
+  },
+  "pricing": {
+    "title": "Boost your revenue with Nomadly",
+    "subtitle": "Simple and transparent pricing for owners.",
+    "launchOffer": "Launch Offer: 6 months free (until July)",
+    "modelTitle": "Per-Vehicle Subscription",
+    "price": "€39",
+    "period": "per month / vehicle",
+    "features": {
+      "visibility": "Maximum visibility on Nomadly",
+      "3dTwin": "3D Virtual Tour",
+      "insurance": "Access to partner insurance",
+      "support": "Dedicated owner support",
+      "dashboard": "Advanced management tools",
+      "noCommission": "0% commission on your rentals"
+    },
+    "cta": "Add my first vehicle",
+    "whyPay": {
+      "title": "Why a subscription?",
+      "desc1": "Unlike other platforms that take up to 25% commission on each rental, Nomadly has chosen a different model.",
+      "desc2": "With a flat rate of €39/month, you keep 100% of your earnings. From the first night rented, your subscription pays for itself!",
+      "desc3": "It's fairer for you, and more attractive for renters."
+    }
+  },
+  "inventory": {
+    "spare_tire": "Spare tire",
+    "jack": "Jack",
+    "warning_triangle": "Warning triangle",
+    "first_aid_kit": "First aid kit",
+    "fire_extinguisher": "Fire extinguisher",
+    "gas_bottles": "Gas bottles",
+    "water_hose": "Water hose",
+    "electric_cable": "Electric cable",
+    "leveling_blocks": "Leveling blocks",
+    "outdoor_table": "Outdoor table",
+    "outdoor_chairs": "Outdoor chairs",
+    "notes": "Equipment notes"
+  },
+  "condition": {
+    "excellent": "Excellent",
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor",
+    "exterior": "Exterior condition",
+    "interior": "Interior condition",
+    "front": "Front",
+    "rear": "Rear",
+    "leftSide": "Left side",
+    "rightSide": "Right side",
+    "roof": "Roof",
+    "seats": "Seats",
+    "dashboard": "Dashboard",
+    "floor": "Floor",
+    "kitchen": "Kitchen",
+    "bathroom": "Bathroom"
   }
 }

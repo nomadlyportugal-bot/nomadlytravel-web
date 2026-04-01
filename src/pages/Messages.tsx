@@ -80,7 +80,7 @@ const Messages = () => {
       />
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-4 md:py-8 pt-20 md:pt-24">
+        <main className="flex-1 container mx-auto px-4 py-4 md:py-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
           {/* Header */}
           <div className="flex items-center justify-between mb-4 md:mb-6">
             {/* Mobile: Back button when viewing conversation */}

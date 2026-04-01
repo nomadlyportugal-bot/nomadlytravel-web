@@ -16,6 +16,18 @@ Allow: /faq
 Allow: /become-owner
 Crawl-delay: 1
 
+# AI Bots - Important for AIO
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Applebot
+Allow: /
+
 # Bing
 User-agent: Bingbot
 Allow: /
@@ -55,5 +67,5 @@ Disallow: /edit-campervan
 Disallow: /add-campervan
 Disallow: /auth
 
-# Sitemap dynamique - Edge Function
-Sitemap: https://abjzdbmysdekduuckbbk.supabase.co/functions/v1/generate-sitemap
+# Sitemap dynamique - Local Proxy
+Sitemap: https://nomadlytravel.com/sitemap-dynamic.xml

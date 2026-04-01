@@ -1,186 +1,138 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import heroImg from "@/assets/kids-quest-hero.png";
-import treasureMap from "@/assets/kids-treasure-map.png";
-
-const questSteps = [
-  { emoji: "🌬️", name: "Vent", desc: "Observe le monde autour de toi", top: "4%", left: "22%" },
-  { emoji: "🌊", name: "Eau", desc: "Apprends à t'adapter", top: "22%", left: "58%" },
-  { emoji: "🪨", name: "Pierre", desc: "Deviens fiable et solide", top: "42%", left: "18%" },
-  { emoji: "🔥", name: "Feu", desc: "Ose l'aventure !", top: "60%", left: "55%" },
-  { emoji: "⭐", name: "Étoiles", desc: "Deviens un vrai Nomade", top: "78%", left: "25%" },
-];
+import { Sparkles, Trophy, Palette, Target, ChevronRight } from "lucide-react";
 
 export const KidsLanding = () => {
   const navigate = useNavigate();
 
+  const features = [
+    { icon: <Target className="w-4 h-4 text-rose-500" />, text: "Des missions adaptées à chaque âge" },
+    { icon: <Trophy className="w-4 h-4 text-amber-500" />, text: "Des badges à collectionner" },
+    { icon: <Palette className="w-4 h-4 text-orange-500" />, text: "40 coloriages sur le thème du voyage" },
+    { icon: "🚐", text: "Noma Run : le jeu de course" },
+  ];
+
+  const elements = [
+    { emoji: "🌬️", name: "Vent" },
+    { emoji: "🌊", name: "Eau" },
+    { emoji: "🪨", name: "Pierre" },
+    { emoji: "🔥", name: "Feu" },
+    { emoji: "⭐", name: "Étoiles" },
+  ];
+
   return (
-    <div className="min-h-screen bg-sky-50">
-      {/* Hero image */}
-      <div className="relative w-full overflow-hidden">
-        <motion.img
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          src={heroImg}
-          alt="Les P'tits Nomades"
-          className="w-full h-auto object-cover"
-          style={{ maxHeight: "360px", objectPosition: "center 40%" }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28"
-          style={{ background: "linear-gradient(to top, hsl(200,60%,96%) 0%, transparent 100%)" }}
-        />
-        {/* Title overlay */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="absolute inset-x-0 bottom-4 text-center z-10"
-        >
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-lg">
-            Les P'tits Nomades
-          </h1>
-          <p className="text-sm text-white/90 mt-1 drop-shadow">
-            Transforme ton voyage en <span className="font-bold text-amber-300">quête épique</span> !
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Treasure Map Section */}
-      <div className="max-w-md mx-auto px-4 pt-4 pb-8">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-center text-gray-500 text-xs font-bold uppercase tracking-[0.2em] mb-3"
-        >
-          🗺️ La Carte de ta Quête
-        </motion.p>
-
-        {/* Map container */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-sky-200"
-          style={{ aspectRatio: "1/2" }}
-        >
-          <img
-            src={treasureMap}
-            alt="Carte au trésor"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-
-          {questSteps.map((step, i) => (
-            <motion.div
-              key={step.name}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8 + i * 0.15, type: "spring", stiffness: 200 }}
-              className="absolute z-10 cursor-pointer"
-              style={{ top: step.top, left: step.left }}
-              onClick={() => navigate("/auth")}
-            >
-              <div className="relative group">
-                {i === 0 && (
-                  <motion.div
-                    animate={{ scale: [1, 1.3, 1], opacity: [0.6, 0, 0.6] }}
-                    transition={{ repeat: Infinity, duration: 2 }}
-                    className="absolute -inset-2 rounded-full bg-green-400/40"
-                  />
-                )}
-                <div
-                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-2xl shadow-xl border-3 ${
-                    i === 0
-                      ? "bg-gradient-to-br from-green-100 to-green-50 border-green-400 ring-2 ring-green-300/50"
-                      : "bg-white/90 border-gray-300 opacity-70"
-                  }`}
-                >
-                  {i === 0 ? step.emoji : <span className="text-lg">🔒</span>}
-                </div>
-                <div
-                  className={`absolute left-1/2 -translate-x-1/2 mt-1 whitespace-nowrap text-center ${
-                    i === 0 ? "" : "opacity-60"
-                  }`}
-                >
-                  <div
-                    className="font-extrabold text-xs px-2 py-0.5 rounded-full inline-block shadow-sm"
-                    style={{
-                      background: i === 0 ? "hsl(200, 70%, 45%)" : "hsl(210, 15%, 55%)",
-                      color: "white",
-                    }}
-                  >
-                    {step.name}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-
+    <div className="min-h-screen bg-gradient-to-b from-[#E0F2FE] to-white overflow-x-hidden font-sans">
+      <div className="max-w-6xl mx-auto px-6 py-12 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          
+          {/* Left Column: The Premium Book */}
           <motion.div
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.6, type: "spring" }}
-            className="absolute z-10"
-            style={{ top: "92%", left: "65%", transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, x: -50, rotate: -5 }}
+            animate={{ opacity: 1, x: 0, rotate: -2 }}
+            transition={{ duration: 0.8, type: "spring" }}
+            className="relative flex justify-center lg:justify-end"
           >
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 flex items-center justify-center text-2xl shadow-xl border-3 border-yellow-400 opacity-50">
-              🏆
-            </div>
-            <div className="text-center mt-1">
-              <span className="font-extrabold text-[10px] px-2 py-0.5 rounded-full inline-block bg-amber-500 text-white shadow-sm">
-                Maître Nomade
-              </span>
+            <div className="relative group">
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="relative z-10"
+              >
+                <img
+                  src="/assets/kids_adventure_book.png"
+                  alt="Les P'tits Nomades - Mon Aventure Nomadly"
+                  className="w-full max-w-[420px] h-auto rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border-4 border-white/50"
+                />
+              </motion.div>
+              {/* Decorative sparkes around book */}
+              <div className="absolute -top-4 -right-4 text-amber-400 text-3xl animate-pulse">✨</div>
+              <div className="absolute -bottom-6 -left-6 text-yellow-400 text-2xl animate-bounce delay-1000">⭐</div>
             </div>
           </motion.div>
-        </motion.div>
 
-        {/* Feature pills */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="flex justify-center gap-2.5 mt-6 mb-6"
-        >
-          {[
-            { emoji: "🎯", label: "Missions" },
-            { emoji: "🏅", label: "Badges" },
-            { emoji: "🎨", label: "100 coloriages" },
-          ].map((f) => (
-            <div
-              key={f.label}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200 shadow-sm"
+          {/* Right Column: Text & Content */}
+          <div className="space-y-8 text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
             >
-              <span>{f.emoji}</span>
-              <span>{f.label}</span>
-            </div>
-          ))}
-        </motion.div>
+              <h1 className="text-4xl md:text-6xl font-black text-[#8B4513] drop-shadow-sm leading-tight">
+                Les P'tits Nomades
+              </h1>
+              <h2 className="text-xl md:text-2xl font-bold text-[#D97706] mt-2 flex items-center justify-center lg:justify-start gap-2">
+                Mon Aventure Nomadly 🚐
+              </h2>
+            </motion.div>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4 }}
-          className="space-y-3"
-        >
-          <Button
-            size="lg"
-            className="w-full h-14 text-lg rounded-2xl shadow-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-0 font-bold"
-            onClick={() => navigate("/auth")}
-          >
-            Commencer la quête 🚀
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-            onClick={() => navigate("/kids/coloriages")}
-          >
-            🎨 Découvrir les 100 coloriages gratuits
-          </Button>
-        </motion.div>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-gray-600 text-lg md:text-xl leading-relaxed max-w-xl mx-auto lg:mx-0"
+            >
+              Fini le <span className="font-bold text-[#8B4513]">« On arrive quand ? »</span> ! Offrez à vos enfants un vrai compagnon de voyage : des missions magiques, des coloriages, des badges à collectionner... Ils s'amusent, explorent et apprennent pendant que vous profitez de la route. 🌄
+            </motion.p>
+
+            {/* Feature Pills */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto lg:mx-0 text-left">
+              {features.map((f, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.6 + i * 0.1 }}
+                  className="bg-white/80 backdrop-blur shadow-sm border border-white px-4 py-3 rounded-2xl flex items-center gap-3 hover:shadow-md transition-shadow"
+                >
+                  <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center shrink-0">
+                    {typeof f.icon === "string" ? <span className="text-lg">{f.icon}</span> : f.icon}
+                  </div>
+                  <span className="text-sm font-bold text-gray-700">{f.text}</span>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Element Icons */}
+            <div className="flex flex-wrap justify-center lg:justify-start gap-4">
+              {elements.map((el, i) => (
+                <motion.div
+                  key={el.name}
+                  whileHover={{ scale: 1.1, y: -5 }}
+                  className="flex flex-col items-center gap-1"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center text-2xl">
+                    {el.emoji}
+                  </div>
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{el.name}</span>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.2 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4"
+            >
+              <Button
+                onClick={() => navigate("/auth")}
+                className="h-14 px-8 rounded-2xl text-lg font-black bg-gradient-to-r from-[#F97316] to-[#FB923C] hover:from-[#EA580C] hover:to-[#F97316] text-white shadow-[0_10px_30px_rgba(249,115,22,0.3)] border-0 transition-all hover:scale-105 active:scale-95"
+              >
+                Commencer l'aventure 🚀
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/kids/coloriages")}
+                className="h-14 px-8 rounded-2xl text-lg font-bold border-2 border-[#D97706]/20 text-[#D97706] bg-white hover:bg-orange-50 transition-all flex items-center gap-2 group"
+              >
+                <Palette className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                Voir les coloriages
+              </Button>
+            </motion.div>
+          </div>
+        </div>
       </div>
     </div>
   );

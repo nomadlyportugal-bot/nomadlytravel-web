@@ -56,7 +56,7 @@ const CollectionsCarousel = () => {
   ];
 
   return (
-    <section ref={ref} className="py-24 bg-muted/30">
+    <section ref={ref} className="py-12 md:py-24 bg-muted/30">
       <div className="container">
         <div className={`text-center mb-12 ${inView ? "animate-slide-up" : "opacity-0"}`}>
           <span className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-primary/10 text-primary rounded-full">

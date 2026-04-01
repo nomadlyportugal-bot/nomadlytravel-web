@@ -20,9 +20,11 @@ import { ContractSignature } from "@/components/owner/ContractSignature";
 import { useCreateCheckIn } from "@/hooks/useCheckIns";
 import { uploadMultipleCheckInPhotos } from "@/lib/checkin-storage";
 import { uploadSignature } from "@/lib/signature-storage";
+import { useCapturePayment } from "@/hooks/useStripeConnect";
 import { Info } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import * as locales from "date-fns/locale";
+import { useTranslation } from "react-i18next";
 
 interface CheckInDialogProps {
   open: boolean;
@@ -31,7 +33,13 @@ interface CheckInDialogProps {
 }
 
 export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProps) => {
-  const { mutate: createCheckIn, isPending } = useCreateCheckIn();
+  const { t, i18n } = useTranslation();
+  const dateLocale = (locales as any)[i18n.language] || locales.enUS;
+  
+  const { mutate: createCheckIn, isPending: isCreatingCheckIn } = useCreateCheckIn();
+  const { mutate: capturePayment, isPending: isCapturingPayment } = useCapturePayment();
+  
+  const isPending = isCreatingCheckIn || isCapturingPayment;
   
   // Photos
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
@@ -123,13 +131,18 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
         equipment_checklist: equipment,
       }, {
         onSuccess: () => {
-          onOpenChange(false);
-          // Reset form
-          setPhotos([]);
-          setMileageStart('');
-          setFuelLevelStart(100);
-          setNotes('');
-          setSignatureUrl('');
+          // Capture payment after check-in is recorded
+          capturePayment(booking.id, {
+            onSuccess: () => {
+              onOpenChange(false);
+              // Reset form
+              setPhotos([]);
+              setMileageStart('');
+              setFuelLevelStart(100);
+              setNotes('');
+              setSignatureUrl('');
+            }
+          });
         }
       });
     } catch (error) {
@@ -148,25 +161,25 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
           <SelectItem value="excellent">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-green-500" />
-              Excellent
+              {t('condition.excellent')}
             </div>
           </SelectItem>
           <SelectItem value="good">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-blue-500" />
-              Bon
+              {t('condition.good')}
             </div>
           </SelectItem>
           <SelectItem value="fair">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-yellow-500" />
-              Acceptable
+              {t('condition.fair')}
             </div>
           </SelectItem>
           <SelectItem value="poor">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-red-500" />
-              Mauvais
+              {t('condition.poor')}
             </div>
           </SelectItem>
         </SelectContent>
@@ -185,9 +198,9 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Check-in - {booking?.campervans?.name}</DialogTitle>
+          <DialogTitle>{t('booking.checkIn')} - {booking?.campervans?.name}</DialogTitle>
           <DialogDescription>
-            Réservation du {booking && format(new Date(booking.start_date), 'd MMM yyyy', { locale: fr })} au {booking && format(new Date(booking.end_date), 'd MMM yyyy', { locale: fr })}
+            {t('common.from')} {booking && format(new Date(booking.start_date), 'd MMM yyyy', { locale: dateLocale })} {t('common.to')} {booking && format(new Date(booking.end_date), 'd MMM yyyy', { locale: dateLocale })}
           </DialogDescription>
         </DialogHeader>
 
@@ -219,34 +232,34 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
               <h3 className="font-semibold mb-4">État extérieur</h3>
               <div className="grid grid-cols-2 gap-4">
                 <ConditionSelect
-                  label="Avant"
+                  label={t('condition.front')}
                   value={exteriorCondition.front}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, front: v})}
                 />
                 <ConditionSelect
-                  label="Arrière"
+                  label={t('condition.rear')}
                   value={exteriorCondition.rear}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, rear: v})}
                 />
                 <ConditionSelect
-                  label="Côté gauche"
+                  label={t('condition.leftSide')}
                   value={exteriorCondition.left_side}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, left_side: v})}
                 />
                 <ConditionSelect
-                  label="Côté droit"
+                  label={t('condition.rightSide')}
                   value={exteriorCondition.right_side}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, right_side: v})}
                 />
                 <ConditionSelect
-                  label="Toit"
+                  label={t('condition.roof')}
                   value={exteriorCondition.roof}
                   onChange={(v: any) => setExteriorCondition({...exteriorCondition, roof: v})}
                 />
               </div>
               <Textarea
                 className="mt-4"
-                placeholder="Notes sur l'état extérieur..."
+                placeholder={t('inventory.notes') + "..."}
                 value={exteriorCondition.notes}
                 onChange={(e) => setExteriorCondition({...exteriorCondition, notes: e.target.value})}
               />
@@ -256,34 +269,34 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
               <h3 className="font-semibold mb-4">État intérieur</h3>
               <div className="grid grid-cols-2 gap-4">
                 <ConditionSelect
-                  label="Sièges"
+                  label={t('condition.seats')}
                   value={interiorCondition.seats}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, seats: v})}
                 />
                 <ConditionSelect
-                  label="Tableau de bord"
+                  label={t('condition.dashboard')}
                   value={interiorCondition.dashboard}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, dashboard: v})}
                 />
                 <ConditionSelect
-                  label="Sol"
+                  label={t('condition.floor')}
                   value={interiorCondition.floor}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, floor: v})}
                 />
                 <ConditionSelect
-                  label="Cuisine"
+                  label={t('condition.kitchen')}
                   value={interiorCondition.kitchen}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, kitchen: v})}
                 />
                 <ConditionSelect
-                  label="Salle de bain"
+                  label={t('condition.bathroom')}
                   value={interiorCondition.bathroom}
                   onChange={(v: any) => setInteriorCondition({...interiorCondition, bathroom: v})}
                 />
               </div>
               <Textarea
                 className="mt-4"
-                placeholder="Notes sur l'état intérieur..."
+                placeholder={t('inventory.notes') + "..."}
                 value={interiorCondition.notes}
                 onChange={(e) => setInteriorCondition({...interiorCondition, notes: e.target.value})}
               />
@@ -295,67 +308,67 @@ export const CheckInDialog = ({ open, onOpenChange, booking }: CheckInDialogProp
             <div className="grid grid-cols-2 gap-4">
               <CheckboxItem
                 id="spare_tire"
-                label="Roue de secours"
+                label={t('inventory.spare_tire')}
                 checked={equipment.spare_tire}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, spare_tire: checked})}
               />
               <CheckboxItem
                 id="jack"
-                label="Cric"
+                label={t('inventory.jack')}
                 checked={equipment.jack}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, jack: checked})}
               />
               <CheckboxItem
                 id="warning_triangle"
-                label="Triangle de signalisation"
+                label={t('inventory.warning_triangle')}
                 checked={equipment.warning_triangle}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, warning_triangle: checked})}
               />
               <CheckboxItem
                 id="first_aid_kit"
-                label="Trousse de premiers secours"
+                label={t('inventory.first_aid_kit')}
                 checked={equipment.first_aid_kit}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, first_aid_kit: checked})}
               />
               <CheckboxItem
                 id="fire_extinguisher"
-                label="Extincteur"
+                label={t('inventory.fire_extinguisher')}
                 checked={equipment.fire_extinguisher}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, fire_extinguisher: checked})}
               />
               <CheckboxItem
                 id="gas_bottles"
-                label="Bouteilles de gaz"
+                label={t('inventory.gas_bottles')}
                 checked={equipment.gas_bottles}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, gas_bottles: checked})}
               />
               <CheckboxItem
                 id="water_hose"
-                label="Tuyau d'eau"
+                label={t('inventory.water_hose')}
                 checked={equipment.water_hose}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, water_hose: checked})}
               />
               <CheckboxItem
                 id="electric_cable"
-                label="Câble électrique"
+                label={t('inventory.electric_cable')}
                 checked={equipment.electric_cable}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, electric_cable: checked})}
               />
               <CheckboxItem
                 id="leveling_blocks"
-                label="Cales de nivellement"
+                label={t('inventory.leveling_blocks')}
                 checked={equipment.leveling_blocks}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, leveling_blocks: checked})}
               />
               <CheckboxItem
                 id="outdoor_table"
-                label="Table extérieure"
+                label={t('inventory.outdoor_table')}
                 checked={equipment.outdoor_table}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, outdoor_table: checked})}
               />
               <CheckboxItem
                 id="outdoor_chairs"
-                label="Chaises extérieures"
+                label={t('inventory.outdoor_chairs')}
                 checked={equipment.outdoor_chairs}
                 onCheckedChange={(checked: boolean) => setEquipment({...equipment, outdoor_chairs: checked})}
               />

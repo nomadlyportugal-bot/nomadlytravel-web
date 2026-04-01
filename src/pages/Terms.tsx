@@ -32,7 +32,7 @@ const Terms = () => {
         canonicalUrl="/terms"
       />
       <Navbar />
-      <main className="flex-1 pt-20 pb-16 bg-background">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="mb-8">
@@ -56,7 +56,7 @@ const Terms = () => {
                 <LegalSection id="objet" title="1. Objet et acceptation">
                   <p>
                     Les présentes Conditions Générales d'Utilisation (ci-après "CGU") régissent l'accès et l'utilisation de la plateforme 
-                    <strong> Nomadly</strong>, accessible à l'adresse nomadly.lovable.app (ci-après la "Plateforme").
+                    <strong> Nomadly</strong>, accessible à l'adresse nomadlytravel.com (ci-après la "Plateforme").
                   </p>
                   <p className="mt-4">
                     Nomadly est une plateforme de mise en relation entre propriétaires de camping-cars (ci-après "Loueurs") et 
@@ -243,8 +243,8 @@ const Terms = () => {
                   <Info className="h-4 w-4" />
                   <AlertDescription>
                     Pour toute question concernant ces conditions, contactez-nous à{" "}
-                    <a href="mailto:contact@nomadly.com" className="text-primary underline font-medium">
-                      contact@nomadly.com
+                    <a href="mailto:support@nomadlytravel.com" className="text-primary underline font-medium">
+                      support@nomadlytravel.com
                     </a>
                   </AlertDescription>
                 </Alert>

@@ -44,7 +44,7 @@ const About = () => {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Nomadly",
-    "url": "https://nomadly.lovable.app",
+    "url": "https://nomadlytravel.com",
     "description": "Plateforme de location de camping-cars entre particuliers au Portugal",
     "founders": [
       {

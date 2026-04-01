@@ -1,13 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.f7db6f8d1f5c44c1bf73870a8aeefb02',
+  appId: 'com.nomadlytravel.app',
   appName: 'Nomadly',
   webDir: 'dist',
-  server: {
-    url: 'https://f7db6f8d-1f5c-44c1-bf73-870a8aeefb02.lovableproject.com?forceHideBadge=true',
-    cleartext: true
-  },
+  // On utilise le contenu web local pour une performance maximale et support offline sur mobile
   ios: {
     contentInset: 'always',
     preferredContentMode: 'mobile',
@@ -25,8 +22,14 @@ const config: CapacitorConfig = {
       resizeOnFullScreen: true
     },
     StatusBar: {
-      style: 'default',
+      style: 'dark',
       backgroundColor: '#16a34a'
+    },
+    SplashScreen: {
+      launchShowDuration: 1500,
+      backgroundColor: '#ffffff',
+      showSpinner: true,
+      androidScaleType: 'CENTER_CROP'
     }
   }
 };

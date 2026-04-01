@@ -89,7 +89,7 @@ export const BookingActionCard = ({
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
             <span>
-              {booking.renter.first_name} {booking.renter.last_name}
+              {booking.renter?.first_name || "Locataire"} {booking.renter?.last_name || "inconnu"}
             </span>
           </div>
           <div className="flex items-center gap-2">

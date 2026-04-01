@@ -15,7 +15,9 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { user, signIn, signUp, loading, resetPassword, updatePassword } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [mode, setMode] = useState<"auth" | "forgot" | "reset">("auth");
+  const [mode, setMode] = useState<"auth" | "forgot" | "reset">(
+    () => (searchParams.get("mode") === "reset" || window.location.hash.includes("type=recovery")) ? "reset" : "auth"
+  );
 
   // Form states
   const [loginEmail, setLoginEmail] = useState("");
@@ -24,6 +26,7 @@ const Auth = () => {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupFirstName, setSignupFirstName] = useState("");
   const [signupLastName, setSignupLastName] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
   const [forgotEmail, setForgotEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -32,7 +35,7 @@ const Auth = () => {
 
   useEffect(() => {
     const modeParam = searchParams.get("mode");
-    if (modeParam === "reset") {
+    if (modeParam === "reset" || window.location.hash.includes("type=recovery")) {
       setMode("reset");
     }
   }, [searchParams]);
@@ -43,7 +46,7 @@ const Auth = () => {
       const params = new URLSearchParams(window.location.search);
       const returnTo = params.get('returnTo');
       const isAddingCampervan = sessionStorage.getItem('isAddingCampervan');
-      
+
       if (isAddingCampervan === 'true') {
         navigate('/add-campervan');
       } else if (returnTo) {
@@ -63,14 +66,14 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!acceptTerms) {
       toast.error("Vous devez accepter les conditions d'utilisation");
       return;
     }
-    
+
     setIsLoading(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupFirstName, signupLastName, acceptNewsletter);
+    const { error } = await signUp(signupEmail, signupPassword, signupFirstName, signupLastName, signupPhone, acceptNewsletter);
     if (!error) {
       // Auto-redirect handled by useAuth
     }
@@ -151,9 +154,9 @@ const Auth = () => {
                   <p className="text-xs text-destructive">Les mots de passe ne correspondent pas</p>
                 )}
               </div>
-              <Button 
-                type="submit" 
-                className="w-full" 
+              <Button
+                type="submit"
+                className="w-full"
                 disabled={isLoading || newPassword !== confirmPassword}
               >
                 {isLoading ? (
@@ -223,8 +226,8 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-start md:justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-10 pb-20 overflow-y-auto overflow-x-hidden">
+      <Card className="w-full max-w-md shadow-lg border-primary/10 mb-8 mt-4 md:mt-0">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">Nomadly</CardTitle>
           <CardDescription>
@@ -249,6 +252,7 @@ const Auth = () => {
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     required
+                    className="h-12 text-base w-full"
                   />
                 </div>
                 <div className="space-y-2">
@@ -260,6 +264,7 @@ const Auth = () => {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     required
+                    className="h-12 text-base w-full"
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
@@ -310,6 +315,17 @@ const Auth = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="signup-phone">Numéro de téléphone</Label>
+                  <Input
+                    id="signup-phone"
+                    type="tel"
+                    placeholder="06 12 34 56 78"
+                    value={signupPhone}
+                    onChange={(e) => setSignupPhone(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                   <Input
                     id="signup-email"
@@ -335,7 +351,7 @@ const Auth = () => {
                     Minimum 6 caractères
                   </p>
                 </div>
-                
+
                 {/* CGU Acceptance - Required */}
                 <div className="flex items-start space-x-2">
                   <Checkbox

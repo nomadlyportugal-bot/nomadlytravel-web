@@ -50,7 +50,7 @@ const CampervansPorto = () => {
       "@type": "LocalBusiness",
       "name": "Nomadly - Location Camping-Car Porto",
       "description": "Location de camping-cars et vans aménagés pas cher à Porto, Portugal. Meilleur prix garanti dès 70€/jour. Explorez le Douro et le nord du Portugal.",
-      "url": "https://nomadly.lovable.app/campervans/porto",
+      "url": "https://nomadlytravel.com/campervans/porto",
       "telephone": "+351-XXX-XXX-XXX",
       "areaServed": {
         "@type": "Place",
@@ -96,7 +96,7 @@ const CampervansPorto = () => {
       <FAQStructuredData faqs={portoFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section Porto */}
         <section className="relative bg-gradient-to-br from-purple-600/10 via-background to-amber-500/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

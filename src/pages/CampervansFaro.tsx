@@ -51,7 +51,7 @@ const CampervansFaro = () => {
       "@type": "LocalBusiness",
       "name": "Nomadly - Location Camping-Car Aéroport Faro",
       "description": "Location de camping-cars et vans aménagés à l'aéroport de Faro, Algarve. Récupérez votre véhicule dès l'arrivée. Meilleur prix garanti dès 65€/jour.",
-      "url": "https://nomadly.lovable.app/campervans/faro",
+      "url": "https://nomadlytravel.com/campervans/faro",
       "areaServed": {
         "@type": "Place",
         "name": "Aéroport de Faro, Algarve, Portugal",
@@ -101,7 +101,7 @@ const CampervansFaro = () => {
       <FAQStructuredData faqs={faroFAQs} />
       <Navbar />
       
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero Section Faro */}
         <section className="relative bg-gradient-to-br from-sky-500/10 via-background to-orange-400/10 py-16 md:py-24">
           <div className="container mx-auto px-4">

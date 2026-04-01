@@ -31,7 +31,9 @@
   },
   "nav": {
     "campervans": "Camping-Cars",
+    "buy": "Acheter",
     "itineraries": "Itinéraires",
+    "navigator": "GPS Nomadly",
     "community": "La Tribu",
     "guides": "Guides",
     "becomeOwner": "Devenir Loueur",
@@ -49,7 +51,7 @@
     "titleHighlight": "Commence Ici.",
     "subtitle": "Des véhicules d'exception, vérifiés et assurés, pour créer vos plus beaux souvenirs.",
     "destination": "Destination",
-    "destinationPlaceholder": "Où voulez-vous explorer ?",
+    "destinationPlaceholder": "Destination",
     "travelers": "Voyageurs",
     "vehiclesAvailable": "véhicules disponibles",
     "tripsCompleted": "voyages réalisés",
@@ -119,6 +121,14 @@
       "insuranceDesc": "Assurance tous risques et assistance 24/7",
       "flexibility": "Flexibilité totale",
       "flexibilityDesc": "Vous gardez le contrôle de votre véhicule"
+    },
+    "payments": {
+      "title": "Paramètres de Paiement",
+      "desc": "Configurez vos comptes pour recevoir les fonds directement.",
+      "stripe": "Compte Stripe",
+      "paypal": "Compte PayPal",
+      "deposit": "Gestion de la Caution",
+      "noCommission": "0% de commission Nomadly"
     }
   },
   "booking": {
@@ -132,9 +142,19 @@
     "inProgress": "En cours",
     "completed": "Terminée",
     "cancelled": "Annulée",
-    "checkIn": "État des lieux départ",
-    "checkOut": "État des lieux retour",
-    "contract": "Contrat de location"
+    "checkIn": "État des lieux de départ",
+    "checkOut": "État des lieux de retour",
+    "contract": "Contrat de location",
+    "mileageStart": "Kilométrage départ",
+    "mileageEnd": "Kilométrage retour",
+    "fuelLevel": "Niveau de carburant",
+    "damageReported": "Dommages constatés",
+    "damageDescription": "Description des dommages",
+    "damagePhotos": "Photos des dommages",
+    "invalidMileage": "Kilométrage retour invalide",
+    "minPhotosRequired": "Photos du véhicule : {{count}}/{{min}} minimum",
+    "damageDescRequired": "Description des dommages requise",
+    "damagePhotoRequired": "Au moins 1 photo des dommages requise"
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -176,6 +196,7 @@
     "legal": "Mentions légales",
     "cookies": "Cookies",
     "manageCookies": "Gérer les cookies",
+    "pricing": "Tarifs",
     "rights": "Tous droits réservés.",
     "partners": "Nos partenaires"
   },
@@ -247,5 +268,60 @@
       "algarve": "camping-car algarve, van algarve, location faro, location lagos, algarve pas cher",
       "lisbonne": "camping-car lisbonne, van lisbonne, location sintra, location cascais, lisbonne pas cher"
     }
+  },
+  "pricing": {
+    "title": "Boostez vos revenus avec Nomadly",
+    "subtitle": "Une tarification simple et transparente pour les propriétaires.",
+    "launchOffer": "Offre de Lancement : 6 mois offerts (jusqu'en Juillet)",
+    "modelTitle": "Abonnement par Véhicule",
+    "price": "39€",
+    "period": "par mois / véhicule",
+    "features": {
+      "visibility": "Visibilité maximale sur Nomadly",
+      "3dTwin": "Visite Virtuelle 3D",
+      "insurance": "Accès à l'assurance partenaire",
+      "support": "Support dédié aux propriétaires",
+      "dashboard": "Outils de gestion avancés",
+      "noCommission": "0% de commission sur vos loyers"
+    },
+    "cta": "Ajouter mon premier véhicule",
+    "whyPay": {
+      "title": "Pourquoi un abonnement ?",
+      "desc1": "Contrairement aux autres plateformes qui prennent jusqu'à 25% de commission sur chaque location, Nomadly a choisi un modèle différent.",
+      "desc2": "Avec un tarif fixe de 39€/mois, vous gardez 100% de vos gains. Dès la première nuit louée, votre abonnement est rentabilisé !",
+      "desc3": "C'est plus équitable pour vous, et plus attractif pour les locataires."
+    }
+  },
+  "inventory": {
+    "spare_tire": "Roue de secours",
+    "jack": "Cric",
+    "warning_triangle": "Triangle de signalisation",
+    "first_aid_kit": "Trousse de premiers secours",
+    "fire_extinguisher": "Extincteur",
+    "gas_bottles": "Bouteilles de gaz",
+    "water_hose": "Tuyau d'eau",
+    "electric_cable": "Câble électrique",
+    "leveling_blocks": "Cales de nivellement",
+    "outdoor_table": "Table extérieure",
+    "outdoor_chairs": "Chaises extérieures",
+    "notes": "Notes sur les équipements"
+  },
+  "condition": {
+    "excellent": "Excellent",
+    "good": "Bon",
+    "fair": "Acceptable",
+    "poor": "Mauvais",
+    "exterior": "État extérieur",
+    "interior": "État intérieur",
+    "front": "Avant",
+    "rear": "Arrière",
+    "leftSide": "Côté gauche",
+    "rightSide": "Côté droit",
+    "roof": "Toit",
+    "seats": "Sièges",
+    "dashboard": "Tableau de bord",
+    "floor": "Sol",
+    "kitchen": "Cuisine",
+    "bathroom": "Salle de bain"
   }
 }

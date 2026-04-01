@@ -13,8 +13,13 @@ import {
   Clock,
   Sparkles
 } from "lucide-react";
+import { toast } from "sonner";
 
-export function OwnerSubscriptionCard() {
+interface OwnerSubscriptionCardProps {
+  campervanId?: string;
+}
+
+export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProps) {
   const { data: status, isLoading, error } = useOwnerSubscription();
   const createSubscription = useCreateOwnerSubscription();
 
@@ -38,7 +43,11 @@ export function OwnerSubscriptionCard() {
   }
 
   const handleSubscribe = () => {
-    createSubscription.mutate();
+    if (!campervanId) {
+      toast.error("Veuillez sélectionner un véhicule pour vous abonner.");
+      return;
+    }
+    createSubscription.mutate(campervanId);
   };
 
   // In trial - free until first booking
@@ -79,7 +88,7 @@ export function OwnerSubscriptionCard() {
           <Alert className="border-primary/20 bg-primary/5">
             <Gift className="h-4 w-4 text-primary" />
             <AlertDescription>
-              Après votre première réservation confirmée, un abonnement de <strong>29€/mois</strong> sera nécessaire pour continuer à recevoir des réservations.
+              Après votre première réservation confirmée, un abonnement de <strong>39€/mois</strong> sera nécessaire pour continuer à recevoir des réservations.
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -116,7 +125,7 @@ export function OwnerSubscriptionCard() {
           <div className="p-4 rounded-lg border bg-muted/50">
             <div className="flex items-center justify-between mb-2">
               <span className="font-medium">Abonnement Propriétaire</span>
-              <span className="text-2xl font-bold">29€<span className="text-sm font-normal text-muted-foreground">/mois</span></span>
+              <span className="text-2xl font-bold">39€<span className="text-sm font-normal text-muted-foreground">/mois</span></span>
             </div>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">

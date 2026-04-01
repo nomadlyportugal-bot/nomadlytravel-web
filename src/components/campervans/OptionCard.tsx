@@ -13,32 +13,32 @@ interface OptionCardProps {
 
 export const OptionCard = ({ name, icon, isPaid, price, onRemove }: OptionCardProps) => {
   return (
-    <Card className="p-4 bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 flex-1">
-          <span className="text-2xl">{icon}</span>
-          <div className="flex-1">
-            <h4 className="font-semibold">{name}</h4>
-            {isPaid ? (
-              <Badge variant="secondary" className="mt-1">
-                💰 {price}€/jour
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="mt-1 bg-primary/10 text-primary border-primary/20">
-                ✨ GRATUIT
-              </Badge>
-            )}
-          </div>
-        </div>
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={onRemove}
-          className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
-        >
-          <X className="h-4 w-4" />
-        </Button>
+    <div className="group relative flex items-center p-4 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+      <div className="w-12 h-12 bg-primary/5 rounded-xl flex items-center justify-center text-2xl">
+        {icon}
       </div>
-    </Card>
+      <div className="flex-1 ml-4 pr-10">
+        <h4 className="font-bold text-slate-900 leading-tight">{name}</h4>
+        <div className="mt-1">
+          {isPaid ? (
+            <span className="text-sm font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+              {price}€ / jour
+            </span>
+          ) : (
+            <span className="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100 uppercase tracking-wider">
+              Inclus
+            </span>
+          )}
+        </div>
+      </div>
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={onRemove}
+        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-colors opacity-0 group-hover:opacity-100 rounded-full"
+      >
+        <X className="h-4 w-4" />
+      </Button>
+    </div>
   );
 };

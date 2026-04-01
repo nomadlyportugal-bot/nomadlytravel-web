@@ -37,7 +37,7 @@ serve(async (req) => {
 
     // Get user's Stripe account
     const { data: stripeAccount } = await supabase
-      .from("owner_stripe_accounts")
+      .from("owner_payment_settings")
       .select("*")
       .eq("owner_id", user.id)
       .single();
@@ -78,7 +78,7 @@ serve(async (req) => {
     }
 
     await supabaseAdmin
-      .from("owner_stripe_accounts")
+      .from("owner_payment_settings")
       .update({
         charges_enabled: account.charges_enabled,
         payouts_enabled: account.payouts_enabled,

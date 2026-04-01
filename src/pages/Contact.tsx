@@ -110,7 +110,7 @@ const Contact = () => {
       
       <Navbar />
       
-      <main className="flex-1 pt-20 pb-16">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-16">
         <div className="container mx-auto px-4">
           {/* Header */}
           <div className="text-center mb-12 pt-8">

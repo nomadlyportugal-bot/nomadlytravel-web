@@ -108,8 +108,8 @@ export const AdminUserManagement = () => {
                     <Avatar className="w-16 h-16">
                       <AvatarImage src={user.avatar_url || ""} />
                       <AvatarFallback>
-                        {user.first_name?.[0]}
-                        {user.last_name?.[0]}
+                        {user.first_name?.[0] || 'U'}
+                        {user.last_name?.[0] || ''}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">

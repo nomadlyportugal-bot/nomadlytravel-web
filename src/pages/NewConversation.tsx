@@ -59,7 +59,7 @@ const NewConversation = () => {
       />
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8 pt-24">
+        <main className="flex-1 container mx-auto px-4 py-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
           <Button
             variant="ghost"
             onClick={() => navigate("/messages")}

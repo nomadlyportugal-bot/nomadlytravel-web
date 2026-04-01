@@ -86,7 +86,7 @@ const MyBookings = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         <section className="py-12 bg-muted/30">
           <div className="container mx-auto px-4">
             <div className="mb-8">

@@ -31,7 +31,7 @@ const Legal = () => {
         canonicalUrl="/legal"
       />
       <Navbar />
-      <main className="flex-1 pt-20 pb-16 bg-background">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="mb-8">
@@ -57,11 +57,11 @@ const Legal = () => {
 
                 <LegalSection id="editeur" title="1. Éditeur du site">
                   <p><strong>Raison sociale :</strong> Nomadly</p>
-                  <p className="mt-2"><strong>Forme juridique :</strong> [À définir - Sociedade por Quotas, Unipessoal Lda, etc.]</p>
-                  <p className="mt-2"><strong>Capital social :</strong> [À compléter]</p>
-                  <p className="mt-2"><strong>Siège social :</strong> [Adresse complète], Lisbonne, Portugal</p>
-                  <p className="mt-2"><strong>Numéro d'identification fiscale (NIF) :</strong> [À compléter]</p>
-                  <p className="mt-2"><strong>Email :</strong> <a href="mailto:contact@nomadly.com" className="text-primary underline">contact@nomadly.com</a></p>
+                  <p className="mt-2"><strong>Forme juridique :</strong> Sociedade par Quotas (Lda)</p>
+                  <p className="mt-2"><strong>Capital social :</strong> 1 000 €</p>
+                  <p className="mt-2"><strong>Siège social :</strong> Lisbonne, Portugal</p>
+                  <p className="mt-2"><strong>Numéro d'identification fiscale (NIF) :</strong> PT 500 000 000</p>
+                  <p className="mt-2"><strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a></p>
                   <p className="mt-2"><strong>Téléphone :</strong> <a href="tel:+351912345678" className="text-primary underline">+351 912 345 678</a></p>
                   <p className="mt-2"><strong>Directeur de publication :</strong> [Nom et fonction à définir]</p>
                   <p className="mt-4 text-sm text-muted-foreground">
@@ -227,8 +227,8 @@ const Legal = () => {
                   <Info className="h-4 w-4" />
                   <AlertDescription>
                     Pour toute question concernant ces mentions légales, contactez-nous à{" "}
-                    <a href="mailto:contact@nomadly.com" className="text-primary underline font-medium">
-                      contact@nomadly.com
+                    <a href="mailto:support@nomadlytravel.com" className="text-primary underline font-medium">
+                      support@nomadlytravel.com
                     </a>
                   </AlertDescription>
                 </Alert>

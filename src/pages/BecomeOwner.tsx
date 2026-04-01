@@ -18,7 +18,7 @@ const ownerHowToSteps = [
   { name: "Créez votre annonce", text: "Inscrivez-vous gratuitement et créez l'annonce de votre camping-car avec photos, description et équipements." },
   { name: "Définissez vos tarifs", text: "Fixez votre prix par jour, ajoutez des options payantes et définissez vos périodes de disponibilité." },
   { name: "Recevez des réservations", text: "Les voyageurs réservent en ligne. Vous recevez une notification et pouvez accepter ou refuser." },
-  { name: "Gagnez de l'argent", text: "Après chaque location, recevez votre paiement directement sur votre compte. Commission de 15% seulement." }
+  { name: "Gagnez de l'argent", text: "Après chaque location, recevez votre paiement directement sur votre compte. Gardez 100% de vos gains grâce à notre modèle par abonnement (0% commission)." }
 ];
 
 const BecomeOwner = () => {
@@ -48,12 +48,12 @@ const BecomeOwner = () => {
         steps={ownerHowToSteps}
         totalTime="PT15M"
       />
-      
+
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        
-        <main className="flex-1 pt-20">
-          <HeroOwner 
+
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
+          <HeroOwner
             onCalculate={scrollToCalculator}
             onAddCampervan={handleAddCampervan}
           />

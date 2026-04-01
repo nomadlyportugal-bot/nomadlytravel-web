@@ -1,4 +1,4 @@
-project_id = "abjzdbmysdekduuckbbk"
+project_id = "wmhmqxevbkdzvujauonr"
 
 [functions.generate-itinerary]
 verify_jwt = false
@@ -64,4 +64,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.owner-subscription-webhook]
+verify_jwt = false
+
+[functions.translate-campervan]
 verify_jwt = false

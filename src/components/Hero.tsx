@@ -58,7 +58,7 @@ const Hero = () => {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 z-10 pt-20">
+      <div className="container mx-auto px-4 z-10 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         <div className="max-w-2xl animate-slide-up">
           <h1 className="text-balance mb-6 text-foreground">
             Vivez l'Aventure en Camping-Car

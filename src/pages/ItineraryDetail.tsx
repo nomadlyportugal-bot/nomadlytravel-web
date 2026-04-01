@@ -19,6 +19,7 @@ import {
   Clock,
   Heart,
   Share2,
+  Navigation
 } from "lucide-react";
 import { getDifficultyColor, getDifficultyLabel } from "@/lib/itinerary-utils";
 
@@ -34,7 +35,7 @@ const ItineraryDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
           <div className="container mx-auto px-4 py-12">
             <Skeleton className="h-96 w-full mb-8" />
             <div className="space-y-4">
@@ -52,7 +53,7 @@ const ItineraryDetail = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
           <div className="container mx-auto px-4 py-12 text-center">
             <h1 className="mb-4">Itinéraire non trouvé</h1>
             <Button onClick={() => navigate("/itineraries")}>
@@ -80,7 +81,7 @@ const ItineraryDetail = () => {
         />
       )}
       <Navbar />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
         {/* Hero */}
         <section className="relative h-96 bg-gradient-to-br from-primary/20 to-primary/5">
           {itinerary.cover_photo_url ? (
@@ -169,7 +170,18 @@ const ItineraryDetail = () => {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-xl font-bold mb-2">{stop.place_name}</h3>
+                          <div className="flex justify-between items-start mb-2">
+                             <h3 className="text-xl font-bold">{stop.place_name}</h3>
+                             <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 hover:bg-emerald-500 hover:text-white font-bold rounded-full transition-all"
+                                onClick={() => navigate(`/navigator?dest=${encodeURIComponent(stop.place_name)}`)}
+                             >
+                                <Navigation className="w-4 h-4 mr-2" />
+                                Naviguer
+                             </Button>
+                          </div>
                           <p className="text-muted-foreground mb-4">{stop.description}</p>
 
                           {stop.suggested_duration_hours && (
@@ -244,14 +256,21 @@ const ItineraryDetail = () => {
                 </div>
 
                 <Separator />
-
                 <div className="space-y-3">
-                  <Button className="w-full" size="lg">
+                  <Button 
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-12 rounded-xl shadow-lg border-b-4 border-primary-foreground/20 active:border-b-0 active:translate-y-1 transition-all" 
+                    size="lg"
+                    onClick={() => navigate(`/navigator?dest=${itinerary.stops?.[0]?.place_name || itinerary.title}`)}
+                  >
+                    <Navigation className="mr-2 h-5 w-5 animate-pulse" />
+                    Démarrer le Guidage GPS
+                  </Button>
+                  <Button className="w-full" variant="outline" size="lg">
                     <Heart className="mr-2 h-4 w-4" />
                     Sauvegarder
                   </Button>
                   <ItineraryPDFPreview itinerary={itinerary} />
-                  <Button variant="outline" className="w-full" size="lg">
+                  <Button variant="ghost" className="w-full" size="lg">
                     Voir les camping-cars
                   </Button>
                 </div>
