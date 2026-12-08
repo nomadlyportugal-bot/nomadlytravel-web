@@ -1,954 +1,318 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nomadly Travel — Le couteau suisse de toutes vos aventures | nomadlytravel.com</title>
-  <meta name="description" content="Planifiez votre itinéraire (vélo, à pied, camping-car, voiture, avion, bateau, kayak), téléchargez vos cartes hors-ligne, sécurisez vos documents et partagez votre voyage. 100 % gratuit en local, Cloud éphémère à la demande." />
-  <meta property="og:title" content="Nomadly Travel — Le couteau suisse du voyageur" />
-  <meta property="og:description" content="7 modes de voyage, cartes hors-ligne, coffre-fort documentaire avec suppression automatique, SOS 2 clics et journal à la Polarsteps." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://nomadlytravel.com" />
-
-  <!-- Google Fonts : Plus Jakarta Sans & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            forest: {
-              950: '#071b18',
-              900: '#0b2924',
-              800: '#113c35',
-              700: '#175248',
-              600: '#1f6e60',
-            },
-            sand: {
-              50: '#fbfaf7',
-              100: '#f5f2eb',
-              200: '#e9e3d5',
-            },
-            terra: {
-              500: '#d9653b',
-              600: '#c25128',
-              700: '#9e3f1d',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    body {
-      background-color: #fbfaf7;
-      color: #0f172a;
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .topo-pattern {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.25); opacity: 0; }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
-    .sos-pulse::before {
-      content: '';
-      position: absolute;
-      inset: -4px;
-      border-radius: 9999px;
-      border: 2px solid #ef4444;
-      animation: pulse-ring 2s infinite;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomadly Travel : voyagez loin du réseau, pas de vos données</title>
+<meta name="description" content="Itinéraires, cartes hors-ligne, coffre-fort de documents à suppression automatique et alerte SOS. Gratuit en local, Cloud éphémère uniquement le temps du voyage.">
+<link rel="canonical" href="https://nomadlytravel.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nomadlytravel.com/">
+<meta property="og:title" content="Nomadly Travel : voyagez loin du réseau, pas de vos données">
+<meta property="og:description" content="Cartes hors-ligne, coffre-fort éphémère, journal de voyage et alerte SOS. Gratuit en local.">
+<meta name="theme-color" content="#10303a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧭%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#10303a;--mut:#4d6269;--route:#c42b23;--water:#1f6f94;--forest:#2d6a4f;--line:#c9d6d6}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+@media(max-width:899px){html{scroll-padding-top:110px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif;line-height:1.1;letter-spacing:-.015em}
+h1{font-size:clamp(2.4rem,6vw,4.2rem)}
+h2{font-size:clamp(1.8rem,3.6vw,2.5rem);max-width:20ch}
+h3{font-size:1.2rem;line-height:1.25}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+section{padding:64px 0}
+.lead{color:var(--mut);font-size:1.1rem;max-width:58ch;margin-top:14px}
+.btn{display:inline-block;background:var(--route);color:#fff;font:700 1rem/1.2 inherit;padding:14px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:#a82019}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+header{position:sticky;top:0;z-index:20;background:rgba(238,242,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:26px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font:700 1.35rem "Iowan Old Style","Palatino Linotype",Palatino,serif;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:24px;font-size:.95rem}
+nav a{text-decoration:none;color:var(--mut)}nav a:hover{color:var(--ink);text-decoration:underline}
+header .btn{padding:10px 18px;font-size:.92rem}
+@media(max-width:899px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 14px}nav{order:3;width:100%;overflow-x:auto;gap:20px;white-space:nowrap;padding-bottom:8px}}
+main{position:relative}
+@media(min-width:900px){
+main::before{content:"";position:absolute;top:60px;bottom:60px;left:max(24px,calc(50% - 532px));border-left:2px dashed var(--route);opacity:.55}
+main .wrap{padding-left:72px}
+main h1::before,main h2::before{content:"";position:absolute;left:-51px;top:.32em;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--route)}
+main h1,main h2{position:relative}}
+.hero{padding:48px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+@media(max-width:899px){.hero .wrap{grid-template-columns:1fr}}
+.hero .lead{margin:18px 0 26px}
+.signup{display:grid;gap:12px;max-width:470px}
+.signup label{font-size:.9rem;font-weight:600;display:grid;gap:6px}
+.signup input,.signup select{font:inherit;font-weight:400;padding:13px 14px;border:1.5px solid #8fa5a8;border-radius:8px;background:#fff;color:var(--ink)}
+.fine{color:var(--mut);font-size:.84rem}
+.msg{font-weight:600;min-height:1.3em}
+.ok-list{list-style:none;padding:0;margin-top:20px;display:grid;gap:4px;font-weight:600;font-size:.95rem}
+.ok-list li::before{content:"✓ ";color:var(--forest)}
+.demo{background:var(--ink);color:#e9f1f0;border-radius:22px;padding:20px;max-width:390px;justify-self:center;width:100%;box-shadow:0 30px 50px -28px rgba(16,48,58,.8)}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem;opacity:.9;margin-bottom:12px}
+.net{font:inherit;font-weight:700;font-size:.8rem;border-radius:99px;border:1.5px solid #e9f1f0;background:transparent;color:#e9f1f0;padding:6px 12px;cursor:pointer}
+.net[aria-pressed=true]{background:#e9f1f0;color:var(--ink)}
+.map{width:100%;display:block;border-radius:12px;background:#17414d}
+.demo h3{color:#fff;margin:14px 0 2px}
+.sub{font-size:.86rem;opacity:.8}
+.st{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-size:.9rem}
+.st li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.08);border-radius:8px;padding:9px 12px}
+.st em{font-style:normal;font-weight:700;color:#8fd6b0}
+.off .cloud em{color:#ffb4ab}
+.live{font-size:.85rem;margin-top:12px;min-height:3.2em}
+.sosbar{margin-top:8px;background:#fff;color:#8f1d17;font-weight:700;font-size:.9rem;text-align:center;border-radius:8px;padding:11px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 16px}
+.tab{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--card);padding:10px 15px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.tab small{margin-left:7px;font-size:.75rem;font-weight:500;color:var(--mut)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab[aria-selected=true] small{color:#b9ccd0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start}
+@media(max-width:760px){.panel{grid-template-columns:1fr}}
+.panel .lead{font-size:1rem;margin:10px 0 18px}
+.panel ul{list-style:none;padding:0;display:grid;gap:9px;margin-top:8px}
+.panel li::before{content:"✓ ";color:var(--forest);font-weight:700}
+.status{font-weight:700;color:var(--forest);font-size:.9rem}.status.soon{color:var(--water)}
+.note{font-size:.86rem;color:var(--mut);margin-bottom:14px}
+.rows{margin-top:30px}
+.rows>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:10px 40px;padding:24px 0;border-top:1.5px solid var(--ink)}
+.rows>div:last-child{border-bottom:1.5px solid var(--ink)}
+@media(max-width:760px){.rows>div{grid-template-columns:1fr}}
+.rows p{color:var(--mut)}
+.tag{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:5px;background:#dbeee3;color:var(--forest)}
+.tag.cl{background:#d9eaf3;color:var(--water)}
+.tw{overflow-x:auto;margin-top:28px;border:1px solid var(--line);background:var(--card);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.93rem}
+th,td{text-align:left;padding:14px 16px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--ink);color:#fff}
+tr:last-child td{border:0}td:first-child{font-weight:700}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;margin-top:32px;align-items:stretch}
+.plan{position:relative;border:1.5px solid var(--ink);padding:28px 24px;display:flex;flex-direction:column;gap:6px;border-radius:6px}
+.plan.w{background:var(--card);border-radius:14px}
+.plan.d{background:var(--ink);color:#fff;border-radius:22px 6px 22px 6px}
+.price{font:700 2rem/1.1 "Iowan Old Style","Palatino Linotype",Palatino,serif;margin-top:6px}
+.price small{font:400 .9rem system-ui,sans-serif;opacity:.75}
+.plan .fine{margin-bottom:6px}.plan.d .fine{color:#c3d4d8}
+.ck{list-style:none;padding:0;display:grid;gap:7px;margin:10px 0 22px;font-size:.93rem;flex:1}
+.ck li::before{content:"✓ ";font-weight:700;color:var(--forest)}.d .ck li::before{color:#8fd6b0}
+.badge{font-size:.8rem;font-weight:700;background:#fff;color:var(--ink);padding:3px 10px;border-radius:5px;align-self:flex-start;margin-bottom:6px}
+.d .btn{background:#fff;color:var(--ink)}.d .btn:hover{background:#dfe9ea}
+details{border-top:1.5px solid var(--ink);padding:18px 0}
+details:last-of-type{border-bottom:1.5px solid var(--ink)}
+summary{font-weight:700;cursor:pointer;font-size:1.05rem}
+details p{margin-top:10px;color:var(--mut);max-width:70ch}
+.cta{background:var(--ink);color:#e9f1f0;border-radius:6px 22px 6px 22px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.cta h2{color:#fff}.cta .lead,.cta .fine{color:#c3d4d8}.cta .msg{color:#8fd6b0}
+@media(max-width:760px){.cta{grid-template-columns:1fr;padding:28px}}
+footer{border-top:1px solid var(--line);padding:36px 0 96px;font-size:.9rem;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between}
+footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px}
+.sticky{display:none}
+@media(max-width:700px){.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(238,242,241,.97);border-top:1px solid var(--line)}.sticky .btn{display:block;text-align:center}}
+</style>
 </head>
-<body class="antialiased selection:bg-terra-500 selection:text-white overflow-x-hidden">
+<body>
+<header>
+<div class="wrap">
+<a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
+<nav aria-label="Navigation principale"><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+<a class="btn" href="#beta">Rejoindre la bêta</a>
+</div>
+</header>
 
-  <!-- ==================== HEADER / NAVIGATION ==================== -->
-  <header class="sticky top-0 z-50 bg-forest-950/95 backdrop-blur-md border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-20">
-        <!-- Logo -->
-        <a href="#" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-terra-500 to-amber-500 flex items-center justify-center shadow-lg shadow-terra-500/20 group-hover:scale-105 transition-transform">
-            <!-- Boussole / Couteau suisse SVG -->
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none" />
-            </svg>
-          </div>
-          <div>
-            <span class="font-display font-extrabold text-lg sm:text-xl text-white tracking-tight block leading-none">
-              Nomadly <span class="text-terra-500">Travel</span>
-            </span>
-            <span class="text-[11px] text-emerald-300/80 font-medium tracking-wide">nomadlytravel.com</span>
-          </div>
-        </a>
+<main id="top">
+<section class="hero">
+<div class="wrap">
+<div>
+<h1>Voyagez loin du réseau, pas de vos données.</h1>
+<p class="lead">Itinéraires, cartes hors-ligne, coffre-fort de documents et alerte SOS dans une seule app. Gratuit sur votre appareil : le Cloud ne s’active que le temps du voyage.</p>
+<form class="signup" novalidate>
+<label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
+<label>Votre façon de voyager
+<select name="mode"><option value="velo">🚲 Vélo (bêta)</option><option value="van">🚐 Van et camping-car (bêta)</option><option value="rando">🥾 Rando et itinérance</option><option value="voiture">🚗 Roadtrip en voiture</option><option value="avion">✈️ Voyage en avion</option><option value="bateau">⛵ Navigation en bateau</option><option value="kayak">🛶 Expédition en kayak</option></select>
+<span class="fine">Votre choix nous aide à décider quels univers ouvrir ensuite.</span></label>
+<button class="btn" type="submit">Rejoindre la bêta gratuite</button>
+<p class="msg" role="status"></p>
+<p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta. Désinscription en 1 clic.</p>
+</form>
+<ul class="ok-list"><li>Gratuit en local, sans compte Cloud</li><li>Cloud payant seulement quand vous en avez besoin</li><li>Aucun renouvellement automatique sur le Pass Voyage</li></ul>
+</div>
 
-        <!-- Navigation Desktop -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-          <a href="#univers" class="hover:text-white transition-colors">Les 7 Univers</a>
-          <a href="#fonctionnalites" class="hover:text-white transition-colors">Fonctionnalités</a>
-          <a href="#local-vs-cloud" class="hover:text-white transition-colors">Local vs Cloud</a>
-          <a href="#tarifs" class="hover:text-white transition-colors">Tarifs</a>
-        </nav>
+<div class="demo" id="demo">
+<div class="demo-top"><b>Maquette de l’interface</b><button class="net" id="net" type="button" aria-pressed="false">Couper le réseau</button></div>
+<svg class="map" viewBox="0 0 320 150" role="img" aria-label="Tracé de l’itinéraire, étape 4 sur 9">
+<g fill="none" stroke="#5f9aab" stroke-opacity=".6"><path d="M-10 120C60 90 120 130 200 95S300 60 330 80"/><path d="M-10 95C60 65 120 105 200 70S300 35 330 55"/><path d="M-10 70C60 40 120 80 200 45S300 10 330 30"/></g>
+<path d="M20 125C70 110 90 70 140 80S230 100 300 30" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+<circle cx="20" cy="125" r="5" fill="#fff"/><circle cx="140" cy="80" r="8" fill="#ff6b5f" stroke="#fff" stroke-width="3"/><circle cx="300" cy="30" r="5" fill="none" stroke="#fff" stroke-width="2"/>
+</svg>
+<h3>Traversée des Alpes → Méditerranée</h3>
+<p class="sub">Étape 4 sur 9, Col d’Izoard → Briançon, 68 km, +1 420 m</p>
+<ul class="st">
+<li><span>Carte hors-ligne (142 Mo)</span><em>disponible</em></li>
+<li><span>Étape et tracé GPX</span><em>disponible</em></li>
+<li><span>Coffre-fort sur le téléphone</span><em>disponible</em></li>
+<li class="cloud"><span>Journal partagé (Cloud)</span><em id="cl">en ligne</em></li>
+</ul>
+<p class="live" id="live" aria-live="polite">Essayez : coupez le réseau et voyez ce qui reste disponible.</p>
+<div class="sosbar">Alerte SOS en 2 clics, avec confirmation</div>
+</div>
+</div>
+</section>
 
-        <!-- Actions & Mobile Menu Button -->
-        <div class="flex items-center gap-3">
-          <a href="#beta" class="inline-flex items-center gap-2 bg-terra-500 hover:bg-terra-600 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-terra-500/25 transition-all">
-            <span>Rejoindre la Bêta</span>
-            <svg class="w-4 h-4 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </a>
-          <button id="mobile-menu-btn" type="button" aria-label="Ouvrir le menu" class="md:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
+<section id="univers">
+<div class="wrap">
+<h2>Choisissez votre façon de partir</h2>
+<p class="lead">Cartes, points d’intérêt et checklist s’adaptent à votre mode de transport. Deux univers ouvrent en bêta, les autres suivront selon vos votes.</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="Univers de voyage"></div>
+<div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
+</div>
+</section>
 
-    <!-- Menu Mobile -->
-    <div id="mobile-menu" class="hidden md:hidden bg-forest-900 border-b border-white/10 px-4 pt-2 pb-5 space-y-2">
-      <a href="#univers" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Les 7 Univers</a>
-      <a href="#fonctionnalites" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Fonctionnalités</a>
-      <a href="#local-vs-cloud" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Local vs Cloud</a>
-      <a href="#tarifs" class="block px-3 py-2.5 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Tarifs</a>
-    </div>
-  </header>
+<section id="fonctionnalites">
+<div class="wrap">
+<h2>Tout le terrain dans une seule app</h2>
+<p class="lead">Fini de jongler entre six applications pendant le voyage.</p>
+<div class="rows">
+<div><div><h3>Itinéraire et cartes hors-ligne</h3><span class="tag">Gratuit en local</span></div><p>Tracez vos étapes, importez vos GPX et téléchargez les cartes avant le départ. Naviguez en zone blanche, sans réseau ni frais d’itinérance.</p></div>
+<div><div><h3>Checklists et formalités</h3><span class="tag">Gratuit en local</span></div><p>Conditions d’entrée, visas, vaccins et durées de séjour par destination, plus une checklist adaptée à votre mode de voyage. Les fiches sont indicatives : vérifiez toujours auprès du site officiel du pays.</p></div>
+<div><div><h3>Coffre-fort éphémère</h3><span class="tag">Local gratuit</span> <span class="tag cl">Purge auto en Cloud</span></div><p>Passeport, billets, assurance : conservés le temps du voyage seulement. En Cloud, vos fichiers sont supprimés automatiquement après le retour, avec des alertes à J-7, J-3 et J-1.</p></div>
+<div><div><h3>Journal de voyage</h3><span class="tag">Carnet privé gratuit</span> <span class="tag cl">Partage en Cloud</span></div><p>Racontez chaque étape sur une carte interactive, choisissez qui voit quoi et programmez vos posts à l’avance.</p></div>
+<div><div><h3>Reels et carrousels souvenirs</h3><span class="tag">Gratuit en local</span></div><p>Transformez vos photos et vidéos d’étape en reel ou en carrousel en quelques secondes, et découvrez les expériences locales autour de vous.</p></div>
+<div><div><h3>Alerte SOS en 2 clics</h3><span class="tag">Gratuit en local</span> <span class="tag cl">SMS auto en Cloud</span></div><p>Désignez une personne de confiance avant le départ. En cas de danger, deux clics et une confirmation (contre les faux déclenchements) préparent l’envoi de votre position GPS exacte. Sans réseau, aucun message ne peut partir : il s’envoie dès que votre téléphone capte. En urgence vitale, appelez le 112 en Europe.</p></div>
+</div>
+</div>
+</section>
 
-  <!-- ==================== HERO SECTION ==================== -->
-  <section id="beta" class="relative bg-gradient-to-b from-forest-950 via-forest-900 to-forest-800 text-white topo-pattern pt-12 pb-20 sm:pt-20 sm:pb-28 overflow-hidden">
-    <!-- Halo décoratif -->
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-terra-500/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+<section id="local-vs-cloud">
+<div class="wrap">
+<h2>Gratuit en local. Cloud seulement si besoin.</h2>
+<p class="lead">Tant que vos données restent sur votre appareil, vous ne payez rien. Vous activez le Cloud pour synchroniser, sauvegarder ou partager en ligne.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Fonction</th><th scope="col">Gratuit, 100 % local</th><th scope="col">Cloud payant</th></tr></thead>
+<tbody>
+<tr><td>Planification et checklists</td><td>Illimitée sur votre appareil, sauvegarde par export de fichier</td><td>Synchronisation entre mobile, tablette et ordinateur</td></tr>
+<tr><td>Cartes hors-ligne et formalités</td><td>Téléchargées dans la mémoire du téléphone</td><td>Identique, plus sauvegarde en ligne de vos repères et tracés</td></tr>
+<tr><td>Coffre-fort</td><td>Chiffré sur votre téléphone, aucune copie sur un serveur</td><td>Accessible en cas de vol ou de perte, suppression automatique avec alertes e-mail et pop-up</td></tr>
+<tr><td>Journal et posts programmés</td><td>Carnet privé sur l’appareil, export local</td><td>Publication en ligne pour vos proches, contrôle d’accès, programmation</td></tr>
+<tr><td>Reels et carrousels</td><td>Créés et enregistrés dans la galerie</td><td>Hébergés en HD, partageables par lien</td></tr>
+<tr><td>Alerte SOS</td><td>Ouvre SMS, WhatsApp ou e-mail avec votre position GPS déjà remplie</td><td>Envoi automatique par SMS ou e-mail, suivi GPS en direct</td></tr>
+</tbody></table></div>
+</div>
+</section>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        
-        <!-- Colonne gauche : Promesse & Formulaire Bêta -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-emerald-300 text-xs sm:text-sm font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Web &amp; App Mobile • 100 % Gratuit en local • Cloud à la demande</span>
-          </div>
+<section id="tarifs">
+<div class="wrap">
+<h2>Ne payez que quand vous partez</h2>
+<p class="lead">Pas d’abonnement toute l’année pour un seul voyage d’été.</p>
+<div class="plans">
+<article class="plan"><h3>Explorateur</h3><p class="price">0&nbsp;€ <small>pour toujours</small></p><p class="fine">Tout sur votre appareil, sans compte Cloud.</p>
+<ul class="ck"><li>Les 7 univers de planification, en illimité</li><li>Cartes hors-ligne téléchargeables</li><li>Checklists et fiches formalités</li><li>Coffre-fort chiffré sur votre téléphone</li><li>Reels et carrousels créés en local</li><li>Bouton SOS via SMS ou WhatsApp</li></ul>
+<a class="btn ghost" href="#beta">Commencer gratuitement</a></article>
+<article class="plan w"><h3>Pass Voyage</h3><p class="price">14,90&nbsp;€ <small>pour 30 jours</small></p><p class="fine">Ou 24,90&nbsp;€ pour 90 jours. Paiement unique, sans renouvellement automatique.</p>
+<ul class="ck"><li>Tout Explorateur</li><li>Coffre-fort Cloud de 5&nbsp;Go, purge automatique et alertes</li><li>Journal en ligne et posts programmés</li><li>Synchronisation web et mobile</li><li>Reels et carrousels hébergés</li><li>SOS Cloud : SMS automatique et suivi GPS</li></ul>
+<a class="btn" href="#beta">Réserver mon Pass bêta</a></article>
+<article class="plan d"><span class="badge">Le plus avantageux si vous partez souvent</span><h3>Nomade Annuel</h3><p class="price">39,90&nbsp;€ <small>par an, soit 3,32&nbsp;€ par mois</small></p><p class="fine">Pour vanlifers, cyclovoyageurs, navigateurs et baroudeurs réguliers.</p>
+<ul class="ck"><li>Voyages illimités toute l’année</li><li>25&nbsp;Go de stockage Cloud</li><li>Carnets conservés en ligne</li><li>Coffre-fort avec purge de sécurité à chaque voyage</li><li>SOS Cloud illimité</li><li>Accès prioritaire aux nouveautés</li></ul>
+<a class="btn" href="#beta">Rejoindre la liste Nomade</a></article>
+</div>
+</div>
+</section>
 
-          <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12]">
-            Le couteau suisse de <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-terra-500 to-orange-400">toutes vos aventures.</span>
-          </h1>
+<section id="faq">
+<div class="wrap">
+<h2>Vos questions</h2>
+<div style="margin-top:28px">
+<details><summary>Mes données locales peuvent-elles disparaître ?</summary><p>Elles restent sur votre appareil, le coffre-fort y est chiffré. Si vous désinstallez l’app ou videz le stockage du navigateur, elles peuvent être perdues : exportez une sauvegarde avant de partir, nous vous le rappellerons.</p></details>
+<details><summary>Le SOS fonctionne-t-il sans réseau ?</summary><p>Aucun téléphone ne peut envoyer de message sans réseau. L’alerte est prête à l’avance et part dès que le téléphone capte à nouveau. Elle ne remplace pas les secours : en urgence vitale, appelez le 112 en Europe.</p></details>
+<details><summary>Les infos de visas sont-elles fiables ?</summary><p>Elles sont indicatives. Vérifiez toujours auprès du site officiel du pays de destination avant le départ.</p></details>
+<details><summary>Puis-je naviguer en bateau ou en kayak avec Nomadly ?</summary><p>L’app aide à planifier et à suivre vos étapes. Elle ne remplace ni les cartes marines officielles ni l’équipement de sécurité réglementaire.</p></details>
+<details><summary>Que devient mon coffre-fort Cloud à la fin du Pass ?</summary><p>Vos fichiers sont supprimés automatiquement après le retour. Vous êtes prévenu par e-mail et par pop-up à J-7, J-3 et J-1 : exportez ce que vous voulez garder avant.</p></details>
+</div>
+</div>
+</section>
 
-          <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Planifiez votre itinéraire, téléchargez vos cartes hors-ligne, sécurisez vos documents et partagez votre périple. <strong class="text-white">100 % gratuit en local sur votre appareil</strong>, et option <strong class="text-amber-300">Cloud éphémère à la demande</strong> le temps du voyage.
-          </p>
+<section id="beta">
+<div class="wrap">
+<div class="cta">
+<div><h2>Partez avec une longueur d’avance</h2><p class="lead">Rejoignez la bêta gratuite et dites-nous comment vous voyagez.</p></div>
+<form class="signup" novalidate>
+<label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
+<label>Votre façon de voyager
+<select name="mode"><option value="velo">🚲 Vélo (bêta)</option><option value="van">🚐 Van et camping-car (bêta)</option><option value="rando">🥾 Rando et itinérance</option><option value="voiture">🚗 Roadtrip en voiture</option><option value="avion">✈️ Voyage en avion</option><option value="bateau">⛵ Navigation en bateau</option><option value="kayak">🛶 Expédition en kayak</option></select></label>
+<button class="btn" type="submit" style="background:#fff;color:#10303a">Rejoindre la bêta gratuite</button>
+<p class="msg" role="status"></p>
+<p class="fine">Désinscription en 1 clic. Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
+</form>
+</div>
+</div>
+</section>
+</main>
 
-          <!-- Formulaire Liste d'attente Bêta -->
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-5 rounded-2xl max-w-2xl shadow-2xl">
-            <form id="waitlist-form" class="space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div class="sm:col-span-6">
-                  <label for="beta-email" class="sr-only">Votre adresse e-mail</label>
-                  <input
-                    id="beta-email"
-                    type="email"
-                    required
-                    placeholder="votre@email.com"
-                    class="w-full px-4 py-3 rounded-xl bg-forest-950/80 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-terra-500 text-sm"
-                  />
-                </div>
-                <div class="sm:col-span-6">
-                  <label for="beta-mode" class="sr-only">Votre mode de voyage préféré</label>
-                  <select
-                    id="beta-mode"
-                    class="w-full px-4 py-3 rounded-xl bg-forest-950/80 border border-white/20 text-white focus:outline-none focus:border-terra-500 text-sm"
-                  >
-                    <option value="Vélo">🚲 Voyage à Vélo</option>
-                    <option value="À pied">🥾 Rando / À pied</option>
-                    <option value="Camping-car">🚐 Camping-car / Van</option>
-                    <option value="Voiture">🚗 Roadtrip Voiture</option>
-                    <option value="Avion">✈️ Voyage en Avion</option>
-                    <option value="Bateau">⛵ Navigation Bateau</option>
-                    <option value="Kayak">🛶 Expédition Kayak</option>
-                  </select>
-                </div>
-              </div>
-              <button
-                type="submit"
-                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-terra-500 to-amber-600 hover:from-terra-600 hover:to-amber-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-terra-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Accéder en avant-première à la Bêta gratuite</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </button>
-            </form>
+<footer>
+<div class="wrap">
+<div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Le couteau suisse numérique des voyageurs à vélo, à pied, en van, en voiture, en avion, en bateau et en kayak. Local d’abord, vie privée par défaut.</p></div>
+<ul><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
+<ul><li><a href="/confidentialite">Confidentialité et suppression des données</a></li><li><a href="mailto:contact@nomadlytravel.com">contact@nomadlytravel.com</a></li><li>© 2026 Nomadly Travel</li></ul>
+</div>
+</footer>
 
-            <!-- Confirmation visuelle dynamique -->
-            <div id="waitlist-success" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-sm flex items-start gap-3">
-              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-              <div>
-                <p class="font-semibold text-white">Inscription confirmée sur Nomadly Travel !</p>
-                <p id="waitlist-success-detail" class="text-xs text-emerald-200/90 mt-0.5"></p>
-              </div>
-            </div>
+<div class="sticky"><a class="btn" href="#beta">Rejoindre la bêta gratuite</a></div>
 
-            <!-- Compteur dynamique -->
-            <div class="mt-3.5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-              <div class="flex items-center gap-2">
-                <div class="flex -space-x-2">
-                  <span class="w-6 h-6 rounded-full bg-emerald-600 border border-forest-900 flex items-center justify-center text-[10px] font-bold">AL</span>
-                  <span class="w-6 h-6 rounded-full bg-amber-600 border border-forest-900 flex items-center justify-center text-[10px] font-bold">MK</span>
-                  <span class="w-6 h-6 rounded-full bg-sky-600 border border-forest-900 flex items-center justify-center text-[10px] font-bold">SC</span>
-                </div>
-                <span>Déjà <strong id="waitlist-count" class="text-white">842</strong> voyageurs inscrits à la bêta</span>
-              </div>
-              <span class="text-emerald-300 font-medium">✓ Zéro spam • Désinscription 1 clic</span>
-            </div>
-          </div>
-        </div>
+<script>
+if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5));
 
-        <!-- Colonne droite : Maquette Interactive Tableau de Bord Voyage -->
-        <div class="lg:col-span-5">
-          <div class="rounded-3xl bg-forest-950/90 border border-white/15 p-5 sm:p-6 shadow-2xl space-y-5 relative">
-            <!-- Barre supérieure maquette -->
-            <div class="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Voyage actif • Mode Vélo &amp; Bivouac</span>
-                <h2 class="font-display font-bold text-lg text-white">Traversée des Alpes → Méditerranée</h2>
-              </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                Hors-ligne prêt
-              </span>
-            </div>
+/* Renseignez l’adresse de votre service de formulaire (Formspree, Brevo, Netlify Forms…).
+   Tant qu’elle est vide, l’inscription ouvre la messagerie de l’utilisateur. */
+const ENDPOINT="";
 
-            <!-- Carte SVG stylisée avec tracé GPX -->
-            <div class="relative rounded-2xl bg-forest-900 border border-white/10 p-4 overflow-hidden">
-              <div class="flex justify-between text-xs text-slate-300 mb-2">
-                <span>Étape 4/9 : Col d'Izoard → Briançon</span>
-                <span class="text-amber-300 font-semibold">68 km • +1 420 m D+</span>
-              </div>
-              <svg viewBox="0 0 360 110" class="w-full h-24 rounded-xl bg-forest-950/70 p-2">
-                <!-- Courbes topographiques -->
-                <path d="M0,90 Q90,20 180,65 T360,30" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
-                <path d="M0,100 Q120,45 220,80 T360,50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" />
-                <!-- Tracé itinéraire -->
-                <path d="M25,85 C85,80 115,28 180,35 C245,42 275,75 335,25" fill="none" stroke="#d9653b" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4" />
-                <!-- Points étapes -->
-                <circle cx="25" cy="85" r="5" fill="#10b981" />
-                <circle cx="180" cy="35" r="5" fill="#f59e0b" />
-                <circle cx="335" cy="25" r="6" fill="#ffffff" stroke="#d9653b" stroke-width="3" />
-              </svg>
-              <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-300">
-                <span>🗺️ Tuiles carte téléchargées (142 Mo)</span>
-                <span class="text-emerald-300">🇫🇷 / 🇮🇹 Visa : Aucun requis</span>
-              </div>
-            </div>
+/* Démo « couper le réseau » */
+const demo=document.getElementById('demo'),net=document.getElementById('net'),live=document.getElementById('live'),cl=document.getElementById('cl');
+net.onclick=()=>{const off=net.getAttribute('aria-pressed')!=='true';
+net.setAttribute('aria-pressed',off);demo.classList.toggle('off',off);
+net.textContent=off?'Rétablir le réseau':'Couper le réseau';
+cl.textContent=off?'hors ligne':'en ligne';
+live.textContent=off?'Aucun réseau : votre carte, votre étape et votre coffre-fort restent accessibles. Seul le journal partagé attend le retour du réseau.':'Réseau actif. Coupez-le pour voir ce qui reste disponible.'};
 
-            <!-- Coffre-fort & Journal programmé -->
-            <div class="grid grid-cols-2 gap-3 text-xs">
-              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-amber-300 font-bold">🔐 Coffre Cloud</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">Auto-purge J-5</span>
-                </div>
-                <p class="text-slate-300 leading-snug">Passeport, Assurance, Billet retour chiffrés.</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-sky-300 font-bold">📍 Fil Conducteur</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">Programmable</span>
-                </div>
-                <p class="text-slate-300 leading-snug">Post #4 prêt pour la famille (19h00).</p>
-              </div>
-            </div>
+/* Univers : [emoji, nom, statut, titre, description, checklist, note] */
+const U={
+velo:['🚲','Vélo','beta','Cyclovoyage et bivouac','Étapes par jour avec dénivelé, import GPX, points d’eau, ateliers vélo et spots de bivouac.',['Kit de réparation et chambres à air','Cartes téléchargées avant la zone blanche','Ravitaillement en eau repéré sur chaque étape']],
+van:['🚐','Van et camping-car','beta','Vanlife et camping-car','Étapes, aires de stationnement et services (eau, vidange, électricité) pour voyager en autonomie.',['Aires et points de vidange repérés','Gaz, eau et batterie vérifiés avant le départ','Assurance et papiers du véhicule dans le coffre-fort']],
+rando:['🥾','Rando','soon','Rando et itinérance','Tracés à pied, points d’eau, refuges et météo de montagne.',['Cartes et GPX hors-ligne','Équipement adapté à l’altitude','Réservations de refuges à vérifier']],
+voiture:['🚗','Roadtrip','soon','Roadtrip en voiture','Étapes, haltes, points d’intérêt et durées de conduite.',['Papiers du véhicule et assurance','Cartes hors-ligne des zones sans réseau','Péages et vignettes par pays']],
+avion:['✈️','Avion','soon','Voyage en avion','Formalités d’entrée, documents et organisation des escales.',['Passeport valide et visas','Copies numériques dans le coffre-fort','Bagage cabine : liquides et batteries']],
+bateau:['⛵','Bateau','soon','Navigation et croisière','Planification des étapes, ports et mouillages, checklist de sécurité.',['Papiers du bateau et assurance','Équipements de sécurité à bord','Météo marine consultée avant chaque départ'],'Aide à la planification : ne remplace pas les cartes marines officielles.'],
+kayak:['🛶','Kayak','soon','Expédition kayak','Mise à l’eau, étapes, bivouacs et points de débarquement.',['Gilet de sauvetage et sac étanche','Marées et courants vérifiés','Plan de route laissé à un proche'],'Aide à la planification : ne remplace pas une préparation nautique.']};
+const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+tabs.innerHTML=Object.entries(U).map(([k,v])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-controls="panel">${v[0]} ${v[1]}<small>${v[2]==='beta'?'bêta':'bientôt'}</small></button>`).join('');
+function show(k){const[e,,s,t,d,c,n]=U[k];
+tabs.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+panel.setAttribute('aria-labelledby','t-'+k);
+panel.innerHTML=`<div><p class="status ${s}">${s==='beta'?'Disponible en bêta':'Bientôt'}</p><h3>${e} ${t}</h3><p class="lead">${d}</p>${n?`<p class="note">${n}</p>`:''}${s==='beta'?'<a class="btn" href="#beta">Rejoindre la bêta</a>':`<button class="btn ghost vote" type="button" data-k="${k}">Voter pour ouvrir cet univers</button>`}</div><div><p class="note">Exemple de checklist</p><ul>${c.map(i=>`<li>${i}</li>`).join('')}</ul></div>`}
+tabs.onclick=e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.k)};
+tabs.onkeydown=e=>{const t=[...tabs.children],i=t.indexOf(document.activeElement);if(i<0)return;
+const j=e.key==='ArrowRight'?(i+1)%t.length:e.key==='ArrowLeft'?(i+t.length-1)%t.length:-1;
+if(j>=0){e.preventDefault();t[j].focus();show(t[j].dataset.k)}};
+panel.onclick=e=>{const b=e.target.closest('.vote');if(!b)return;
+document.querySelectorAll('select[name=mode]').forEach(s=>s.value=b.dataset.k);
+document.getElementById('beta').scrollIntoView();
+document.querySelector('#beta input[name=email]').focus({preventScroll:true})};
+show('velo');
 
-            <!-- Simulation interactive Bouton SOS 2 clics -->
-            <div class="p-3.5 rounded-2xl bg-red-950/40 border border-red-500/30 flex items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-bold text-red-200">Contact d'urgence : Claire M.</p>
-                <p id="sos-status-text" class="text-[11px] text-red-300/80">Envoi position GPS exacte en 2 clics</p>
-              </div>
-              <button
-                id="demo-sos-btn"
-                type="button"
-                class="relative sos-pulse px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wide transition-all shrink-0 cursor-pointer"
-              >
-                SOS • Clic 1/2
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION : LES 7 UNIVERS DE VOYAGE ==================== -->
-  <section id="univers" class="py-20 sm:py-28 bg-sand-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-12">
-        <span class="text-terra-600 font-bold text-xs uppercase tracking-widest">7 Modes Dédiés</span>
-        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-forest-950 mt-2">
-          Une interface qui s'adapte à votre façon de voyager
-        </h2>
-        <p class="text-slate-600 mt-3 text-base sm:text-lg">
-          Sélectionnez votre moyen de transport : Nomadly Travel ajuste automatiquement les outils cartographiques, les points d'intérêt et votre checklist intelligente.
-        </p>
-      </div>
-
-      <!-- Sélecteur interactif des 7 catégories -->
-      <div id="universe-tabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 mb-8" role="tablist">
-        <!-- Généré dynamiquement par JS -->
-      </div>
-
-      <!-- Panneau de détail de l'univers sélectionné -->
-      <div id="universe-panel" class="bg-white rounded-3xl border border-sand-200 shadow-xl p-6 sm:p-10 transition-all">
-        <!-- Contenu injecté dynamiquement par JS -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION : TOUTES LES FONCTIONNALITÉS TERRAIN ==================== -->
-  <section id="fonctionnalites" class="py-20 sm:py-28 bg-white border-t border-sand-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-16">
-        <span class="text-terra-600 font-bold text-xs uppercase tracking-widest">Tout-en-un Terrain</span>
-        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-forest-950 mt-2">
-          Tout ce dont un voyageur a besoin, au même endroit
-        </h2>
-        <p class="text-slate-600 mt-3 text-base sm:text-lg">
-          Fini de jongler entre 6 applications différentes pendant votre périple.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        <!-- Carte 1 : Itinéraire & Cartes Hors-Ligne -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-forest-600/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-forest-900 text-emerald-300 flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Itinéraire &amp; Cartes Hors-Ligne</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Tracez vos étapes et téléchargez vos cartes avant le départ. Naviguez en toute sécurité au cœur des zones blanches, sans réseau mobile ni frais d'itinérance.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-forest-700">
-            ✓ Import GPX &amp; navigation 100 % offline
-          </div>
-        </div>
-
-        <!-- Carte 2 : Checklists Intelligentes & Infos Visas -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-forest-600/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-forest-900 text-amber-300 flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Checklists &amp; Infos Visas</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Obtenez automatiquement les conditions d'entrée, visas, vaccins et durées autorisées selon vos destinations, ainsi qu'une checklist sur-mesure selon votre mode de voyage.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-forest-700">
-            ✓ Fiches formalités par pays &amp; listes personnalisables
-          </div>
-        </div>
-
-        <!-- Carte 3 : Journal Fil Conducteur (esprit Polarsteps) -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-forest-600/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-forest-900 text-sky-300 flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Journal Fil Conducteur</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Racontez votre voyage étape par étape sur une carte interactive. Choisissez précisément qui peut voir vos publications et <strong>programmez vos posts</strong> à l'avance.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-forest-700">
-            ✓ Audience privée/publique &amp; publication différée
-          </div>
-        </div>
-
-        <!-- Carte 4 : Reels, Carrousels & Expériences sur place -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-forest-600/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-forest-900 text-pink-300 flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Reels, Carrousels &amp; Expériences</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Transformez vos photos et vidéos d'étape en Reels animés ou carrousels souvenirs en quelques secondes, et découvrez les meilleures expériences locales autour de vous.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-forest-700">
-            ✓ Montage souvenir instantané &amp; activités locales
-          </div>
-        </div>
-
-        <!-- Carte 5 : Bouton Alerte SOS en 2 Clics -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-red-500/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Bouton Alerte SOS en 2 Clics</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Enregistrez une personne de confiance avant le départ. En cas d'imprévu ou de danger, déclenchez une alerte en deux clics pour lui transmettre immédiatement votre position GPS exacte.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-red-700">
-            ✓ Confirmation anti-faux déclenchement &amp; GPS précis
-          </div>
-        </div>
-
-        <!-- Carte 6 : Coffre-Fort Éphémère Ultra-Sécurisé -->
-        <div class="p-7 rounded-3xl bg-sand-50 border border-sand-200 hover:border-amber-500/40 transition-all flex flex-col justify-between">
-          <div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center mb-5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-xl text-forest-950 mb-2.5">Coffre-Fort Éphémère Sécurisé</h3>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Stockez vos passeports, billets et assurances le temps du voyage uniquement. En version Cloud, vos fichiers sont <strong>automatiquement supprimés</strong> après le retour avec alertes e-mail et pop-up préalables.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-sand-200 text-xs font-semibold text-amber-800">
-            ✓ Alertes J-7, J-3, J-1 avant suppression définitive
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION : 100 % LOCAL GRATUIT VS CLOUD PAYANT ==================== -->
-  <section id="local-vs-cloud" class="py-20 sm:py-28 bg-forest-950 text-white topo-pattern">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <span class="text-amber-400 font-bold text-xs uppercase tracking-widest">Transparence Totale</span>
-        <h2 class="font-display font-extrabold text-3xl sm:text-4xl mt-2">
-          100 % Gratuit en local. Cloud payant uniquement si vous en avez besoin.
-        </h2>
-        <p class="text-slate-300 mt-3 text-base sm:text-lg">
-          Notre règle d'or est simple : tant que vos données restent sur votre téléphone ou votre ordinateur, vous ne payez rien. Vous activez le Cloud uniquement pour synchroniser, sauvegarder ou partager en ligne.
-        </p>
-      </div>
-
-      <!-- Tableau comparatif responsive -->
-      <div class="overflow-x-auto rounded-3xl border border-white/15 bg-forest-900/70 backdrop-blur-md shadow-2xl">
-        <table class="w-full text-left border-collapse min-w-[640px]">
-          <thead>
-            <tr class="border-b border-white/15 bg-white/5">
-              <th class="p-5 font-display font-bold text-sm sm:text-base text-slate-200 w-1/3">Fonctionnalité</th>
-              <th class="p-5 font-display font-bold text-sm sm:text-base text-emerald-300 w-1/3">
-                📱 Version Gratuite (100 % Local)
-              </th>
-              <th class="p-5 font-display font-bold text-sm sm:text-base text-amber-300 w-1/3">
-                ☁️ Version Cloud Payante (En ligne)
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 text-sm">
-            <tr>
-              <td class="p-5 font-semibold text-white">Planification 7 univers &amp; Checklists</td>
-              <td class="p-5 text-slate-300">Illimité sur votre appareil (export/import manuel de fichier de sauvegarde)</td>
-              <td class="p-5 text-slate-200">Synchronisation automatique temps réel entre mobile, tablette et ordinateur</td>
-            </tr>
-            <tr>
-              <td class="p-5 font-semibold text-white">Cartes hors-ligne &amp; Infos Visas</td>
-              <td class="p-5 text-slate-300">Téléchargement gratuit dans la mémoire de votre téléphone</td>
-              <td class="p-5 text-slate-200">Identique + sauvegarde en ligne de vos repères et tracés personnalisés</td>
-            </tr>
-            <tr>
-              <td class="p-5 font-semibold text-white">Coffre-fort documents sensibles</td>
-              <td class="p-5 text-slate-300">Chiffré uniquement sur votre téléphone (zéro copie serveur)</td>
-              <td class="p-5 text-slate-200">Accessible partout en cas de vol/perte + <strong class="text-amber-300">suppression automatique</strong> avec alertes mail &amp; pop-up</td>
-            </tr>
-            <tr>
-              <td class="p-5 font-semibold text-white">Journal de voyage &amp; Posts programmés</td>
-              <td class="p-5 text-slate-300">Carnet de bord privé sur votre appareil (export local)</td>
-              <td class="p-5 text-slate-200"><strong class="text-amber-300">Publication en ligne</strong> pour vos proches, contrôle d'accès &amp; programmation des posts</td>
-            </tr>
-            <tr>
-              <td class="p-5 font-semibold text-white">Reels &amp; Carrousels souvenirs</td>
-              <td class="p-5 text-slate-300">Génération et enregistrement dans la galerie du téléphone</td>
-              <td class="p-5 text-slate-200">Hébergement HD en ligne et partage direct via lien web</td>
-            </tr>
-            <tr>
-              <td class="p-5 font-semibold text-white">Bouton Alerte SOS (2 clics)</td>
-              <td class="p-5 text-slate-300">Ouvre l'app SMS / WhatsApp / Mail du téléphone avec position GPS pré-remplie</td>
-              <td class="p-5 text-slate-200">Envoi automatique par serveur (SMS/Mail) + lien de suivi GPS en direct</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION : TARIFS (PASS VOYAGE & ABONNEMENT) ==================== -->
-  <section id="tarifs" class="py-20 sm:py-28 bg-sand-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <span class="text-terra-600 font-bold text-xs uppercase tracking-widest">Tarifs Sans Piège</span>
-        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-forest-950 mt-2">
-          Ne payez que lorsque vous partez en voyage
-        </h2>
-        <p class="text-slate-600 mt-3 text-base sm:text-lg">
-          Pas d'abonnement obligatoire toute l'année pour un seul voyage d'été. Choisissez le Pass temporaire sans renouvellement automatique ou la formule annuelle pour les grands nomades.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-        <!-- Plan 1 : Explorateur (Gratuit) -->
-        <div class="bg-white rounded-3xl border border-sand-200 p-8 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-forest-700 bg-emerald-50 px-3 py-1 rounded-full">100 % Local</span>
-              <span class="text-xs text-slate-500">À vie</span>
-            </div>
-            <h3 class="font-display font-extrabold text-2xl text-forest-950 mt-4">Explorateur</h3>
-            <p class="text-sm text-slate-600 mt-1">Tout le couteau suisse directement sur votre appareil, sans création de compte cloud.</p>
-            <div class="my-6">
-              <span class="font-display font-extrabold text-4xl text-forest-950">0 €</span>
-              <span class="text-slate-500 text-sm"> / toujours gratuit</span>
-            </div>
-            <ul class="space-y-3 text-sm text-slate-700">
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Les 7 catégories de planification illimitées</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Cartes hors-ligne téléchargeables en local</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Checklists intelligentes &amp; fiches Visas</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Coffre-fort chiffré sur votre téléphone</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Création locale de Reels &amp; Carrousels</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Bouton SOS 2 clics via SMS/WhatsApp natif</li>
-            </ul>
-          </div>
-          <a href="#beta" class="mt-8 block w-full text-center py-3.5 px-5 rounded-xl border-2 border-forest-900 text-forest-950 font-bold text-sm hover:bg-forest-900 hover:text-white transition-all">
-            Commencer gratuitement
-          </a>
-        </div>
-
-        <!-- Plan 2 : Pass Voyage (Populaire) -->
-        <div class="bg-forest-950 text-white rounded-3xl border-2 border-terra-500 p-8 flex flex-col justify-between shadow-2xl relative">
-          <div class="absolute -top-3.5 right-6 bg-terra-500 text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full shadow">
-            Sans engagement
-          </div>
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-300 bg-white/10 px-3 py-1 rounded-full">Cloud Éphémère</span>
-              <span class="text-xs text-slate-300">Paiement unique</span>
-            </div>
-            <h3 class="font-display font-extrabold text-2xl mt-4">Pass Voyage</h3>
-            <p class="text-sm text-slate-300 mt-1">Idéal pour vos vacances, un trek ou un roadtrip. Zéro renouvellement automatique.</p>
-            <div class="my-6">
-              <span class="font-display font-extrabold text-4xl text-white">14,90 €</span>
-              <span class="text-slate-300 text-sm"> / 30 jours <span class="text-xs text-amber-300">(ou 24,90 € / 90 j)</span></span>
-            </div>
-            <ul class="space-y-3 text-sm text-slate-200">
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> Tout le pack Explorateur inclus</li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> <strong>Coffre-fort Cloud (5 Go)</strong> avec purge auto + alertes mail/pop-up</li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> <strong>Journal en ligne</strong> partagé avec vos proches &amp; posts programmés</li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> Synchronisation multi-appareils (Web + Mobile)</li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> Hébergement web des Reels &amp; Carrousels</li>
-              <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold">✓</span> <strong>SOS Cloud</strong> : envoi SMS automatique &amp; suivi GPS</li>
-            </ul>
-          </div>
-          <a href="#beta" class="mt-8 block w-full text-center py-3.5 px-5 rounded-xl bg-terra-500 hover:bg-terra-600 text-white font-bold text-sm shadow-lg shadow-terra-500/30 transition-all">
-            Réserver mon Pass Bêta
-          </a>
-        </div>
-
-        <!-- Plan 3 : Nomade Annuel -->
-        <div class="bg-white rounded-3xl border border-sand-200 p-8 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-50 px-3 py-1 rounded-full">Grands Voyageurs</span>
-              <span class="text-xs text-slate-500">Annuel</span>
-            </div>
-            <h3 class="font-display font-extrabold text-2xl text-forest-950 mt-4">Nomade Annuel</h3>
-            <p class="text-sm text-slate-600 mt-1">Conçu pour les vanlifers, cyclovoyageurs, navigateurs et baroudeurs réguliers.</p>
-            <div class="my-6">
-              <span class="font-display font-extrabold text-4xl text-forest-950">39,90 €</span>
-              <span class="text-slate-500 text-sm"> / an (soit 3,32 €/mois)</span>
-            </div>
-            <ul class="space-y-3 text-sm text-slate-700">
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>Voyages illimités</strong> toute l'année</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>25 Go de stockage Cloud</strong> pour vos carnets &amp; médias HD</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Conservation permanente de vos carnets en ligne</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Coffre-fort documents avec purge de sécurité par voyage</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> SOS Cloud SMS automatique illimité</li>
-              <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> Accès prioritaire aux nouvelles fonctionnalités</li>
-            </ul>
-          </div>
-          <a href="#beta" class="mt-8 block w-full text-center py-3.5 px-5 rounded-xl border-2 border-forest-900 text-forest-950 font-bold text-sm hover:bg-forest-900 hover:text-white transition-all">
-            Rejoindre la liste Nomade
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-forest-950 text-slate-400 border-t border-white/10 pt-14 pb-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-white/10">
-        <div class="md:col-span-2 space-y-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-terra-500 flex items-center justify-center text-white font-bold">N</div>
-            <span class="font-display font-extrabold text-lg text-white">Nomadly <span class="text-terra-500">Travel</span></span>
-          </div>
-          <p class="text-sm text-slate-400 max-w-md leading-relaxed">
-            Le couteau suisse numérique des voyageurs à vélo, à pied, en camping-car, en voiture, en avion, en bateau et en kayak. Respectueux de votre vie privée et prêt pour l'aventure hors-ligne.
-          </p>
-          <p class="text-xs text-emerald-400/90 font-medium">
-            Déployable en statique sur GitHub Pages, Vercel ou Netlify • <span class="text-slate-400">nomadlytravel.com</span>
-          </p>
-        </div>
-
-        <div>
-          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Navigation</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="#univers" class="hover:text-white transition-colors">Les 7 Univers de Voyage</a></li>
-            <li><a href="#fonctionnalites" class="hover:text-white transition-colors">Fonctionnalités Terrain</a></li>
-            <li><a href="#local-vs-cloud" class="hover:text-white transition-colors">Local Gratuit vs Cloud</a></li>
-            <li><a href="#tarifs" class="hover:text-white transition-colors">Pass Voyage &amp; Tarifs</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Confiance &amp; Contact</h4>
-          <ul class="space-y-2 text-sm">
-            <li><a href="#local-vs-cloud" class="hover:text-white transition-colors">Charte RGPD &amp; Auto-suppression</a></li>
-            <li><a href="#fonctionnalites" class="hover:text-white transition-colors">Sécurité &amp; Protocole SOS</a></li>
-            <li><a href="mailto:contact@nomadlytravel.com" class="text-amber-300 hover:underline">contact@nomadlytravel.com</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <p>© 2026 Nomadly Travel (nomaldytravel.com). Tous droits réservés.</p>
-        <p>Conçu pour les explorateurs • Local-First &amp; Privacy-by-Design</p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ==================== SCRIPTS INTERACTIFS ==================== -->
-  <script>
-    // 1. Données des 7 Univers de Voyage
-    const UNIVERSES = [
-      {
-        id: 'velo',
-        icon: '🚲',
-        name: 'Vélo',
-        tagline: 'Cyclotourisme, bikepacking & longues itinérances',
-        description: 'Tracez ou importez vos fichiers GPX, visualisez le profil altimétrique de chaque étape et repérez facilement les points d’eau potable, vélocistes et hébergements labellisés Accueil Vélo.',
-        tools: [
-          'Calcul d’étapes selon votre moyenne km/jour et le dénivelé',
-          'Repérage hors-ligne des fontaines, réparateurs et bivouacs',
-          'Profil altimétrique détaillé & export GPX universel'
-        ],
-        checklist: [
-          'Chambre à air de rechange + kit rustines & démonte-pneus',
-          'Mini-pompe haute pression & multi-outil vélo',
-          'Éclairage avant/arrière rechargeable & gilet réfléchissant',
-          'Sacoches étanches & antivol léger pour les pauses'
-        ]
-      },
-      {
-        id: 'pied',
-        icon: '🥾',
-        name: 'À pied',
-        tagline: 'Randonnée itinérante, trek & grande traversée',
-        description: 'Planifiez vos étapes en fonction du dénivelé positif/négatif et du temps d’effort réel. Localisez les refuges, abris, zones de bivouac autorisées et sources d’eau sur votre parcours.',
-        tools: [
-          'Estimation précise du temps de marche selon l’effort (D+/D-)',
-          'Carte topographique hors-ligne avec refuges et sources',
-          'Alerte météo montagne & suivi d’étape pour vos proches'
-        ],
-        checklist: [
-          'Trousse premiers secours & pansements double-peau ampoules',
-          'Système de filtration d’eau ou pastilles purifiantes',
-          'Système 3 couches (respirant, isolant, coupe-vent imperméable)',
-          'Bâtons de marche, lampe frontale & couverture de survie'
-        ]
-      },
-      {
-        id: 'camping-car',
-        icon: '🚐',
-        name: 'Camping-car',
-        tagline: 'Vanlife, fourgon aménagé & camping-car',
-        description: 'Renseignez le gabarit exact de votre véhicule (hauteur, largeur, poids) pour éviter les passages bloqués et trouvez les aires de services (eau propre, vidange, électricité) et spots nuit.',
-        tools: [
-          'Itinéraire adapté au gabarit (ponts bas, routes étroites)',
-          'Carte hors-ligne des aires de services, vidanges et spots nuit',
-          'Suivi d’autonomie eau, gaz et batterie auxiliaire'
-        ],
-        checklist: [
-          'Cales de mise à niveau & tuyau d’eau avec embouts universels',
-          'Adaptateur prise européenne CEE & rallonge électrique',
-          'Niveau de bouteilles de gaz & kit fusibles de rechange',
-          'Carte grise, assurance véhicule & constat amiable'
-        ]
-      },
-      {
-        id: 'voiture',
-        icon: '🚗',
-        name: 'Voiture',
-        tagline: 'Roadtrip multi-pays & escapades itinérantes',
-        description: 'Anticipez les péages, vignettes autoroutières obligatoires par pays traversé et zones à faibles émissions (Crit’Air / ZFE), tout en équilibrant vos temps de conduite quotidiens.',
-        tools: [
-          'Alerte vignettes obligatoires & zones ZFE selon les pays',
-          'Planification d’étapes avec temps de conduite maximal/jour',
-          'Repérage parkings sécurisés, stations-service et bornes EV'
-        ],
-        checklist: [
-          'Permis de conduire national + permis international si hors UE',
-          'Gilet haute visibilité, triangle de signalisation & éthylotest',
-          'Carte verte d’assurance, certificat d’immatriculation & constat',
-          'Support téléphone, chargeur allume-cigare & câble de secours'
-        ]
-      },
-      {
-        id: 'avion',
-        icon: '✈️',
-        name: 'Avion',
-        tagline: 'Voyages multi-destinations, escales & longs courriers',
-        description: 'Centralisez vos références de réservation (PNR), horaires de vols, temps d’escale, décalages horaires et transferts aéroport dans une chronologie claire accessible sans Wi-Fi.',
-        tools: [
-          'Chronologie intelligente avec gestion automatique des fuseaux horaires',
-          'Vérification instantanée des règles de visa et validité passeport',
-          'Coffre-fort chiffré pour cartes d’embarquement et réservations'
-        ],
-        checklist: [
-          'Passeport (validité > 6 mois) + copie numérique dans le coffre',
-          'Sac cabine conforme + pochette liquides 100 ml maximum',
-          'Adaptateur de prise électrique universel & batterie externe cabine',
-          'Attestation d’assurance voyage & ordonnances médicales'
-        ]
-      },
-      {
-        id: 'bateau',
-        icon: '⛵',
-        name: 'Bateau',
-        tagline: 'Navigation côtière, hauturière & croisière',
-        description: 'Préparez vos escales entre ports, marinas et mouillages abrités en tenant compte de votre tirant d’eau, des distances en milles nautiques et des formalités douanières portuaires.',
-        tools: [
-          'Calcul des distances en milles nautiques & caps d’étape',
-          'Fiches escales : marinas, mouillages abrités et tirant d’eau',
-          'Rappel des formalités d’entrée/sortie maritime par pays'
-        ],
-        checklist: [
-          'Gilets de sauvetage révisés, harnais & lignes de vie',
-          'Fusées de détresse, radio VHF portable & lampe flash étanche',
-          'Acte de francisation / pavillon, permis bateau & livre de bord',
-          'Trousse pharmacie marine & traitement mal de mer'
-        ]
-      },
-      {
-        id: 'kayak',
-        icon: '🛶',
-        name: 'Kayak',
-        tagline: 'Expédition mer, rivière & bivouac côtier',
-        description: 'Identifiez les points de mise à l’eau et de débarquement, anticipez les portages terrestres, les coefficients de marées et les zones de bivouac autorisées le long des côtes ou rivières.',
-        tools: [
-          'Repérage précis des cales de mise à l’eau et portages',
-          'Aide-mémoire marées, courants et abris côtiers d’urgence',
-          'Bouton SOS 2 clics avec coordonnées GPS maritimes précises'
-        ],
-        checklist: [
-          'Gilet d’aide à la flottabilité (50N min) & sifflet d’urgence',
-          'Sacs étanches compartimentés & bidon étanche pour documents',
-          'Leash de pagaie, pagaie de secours & écope / pompe de cale',
-          'Lampe frontale étanche IPX8 & vêtements néoprène/coupe-vent'
-        ]
-      }
-    ];
-
-    const tabsContainer = document.getElementById('universe-tabs');
-    const panelContainer = document.getElementById('universe-panel');
-    let activeUniverseId = 'velo';
-
-    function renderUniverseTabs() {
-      tabsContainer.innerHTML = UNIVERSES.map(u => {
-        const isActive = u.id === activeUniverseId;
-        return `
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${isActive}"
-            onclick="selectUniverse('${u.id}')"
-            class="flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
-              isActive
-                ? 'bg-forest-950 text-white border-forest-950 shadow-lg scale-[1.02]'
-                : 'bg-white text-forest-950 border-sand-200 hover:border-forest-700/40 hover:bg-sand-100/60'
-            }"
-          >
-            <span class="text-2xl sm:text-3xl mb-1.5">${u.icon}</span>
-            <span class="font-display font-bold text-xs sm:text-sm">${u.name}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderUniversePanel() {
-      const u = UNIVERSES.find(item => item.id === activeUniverseId) || UNIVERSES[0];
-      panelContainer.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-sand-100 text-forest-900 text-xs font-bold">
-              <span>${u.icon}</span>
-              <span>Univers ${u.name}</span>
-            </div>
-            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-forest-950">
-              ${u.tagline}
-            </h3>
-            <p class="text-slate-600 text-base leading-relaxed">
-              ${u.description}
-            </p>
-            <div class="space-y-2.5 pt-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-terra-600">Outils intégrés à ce mode :</p>
-              <ul class="space-y-2 text-sm text-forest-950 font-medium">
-                ${u.tools.map(t => `
-                  <li class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
-                    <span>${t}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 bg-sand-50 rounded-2xl border border-sand-200 p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-4">
-              <span class="font-display font-bold text-base text-forest-950">📋 Aperçu Checklist ${u.name}</span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Auto-générée</span>
-            </div>
-            <ul class="space-y-2.5 text-sm text-slate-700">
-              ${u.checklist.map((item, idx) => `
-                <li class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-sand-200">
-                  <input type="checkbox" ${idx === 0 ? 'checked' : ''} class="mt-1 rounded text-terra-500 focus:ring-terra-500 cursor-pointer" />
-                  <span>${item}</span>
-                </li>
-              `).join('')}
-            </ul>
-            <p class="text-[11px] text-slate-500 mt-4">
-              + Adaptation automatique selon la durée du séjour, la météo et les formalités de chaque pays.
-            </p>
-          </div>
-        </div>
-      `;
-    }
-
-    function selectUniverse(id) {
-      activeUniverseId = id;
-      renderUniverseTabs();
-      renderUniversePanel();
-    }
-
-    // Initialisation des onglets
-    renderUniverseTabs();
-    renderUniversePanel();
-
-    // 2. Menu Mobile Toggle
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenuBtn.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
-    });
-    mobileMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
-    });
-
-    // 3. Formulaire Liste d'attente Bêta + Compteur persistant en localStorage
-    const waitlistForm = document.getElementById('waitlist-form');
-    const waitlistSuccess = document.getElementById('waitlist-success');
-    const waitlistDetail = document.getElementById('waitlist-success-detail');
-    const waitlistCountEl = document.getElementById('waitlist-count');
-
-    const storedCount = localStorage.getItem('nomadly_waitlist_count');
-    let currentCount = storedCount ? parseInt(storedCount, 10) : 842;
-    waitlistCountEl.textContent = currentCount.toLocaleString('fr-FR');
-
-    waitlistForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('beta-email').value.trim();
-      const mode = document.getElementById('beta-mode').value;
-      if (!email) return;
-
-      currentCount += 1;
-      localStorage.setItem('nomadly_waitlist_count', String(currentCount));
-      localStorage.setItem('nomadly_beta_user', JSON.stringify({ email, mode, date: new Date().toISOString() }));
-
-      waitlistCountEl.textContent = currentCount.toLocaleString('fr-FR');
-      waitlistDetail.textContent = `Nous avons réservé votre accès prioritaire (${email}) pour l'univers « ${mode} ».`;
-      waitlistSuccess.classList.remove('hidden');
-      waitlistForm.reset();
-    });
-
-    // 4. Simulation interactive du Bouton SOS en 2 clics dans la maquette Hero
-    const demoSosBtn = document.getElementById('demo-sos-btn');
-    const sosStatusText = document.getElementById('sos-status-text');
-    let sosStep = 0;
-    let sosResetTimer = null;
-
-    demoSosBtn.addEventListener('click', () => {
-      clearTimeout(sosResetTimer);
-      if (sosStep === 0) {
-        sosStep = 1;
-        demoSosBtn.textContent = 'CONFIRMER SOS (2/2)';
-        demoSosBtn.classList.remove('bg-red-600');
-        demoSosBtn.classList.add('bg-amber-500', 'text-forest-950');
-        sosStatusText.textContent = 'Cliquez une 2e fois pour envoyer la position GPS...';
-        sosResetTimer = setTimeout(() => {
-          sosStep = 0;
-          demoSosBtn.textContent = 'SOS • Clic 1/2';
-          demoSosBtn.className = 'relative sos-pulse px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wide transition-all shrink-0 cursor-pointer';
-          sosStatusText.textContent = 'Envoi position GPS exacte en 2 clics';
-        }, 4000);
-      } else {
-        sosStep = 0;
-        demoSosBtn.textContent = '✓ ALERTE ENVOYÉE';
-        demoSosBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs tracking-wide transition-all shrink-0 cursor-pointer';
-        sosStatusText.textContent = 'Position 44.8256° N, 6.7341° E transmise à Claire M. !';
-        sosResetTimer = setTimeout(() => {
-          demoSosBtn.textContent = 'SOS • Clic 1/2';
-          demoSosBtn.className = 'relative sos-pulse px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs tracking-wide transition-all shrink-0 cursor-pointer';
-          sosStatusText.textContent = 'Envoi position GPS exacte en 2 clics';
-        }, 4500);
-      }
-    });
-  </script>
+/* Inscription */
+document.querySelectorAll('form.signup').forEach(f=>f.addEventListener('submit',async e=>{
+e.preventDefault();const m=f.querySelector('.msg'),d=Object.fromEntries(new FormData(f));
+if(!f.email.checkValidity()||!d.email){m.textContent='Saisissez une adresse e-mail valide, par exemple vous@exemple.com.';f.email.focus();return}
+try{
+if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
+else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponent('Inscription à la bêta')+'&body='+encodeURIComponent('E-mail : '+d.email+'\nMode de voyage : '+d.mode);m.textContent='Votre messagerie s’ouvre : envoyez le message pour finaliser votre inscription.'}
+}catch(_){m.textContent='L’inscription a échoué. Réessayez ou écrivez à contact@nomadlytravel.com.'}}));
+</script>
 </body>
 </html>
