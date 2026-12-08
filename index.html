@@ -21,32 +21,33 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif;line-height:1.1;letter-spacing:-.015em}
 h1{font-size:clamp(2.4rem,6vw,4.2rem)}
-h2{font-size:clamp(1.8rem,3.6vw,2.5rem);max-width:20ch}
+h2{font-size:clamp(1.8rem,3.6vw,2.5rem);max-width:22ch}
 h3{font-size:1.2rem;line-height:1.25}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--water);outline-offset:2px}
 .wrap{max-width:1120px;margin:auto;padding:0 20px}
 section{padding:64px 0}
-.lead{color:var(--mut);font-size:1.1rem;max-width:58ch;margin-top:14px}
+.lead{color:var(--mut);font-size:1.1rem;max-width:60ch;margin-top:14px}
 .btn{display:inline-block;background:var(--route);color:#fff;font:700 1rem/1.2 inherit;padding:14px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
 .btn:hover{background:#a82019}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.sm{padding:9px 14px;font-size:.88rem}
 header{position:sticky;top:0;z-index:20;background:rgba(238,242,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:26px;height:64px}
 .logo{display:flex;align-items:center;gap:9px;font:700 1.35rem "Iowan Old Style","Palatino Linotype",Palatino,serif;text-decoration:none;margin-right:auto}
-nav{display:flex;gap:24px;font-size:.95rem}
+nav{display:flex;gap:22px;font-size:.95rem}
 nav a{text-decoration:none;color:var(--mut)}nav a:hover{color:var(--ink);text-decoration:underline}
 header .btn{padding:10px 18px;font-size:.92rem}
-@media(max-width:899px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 14px}nav{order:3;width:100%;overflow-x:auto;gap:20px;white-space:nowrap;padding-bottom:8px}}
+@media(max-width:899px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 14px}nav{order:3;width:100%;overflow-x:auto;gap:18px;white-space:nowrap;padding-bottom:8px}}
 main{position:relative}
 @media(min-width:900px){
 main::before{content:"";position:absolute;top:60px;bottom:60px;left:max(24px,calc(50% - 532px));border-left:2px dashed var(--route);opacity:.55}
 main .wrap{padding-left:72px}
 main h1::before,main h2::before{content:"";position:absolute;left:-51px;top:.32em;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--route)}
 main h1,main h2{position:relative}}
-.hero{padding:48px 0 72px}
-.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero{padding:48px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center}
 @media(max-width:899px){.hero .wrap{grid-template-columns:1fr}}
 .hero .lead{margin:18px 0 26px}
 .signup{display:grid;gap:12px;max-width:470px}
@@ -56,7 +57,7 @@ main h1,main h2{position:relative}}
 .msg{font-weight:600;min-height:1.3em}
 .ok-list{list-style:none;padding:0;margin-top:20px;display:grid;gap:4px;font-weight:600;font-size:.95rem}
 .ok-list li::before{content:"✓ ";color:var(--forest)}
-.demo{background:var(--ink);color:#e9f1f0;border-radius:22px;padding:20px;max-width:420px;justify-self:center;width:100%;box-shadow:0 30px 50px -28px rgba(16,48,58,.8)}
+.demo{background:var(--ink);color:#e9f1f0;border-radius:22px;padding:20px;max-width:430px;justify-self:center;width:100%;box-shadow:0 30px 50px -28px rgba(16,48,58,.8)}
 .demo-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;opacity:.95;margin-bottom:12px}
 .demo-actions{display:flex;gap:6px;flex-wrap:wrap}
 .net{font:inherit;font-weight:700;font-size:.78rem;border-radius:99px;border:1.5px solid #e9f1f0;background:transparent;color:#e9f1f0;padding:5px 11px;cursor:pointer}
@@ -73,6 +74,34 @@ main h1,main h2{position:relative}}
 .off .cloud em{color:#ffb4ab}
 .live{font-size:.85rem;margin-top:12px;min-height:3.2em}
 .sosbar{margin-top:8px;background:#fff;color:#8f1d17;font-weight:700;font-size:.9rem;text-align:center;border-radius:8px;padding:11px;cursor:pointer;border:0;width:100%}
+
+/* Atelier 3D & Checklist vivante */
+.atelier-box{margin-top:28px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 36px -28px rgba(16,48,58,.45)}
+.atelier-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.atelier-controls label{display:grid;gap:6px;font-size:.88rem;font-weight:700}
+.atelier-controls input,.atelier-controls select{font:inherit;font-weight:500;padding:10px 12px;border:1.5px solid #9ab0b3;border-radius:8px;background:#f8fbfa;color:var(--ink)}
+.atelier-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+@media(max-width:860px){.atelier-grid{grid-template-columns:1fr}}
+.world-wrap{position:relative;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:#173944;min-height:310px}
+.world-canvas{width:100%;height:310px;display:block}
+.world-canvas canvas{display:block;width:100%!important;height:100%!important}
+.world-hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud-pill{background:rgba(16,48,58,.84);color:#fff;padding:7px 12px;border-radius:99px;font-size:.8rem;font-weight:600;backdrop-filter:blur(6px)}
+.world-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.metric{background:#f3f7f6;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.metric span{display:block;font-size:.76rem;color:var(--mut)}
+.metric strong{font-size:1.05rem;color:var(--ink)}
+.gear-panel h3{margin-bottom:6px}
+.gear-adder{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.gear-adder select{flex:1;min-width:190px;font:inherit;padding:10px 12px;border:1.5px solid #9ab0b3;border-radius:8px;background:#fff}
+.gear-list{list-style:none;padding:0;display:grid;gap:8px;max-height:290px;overflow:auto;padding-right:4px}
+.gear-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.gear-item.done{background:#eaf5ef;border-color:#b7dec9}
+.gear-item label{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;font-weight:600}
+.gear-meta{font-size:.78rem;color:var(--mut);font-weight:500}
+.rm-btn{border:0;background:transparent;color:#8f1d17;font-weight:700;cursor:pointer;padding:4px 8px;border-radius:6px}
+.rm-btn:hover{background:#fde8e6}
+
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 16px}
 .tab{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--card);padding:10px 15px;border-radius:8px;cursor:pointer;color:var(--ink)}
 .tab small{margin-left:7px;font-size:.75rem;font-weight:500;color:var(--mut)}
@@ -126,7 +155,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav aria-label="Navigation principale"><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
 <a class="btn" href="#beta">Rejoindre la bêta</a>
 </div>
 </header>
@@ -141,7 +170,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
 <label>Votre façon de voyager
 <select name="mode" id="mode-select"><option value="velo">🚲 Vélo (bêta)</option><option value="van">🚐 Van et camping-car (bêta)</option><option value="rando">🥾 Rando et itinérance</option><option value="voiture">🚗 Roadtrip en voiture</option><option value="avion">✈️ Voyage en avion</option><option value="bateau">⛵ Navigation en bateau</option><option value="kayak">🛶 Expédition en kayak</option></select>
-<span class="fine">Votre choix nous aide à décider quels univers ouvrir ensuite.</span></label>
+<span class="fine">Votre choix adapte l’atelier 3D et nous aide à prioriser les univers.</span></label>
 <button class="btn" type="submit">Rejoindre la bêta gratuite</button>
 <p class="msg" role="status"></p>
 <p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta. Désinscription en 1 clic.</p>
@@ -170,6 +199,65 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </ul>
 <p class="live" id="live" aria-live="polite">Cliquez sur « Étape suivante » pour avancer sur l’île ou coupez le réseau.</p>
 <button class="sosbar" id="sos-btn" type="button">Alerte SOS en 2 clics, avec confirmation</button>
+</div>
+</div>
+</section>
+
+<section id="atelier-3d">
+<div class="wrap">
+<h2>Préparez votre équipage dans son petit monde 3D</h2>
+<p class="lead">Choisissez votre univers, votre destination et le nombre de voyageurs : l’ambiance s’adapte automatiquement et votre checklist prend vie en 3D avec les volumes réels.</p>
+
+<div class="atelier-box">
+<div class="atelier-controls">
+<label>Univers
+<select id="at-mode">
+<option value="velo">🚲 Vélo</option>
+<option value="van">🚐 Van &amp; camping-car</option>
+<option value="bateau">⛵ Bateau</option>
+<option value="kayak">🛶 Kayak</option>
+<option value="rando">🥾 Rando</option>
+<option value="voiture">🚗 Roadtrip voiture</option>
+<option value="avion">✈️ Voyage avion</option>
+</select>
+</label>
+<label>Destination (adapte l’ambiance)
+<input type="text" id="at-dest" value="Col de l’Izoard &amp; Briançon" placeholder="Ex. Alpes, Côte d’Azur, Bretagne, Désert…">
+</label>
+<label>Voyageurs
+<input type="number" id="at-people" min="1" max="12" value="2">
+</label>
+<label id="at-extra-label">Type de vélo / configuration
+<select id="at-extra"></select>
+</label>
+</div>
+
+<div class="atelier-grid">
+<div>
+<div class="world-wrap">
+<div class="world-hud">
+<span class="hud-pill" id="hud-world">Atelier Vélo · Ambiance Alpine</span>
+<span class="hud-pill" id="hud-load">Volume : 0 L · 0/0 prêts</span>
+</div>
+<div class="world-canvas" id="world-canvas" role="img" aria-label="Scène 3D de préparation et checklist"></div>
+</div>
+<div class="world-metrics">
+<div class="metric"><span>Capacité / volume</span><strong id="m-cap">—</strong></div>
+<div class="metric"><span>Par voyageur</span><strong id="m-per">—</strong></div>
+<div class="metric"><span>Ambiance chargée</span><strong id="m-amb">Alpine fraîche</strong></div>
+</div>
+</div>
+
+<div class="gear-panel">
+<h3 id="gear-heading">Checklist 3D &amp; équipements</h3>
+<p class="fine" id="gear-tip">Ajoutez des sacoches ou équipements : chaque élément s’affiche dans la scène 3D et se coche à mesure que vous préparez.</p>
+<div class="gear-adder">
+<select id="gear-preset" aria-label="Choisir un équipement ou sacoche à ajouter"></select>
+<button class="btn sm" id="gear-add-btn" type="button">+ Ajouter en 3D</button>
+</div>
+<ul class="gear-list" id="gear-list"></ul>
+</div>
+</div>
 </div>
 </div>
 </section>
@@ -266,7 +354,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <footer>
 <div class="wrap">
 <div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Le couteau suisse numérique des voyageurs à vélo, à pied, en van, en voiture, en avion, en bateau et en kayak. Local d’abord, vie privée par défaut.</p></div>
-<ul><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
+<ul><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
 <ul><li><a href="/confidentialite">Confidentialité et suppression des données</a></li><li><a href="mailto:contact@nomadlytravel.com">contact@nomadlytravel.com</a></li><li>© 2026 Nomadly Travel</li></ul>
 </div>
 </footer>
@@ -282,18 +370,15 @@ const ENDPOINT="";
 /* Démo « couper le réseau » */
 const demo=document.getElementById('demo'),net=document.getElementById('net'),live=document.getElementById('live'),cl=document.getElementById('cl');
 let isOffline=false;
-function refreshNetMessage(){
-  live.textContent=isOffline
-    ?'Sans réseau : carte hors-ligne, coffre-fort local et SOS prêt restent disponibles. Le partage Cloud attend le retour du réseau.'
-    :'Réseau actif. Coupez-le pour vérifier ce qui reste disponible en zone blanche.';
-}
 net.onclick=()=>{
   isOffline=!isOffline;
   net.setAttribute('aria-pressed',isOffline);
   demo.classList.toggle('off',isOffline);
   net.textContent=isOffline?'Rétablir le réseau':'Couper le réseau';
   cl.textContent=isOffline?'hors ligne':'en ligne';
-  refreshNetMessage();
+  live.textContent=isOffline
+    ?'Sans réseau : carte hors-ligne, coffre-fort local et SOS prêt restent disponibles. Le partage Cloud attend le retour du réseau.'
+    :'Réseau actif. Coupez-le pour vérifier ce qui reste disponible en zone blanche.';
 };
 
 /* Bouton SOS interactif */
@@ -324,14 +409,18 @@ voiture:['🚗','Roadtrip','soon','Roadtrip en voiture','Étapes, haltes, points
 avion:['✈️','Avion','soon','Voyage en avion','Formalités d’entrée, documents et organisation des escales.',['Passeport valide et visas','Copies numériques dans le coffre-fort','Bagage cabine : liquides et batteries']],
 bateau:['⛵','Bateau','soon','Navigation et croisière','Planification des étapes, ports et mouillages, checklist de sécurité.',['Papiers du bateau et assurance','Équipements de sécurité à bord','Météo marine consultée avant chaque départ'],'Aide à la planification : ne remplace pas les cartes marines officielles.'],
 kayak:['🛶','Kayak','soon','Expédition kayak','Mise à l’eau, étapes, bivouacs et points de débarquement.',['Gilet de sauvetage et sac étanche','Marées et courants vérifiés','Plan de route laissé à un proche'],'Aide à la planification : ne remplace pas une préparation nautique.']};
+
 const tabs=document.getElementById('tabs'),panel=document.getElementById('panel'),modeSelect=document.getElementById('mode-select');
 tabs.innerHTML=Object.entries(U).map(([k,v])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-controls="panel">${v[0]} ${v[1]}<small>${v[2]==='beta'?'bêta':'bientôt'}</small></button>`).join('');
+
+let setAtelierMode=null;
 function show(k){
   const[e,,s,t,d,c,n]=U[k];
   tabs.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   panel.setAttribute('aria-labelledby','t-'+k);
   panel.innerHTML=`<div><p class="status ${s}">${s==='beta'?'Disponible en bêta':'Bientôt'}</p><h3>${e} ${t}</h3><p class="lead">${d}</p>${n?`<p class="note">${n}</p>`:''}${s==='beta'?'<a class="btn" href="#beta">Rejoindre la bêta</a>':`<button class="btn ghost vote" type="button" data-k="${k}">Voter pour ouvrir cet univers</button>`}</div><div><p class="note">Exemple de checklist</p><ul>${c.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
   if(modeSelect)modeSelect.value=k;
+  if(typeof setAtelierMode==='function')setAtelierMode(k);
 }
 tabs.onclick=e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.k)};
 tabs.onkeydown=e=>{const t=[...tabs.children],i=t.indexOf(document.activeElement);if(i<0)return;
@@ -343,176 +432,414 @@ document.getElementById('beta').scrollIntoView();
 document.querySelector('#beta input[name=email]').focus({preventScroll:true})};
 show('velo');
 
-/* Mini scène 3D jouable intégrée dans la carte démo */
-(function init3D(){
-  const stage=document.getElementById('stage3d');
-  const stepBtn=document.getElementById('step-btn');
-  const camToggle=document.getElementById('cam-toggle');
-  const demoSub=document.getElementById('demo-sub');
+/* Mini carte 3D du Hero */
+(function initHero3D(){
+  const stage=document.getElementById('stage3d'),stepBtn=document.getElementById('step-btn'),camToggle=document.getElementById('cam-toggle'),demoSub=document.getElementById('demo-sub');
   if(!stage||typeof THREE==='undefined')return;
-
   const T=THREE,sc=new T.Scene();
-  sc.background=new T.Color('#88c9dc');
-  sc.fog=new T.Fog('#88c9dc',95,280);
-
+  sc.background=new T.Color('#88c9dc');sc.fog=new T.Fog('#88c9dc',95,280);
   const cam=new T.PerspectiveCamera(45,stage.clientWidth/(stage.clientHeight||190),0.5,500);
-  const R=new T.WebGLRenderer({antialias:true,alpha:false});
-  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  R.shadowMap.enabled=true;
+  const R=new T.WebGLRenderer({antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;
   stage.prepend(R.domElement);
-
-  function resize3D(){
-    const w=stage.clientWidth||320,h=stage.clientHeight||190;
-    R.setSize(w,h,false);
-    cam.aspect=w/h;
-    cam.updateProjectionMatrix();
-  }
-  resize3D();
-  window.addEventListener('resize',resize3D);
-
+  function resize3D(){const w=stage.clientWidth||320,h=stage.clientHeight||190;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  resize3D();window.addEventListener('resize',resize3D);
   sc.add(new T.HemisphereLight('#fff7e6','#2f6d80',0.85));
-  const sun=new T.DirectionalLight('#ffe0ad',0.9);
-  sun.position.set(45,70,25);
-  sun.castShadow=true;
-  sc.add(sun);
+  const sun=new T.DirectionalLight('#ffe0ad',0.9);sun.position.set(45,70,25);sun.castShadow=true;sc.add(sun);
 
-  const route=u=>{
-    const a=u*Math.PI*2,r=28+4.5*Math.sin(a*3)+2*Math.cos(a*5);
-    return new T.Vector3(Math.cos(a)*r,1.2,Math.sin(a)*r);
-  };
+  const route=u=>{const a=u*Math.PI*2,r=28+4.5*Math.sin(a*3)+2*Math.cos(a*5);return new T.Vector3(Math.cos(a)*r,1.2,Math.sin(a)*r)};
   const pts=Array.from({length:180},(_,i)=>route(i/180));
   const dist=(x,z)=>Math.sqrt(Math.min(...pts.map(p=>(p.x-x)**2+(p.z-z)**2)));
-  function haut(x,z){
-    const r=Math.hypot(x,z);
-    let h=1.5+Math.sin(x*0.16)*Math.cos(z*0.14)*1.8+Math.max(0,18-r)*0.55;
-    const k=Math.min(1,Math.max(0,(dist(x,z)-2.5)/5.5));
-    h=1.1+(h-1.1)*k;
-    return r>38?h-(r-38)*0.6:h;
-  }
+  function haut(x,z){const r=Math.hypot(x,z);let h=1.5+Math.sin(x*0.16)*Math.cos(z*0.14)*1.8+Math.max(0,18-r)*0.55;const k=Math.min(1,Math.max(0,(dist(x,z)-2.5)/5.5));h=1.1+(h-1.1)*k;return r>38?h-(r-38)*0.6:h}
 
-  let g=new T.PlaneGeometry(110,110,70,70);
-  g.rotateX(-Math.PI/2);
-  let P=g.attributes.position;
+  let g=new T.PlaneGeometry(110,110,70,70);g.rotateX(-Math.PI/2);let P=g.attributes.position;
   for(let i=0;i<P.count;i++)P.setY(i,haut(P.getX(i),P.getZ(i)));
-  g=g.toNonIndexed();
-  P=g.attributes.position;
-  const col=[];
-  for(let i=0;i<P.count;i+=3){
-    const y=(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3;
-    const c=new T.Color(y<0.9?'#ecd298':y<3?'#7ec262':y<6.5?'#4e9654':'#968c82');
-    for(let j=0;j<3;j++)col.push(c.r,c.g,c.b);
-  }
-  g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-  g.computeVertexNormals();
-  const sol=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.9}));
-  sol.receiveShadow=true;
-  sc.add(sol);
-
-  const mer=new T.Mesh(new T.CircleGeometry(360,48),new T.MeshStandardMaterial({color:'#2c9cb0',flatShading:true,roughness:0.7}));
-  mer.rotation.x=-Math.PI/2;
-  mer.position.y=-0.2;
-  sc.add(mer);
-
+  g=g.toNonIndexed();P=g.attributes.position;const col=[];
+  for(let i=0;i<P.count;i+=3){const y=(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3;const c=new T.Color(y<0.9?'#ecd298':y<3?'#7ec262':y<6.5?'#4e9654':'#968c82');for(let j=0;j<3;j++)col.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const sol=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.9}));sol.receiveShadow=true;sc.add(sol);
+  const mer=new T.Mesh(new T.CircleGeometry(360,48),new T.MeshStandardMaterial({color:'#2c9cb0',flatShading:true,roughness:0.7}));mer.rotation.x=-Math.PI/2;mer.position.y=-0.2;sc.add(mer);
   const pathMat=new T.MeshStandardMaterial({color:'#e8c998',flatShading:true});
-  pts.forEach((p,i)=>{
-    const q=pts[(i+1)%180];
-    const seg=new T.Mesh(new T.BoxGeometry(2.4,0.16,p.distanceTo(q)+0.25),pathMat);
-    seg.position.set(p.x,1.16,p.z);
-    seg.lookAt(q.x,1.16,q.z);
-    sc.add(seg);
-  });
+  pts.forEach((p,i)=>{const q=pts[(i+1)%180];const seg=new T.Mesh(new T.BoxGeometry(2.4,0.16,p.distanceTo(q)+0.25),pathMat);seg.position.set(p.x,1.16,p.z);seg.lookAt(q.x,1.16,q.z);sc.add(seg)});
 
-  for(let i=0,n=0;i<900&&n<120;i++){
-    const x=Math.random()*76-38,z=Math.random()*76-38,y=haut(x,z);
-    if(y<0.9||y>7.5||dist(x,z)<3.5)continue;
-    n++;
-    const s=0.6+Math.random()*0.6;
-    const tr=new T.Mesh(new T.CylinderGeometry(0.16*s,0.24*s,0.9*s,5),new T.MeshStandardMaterial({color:'#7d5236',flatShading:true}));
-    tr.position.set(x,y+0.45*s,z);
-    const cr=new T.Mesh(new T.ConeGeometry(0.95*s,2.2*s,6),new T.MeshStandardMaterial({color:n%4===0?'#e69d45':'#2f7d4f',flatShading:true}));
-    cr.position.set(x,y+1.8*s,z);
-    cr.castShadow=true;
-    sc.add(tr,cr);
-  }
-
-  const ETAPES=[
-    [0.05,'Village de départ','Tracé GPX & carte locale prêts'],
-    [0.25,'Zone blanche','Carte hors-ligne active sans réseau'],
-    [0.45,'Point d’eau & pause','Repères locaux & journal prêts'],
-    [0.68,'Belvédère','Carnet & partage Cloud optionnel'],
-    [0.88,'Bivouac','Coffre-fort & fin d’étape']
-  ];
-
+  const ETAPES=[[0.05,'Village de départ','Tracé GPX & carte locale prêts'],[0.25,'Zone blanche','Carte hors-ligne active sans réseau'],[0.45,'Point d’eau & pause','Repères locaux & journal prêts'],[0.68,'Belvédère','Carnet & partage Cloud optionnel'],[0.88,'Bivouac','Coffre-fort & fin d’étape']];
   const beaconMat=new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true});
-  ETAPES.forEach(([u])=>{
-    const p=route(u).multiplyScalar(1.12);
-    const y=Math.max(haut(p.x,p.z),0.8);
-    const b=new T.Mesh(new T.ConeGeometry(0.9,2.2,5),beaconMat);
-    b.position.set(p.x,y+1.1,p.z);
-    b.rotation.x=Math.PI;
-    sc.add(b);
-  });
+  ETAPES.forEach(([u])=>{const p=route(u).multiplyScalar(1.12),y=Math.max(haut(p.x,p.z),0.8);const b=new T.Mesh(new T.ConeGeometry(0.9,2.2,5),beaconMat);b.position.set(p.x,y+1.1,p.z);b.rotation.x=Math.PI;sc.add(b)});
 
   const traveler=new T.Group();
-  const bodyMesh=new T.Mesh(new T.BoxGeometry(1.1,1.1,1.8),new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true}));
-  bodyMesh.position.y=0.9;
-  bodyMesh.castShadow=true;
-  const headMesh=new T.Mesh(new T.SphereGeometry(0.45,10,8),new T.MeshStandardMaterial({color:'#f2c19b',flatShading:true}));
-  headMesh.position.set(0,1.85,0.2);
-  traveler.add(bodyMesh,headMesh);
-  sc.add(traveler);
+  const bodyMesh=new T.Mesh(new T.BoxGeometry(1.1,1.1,1.8),new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true}));bodyMesh.position.y=0.9;bodyMesh.castShadow=true;
+  const headMesh=new T.Mesh(new T.SphereGeometry(0.45,10,8),new T.MeshStandardMaterial({color:'#f2c19b',flatShading:true}));headMesh.position.set(0,1.85,0.2);
+  traveler.add(bodyMesh,headMesh);sc.add(traveler);
 
-  let u=ETAPES[0][0],targetU=ETAPES[0][0],stepIdx=0,overview=false,prev=0;
-  const lookPt=new T.Vector3();
-
-  function updateStepUI(){
-    const [posU,label,info]=ETAPES[stepIdx];
-    targetU=posU;
-    stepBtn.textContent=`Étape suivante (${stepIdx+1}/${ETAPES.length})`;
-    demoSub.textContent=`Étape ${stepIdx+1} sur ${ETAPES.length} · ${label} · ${info}`;
-  }
+  let u=ETAPES[0][0],targetU=ETAPES[0][0],stepIdx=0,overview=false,prev=0;const lookPt=new T.Vector3();
+  function updateStepUI(){const [posU,label,info]=ETAPES[stepIdx];targetU=posU;stepBtn.textContent=`Étape suivante (${stepIdx+1}/${ETAPES.length})`;demoSub.textContent=`Étape ${stepIdx+1} sur ${ETAPES.length} · ${label} · ${info}`}
   updateStepUI();
-
-  stepBtn.onclick=()=>{
-    stepIdx=(stepIdx+1)%ETAPES.length;
-    updateStepUI();
-    live.textContent=`Étape ${stepIdx+1} : ${ETAPES[stepIdx][1]} (${ETAPES[stepIdx][2]}).`;
-  };
-
-  camToggle.onclick=()=>{
-    overview=!overview;
-    camToggle.setAttribute('aria-pressed',overview);
-    camToggle.textContent=overview?'Suivre l’étape':'Vue île';
-  };
-
+  stepBtn.onclick=()=>{stepIdx=(stepIdx+1)%ETAPES.length;updateStepUI();live.textContent=`Étape ${stepIdx+1} : ${ETAPES[stepIdx][1]} (${ETAPES[stepIdx][2]}).`};
+  camToggle.onclick=()=>{overview=!overview;camToggle.setAttribute('aria-pressed',overview);camToggle.textContent=overview?'Suivre l’étape':'Vue île'};
   cam.position.set(0,65,85);
   function loop(t){
-    const dt=Math.min((t-prev)/1000,0.05);
-    prev=t;
-    if(Math.abs(targetU-u)>0.001){
-      const diff=(targetU-u+1)%1;
-      u=(u+Math.min(diff,dt*0.28))%1;
-    }else{
-      u=targetU;
-    }
-    const p=route(u),q=route((u+0.01)%1);
-    const groundY=Math.max(haut(p.x,p.z),0.9);
-    traveler.position.set(p.x,groundY,p.z);
-    traveler.lookAt(q.x,groundY,q.z);
-
-    const desiredCam=overview
-      ?new T.Vector3(Math.cos(t*0.00025)*72,48,Math.sin(t*0.00025)*72)
-      :p.clone().setY(groundY).add(new T.Vector3(0,14,22));
+    const dt=Math.min((t-prev)/1000,0.05);prev=t;
+    if(Math.abs(targetU-u)>0.001){const diff=(targetU-u+1)%1;u=(u+Math.min(diff,dt*0.28))%1}else{u=targetU}
+    const p=route(u),q=route((u+0.01)%1),groundY=Math.max(haut(p.x,p.z),0.9);
+    traveler.position.set(p.x,groundY,p.z);traveler.lookAt(q.x,groundY,q.z);
+    const desiredCam=overview?new T.Vector3(Math.cos(t*0.00025)*72,48,Math.sin(t*0.00025)*72):p.clone().setY(groundY).add(new T.Vector3(0,14,22));
     const desiredLook=overview?new T.Vector3(0,2,0):p.clone().setY(groundY+1.2);
-
-    cam.position.lerp(desiredCam,0.05);
-    lookPt.lerp(desiredLook,0.08);
-    cam.lookAt(lookPt);
-
-    R.render(sc,cam);
-    requestAnimationFrame(loop);
+    cam.position.lerp(desiredCam,0.05);lookPt.lerp(desiredLook,0.08);cam.lookAt(lookPt);
+    R.render(sc,cam);requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+})();
+
+/* Atelier 3D par univers + ambiance destination + checklist 3D */
+(function initAtelier3D(){
+  const modeSel=document.getElementById('at-mode');
+  const destInp=document.getElementById('at-dest');
+  const peopleInp=document.getElementById('at-people');
+  const extraLabel=document.getElementById('at-extra-label');
+  const extraSel=document.getElementById('at-extra');
+  const presetSel=document.getElementById('gear-preset');
+  const addBtn=document.getElementById('gear-add-btn');
+  const gearList=document.getElementById('gear-list');
+  const hudWorld=document.getElementById('hud-world');
+  const hudLoad=document.getElementById('hud-load');
+  const mCap=document.getElementById('m-cap');
+  const mPer=document.getElementById('m-per');
+  const mAmb=document.getElementById('m-amb');
+  const canvasHost=document.getElementById('world-canvas');
+  if(!modeSel||!canvasHost||typeof THREE==='undefined')return;
+
+  const CONFIG={
+    velo:{
+      label:'Atelier Vélo',
+      extraLabel:'Type de vélo',
+      extras:[
+        {v:'gravel',t:'Gravel / Bikepacking (léger)'},
+        {v:'voyage',t:'Vélo de voyage / porte-bagages (charges lourdes)'},
+        {v:'vtt',t:'VTT / sentiers engagés'}
+      ],
+      presets:[
+        {id:'ar-40',name:'Paire sacoches arrière (40 L)',liters:40,kind:'pannier-rear'},
+        {id:'av-25',name:'Paire sacoches avant (25 L)',liters:25,kind:'pannier-front'},
+        {id:'cadre-5',name:'Sacoche cadre & guidon (9 L)',liters:9,kind:'pack'},
+        {id:'rep-3',name:'Kit réparation, chambres à air & pompe',liters:3,kind:'gear'},
+        {id:'eau-4',name:'Gourdes & filtre eau (4 L)',liters:4,kind:'water'}
+      ],
+      initial:['ar-40','av-25','rep-3','eau-4']
+    },
+    van:{
+      label:'Aire Van & Camping-car',
+      extraLabel:'Places carte grise / couchages',
+      extras:[
+        {v:'2p',t:'Van compact 2 places / 2 couchages'},
+        {v:'4p',t:'Fourgon aménagé 4 places / 4 couchages'},
+        {v:'6p',t:'Grand camping-car 6 places / 5 couchages'}
+      ],
+      presets:[
+        {id:'eau-80',name:'Réservoir eau propre & pompes (80 L)',liters:80,kind:'water'},
+        {id:'gaz-26',name:'Bouteilles gaz & cuisson (26 L eq.)',liters:26,kind:'gear'},
+        {id:'elec-45',name:'Batterie auxiliaire, câbles & adaptateurs',liters:45,kind:'pack'},
+        {id:'table-30',name:'Table, chaises & auvent',liters:30,kind:'pannier-rear'},
+        {id:'pap-5',name:'Coffre-fort papiers véhicule & assurance',liters:5,kind:'gear'}
+      ],
+      initial:['eau-80','gaz-26','elec-45','pap-5']
+    },
+    bateau:{
+      label:'Ponton & Bateau',
+      extraLabel:'Type d’unité',
+      extras:[
+        {v:'voilier',t:'Voilier côtier / croisière'},
+        {v:'moteur',t:'Vedette / bateau moteur'},
+        {v:'semi',t:'Semi-rigide d’exploration'}
+      ],
+      presets:[
+        {id:'sec-35',name:'Gilets, ligne de vie & fusées (35 L)',liters:35,kind:'gear'},
+        {id:'eau-100',name:'Réserve eau douce & jerricans (100 L)',liters:100,kind:'water'},
+        {id:'nav-15',name:'Cartes secours, compas & VHF étanche',liters:15,kind:'pack'},
+        {id:'mouil-45',name:'Mouillage, bouts & pare-battages (45 L)',liters:45,kind:'pannier-rear'}
+      ],
+      initial:['sec-35','eau-100','nav-15']
+    },
+    kayak:{
+      label:'Base Kayak',
+      extraLabel:'Configuration kayak',
+      extras:[
+        {v:'solo',t:'Kayak de mer monoplace'},
+        {v:'duo',t:'Kayak biplace / expédition'},
+        {v:'gonflable',t:'Kayak gonflable haute pression'}
+      ],
+      presets:[
+        {id:'etanche-30',name:'Sac étanche 30 L (vêtements secs)',liters:30,kind:'pack'},
+        {id:'eau-12',name:'Poche à eau & rations (12 L)',liters:12,kind:'water'},
+        {id:'sec-k-10',name:'Gilet, pompe de cale & sifflet',liters:10,kind:'gear'}
+      ],
+      initial:['etanche-30','eau-12','sec-k-10']
+    },
+    rando:{
+      label:'Camp de base Rando',
+      extraLabel:'Format d’itinérance',
+      extras:[
+        {v:'refuge',t:'Refuges & gîtes d’étape'},
+        {v:'bivouac',t:'Bivouac autonome sous tente'},
+        {v:'jour',t:'Boucles & cabanes d’altitude'}
+      ],
+      presets:[
+        {id:'sac-45',name:'Sac à dos 45 L & housse pluie',liters:45,kind:'pack'},
+        {id:'tente-25',name:'Tente légère & duvet (25 L)',liters:25,kind:'pannier-rear'},
+        {id:'eau-8',name:'Gourdes, filtre & trousse secours (8 L)',liters:8,kind:'water'}
+      ],
+      initial:['sac-45','eau-8']
+    },
+    voiture:{
+      label:'Garage Roadtrip',
+      extraLabel:'Type de véhicule',
+      extras:[
+        {v:'break',t:'Break / SUV familial'},
+        {v:'citadine',t:'Citadine compacte'},
+        {v:'4x4',t:'4x4 pistes & routes secondaires'}
+      ],
+      presets:[
+        {id:'coffre-70',name:'Valises & sac cabine (70 L)',liters:70,kind:'pannier-rear'},
+        {id:'glaciere-28',name:'Glacière & eau de route (28 L)',liters:28,kind:'water'},
+        {id:'sec-v-14',name:'Triangle, gilets, câbles & papiers',liters:14,kind:'gear'}
+      ],
+      initial:['coffre-70','glaciere-28','sec-v-14']
+    },
+    avion:{
+      label:'Préparation Vol & Escales',
+      extraLabel:'Format bagage',
+      extras:[
+        {v:'cabine',t:'Cabine uniquement (zéro attente)'},
+        {v:'soute',t:'Bagage cabine + soute'},
+        {v:'multi',t:'Multi-destinations / escales'}
+      ],
+      presets:[
+        {id:'cab-35',name:'Sac cabine format compagnie (35 L)',liters:35,kind:'pack'},
+        {id:'doc-4',name:'Passeport, visas & coffre-fort chiffré',liters:4,kind:'gear'},
+        {id:'tech-8',name:'Batteries externes, adaptateurs & liquides',liters:8,kind:'water'}
+      ],
+      initial:['cab-35','doc-4','tech-8']
+    }
+  };
+
+  function detectAmbiance(dest){
+    const s=(dest||'').toLowerCase();
+    if(/alpe|mont|izoard|briançon|neige|islande|norv|pyrén|vosge|jura|froid|glacier/.test(s)){
+      return {name:'Alpine fraîche',sky:'#b8dce8',ground:'#7b9aa6',light:'#e8f6ff',tint:0x8ecae6};
+    }
+    if(/méditerran|sud|plage|côte|azur|soleil|désert|maroc|espagne|grèce|portugal|calanque/.test(s)){
+      return {name:'Méditerranée dorée',sky:'#f6d59b',ground:'#d8b377',light:'#fff0c2',tint:0xf4a261};
+    }
+    if(/forêt|bretagne|vert|bois|lac|rivière|normand|ardenne/.test(s)){
+      return {name:'Forêt & littoral doux',sky:'#a8d5ba',ground:'#5b8c6a',light:'#f2fff6',tint:0x52b788};
+    }
+    return {name:'Horizon tempéré',sky:'#9ecae1',ground:'#6d8d96',light:'#fff7e6',tint:0x4ea8de};
+  }
+
+  let items=[];
+  let uid=1;
+
+  function populateExtrasAndPresets(modeKey){
+    const cfg=CONFIG[modeKey]||CONFIG.velo;
+    extraLabel.textContent=cfg.extraLabel;
+    extraSel.innerHTML=cfg.extras.map(x=>`<option value="${x.v}">${x.t}</option>`).join('');
+    presetSel.innerHTML=cfg.presets.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+    items=cfg.initial.map(pid=>{
+      const pr=cfg.presets.find(x=>x.id===pid)||cfg.presets[0];
+      return {uid:uid++,presetId:pr.id,name:pr.name,liters:pr.liters,kind:pr.kind,done:false};
+    });
+  }
+
+  /* Scène 3D de l'atelier */
+  const T=THREE,sc=new T.Scene();
+  const cam=new T.PerspectiveCamera(42,canvasHost.clientWidth/(canvasHost.clientHeight||310),0.5,400);
+  const R=new T.WebGLRenderer({antialias:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  R.shadowMap.enabled=true;
+  canvasHost.appendChild(R.domElement);
+
+  const hemi=new T.HemisphereLight('#fff7e6','#4a6b75',0.95);
+  const dir=new T.DirectionalLight('#fff2d6',0.85);
+  dir.position.set(14,22,12);
+  dir.castShadow=true;
+  sc.add(hemi,dir);
+
+  const floorMat=new T.MeshStandardMaterial({color:'#78969e',flatShading:true,roughness:0.88});
+  const floor=new T.Mesh(new T.CylinderGeometry(16,17,0.8,32),floorMat);
+  floor.position.y=-0.4;
+  floor.receiveShadow=true;
+  sc.add(floor);
+
+  const subjectGroup=new T.Group();
+  const gearGroup=new T.Group();
+  const crewGroup=new T.Group();
+  sc.add(subjectGroup,gearGroup,crewGroup);
+
+  function clearGroup(grp){
+    while(grp.children.length)grp.remove(grp.children[0]);
+  }
+
+  function buildSubject3D(modeKey,extraVal){
+    clearGroup(subjectGroup);
+    const accent=new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true});
+    const dark=new T.MeshStandardMaterial({color:'#10303a',flatShading:true});
+    const lightMat=new T.MeshStandardMaterial({color:'#f4f7f6',flatShading:true});
+
+    if(modeKey==='velo'){
+      const w1=new T.Mesh(new T.TorusGeometry(1.15,0.16,8,20),dark);w1.rotation.y=Math.PI/2;w1.position.set(0,1.15,-1.6);
+      const w2=w1.clone();w2.position.set(0,1.15,1.6);
+      const frameColor=extraVal==='vtt'?0x2d6a4f:(extraVal==='voyage'?0x1f6f94:0xc42b23);
+      const frameMat=new T.MeshStandardMaterial({color:frameColor,flatShading:true});
+      const beam=new T.Mesh(new T.BoxGeometry(0.18,0.18,2.7),frameMat);beam.position.set(0,1.65,0);beam.rotation.x=0.12;
+      const seatPost=new T.Mesh(new T.CylinderGeometry(0.08,0.08,1.2,8),dark);seatPost.position.set(0,1.7,-0.8);
+      const saddle=new T.Mesh(new T.BoxGeometry(0.36,0.14,0.65),dark);saddle.position.set(0,2.32,-0.85);
+      const rack=new T.Mesh(new T.BoxGeometry(0.55,0.1,1.1),lightMat);rack.position.set(0,1.65,-1.55);
+      subjectGroup.add(w1,w2,beam,seatPost,saddle,rack);
+    }else if(modeKey==='van'){
+      const vanColor=extraVal==='6p'?0xf1faee:(extraVal==='4p'?0xe9f1f0:0xff6b5f);
+      const vanMat=new T.MeshStandardMaterial({color:vanColor,flatShading:true});
+      const hull=new T.Mesh(new T.BoxGeometry(2.5,2.3,4.8),vanMat);hull.position.set(0,1.55,0);hull.castShadow=true;
+      const cab=new T.Mesh(new T.BoxGeometry(2.45,1.8,1.5),vanMat);cab.position.set(0,1.3,2.9);cab.castShadow=true;
+      const roof=new T.Mesh(new T.BoxGeometry(1.8,0.22,2.2),new T.MeshStandardMaterial({color:'#1f6f94',flatShading:true}));roof.position.set(0,2.8,0.2);
+      subjectGroup.add(hull,cab,roof);
+      [[-1.3,0.65,1.8],[1.3,0.65,1.8],[-1.3,0.65,-1.7],[1.3,0.65,-1.7]].forEach(([x,y,z])=>{
+        const wh=new T.Mesh(new T.CylinderGeometry(0.65,0.65,0.35,14),dark);wh.rotation.z=Math.PI/2;wh.position.set(x,y,z);subjectGroup.add(wh);
+      });
+    }else if(modeKey==='bateau'||modeKey==='kayak'){
+      const isKayak=modeKey==='kayak';
+      const hullMat=new T.MeshStandardMaterial({color:isKayak?0xff7a59:0xffffff,flatShading:true});
+      const hull=new T.Mesh(new T.BoxGeometry(isKayak?1.1:2.4,isKayak?0.65:1.2,isKayak?4.4:5.8),hullMat);
+      hull.position.set(0,isKayak?0.55:0.85,0);hull.castShadow=true;
+      subjectGroup.add(hull);
+      if(!isKayak){
+        const mast=new T.Mesh(new T.CylinderGeometry(0.08,0.1,4.6,8),lightMat);mast.position.set(0,3.2,0.4);
+        const sail=new T.Mesh(new T.ConeGeometry(1.5,3.4,3),accent);sail.position.set(0.1,3.2,0.4);sail.rotation.y=0.6;
+        subjectGroup.add(mast,sail);
+      }
+    }else{
+      const base=new T.Mesh(new T.BoxGeometry(2.8,0.4,3.4),dark);base.position.set(0,0.2,0);
+      const core=new T.Mesh(new T.BoxGeometry(2.1,1.6,2.4),accent);core.position.set(0,1.2,0);core.castShadow=true;
+      const badge=new T.Mesh(new T.SphereGeometry(0.55,12,10),lightMat);badge.position.set(0,2.45,0);
+      subjectGroup.add(base,core,badge);
+    }
+  }
+
+  function rebuildGearAndCrew3D(){
+    clearGroup(gearGroup);
+    clearGroup(crewGroup);
+
+    const people=Math.max(1,Math.min(12,parseInt(peopleInp.value,10)||1));
+    const shownCrew=Math.min(people,6);
+    for(let i=0;i<shownCrew;i++){
+      const angle=(i/shownCrew)*Math.PI*2+0.5;
+      const rx=Math.cos(angle)*5.2,rz=Math.sin(angle)*5.2;
+      const pMat=new T.MeshStandardMaterial({color:i%2===0?'#2d6a4f':'#1f6f94',flatShading:true});
+      const torso=new T.Mesh(new T.CylinderGeometry(0.32,0.42,1.1,8),pMat);torso.position.set(rx,0.55,rz);
+      const head=new T.Mesh(new T.SphereGeometry(0.32,10,8),new T.MeshStandardMaterial({color:'#f2c19b',flatShading:true}));head.position.set(rx,1.35,rz);
+      crewGroup.add(torso,head);
+    }
+
+    items.forEach((it,idx)=>{
+      const scale=Math.max(0.45,Math.min(1.45,Math.cbrt(it.liters/25)));
+      const mat=new T.MeshStandardMaterial({
+        color:it.done?0x2d6a4f:(it.kind==='water'?0x1f6f94:0xe8a23d),
+        flatShading:true
+      });
+      const box=new T.Mesh(new T.BoxGeometry(0.95*scale,0.85*scale,0.95*scale),mat);
+      const ang=(idx/Math.max(1,items.length))*Math.PI*2;
+      box.position.set(Math.cos(ang)*3.2,0.45*scale,Math.sin(ang)*3.2);
+      box.castShadow=true;
+      gearGroup.add(box);
+    });
+  }
+
+  function renderChecklistAndStats(){
+    const modeKey=modeSel.value;
+    const cfg=CONFIG[modeKey]||CONFIG.velo;
+    const amb=detectAmbiance(destInp.value);
+    const people=Math.max(1,Math.min(12,parseInt(peopleInp.value,10)||1));
+    const totalLiters=items.reduce((s,x)=>s+x.liters,0);
+    const doneCount=items.filter(x=>x.done).length;
+
+    sc.background=new T.Color(amb.sky);
+    sc.fog=new T.Fog(amb.sky,28,75);
+    floorMat.color.set(amb.ground);
+    dir.color.set(amb.light);
+
+    hudWorld.textContent=`${cfg.label} · ${destInp.value.trim()||'Destination libre'}`;
+    hudLoad.textContent=`${totalLiters} L · ${doneCount}/${items.length} prêts`;
+    mCap.textContent=`${totalLiters} L équipés`;
+    mPer.textContent=`${Math.round(totalLiters/people)} L / pers. (${people})`;
+    mAmb.textContent=amb.name;
+
+    gearList.innerHTML=items.map(it=>`
+      <li class="gear-item${it.done?' done':''}">
+        <label>
+          <input type="checkbox" data-uid="${it.uid}" ${it.done?'checked':''}>
+          <span>${it.name}</span>
+        </label>
+        <span class="gear-meta">${it.liters} L</span>
+        <button class="rm-btn" type="button" data-rm="${it.uid}" aria-label="Retirer ${it.name}">✕</button>
+      </li>
+    `).join('');
+
+    rebuildGearAndCrew3D();
+  }
+
+  addBtn.onclick=()=>{
+    const modeKey=modeSel.value;
+    const cfg=CONFIG[modeKey]||CONFIG.velo;
+    const pr=cfg.presets.find(x=>x.id===presetSel.value)||cfg.presets[0];
+    items.push({uid:uid++,presetId:pr.id,name:pr.name,liters:pr.liters,kind:pr.kind,done:false});
+    renderChecklistAndStats();
+  };
+
+  gearList.onchange=e=>{
+    const cb=e.target.closest('input[type=checkbox]');
+    if(!cb)return;
+    const it=items.find(x=>String(x.uid)===cb.dataset.uid);
+    if(it){it.done=cb.checked;renderChecklistAndStats()}
+  };
+
+  gearList.onclick=e=>{
+    const rm=e.target.closest('[data-rm]');
+    if(!rm)return;
+    items=items.filter(x=>String(x.uid)!==rm.dataset.rm);
+    renderChecklistAndStats();
+  };
+
+  function syncMode(k){
+    if(CONFIG[k]&&modeSel.value!==k)modeSel.value=k;
+    populateExtrasAndPresets(modeSel.value);
+    buildSubject3D(modeSel.value,extraSel.value);
+    renderChecklistAndStats();
+  }
+  setAtelierMode=syncMode;
+
+  modeSel.onchange=()=>syncMode(modeSel.value);
+  extraSel.onchange=()=>buildSubject3D(modeSel.value,extraSel.value);
+  destInp.oninput=renderChecklistAndStats;
+  peopleInp.oninput=renderChecklistAndStats;
+
+  populateExtrasAndPresets(modeSel.value);
+  buildSubject3D(modeSel.value,extraSel.value);
+  renderChecklistAndStats();
+
+  function resizeAtelier(){
+    const w=canvasHost.clientWidth||400,h=canvasHost.clientHeight||310;
+    R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  }
+  resizeAtelier();window.addEventListener('resize',resizeAtelier);
+
+  cam.position.set(0,8.5,12.5);cam.lookAt(0,1.1,0);
+  let t0=0;
+  function animateAtelier(t){
+    const dt=Math.min((t-t0)/1000,0.05);t0=t;
+    subjectGroup.rotation.y+=dt*0.45;
+    gearGroup.rotation.y-=dt*0.2;
+    R.render(sc,cam);
+    requestAnimationFrame(animateAtelier);
+  }
+  requestAnimationFrame(animateAtelier);
 })();
 
 /* Inscription */
