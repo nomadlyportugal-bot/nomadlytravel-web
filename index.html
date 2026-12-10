@@ -54,7 +54,7 @@ main h1,main h2{position:relative}}
 .signup label{font-size:.9rem;font-weight:600;display:grid;gap:6px}
 .signup input,.signup select{font:inherit;font-weight:400;padding:13px 14px;border:1.5px solid #8fa5a8;border-radius:8px;background:#fff;color:var(--ink)}
 .fine{color:var(--mut);font-size:.84rem}
-.msg{font-weight:600;min-height:1.3em}
+.msg{font-weight:700;min-height:1.3em;background:#fff3cd;color:#664d03;border-radius:10px;padding:10px 12px}.msg:empty{display:none}
 .ok-list{list-style:none;padding:0;margin-top:20px;display:grid;gap:4px;font-weight:600;font-size:.95rem}
 .ok-list li::before{content:"✓ ";color:var(--forest)}
 .demo{background:var(--ink);color:#e9f1f0;border-radius:22px;padding:20px;max-width:430px;justify-self:center;width:100%;box-shadow:0 30px 50px -28px rgba(16,48,58,.8)}
@@ -1413,7 +1413,7 @@ e.preventDefault();const m=f.querySelector('.msg'),d=Object.fromEntries(new Form
 if(!f.email.checkValidity()||!d.email){m.textContent='Saisissez une adresse e-mail valide, par exemple vous@exemple.com.';f.email.focus();return}
 try{
 if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:NOMADLY_CONFIG.supabaseAnonKey,Authorization:'Bearer '+NOMADLY_CONFIG.supabaseAnonKey,Prefer:'return=minimal'},body:JSON.stringify({email:d.email,travel_mode:d.mode||null,source:'website'})});if(!r.ok&&r.status!==409)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
-else{const r=await fetch('https://formsubmit.co/ajax/contact@nomadlytravel.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:d.email,mode:d.mode,_subject:'Inscription à la bêta Nomadly',_template:'table',_captcha:'false'})});const result=await r.json().catch(()=>({}));if(!r.ok||String(result.success)!=='true')throw new Error(result.message||'form');m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
+else{const r=await fetch('https://formsubmit.co/ajax/contact@nomadlytravel.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:d.email,mode:d.mode,_subject:'Inscription à la bêta Nomadly',_template:'table',_captcha:'false'})});const result=await r.json().catch(()=>({}));if(!r.ok||String(result.success)!=='true'){if(String(result.message||'').toLowerCase().includes('activation')){m.textContent='Activation requise : ouvrez la boîte contact@nomadlytravel.com, cliquez sur « Activate Form » dans l’e-mail FormSubmit, puis réessayez.';return}throw new Error(result.message||'form')}m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
 }catch(_){m.textContent='L’inscription n’a pas pu être confirmée. Réessayez dans un instant ou écrivez à contact@nomadlytravel.com.'}}));
 
 /* Prototype V1 : checklist partagée, inventaire et budget */
