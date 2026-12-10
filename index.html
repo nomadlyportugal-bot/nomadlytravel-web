@@ -94,7 +94,16 @@ main h1,main h2{position:relative}}
 .gear-panel h3{margin-bottom:6px}
 .gear-adder{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
 .gear-adder select{flex:1;min-width:190px;font:inherit;padding:10px 12px;border:1.5px solid #9ab0b3;border-radius:8px;background:#fff}
-.gear-list{list-style:none;padding:0;display:grid;gap:8px;max-height:290px;overflow:auto;padding-right:4px}
+.gear-list{list-style:none;padding:0;display:grid;gap:8px;max-height:430px;overflow:auto;padding-right:4px}
+.check-progress{height:10px;background:#e3ece9;border-radius:99px;overflow:hidden;margin:12px 0 6px}.check-progress span{display:block;height:100%;background:linear-gradient(90deg,#2d6a4f,#52b788);border-radius:99px;transition:width .25s}
+.check-summary{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--mut);margin-bottom:12px}.check-summary strong{color:var(--ink)}
+.check-filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}.check-filter{border:1.5px solid #b9cbc9;background:#fff;color:var(--ink);border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.check-filter.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.gear-category{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#52706f;margin:8px 2px 0}
+.gear-main{display:grid;gap:2px}.gear-note{font-size:.76rem;color:var(--mut);font-weight:500}.essential{color:#b42318;font-weight:800}
+.custom-gear{display:grid;grid-template-columns:1fr 130px 82px auto;gap:8px;margin-top:12px}.custom-gear input,.custom-gear select{font:inherit;padding:10px;border:1.5px solid #9ab0b3;border-radius:8px;background:#fff;min-width:0}
+.check-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.check-actions button{border:1.5px solid #b9cbc9;background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.empty-check{padding:18px;border:1.5px dashed #b9cbc9;border-radius:10px;text-align:center;color:var(--mut)}
+@media(max-width:640px){.custom-gear{grid-template-columns:1fr 1fr}.custom-gear input:first-child{grid-column:1/-1}}
 .gear-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
 .gear-item.done{background:#eaf5ef;border-color:#b7dec9}
 .gear-item label{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;font-weight:600}
@@ -250,13 +259,33 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 
 <div class="gear-panel">
-<h3 id="gear-heading">Checklist 3D &amp; équipements</h3>
-<p class="fine" id="gear-tip">Ajoutez des sacoches ou équipements : chaque élément s’affiche dans la scène 3D et se coche à mesure que vous préparez.</p>
+<h3 id="gear-heading">Checklist de départ</h3>
+<p class="fine" id="gear-tip">Une liste pensée pour votre mode de voyage : cochez ce qui est prêt, retirez ce qui ne vous sert pas et ajoutez vos propres affaires.</p>
+<div class="check-progress" aria-hidden="true"><span id="check-progress-bar" style="width:0%"></span></div>
+<div class="check-summary"><span id="check-summary">0 élément prêt</span><strong id="check-percent">0 %</strong></div>
+<div class="check-filters" role="group" aria-label="Filtrer la checklist">
+<button class="check-filter active" type="button" data-filter="all">Tout</button>
+<button class="check-filter" type="button" data-filter="todo">À préparer</button>
+<button class="check-filter" type="button" data-filter="done">Prêt</button>
+<button class="check-filter" type="button" data-filter="essential">Indispensables</button>
+</div>
 <div class="gear-adder">
-<select id="gear-preset" aria-label="Choisir un équipement ou sacoche à ajouter"></select>
-<button class="btn sm" id="gear-add-btn" type="button">+ Ajouter en 3D</button>
+<select id="gear-preset" aria-label="Choisir un équipement suggéré à ajouter"></select>
+<button class="btn sm" id="gear-add-btn" type="button">+ Ajouter</button>
 </div>
 <ul class="gear-list" id="gear-list"></ul>
+<form class="custom-gear" id="custom-gear-form">
+<input id="custom-gear-name" type="text" maxlength="70" placeholder="Ajouter votre propre élément…" aria-label="Nom de votre élément">
+<select id="custom-gear-category" aria-label="Catégorie">
+<option>Indispensable</option><option>Sécurité</option><option>Couchage</option><option>Cuisine &amp; eau</option><option>Vêtements</option><option>Documents &amp; tech</option><option>Confort</option>
+</select>
+<input id="custom-gear-liters" type="number" min="0" max="300" step="0.5" value="2" aria-label="Volume estimé en litres">
+<button class="btn sm" type="submit">Ajouter</button>
+</form>
+<div class="check-actions">
+<button id="check-reset" type="button">Réinitialiser la liste conseillée</button>
+<button id="check-clear-done" type="button">Effacer les éléments prêts</button>
+</div>
 </div>
 </div>
 </div>
@@ -501,6 +530,11 @@ show('velo');
   const presetSel=document.getElementById('gear-preset');
   const addBtn=document.getElementById('gear-add-btn');
   const gearList=document.getElementById('gear-list');
+  const checkProgressBar=document.getElementById('check-progress-bar');
+  const checkSummary=document.getElementById('check-summary');
+  const checkPercent=document.getElementById('check-percent');
+  const customGearForm=document.getElementById('custom-gear-form');
+  let checkFilter='all';
   const hudWorld=document.getElementById('hud-world');
   const hudLoad=document.getElementById('hud-load');
   const mCap=document.getElementById('m-cap');
@@ -511,114 +545,126 @@ show('velo');
 
   const CONFIG={
     velo:{
-      label:'Atelier Vélo',
-      extraLabel:'Type de vélo',
-      extras:[
-        {v:'gravel',t:'Gravel / Bikepacking (léger)'},
-        {v:'voyage',t:'Vélo de voyage / porte-bagages (charges lourdes)'},
-        {v:'vtt',t:'VTT / sentiers engagés'}
-      ],
+      label:'Atelier Vélo',extraLabel:'Type de vélo',
+      extras:[{v:'gravel',t:'Gravel / Bikepacking (léger)'},{v:'voyage',t:'Vélo de voyage / porte-bagages (charges lourdes)'},{v:'vtt',t:'VTT / sentiers engagés'}],
       presets:[
-        {id:'ar-40',name:'Paire sacoches arrière (40 L)',liters:40,kind:'pannier-rear'},
-        {id:'av-25',name:'Paire sacoches avant (25 L)',liters:25,kind:'pannier-front'},
-        {id:'cadre-5',name:'Sacoche cadre & guidon (9 L)',liters:9,kind:'pack'},
-        {id:'rep-3',name:'Kit réparation, chambres à air & pompe',liters:3,kind:'gear'},
-        {id:'eau-4',name:'Gourdes & filtre eau (4 L)',liters:4,kind:'water'}
+        {id:'velo-casque',name:'Casque',category:'Sécurité',essential:true,liters:3,kind:'gear',note:'À porter, pas à ranger'},
+        {id:'velo-reparation',name:'Kit réparation, chambres à air et pompe',category:'Indispensable',essential:true,liters:3,kind:'gear',note:'Démonte-pneus, rustines et multi-outil'},
+        {id:'velo-eau',name:'Gourdes pleines et filtre à eau',category:'Cuisine & eau',essential:true,liters:4,kind:'water',note:'Autonomie selon la prochaine étape'},
+        {id:'velo-sacoches-ar',name:'Paire de sacoches arrière 40 L',category:'Indispensable',essential:true,liters:40,kind:'pannier-rear',note:'Vêtements et couchage'},
+        {id:'velo-sacoches-av',name:'Paire de sacoches avant 25 L',category:'Confort',essential:false,liters:25,kind:'pannier-front',note:'Équilibrer les charges'},
+        {id:'velo-cadre',name:'Sacoche cadre et guidon 9 L',category:'Documents & tech',essential:false,liters:9,kind:'pack',note:'Papiers, téléphone et encas'},
+        {id:'velo-pluie',name:'Veste imperméable et surpantalon',category:'Vêtements',essential:true,liters:4,kind:'pack',note:'Accessible sans tout déballer'},
+        {id:'velo-couchage',name:'Tente, duvet et matelas',category:'Couchage',essential:false,liters:22,kind:'pannier-rear',note:'Si bivouac prévu'},
+        {id:'velo-cuisine',name:'Réchaud, popote et nourriture',category:'Cuisine & eau',essential:false,liters:8,kind:'gear',note:'Gaz compatible avec la destination'},
+        {id:'velo-lumiere',name:'Éclairage avant/arrière chargé',category:'Sécurité',essential:true,liters:1,kind:'gear',note:'Câble de recharge inclus'},
+        {id:'velo-documents',name:'Pièce d’identité, assurance et moyens de paiement',category:'Documents & tech',essential:true,liters:1,kind:'pack',note:'Copies hors-ligne dans Nomadly'},
+        {id:'velo-antivol',name:'Antivol',category:'Sécurité',essential:true,liters:2,kind:'gear',note:'Clé de secours séparée'}
       ],
-      initial:['ar-40','av-25','rep-3','eau-4']
+      initial:['velo-casque','velo-reparation','velo-eau','velo-sacoches-ar','velo-pluie','velo-lumiere','velo-documents','velo-antivol']
     },
     van:{
-      label:'Aire Van & Camping-car',
-      extraLabel:'Places carte grise / couchages',
-      extras:[
-        {v:'2p',t:'Van compact 2 places / 2 couchages'},
-        {v:'4p',t:'Fourgon aménagé 4 places / 4 couchages'},
-        {v:'6p',t:'Grand camping-car 6 places / 5 couchages'}
-      ],
+      label:'Aire Van & Camping-car',extraLabel:'Places carte grise / couchages',
+      extras:[{v:'2p',t:'Van compact 2 places / 2 couchages'},{v:'4p',t:'Fourgon aménagé 4 places / 4 couchages'},{v:'6p',t:'Grand camping-car 6 places / 5 couchages'}],
       presets:[
-        {id:'eau-80',name:'Réservoir eau propre & pompes (80 L)',liters:80,kind:'water'},
-        {id:'gaz-26',name:'Bouteilles gaz & cuisson (26 L eq.)',liters:26,kind:'gear'},
-        {id:'elec-45',name:'Batterie auxiliaire, câbles & adaptateurs',liters:45,kind:'pack'},
-        {id:'table-30',name:'Table, chaises & auvent',liters:30,kind:'pannier-rear'},
-        {id:'pap-5',name:'Coffre-fort papiers véhicule & assurance',liters:5,kind:'gear'}
+        {id:'van-documents',name:'Carte grise, assurance et permis',category:'Documents & tech',essential:true,liters:2,kind:'pack',note:'Originaux et copies hors-ligne'},
+        {id:'van-eau',name:'Réservoir d’eau propre rempli',category:'Cuisine & eau',essential:true,liters:80,kind:'water',note:'Vérifier aussi les eaux grises'},
+        {id:'van-gaz',name:'Gaz et allumage cuisson vérifiés',category:'Cuisine & eau',essential:true,liters:26,kind:'gear',note:'Niveau de la bouteille contrôlé'},
+        {id:'van-elec',name:'Batterie auxiliaire, câbles et adaptateurs',category:'Documents & tech',essential:true,liters:20,kind:'pack',note:'Prises adaptées au pays'},
+        {id:'van-cales',name:'Cales, niveau et tuyau de remplissage',category:'Indispensable',essential:true,liters:12,kind:'gear',note:'Pour se poser correctement'},
+        {id:'van-securite',name:'Triangle, gilets et kit de secours',category:'Sécurité',essential:true,liters:8,kind:'gear',note:'Accessibles depuis la cabine'},
+        {id:'van-couchage',name:'Draps, couettes et oreillers',category:'Couchage',essential:true,liters:35,kind:'pannier-rear',note:'Selon le nombre de couchages'},
+        {id:'van-cuisine',name:'Vaisselle, nourriture et produits de base',category:'Cuisine & eau',essential:false,liters:30,kind:'gear',note:'Café, huile, sel et sacs-poubelle'},
+        {id:'van-exterieur',name:'Table, chaises et auvent',category:'Confort',essential:false,liters:30,kind:'pannier-rear',note:'Sardines et maillet inclus'},
+        {id:'van-entretien',name:'Huile, liquide de refroidissement et pression des pneus',category:'Indispensable',essential:true,liters:6,kind:'gear',note:'Contrôle avant départ'},
+        {id:'van-vetements',name:'Vêtements et affaires de toilette',category:'Vêtements',essential:false,liters:35,kind:'pack',note:'Une tenue chaude même en été'}
       ],
-      initial:['eau-80','gaz-26','elec-45','pap-5']
+      initial:['van-documents','van-eau','van-gaz','van-elec','van-cales','van-securite','van-couchage','van-entretien']
     },
     bateau:{
-      label:'Ponton & Bateau',
-      extraLabel:'Type d’unité',
-      extras:[
-        {v:'voilier',t:'Voilier côtier / croisière'},
-        {v:'moteur',t:'Vedette / bateau moteur'},
-        {v:'semi',t:'Semi-rigide d’exploration'}
-      ],
+      label:'Ponton & Bateau',extraLabel:'Type d’unité',
+      extras:[{v:'voilier',t:'Voilier côtier / croisière'},{v:'moteur',t:'Vedette / bateau moteur'},{v:'semi',t:'Semi-rigide d’exploration'}],
       presets:[
-        {id:'sec-35',name:'Gilets, ligne de vie & fusées (35 L)',liters:35,kind:'gear'},
-        {id:'eau-100',name:'Réserve eau douce & jerricans (100 L)',liters:100,kind:'water'},
-        {id:'nav-15',name:'Cartes secours, compas & VHF étanche',liters:15,kind:'pack'},
-        {id:'mouil-45',name:'Mouillage, bouts & pare-battages (45 L)',liters:45,kind:'pannier-rear'}
+        {id:'bat-gilets',name:'Gilets de sauvetage pour tout l’équipage',category:'Sécurité',essential:true,liters:35,kind:'gear',note:'Taille adaptée à chacun'},
+        {id:'bat-meteo',name:'Météo marine et plan de navigation',category:'Indispensable',essential:true,liters:2,kind:'pack',note:'Prévenir un proche à terre'},
+        {id:'bat-documents',name:'Papiers du bateau, permis et assurance',category:'Documents & tech',essential:true,liters:3,kind:'pack',note:'Copies étanches'},
+        {id:'bat-eau',name:'Eau douce et nourriture de réserve',category:'Cuisine & eau',essential:true,liters:45,kind:'water',note:'Plus que la durée prévue'},
+        {id:'bat-nav',name:'Cartes, compas et VHF chargée',category:'Documents & tech',essential:true,liters:12,kind:'pack',note:'Canal de détresse connu'},
+        {id:'bat-mouillage',name:'Mouillage, bouts et pare-battages',category:'Indispensable',essential:true,liters:45,kind:'pannier-rear',note:'Amarres prêtes avant le port'},
+        {id:'bat-carburant',name:'Carburant et niveau moteur vérifiés',category:'Indispensable',essential:true,liters:20,kind:'gear',note:'Réserve de sécurité incluse'},
+        {id:'bat-secours',name:'Trousse de secours et fusées valides',category:'Sécurité',essential:true,liters:10,kind:'gear',note:'Dates de péremption contrôlées'},
+        {id:'bat-vetements',name:'Vêtements chauds et cirés',category:'Vêtements',essential:false,liters:25,kind:'pack',note:'Il fait plus froid en mer'},
+        {id:'bat-couchage',name:'Couchage et sacs étanches',category:'Couchage',essential:false,liters:30,kind:'pannier-rear',note:'Affaires sèches séparées'}
       ],
-      initial:['sec-35','eau-100','nav-15']
+      initial:['bat-gilets','bat-meteo','bat-documents','bat-eau','bat-nav','bat-mouillage','bat-carburant','bat-secours']
     },
     kayak:{
-      label:'Base Kayak',
-      extraLabel:'Configuration kayak',
-      extras:[
-        {v:'solo',t:'Kayak de mer monoplace'},
-        {v:'duo',t:'Kayak biplace / expédition'},
-        {v:'gonflable',t:'Kayak gonflable haute pression'}
-      ],
+      label:'Base Kayak',extraLabel:'Configuration kayak',
+      extras:[{v:'solo',t:'Kayak de mer monoplace'},{v:'duo',t:'Kayak biplace / expédition'},{v:'gonflable',t:'Kayak gonflable haute pression'}],
       presets:[
-        {id:'etanche-30',name:'Sac étanche 30 L (vêtements secs)',liters:30,kind:'pack'},
-        {id:'eau-12',name:'Poche à eau & rations (12 L)',liters:12,kind:'water'},
-        {id:'sec-k-10',name:'Gilet, pompe de cale & sifflet',liters:10,kind:'gear'}
+        {id:'kay-gilet',name:'Gilet d’aide à la flottabilité',category:'Sécurité',essential:true,liters:8,kind:'gear',note:'Porté et ajusté'},
+        {id:'kay-pagaie',name:'Pagaie et pagaie de secours',category:'Indispensable',essential:true,liters:8,kind:'gear',note:'Surtout en mer ou en solo'},
+        {id:'kay-eau',name:'Eau et rations accessibles',category:'Cuisine & eau',essential:true,liters:8,kind:'water',note:'Sans ouvrir les caissons'},
+        {id:'kay-etanche',name:'Sac étanche vêtements secs 30 L',category:'Vêtements',essential:true,liters:30,kind:'pack',note:'Tenue complète de rechange'},
+        {id:'kay-telephone',name:'Téléphone chargé dans pochette étanche',category:'Documents & tech',essential:true,liters:1,kind:'pack',note:'Position et contact d’urgence'},
+        {id:'kay-securite',name:'Pompe de cale, sifflet et bout de remorquage',category:'Sécurité',essential:true,liters:6,kind:'gear',note:'Accessibles en navigation'},
+        {id:'kay-meteo',name:'Météo, marées et itinéraire vérifiés',category:'Indispensable',essential:true,liters:1,kind:'pack',note:'Heure de retour annoncée'},
+        {id:'kay-couchage',name:'Tente, duvet et matelas',category:'Couchage',essential:false,liters:25,kind:'pannier-rear',note:'Si bivouac prévu'},
+        {id:'kay-cuisine',name:'Réchaud et repas',category:'Cuisine & eau',essential:false,liters:10,kind:'gear',note:'Briquet étanche inclus'},
+        {id:'kay-soleil',name:'Crème solaire, casquette et lunettes attachées',category:'Confort',essential:false,liters:2,kind:'pack',note:'Réverbération sur l’eau'}
       ],
-      initial:['etanche-30','eau-12','sec-k-10']
+      initial:['kay-gilet','kay-pagaie','kay-eau','kay-etanche','kay-telephone','kay-securite','kay-meteo']
     },
     rando:{
-      label:'Camp de base Rando',
-      extraLabel:'Format d’itinérance',
-      extras:[
-        {v:'refuge',t:'Refuges & gîtes d’étape'},
-        {v:'bivouac',t:'Bivouac autonome sous tente'},
-        {v:'jour',t:'Boucles & cabanes d’altitude'}
-      ],
+      label:'Camp de base Rando',extraLabel:'Format d’itinérance',
+      extras:[{v:'refuge',t:'Refuges & gîtes d’étape'},{v:'bivouac',t:'Bivouac autonome sous tente'},{v:'jour',t:'Boucles & cabanes d’altitude'}],
       presets:[
-        {id:'sac-45',name:'Sac à dos 45 L & housse pluie',liters:45,kind:'pack'},
-        {id:'tente-25',name:'Tente légère & duvet (25 L)',liters:25,kind:'pannier-rear'},
-        {id:'eau-8',name:'Gourdes, filtre & trousse secours (8 L)',liters:8,kind:'water'}
+        {id:'ran-chaussures',name:'Chaussures adaptées et chaussettes de rechange',category:'Indispensable',essential:true,liters:5,kind:'pack',note:'Déjà portées avant le départ'},
+        {id:'ran-eau',name:'Eau, filtre et nourriture de secours',category:'Cuisine & eau',essential:true,liters:8,kind:'water',note:'Selon les points d’eau du parcours'},
+        {id:'ran-carte',name:'Carte hors-ligne, itinéraire et batterie externe',category:'Documents & tech',essential:true,liters:3,kind:'pack',note:'Téléphone chargé'},
+        {id:'ran-pluie',name:'Veste imperméable et couche chaude',category:'Vêtements',essential:true,liters:6,kind:'pack',note:'Même si le ciel est dégagé'},
+        {id:'ran-secours',name:'Trousse de secours, couverture de survie et sifflet',category:'Sécurité',essential:true,liters:3,kind:'gear',note:'Médicaments personnels inclus'},
+        {id:'ran-sac',name:'Sac à dos 45 L et housse de pluie',category:'Indispensable',essential:true,liters:45,kind:'pack',note:'Poids équilibré'},
+        {id:'ran-couchage',name:'Tente, duvet et matelas',category:'Couchage',essential:false,liters:25,kind:'pannier-rear',note:'Si bivouac prévu'},
+        {id:'ran-cuisine',name:'Réchaud, popote et repas',category:'Cuisine & eau',essential:false,liters:10,kind:'gear',note:'Gaz et briquet vérifiés'},
+        {id:'ran-lampe',name:'Lampe frontale chargée',category:'Sécurité',essential:true,liters:1,kind:'gear',note:'Utile même pour une sortie de jour'},
+        {id:'ran-documents',name:'Pièce d’identité et assurance',category:'Documents & tech',essential:true,liters:1,kind:'pack',note:'Copies hors-ligne'}
       ],
-      initial:['sac-45','eau-8']
+      initial:['ran-chaussures','ran-eau','ran-carte','ran-pluie','ran-secours','ran-sac','ran-lampe','ran-documents']
     },
     voiture:{
-      label:'Garage Roadtrip',
-      extraLabel:'Type de véhicule',
-      extras:[
-        {v:'break',t:'Break / SUV familial'},
-        {v:'citadine',t:'Citadine compacte'},
-        {v:'4x4',t:'4x4 pistes & routes secondaires'}
-      ],
+      label:'Garage Roadtrip',extraLabel:'Type de véhicule',
+      extras:[{v:'break',t:'Break / SUV familial'},{v:'citadine',t:'Citadine compacte'},{v:'4x4',t:'4x4 pistes & routes secondaires'}],
       presets:[
-        {id:'coffre-70',name:'Valises & sac cabine (70 L)',liters:70,kind:'pannier-rear'},
-        {id:'glaciere-28',name:'Glacière & eau de route (28 L)',liters:28,kind:'water'},
-        {id:'sec-v-14',name:'Triangle, gilets, câbles & papiers',liters:14,kind:'gear'}
+        {id:'voi-documents',name:'Permis, carte grise et assurance',category:'Documents & tech',essential:true,liters:2,kind:'pack',note:'Vignettes et péages du pays vérifiés'},
+        {id:'voi-securite',name:'Triangle, gilets et trousse de secours',category:'Sécurité',essential:true,liters:10,kind:'gear',note:'Accessibles sans vider le coffre'},
+        {id:'voi-pression',name:'Pression des pneus et roue de secours vérifiées',category:'Indispensable',essential:true,liters:5,kind:'gear',note:'Charge du véhicule prise en compte'},
+        {id:'voi-carburant',name:'Carburant et moyen de paiement',category:'Indispensable',essential:true,liters:5,kind:'gear',note:'Ne pas attendre la réserve'},
+        {id:'voi-eau',name:'Eau et encas pour la route',category:'Cuisine & eau',essential:true,liters:10,kind:'water',note:'Pour les pauses et imprévus'},
+        {id:'voi-charge',name:'Câbles, chargeurs et support téléphone',category:'Documents & tech',essential:false,liters:3,kind:'pack',note:'Cartes téléchargées hors-ligne'},
+        {id:'voi-bagages',name:'Valises et sac de nuit accessible',category:'Vêtements',essential:false,liters:70,kind:'pannier-rear',note:'Éviter de tout décharger le soir'},
+        {id:'voi-glaciere',name:'Glacière et nourriture',category:'Cuisine & eau',essential:false,liters:28,kind:'water',note:'Blocs de froid congelés'},
+        {id:'voi-couchage',name:'Couverture et oreiller de secours',category:'Couchage',essential:false,liters:15,kind:'pack',note:'En cas d’étape imprévue'},
+        {id:'voi-outils',name:'Câbles de démarrage et lampe',category:'Sécurité',essential:false,liters:8,kind:'gear',note:'Vérifier la batterie'}
       ],
-      initial:['coffre-70','glaciere-28','sec-v-14']
+      initial:['voi-documents','voi-securite','voi-pression','voi-carburant','voi-eau','voi-charge']
     },
     avion:{
-      label:'Préparation Vol & Escales',
-      extraLabel:'Format bagage',
-      extras:[
-        {v:'cabine',t:'Cabine uniquement (zéro attente)'},
-        {v:'soute',t:'Bagage cabine + soute'},
-        {v:'multi',t:'Multi-destinations / escales'}
-      ],
+      label:'Préparation Vol & Escales',extraLabel:'Format bagage',
+      extras:[{v:'cabine',t:'Cabine uniquement (zéro attente)'},{v:'soute',t:'Bagage cabine + soute'},{v:'multi',t:'Multi-destinations / escales'}],
       presets:[
-        {id:'cab-35',name:'Sac cabine format compagnie (35 L)',liters:35,kind:'pack'},
-        {id:'doc-4',name:'Passeport, visas & coffre-fort chiffré',liters:4,kind:'gear'},
-        {id:'tech-8',name:'Batteries externes, adaptateurs & liquides',liters:8,kind:'water'}
+        {id:'avi-passeport',name:'Passeport ou pièce d’identité valide',category:'Documents & tech',essential:true,liters:1,kind:'pack',note:'Validité exigée par la destination'},
+        {id:'avi-billets',name:'Billets, réservations et assurance',category:'Documents & tech',essential:true,liters:1,kind:'pack',note:'Copies hors-ligne accessibles'},
+        {id:'avi-paiement',name:'Cartes bancaires et un peu d’espèces',category:'Indispensable',essential:true,liters:1,kind:'pack',note:'Deux moyens de paiement si possible'},
+        {id:'avi-cabine',name:'Sac cabine aux dimensions de la compagnie',category:'Indispensable',essential:true,liters:35,kind:'pack',note:'Poids vérifié avant départ'},
+        {id:'avi-liquides',name:'Liquides en flacons de 100 ml maximum',category:'Vêtements',essential:true,liters:2,kind:'gear',note:'Dans un sac transparent refermable'},
+        {id:'avi-medicaments',name:'Médicaments essentiels en cabine',category:'Sécurité',essential:true,liters:2,kind:'gear',note:'Ordonnance si nécessaire'},
+        {id:'avi-tech',name:'Téléphone, chargeur et adaptateur de prise',category:'Documents & tech',essential:true,liters:4,kind:'pack',note:'Batteries externes en cabine'},
+        {id:'avi-change',name:'Tenue de rechange en cabine',category:'Vêtements',essential:false,liters:6,kind:'pack',note:'En cas de bagage retardé'},
+        {id:'avi-confort',name:'Casque, masque de nuit et bouchons d’oreilles',category:'Confort',essential:false,liters:3,kind:'pack',note:'Pour les vols longs'},
+        {id:'avi-eau',name:'Gourde vide à remplir après le contrôle',category:'Cuisine & eau',essential:false,liters:1,kind:'water',note:'Évite d’acheter une bouteille'}
       ],
-      initial:['cab-35','doc-4','tech-8']
+      initial:['avi-passeport','avi-billets','avi-paiement','avi-cabine','avi-liquides','avi-medicaments','avi-tech']
     }
   };
 
@@ -639,15 +685,41 @@ show('velo');
   let items=[];
   let uid=1;
 
+  function escapeHtml(value){
+    return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function itemFromPreset(pr){
+    return {uid:uid++,presetId:pr.id,name:pr.name,category:pr.category||'Indispensable',essential:!!pr.essential,note:pr.note||'',liters:pr.liters,kind:pr.kind,done:false};
+  }
+  function saveChecklist(){
+    try{localStorage.setItem('nomadly-checklist-'+modeSel.value,JSON.stringify(items));}catch(e){}
+  }
+  function loadChecklist(modeKey,cfg){
+    try{
+      const saved=JSON.parse(localStorage.getItem('nomadly-checklist-'+modeKey)||'null');
+      if(Array.isArray(saved)){
+        items=saved.filter(x=>x&&x.name).map(x=>({uid:uid++,presetId:x.presetId||'',name:String(x.name),category:x.category||'Indispensable',essential:!!x.essential,note:x.note||'',liters:Number(x.liters)||0,kind:x.kind||'gear',done:!!x.done}));
+        return;
+      }
+    }catch(e){}
+    items=cfg.initial.map(pid=>itemFromPreset(cfg.presets.find(x=>x.id===pid)||cfg.presets[0]));
+  }
+  function refreshPresetMenu(cfg){
+    const categories=[...new Set(cfg.presets.map(x=>x.category))];
+    presetSel.innerHTML=categories.map(cat=>`<optgroup label="${escapeHtml(cat)}">${cfg.presets.filter(x=>x.category===cat).map(pr=>{
+      const already=items.some(x=>x.presetId===pr.id);
+      return `<option value="${pr.id}" ${already?'disabled':''}>${escapeHtml(pr.name)}${already?' — déjà dans la liste':''}</option>`;
+    }).join('')}</optgroup>`).join('');
+    const firstAvailable=cfg.presets.find(pr=>!items.some(x=>x.presetId===pr.id));
+    if(firstAvailable)presetSel.value=firstAvailable.id;
+    addBtn.disabled=!firstAvailable;
+  }
   function populateExtrasAndPresets(modeKey){
     const cfg=CONFIG[modeKey]||CONFIG.velo;
     extraLabel.textContent=cfg.extraLabel;
     extraSel.innerHTML=cfg.extras.map(x=>`<option value="${x.v}">${x.t}</option>`).join('');
-    presetSel.innerHTML=cfg.presets.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-    items=cfg.initial.map(pid=>{
-      const pr=cfg.presets.find(x=>x.id===pid)||cfg.presets[0];
-      return {uid:uid++,presetId:pr.id,name:pr.name,liters:pr.liters,kind:pr.kind,done:false};
-    });
+    loadChecklist(modeKey,cfg);
+    refreshPresetMenu(cfg);
   }
 
   /* Scène 3D de l'atelier — diorama détaillé */
@@ -1021,25 +1093,65 @@ show('velo');
     mPer.textContent=`${Math.round(totalLiters/people)} L / pers. (${people})`;
     mAmb.textContent=amb.name;
 
-    gearList.innerHTML=items.map(it=>`
+    const percent=items.length?Math.round(doneCount/items.length*100):0;
+    checkProgressBar.style.width=percent+'%';
+    checkPercent.textContent=percent+' %';
+    checkSummary.textContent=items.length?`${doneCount} sur ${items.length} élément${items.length>1?'s':''} prêt${doneCount>1?'s':''} · ${items.length-doneCount} restant${items.length-doneCount>1?'s':''}`:'Liste vide';
+    refreshPresetMenu(cfg);
+
+    const visible=items.filter(it=>checkFilter==='all'||(checkFilter==='todo'&&!it.done)||(checkFilter==='done'&&it.done)||(checkFilter==='essential'&&it.essential));
+    if(!visible.length){
+      gearList.innerHTML=`<li class="empty-check">${items.length?'Rien dans ce filtre.':'Votre liste est vide. Ajoutez un élément ci-dessus.'}</li>`;
+    }else{
+      const categories=[...new Set(visible.map(x=>x.category||'Indispensable'))];
+      gearList.innerHTML=categories.map(cat=>`<li class="gear-category">${escapeHtml(cat)}</li>`+visible.filter(it=>(it.category||'Indispensable')===cat).map(it=>`
       <li class="gear-item${it.done?' done':''}">
         <label>
           <input type="checkbox" data-uid="${it.uid}" ${it.done?'checked':''}>
-          <span>${it.name}</span>
+          <span class="gear-main"><span>${escapeHtml(it.name)}${it.essential?' <span class="essential">· indispensable</span>':''}</span>${it.note?`<span class="gear-note">${escapeHtml(it.note)}</span>`:''}</span>
         </label>
         <span class="gear-meta">${it.liters} L</span>
-        <button class="rm-btn" type="button" data-rm="${it.uid}" aria-label="Retirer ${it.name}">✕</button>
-      </li>
-    `).join('');
+        <button class="rm-btn" type="button" data-rm="${it.uid}" aria-label="Effacer ${escapeHtml(it.name)}" title="Effacer">✕</button>
+      </li>`).join('')).join('');
+    }
+    saveChecklist();
 
     rebuildGearAndCrew3D();
   }
 
   addBtn.onclick=()=>{
-    const modeKey=modeSel.value;
-    const cfg=CONFIG[modeKey]||CONFIG.velo;
-    const pr=cfg.presets.find(x=>x.id===presetSel.value)||cfg.presets[0];
-    items.push({uid:uid++,presetId:pr.id,name:pr.name,liters:pr.liters,kind:pr.kind,done:false});
+    const cfg=CONFIG[modeSel.value]||CONFIG.velo;
+    const pr=cfg.presets.find(x=>x.id===presetSel.value);
+    if(!pr||items.some(x=>x.presetId===pr.id))return;
+    items.push(itemFromPreset(pr));
+    renderChecklistAndStats();
+  };
+
+  customGearForm.onsubmit=e=>{
+    e.preventDefault();
+    const name=document.getElementById('custom-gear-name').value.trim();
+    if(!name)return;
+    const category=document.getElementById('custom-gear-category').value;
+    const liters=Math.max(0,Math.min(300,parseFloat(document.getElementById('custom-gear-liters').value)||0));
+    items.push({uid:uid++,presetId:'',name,category,essential:category==='Indispensable',note:'Ajouté par vous',liters,kind:category==='Cuisine & eau'?'water':(category==='Couchage'?'pannier-rear':'pack'),done:false});
+    document.getElementById('custom-gear-name').value='';
+    renderChecklistAndStats();
+  };
+
+  document.querySelectorAll('.check-filter').forEach(btn=>{
+    btn.onclick=()=>{
+      checkFilter=btn.dataset.filter;
+      document.querySelectorAll('.check-filter').forEach(x=>x.classList.toggle('active',x===btn));
+      renderChecklistAndStats();
+    };
+  });
+  document.getElementById('check-reset').onclick=()=>{
+    const cfg=CONFIG[modeSel.value]||CONFIG.velo;
+    items=cfg.initial.map(pid=>itemFromPreset(cfg.presets.find(x=>x.id===pid)||cfg.presets[0]));
+    renderChecklistAndStats();
+  };
+  document.getElementById('check-clear-done').onclick=()=>{
+    items=items.filter(x=>!x.done);
     renderChecklistAndStats();
   };
 
