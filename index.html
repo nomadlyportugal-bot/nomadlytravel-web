@@ -206,6 +206,12 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 .share-bar{margin-top:24px;background:#f3f7f6;border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .share-bar p{color:var(--mut);font-size:.9rem;max-width:62ch}.share-actions{display:flex;gap:8px;flex-wrap:wrap}
 .share-status{font-weight:700;color:var(--forest);min-height:1.4em}
+
+.profile-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.profile-btn{border:1.5px solid #b9cbc9;background:#fff;color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-weight:750;cursor:pointer}
+.profile-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.profile-advice{background:#eaf5ef;border:1.5px solid #b7dec9;border-radius:14px;padding:16px 18px;margin-bottom:24px}
+.profile-advice strong{display:block;margin-bottom:5px}.profile-advice p{color:#2d454e}
 </style>
 </head>
 <body>
@@ -425,6 +431,13 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <h2>Essayez le prototype V1</h2>
 <p class="lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
 <div class="proto-box">
+<div class="profile-picker" id="proto-profiles" aria-label="Profil de voyage">
+<button class="profile-btn" type="button" data-profile="group">👥 Groupe</button>
+<button class="profile-btn" type="button" data-profile="solo">🧭 Solo</button>
+<button class="profile-btn" type="button" data-profile="woman">🌿 Femme seule</button>
+<button class="profile-btn" type="button" data-profile="family">👨‍👩‍👧 Famille avec enfants</button>
+</div>
+<div class="profile-advice" id="proto-profile-advice"></div>
 <div class="proto-grid">
 <div>
 <h3>Checklist partagée du groupe</h3>
@@ -1393,6 +1406,7 @@ else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponen
 (function(){
   var KEY='nomadly-prototype-v1';
   var defaults={
+    profile:'group',
     people:['Moi','Alex','Sam'],
     items:[
       {name:'Tente ou abri commun',owner:'Moi',status:'owned',done:true},
@@ -1465,7 +1479,32 @@ else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponen
     if(left<0){msg.className='budget-alert';msg.textContent='Budget dépassé de '+money(Math.abs(left))+'.';}
     else{msg.className='budget-ok';msg.textContent=pct+' % du budget utilisé.';}
   }
-  function render(){renderPeople();renderItems();renderBudgetFields();renderBudget();save();if(document.getElementById('proto-whatsapp'))updateShareLinks();}
+
+  var profiles={
+    group:{title:'Voyage en groupe',advice:'Répartissez le matériel commun, évitez les doublons et gardez le budget visible par tout le monde.',items:['Tente ou abri commun','Réchaud et popote','Trousse de secours','Batterie externe','Filtre à eau','Nourriture du premier jour']},
+    solo:{title:'Voyage solo',advice:'Préparez vos copies hors ligne, gardez une réserve d’énergie et laissez votre itinéraire à une personne de confiance.',items:['Copies des documents hors ligne','Batterie externe','Lampe frontale','Trousse de secours','Itinéraire partagé avec un contact','Moyen de paiement de secours']},
+    woman:{title:'Femme voyageant seule',advice:'Choisissez des hébergements vérifiés, partagez votre position uniquement avec un contact de confiance et gardez toujours une solution de repli pour la nuit.',items:['Hébergement vérifié pour la première nuit','Partage de position avec un contact de confiance','Lampe frontale','Sifflet de sécurité','Copies des documents hors ligne','Moyen de paiement de secours']},
+    family:{title:'Famille avec enfants',advice:'Anticipez documents, santé, eau, en-cas et temps de trajet. Gardez un change complet accessible sans ouvrir toutes les valises.',items:['Documents des enfants','Médicaments et ordonnances','Eau et en-cas pour le trajet','Protection solaire enfants','Change complet accessible','Activité pour le trajet','Trousse de secours familiale']}
+  };
+  if(!profiles[state.profile])state.profile='group';
+  function renderProfile(){
+    document.querySelectorAll('[data-profile]').forEach(function(btn){
+      btn.classList.toggle('active',btn.getAttribute('data-profile')===state.profile);
+    });
+    var profile=profiles[state.profile];
+    document.getElementById('proto-profile-advice').innerHTML='<strong>'+esc(profile.title)+'</strong><p>'+esc(profile.advice)+'</p>';
+  }
+  document.getElementById('proto-profiles').addEventListener('click',function(e){
+    var key=e.target.getAttribute('data-profile');if(!key||!profiles[key])return;
+    state.profile=key;
+    profiles[key].items.forEach(function(name){
+      if(!state.items.some(function(item){return item.name.toLowerCase()===name.toLowerCase();})){
+        state.items.push({name:name,owner:'',status:'buy',done:false});
+      }
+    });
+    render();
+  });
+  function render(){renderProfile();renderPeople();renderItems();renderBudgetFields();renderBudget();save();if(document.getElementById('proto-whatsapp'))updateShareLinks();}
   document.getElementById('proto-add-person').addEventListener('click',function(){
     var input=document.getElementById('proto-person-name');var name=input.value.trim();
     if(!name||state.people.indexOf(name)>-1)return;
