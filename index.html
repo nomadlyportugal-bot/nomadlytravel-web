@@ -158,13 +158,28 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-bet
 footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px}
 .sticky{display:none}
 @media(max-width:700px){.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(238,242,241,.97);border-top:1px solid var(--line)}.sticky .btn{display:block;text-align:center}}
+
+/* Roadmap Nomadly */
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+@media(max-width:900px){.roadmap-grid{grid-template-columns:1fr}}
+.roadmap-card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 18px 36px -30px rgba(16,48,58,.45)}
+.roadmap-card.now{border-color:var(--forest);box-shadow:0 20px 40px -28px rgba(45,106,79,.55)}
+.roadmap-step{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--forest);margin-bottom:10px}
+.roadmap-card.next .roadmap-step{color:var(--water)}
+.roadmap-card.later .roadmap-step{color:var(--route)}
+.roadmap-card ul{list-style:none;padding:0;margin-top:16px;display:grid;gap:12px}
+.roadmap-card li{padding-left:24px;position:relative;color:#2d454e}
+.roadmap-card li::before{content:"✓";position:absolute;left:0;color:var(--forest);font-weight:800}
+.roadmap-card.next li::before{content:"→";color:var(--water)}
+.roadmap-card.later li::before{content:"○";color:var(--route)}
+.roadmap-note{margin-top:22px;background:#eaf5ef;border:1.5px solid #b7dec9;border-radius:14px;padding:18px 20px;font-weight:650}
 </style>
 </head>
 <body>
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
 <a class="btn" href="#beta">Rejoindre la bêta</a>
 </div>
 </header>
@@ -333,6 +348,45 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </section>
 
+<section id="roadmap">
+<div class="wrap">
+<h2>Nomadly prépare le voyage avec vous</h2>
+<p class="lead">Équipement, budget, sécurité et organisation du groupe, même hors ligne. Roots ou confort, solo, en couple, entre amis ou en famille : vous choisissez votre façon de voyager, Nomadly s’adapte.</p>
+<div class="roadmap-grid">
+<article class="roadmap-card now">
+<span class="roadmap-step">Première version</span>
+<h3>Préparer sans rien oublier</h3>
+<ul>
+<li><strong>Checklist partagée « qui prend quoi ? »</strong> : chacun réserve un élément, les doublons disparaissent et le groupe voit ce qui manque encore.</li>
+<li><strong>Inventaire personnel</strong> : je l’ai déjà, à acheter, à louer ou à emprunter.</li>
+<li><strong>Budget du voyage</strong> : prévisionnel, dépenses réelles, coût par personne et alertes en cas de dépassement.</li>
+<li><strong>Profils adaptés</strong> : voyage solo, femme seule, famille avec enfants, avec checklists et conseils spécifiques.</li>
+</ul>
+</article>
+<article class="roadmap-card next">
+<span class="roadmap-step">Ensuite</span>
+<h3>Voyager plus sereinement</h3>
+<ul>
+<li><strong>Guides matériel</strong> pour choisir duvet, matelas, tente et équipement selon la saison, le poids et le budget, avant les recommandations de marques.</li>
+<li><strong>Lieux sûrs et entraide</strong> entre voyageurs, avec profils vérifiés, avis et modération.</li>
+<li><strong>Position en temps réel</strong> uniquement pour un cercle privé, activée volontairement et limitée dans le temps.</li>
+<li><strong>Conseiller personnalisé</strong> pour construire un voyage sur mesure avec un humain.</li>
+</ul>
+</article>
+<article class="roadmap-card later">
+<span class="roadmap-step">Plus tard</span>
+<h3>Rencontrer la route</h3>
+<ul>
+<li><strong>Compagnons de route</strong> : entraide, covoyage et rencontres amicales entre voyageurs.</li>
+<li>Des espaces communautaires pensés d’abord pour la confiance et la sécurité.</li>
+<li>Chaque nouveauté arrivera seulement lorsqu’elle pourra être encadrée correctement.</li>
+</ul>
+</article>
+</div>
+<p class="roadmap-note">Notre priorité : une application simple et utile avant le départ, pas une usine à gaz. La checklist partagée et le budget sont au cœur de la première version.</p>
+</div>
+</section>
+
 <section id="tarifs">
 <div class="wrap">
 <h2>Ne payez que quand vous partez</h2>
@@ -384,7 +438,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <footer>
 <div class="wrap">
 <div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Le couteau suisse numérique des voyageurs à vélo, à pied, en van, en voiture, en avion, en bateau et en kayak. Local d’abord, vie privée par défaut.</p></div>
-<ul><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
+<ul><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
 <ul><li><a href="confidentialite.html">Confidentialité et suppression des données</a></li><li><a href="conditions-utilisation.html">Conditions d’utilisation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="contact.html">Contact</a></li><li><a href="mailto:contact@nomadlytravel.com">contact@nomadlytravel.com</a></li><li>© 2026 Nomadly Travel</li></ul>
 </div>
 </footer>
