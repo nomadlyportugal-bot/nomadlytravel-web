@@ -543,11 +543,12 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 
 <div class="sticky"><a class="btn" href="#beta">Rejoindre la bêta gratuite</a></div>
 
+<script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5));
 
-const ENDPOINT="";
+const NOMADLY_CONFIG=window.NOMADLY_CONFIG||{};const ENDPOINT=NOMADLY_CONFIG.supabaseUrl?NOMADLY_CONFIG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/beta_signups":"";
 
 /* Démo « couper le réseau » */
 const demo=document.getElementById('demo'),net=document.getElementById('net'),live=document.getElementById('live'),cl=document.getElementById('cl');
@@ -1402,7 +1403,7 @@ document.querySelectorAll('form.signup').forEach(f=>f.addEventListener('submit',
 e.preventDefault();const m=f.querySelector('.msg'),d=Object.fromEntries(new FormData(f));
 if(!f.email.checkValidity()||!d.email){m.textContent='Saisissez une adresse e-mail valide, par exemple vous@exemple.com.';f.email.focus();return}
 try{
-if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
+if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:NOMADLY_CONFIG.supabaseAnonKey,Authorization:'Bearer '+NOMADLY_CONFIG.supabaseAnonKey,Prefer:'return=minimal'},body:JSON.stringify({email:d.email,travel_mode:d.mode||null,source:'website'})});if(!r.ok&&r.status!==409)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
 else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponent('Inscription à la bêta')+'&body='+encodeURIComponent('E-mail : '+d.email+'\nMode de voyage : '+d.mode);m.textContent='Votre messagerie s’ouvre : envoyez le message pour finaliser votre inscription.'}
 }catch(_){m.textContent='L’inscription a échoué. Réessayez ou écrivez à contact@nomadlytravel.com.'}}));
 
