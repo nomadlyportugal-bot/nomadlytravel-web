@@ -222,8 +222,8 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Prix</a><a href="#faq">Questions</a></nav>
-<a class="btn" href="#beta">Rejoindre la bêta</a>
+<nav aria-label="Navigation principale"><a href="#inscription">Inscription</a><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Prix</a><a href="#faq">Questions</a></nav>
+<a class="btn" href="#inscription">S’inscrire à la bêta</a>
 </div>
 </header>
 
@@ -270,6 +270,20 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </section>
 
+<section id="inscription" style="background:#fff;border-top:2px solid #c42b23;border-bottom:2px solid #c42b23">
+<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;align-items:center">
+<div><p class="fine" style="font-weight:800;color:#c42b23;text-transform:uppercase;letter-spacing:.08em">Formulaire d’inscription</p>
+<h2>Inscrivez-vous à la bêta gratuite</h2>
+<p class="lead">Laissez votre e-mail et votre façon de voyager. Nous vous préviendrons à l’ouverture de la bêta.</p></div>
+<form class="signup" novalidate style="background:#eef2f1;border:2px solid #10303a;border-radius:18px;padding:24px;max-width:none">
+<label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
+<label>Votre façon de voyager<select name="mode"><option value="velo">🚲 Vélo</option><option value="van">🚐 Van et camping-car</option><option value="rando">🥾 Rando</option><option value="voiture">🚗 Voiture</option><option value="avion">✈️ Avion</option><option value="bateau">⛵ Bateau</option><option value="kayak">🛶 Kayak</option></select></label>
+<button class="btn" type="submit">Je m’inscris gratuitement</button>
+<p class="msg" role="status"></p>
+<p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta.</p>
+</form>
+</div>
+</section>
 <section id="prototype">
 <div class="wrap">
 <h2>Essayez le prototype V1</h2>
@@ -536,7 +550,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </footer>
 
-<div class="sticky"><a class="btn" href="#beta">Rejoindre la bêta gratuite</a></div>
+<div class="sticky"><a class="btn" href="#inscription">S’inscrire à la bêta gratuite</a></div>
 
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
