@@ -173,13 +173,42 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 .roadmap-card.next li::before{content:"→";color:var(--water)}
 .roadmap-card.later li::before{content:"○";color:var(--route)}
 .roadmap-note{margin-top:22px;background:#eaf5ef;border:1.5px solid #b7dec9;border-radius:14px;padding:18px 20px;font-weight:650}
+
+/* Prototype V1 : groupe, inventaire et budget */
+.proto-box{margin-top:30px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 36px -28px rgba(16,48,58,.45)}
+.proto-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+@media(max-width:900px){.proto-grid{grid-template-columns:1fr}}
+.proto-box h3{margin-bottom:6px}.proto-help{color:var(--mut);font-size:.92rem}
+.people{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.person{display:inline-flex;align-items:center;gap:7px;background:#eaf5ef;border:1px solid #b7dec9;border-radius:99px;padding:7px 8px 7px 12px;font-weight:700;font-size:.9rem}
+.person button{border:0;background:transparent;color:#8f1d17;font-weight:800;cursor:pointer;padding:2px 5px}
+.proto-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.proto-row input,.proto-row select,.budget-grid input{font:inherit;padding:10px 12px;border:1.5px solid #9ab0b3;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+.proto-row input{flex:1}.proto-btn{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.proto-btn:hover{background:#1b4654}.proto-btn.light{background:#eef2f1;color:var(--ink);border:1.5px solid #b9cbc9}
+.shared-list{list-style:none;padding:0;display:grid;gap:9px;margin-top:14px}
+.shared-item{display:grid;grid-template-columns:1fr 145px 145px auto;gap:8px;align-items:center;background:#f7faf9;border:1px solid var(--line);border-radius:11px;padding:10px}
+.shared-item.done{background:#eaf5ef;border-color:#b7dec9}.shared-item label{display:flex;gap:9px;align-items:center;font-weight:700;cursor:pointer}
+.shared-item select{font:inherit;font-size:.88rem;padding:8px;border:1.5px solid #b9cbc9;border-radius:7px;background:#fff;min-width:0}
+.shared-item .rm{border:0;background:transparent;color:#8f1d17;font-weight:800;cursor:pointer;padding:6px}
+@media(max-width:700px){.shared-item{grid-template-columns:1fr auto}.shared-item select{grid-column:span 1}}
+.proto-progress{height:10px;background:#e3ece9;border-radius:99px;overflow:hidden;margin:14px 0 7px}
+.proto-progress span{display:block;height:100%;background:linear-gradient(90deg,#2d6a4f,#52b788);transition:width .25s}
+.proto-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:.9rem}
+.budget-grid{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;margin-top:14px}
+.budget-grid label{font-weight:650}.budget-grid input{text-align:right}
+.budget-total{background:var(--ink);color:#e9f1f0;border-radius:14px;padding:18px;margin-top:18px;display:grid;gap:7px}
+.budget-total div{display:flex;justify-content:space-between;gap:14px}.budget-total strong{color:#fff}
+.budget-bar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:8px}
+.budget-bar span{display:block;height:100%;background:#8fd6b0;transition:width .25s}
+.budget-alert{font-weight:700;color:#ffb4ab}.budget-ok{font-weight:700;color:#8fd6b0}
 </style>
 </head>
 <body>
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
 <a class="btn" href="#beta">Rejoindre la bêta</a>
 </div>
 </header>
@@ -384,6 +413,46 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </article>
 </div>
 <p class="roadmap-note">Notre priorité : une application simple et utile avant le départ, pas une usine à gaz. La checklist partagée et le budget sont au cœur de la première version.</p>
+</div>
+</section>
+
+<section id="prototype">
+<div class="wrap">
+<h2>Essayez le prototype V1</h2>
+<p class="lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
+<div class="proto-box">
+<div class="proto-grid">
+<div>
+<h3>Checklist partagée du groupe</h3>
+<p class="proto-help">Ajoutez les participants, attribuez chaque élément à une personne et indiquez si elle l’a déjà ou doit encore se le procurer.</p>
+<div class="people" id="proto-people"></div>
+<div class="proto-row">
+<input id="proto-person-name" maxlength="24" placeholder="Prénom du participant">
+<button class="proto-btn" id="proto-add-person" type="button">Ajouter</button>
+</div>
+<div class="proto-progress" aria-hidden="true"><span id="proto-progress-bar"></span></div>
+<div class="proto-summary"><span id="proto-progress-text"></span><strong id="proto-missing-text"></strong></div>
+<ul class="shared-list" id="proto-items"></ul>
+<div class="proto-row">
+<input id="proto-item-name" maxlength="60" placeholder="Ajouter un élément commun">
+<button class="proto-btn" id="proto-add-item" type="button">Ajouter</button>
+<button class="proto-btn light" id="proto-reset" type="button">Réinitialiser</button>
+</div>
+</div>
+<div>
+<h3>Budget du voyage</h3>
+<p class="proto-help">Fixez l’enveloppe du groupe, puis estimez chaque poste. Nomadly calcule le reste et le coût par participant.</p>
+<div class="budget-grid" id="proto-budget-fields"></div>
+<div class="budget-total">
+<div><span>Dépenses estimées</span><strong id="proto-budget-spent">0 €</strong></div>
+<div><span>Reste disponible</span><strong id="proto-budget-left">0 €</strong></div>
+<div><span>Par participant</span><strong id="proto-budget-person">0 €</strong></div>
+<div class="budget-bar" aria-hidden="true"><span id="proto-budget-bar"></span></div>
+<p id="proto-budget-message" class="budget-ok"></p>
+</div>
+</div>
+</div>
+</div>
 </div>
 </section>
 
@@ -1307,6 +1376,123 @@ try{
 if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
 else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponent('Inscription à la bêta')+'&body='+encodeURIComponent('E-mail : '+d.email+'\nMode de voyage : '+d.mode);m.textContent='Votre messagerie s’ouvre : envoyez le message pour finaliser votre inscription.'}
 }catch(_){m.textContent='L’inscription a échoué. Réessayez ou écrivez à contact@nomadlytravel.com.'}}));
+
+/* Prototype V1 : checklist partagée, inventaire et budget */
+(function(){
+  var KEY='nomadly-prototype-v1';
+  var defaults={
+    people:['Moi','Alex','Sam'],
+    items:[
+      {name:'Tente ou abri commun',owner:'Moi',status:'owned',done:true},
+      {name:'Réchaud et popote',owner:'Alex',status:'owned',done:false},
+      {name:'Trousse de secours',owner:'',status:'buy',done:false},
+      {name:'Batterie externe',owner:'Sam',status:'borrow',done:false},
+      {name:'Filtre à eau',owner:'',status:'buy',done:false},
+      {name:'Nourriture du premier jour',owner:'Moi',status:'buy',done:false}
+    ],
+    budget:{envelope:1200,transport:320,stay:300,food:260,activities:120,gear:100}
+  };
+  var state;
+  try{state=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(defaults));}
+  catch(e){state=JSON.parse(JSON.stringify(defaults));}
+  if(!Array.isArray(state.people)||!state.people.length)state.people=defaults.people.slice();
+  if(!Array.isArray(state.items))state.items=[];
+  if(!state.budget)state.budget=JSON.parse(JSON.stringify(defaults.budget));
+  var peopleEl=document.getElementById('proto-people');
+  var itemsEl=document.getElementById('proto-items');
+  if(!peopleEl||!itemsEl)return;
+  var statuses={owned:'Je l’ai déjà',buy:'À acheter',rent:'À louer',borrow:'À emprunter'};
+  var budgetFields=[
+    ['envelope','Budget total du groupe'],['transport','Transport'],['stay','Hébergement'],
+    ['food','Nourriture'],['activities','Activités'],['gear','Matériel']
+  ];
+  function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function money(v){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v||0);}
+  function renderPeople(){
+    peopleEl.innerHTML=state.people.map(function(name,i){
+      return '<span class="person">'+esc(name)+(state.people.length>1?' <button type="button" data-remove-person="'+i+'" aria-label="Retirer '+esc(name)+'">✕</button>':'')+'</span>';
+    }).join('');
+  }
+  function renderItems(){
+    itemsEl.innerHTML=state.items.map(function(item,i){
+      var owners='<option value="">Personne pour le moment</option>'+state.people.map(function(name){
+        return '<option value="'+esc(name)+'"'+(item.owner===name?' selected':'')+'>'+esc(name)+' prend</option>';
+      }).join('');
+      var stats=Object.keys(statuses).map(function(k){
+        return '<option value="'+k+'"'+(item.status===k?' selected':'')+'>'+statuses[k]+'</option>';
+      }).join('');
+      return '<li class="shared-item'+(item.done?' done':'')+'">'+
+        '<label><input type="checkbox" data-done="'+i+'"'+(item.done?' checked':'')+'> '+esc(item.name)+'</label>'+
+        '<select data-owner="'+i+'" aria-label="Qui prend '+esc(item.name)+'">'+owners+'</select>'+
+        '<select data-status="'+i+'" aria-label="Inventaire pour '+esc(item.name)+'">'+stats+'</select>'+
+        '<button class="rm" type="button" data-remove-item="'+i+'" aria-label="Supprimer '+esc(item.name)+'">✕</button></li>';
+    }).join('')||'<li class="empty-check">Aucun élément pour le moment.</li>';
+    var done=state.items.filter(function(x){return x.done;}).length;
+    var missing=state.items.filter(function(x){return !x.owner;}).length;
+    var pct=state.items.length?Math.round(done/state.items.length*100):0;
+    document.getElementById('proto-progress-bar').style.width=pct+'%';
+    document.getElementById('proto-progress-text').textContent=done+' / '+state.items.length+' éléments prêts ('+pct+' %)';
+    document.getElementById('proto-missing-text').textContent=missing?missing+' élément'+(missing>1?'s':'')+' sans responsable':'Tout est attribué ✓';
+  }
+  function renderBudgetFields(){
+    document.getElementById('proto-budget-fields').innerHTML=budgetFields.map(function(f){
+      return '<label for="budget-'+f[0]+'">'+f[1]+'</label><input id="budget-'+f[0]+'" data-budget="'+f[0]+'" type="number" min="0" step="10" inputmode="decimal" value="'+(Number(state.budget[f[0]])||0)+'">';
+    }).join('');
+  }
+  function renderBudget(){
+    var spent=['transport','stay','food','activities','gear'].reduce(function(sum,k){return sum+(Number(state.budget[k])||0);},0);
+    var envelope=Number(state.budget.envelope)||0;
+    var left=envelope-spent;
+    var pct=envelope?Math.min(100,Math.round(spent/envelope*100)):0;
+    document.getElementById('proto-budget-spent').textContent=money(spent);
+    document.getElementById('proto-budget-left').textContent=money(left);
+    document.getElementById('proto-budget-person').textContent=money(state.people.length?spent/state.people.length:spent);
+    document.getElementById('proto-budget-bar').style.width=pct+'%';
+    var msg=document.getElementById('proto-budget-message');
+    if(left<0){msg.className='budget-alert';msg.textContent='Budget dépassé de '+money(Math.abs(left))+'.';}
+    else{msg.className='budget-ok';msg.textContent=pct+' % du budget utilisé.';}
+  }
+  function render(){renderPeople();renderItems();renderBudgetFields();renderBudget();save();}
+  document.getElementById('proto-add-person').addEventListener('click',function(){
+    var input=document.getElementById('proto-person-name');var name=input.value.trim();
+    if(!name||state.people.indexOf(name)>-1)return;
+    state.people.push(name);input.value='';render();
+  });
+  document.getElementById('proto-add-item').addEventListener('click',function(){
+    var input=document.getElementById('proto-item-name');var name=input.value.trim();
+    if(!name)return;
+    state.items.push({name:name,owner:'',status:'buy',done:false});input.value='';render();
+  });
+  document.getElementById('proto-reset').addEventListener('click',function(){
+    state=JSON.parse(JSON.stringify(defaults));render();
+  });
+  peopleEl.addEventListener('click',function(e){
+    var i=e.target.getAttribute('data-remove-person');if(i===null)return;
+    var removed=state.people.splice(Number(i),1)[0];
+    state.items.forEach(function(item){if(item.owner===removed)item.owner='';});
+    render();
+  });
+  itemsEl.addEventListener('change',function(e){
+    var done=e.target.getAttribute('data-done');
+    var owner=e.target.getAttribute('data-owner');
+    var status=e.target.getAttribute('data-status');
+    if(done!==null)state.items[Number(done)].done=e.target.checked;
+    if(owner!==null)state.items[Number(owner)].owner=e.target.value;
+    if(status!==null)state.items[Number(status)].status=e.target.value;
+    render();
+  });
+  itemsEl.addEventListener('click',function(e){
+    var i=e.target.getAttribute('data-remove-item');if(i===null)return;
+    state.items.splice(Number(i),1);render();
+  });
+  document.getElementById('proto-budget-fields').addEventListener('input',function(e){
+    var key=e.target.getAttribute('data-budget');if(!key)return;
+    state.budget[key]=Math.max(0,Number(e.target.value)||0);renderBudget();save();
+  });
+  render();
+})();
+
 </script>
 </body>
 </html>
