@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nomadly Travel : voyagez loin du réseau, pas de vos données</title>
+<title>Nomadly Travel — Qui prend quoi ? Checklist et budget de groupe</title>
 <meta name="description" content="Checklist partagée, budget et profils de voyage. Prototype V1 en ligne ; cartes hors-ligne, coffre-fort et SOS Cloud en développement.">
 <link rel="canonical" href="https://nomadlytravel.com/">
 <meta property="og:type" content="website">
@@ -222,7 +222,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a></nav>
+<nav aria-label="Navigation principale"><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Prix</a><a href="#faq">Questions</a></nav>
 <a class="btn" href="#beta">Rejoindre la bêta</a>
 </div>
 </header>
@@ -231,8 +231,8 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <section class="hero">
 <div class="wrap">
 <div>
-<h1>Voyagez loin du réseau, pas de vos données.</h1>
-<p class="lead">Checklist partagée, budget et préparation du groupe dans une seule app. Le prototype V1 est en ligne ; cartes hors-ligne, coffre-fort et SOS Cloud sont en développement.</p>
+<h1>Qui prend quoi ? Répartissez matériel et budget avant le départ.</h1>
+<p class="lead">Nomadly aide les groupes d’amis et les familles à préparer un voyage ensemble : chaque élément a un responsable, chaque poste de budget est visible, et le lien du voyage se partage en un clic.</p><p><a class="btn" href="#prototype">Essayer le prototype gratuit</a></p>
 <form class="signup" novalidate>
 <label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
 <label>Votre façon de voyager
@@ -240,9 +240,9 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <span class="fine">Votre choix adapte l’atelier 3D et nous aide à prioriser les univers.</span></label>
 <button class="btn" type="submit">Rejoindre la bêta gratuite</button>
 <p class="msg" role="status"></p>
-<p class="fine">Le formulaire prépare un e-mail : votre demande est envoyée seulement lorsque vous validez l’envoi dans votre messagerie.</p>
+<p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta.</p>
 </form>
-<ul class="ok-list"><li>Gratuit en local, sans compte Cloud</li><li>Cloud payant seulement quand vous en avez besoin</li><li>Aucun renouvellement automatique sur le Pass Voyage</li></ul>
+<ul class="ok-list"><li>Prototype gratuit, sans compte</li><li>Checklist « qui prend quoi » et budget par participant</li><li>Partage du voyage par lien ou WhatsApp</li></ul>
 </div>
 
 <div class="demo" id="demo">
@@ -266,6 +266,62 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </ul>
 <p class="live" id="live" aria-live="polite">Cliquez sur « Étape suivante » pour avancer sur l’île ou coupez le réseau.</p>
 <button class="sosbar" id="sos-btn" type="button">Alerte SOS en 2 clics, avec confirmation</button>
+</div>
+</div>
+</section>
+
+<section id="prototype">
+<div class="wrap">
+<h2>Essayez le prototype V1</h2>
+<p class="lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
+<div class="proto-box">
+<figure style="margin:0 0 24px"><img src="prototype-preview.svg" alt="Aperçu du prototype Nomadly : checklist partagée, responsables et budget du groupe" style="width:100%;height:auto;border:1.5px solid var(--line);border-radius:16px"><figcaption class="fine">Aperçu du prototype réel : participants, responsables, éléments sans responsable et budget.</figcaption></figure>
+<div class="profile-picker" id="proto-profiles" aria-label="Profil de voyage">
+<button class="profile-btn" type="button" data-profile="group">👥 Groupe</button>
+<button class="profile-btn" type="button" data-profile="solo">🧭 Solo</button>
+<button class="profile-btn" type="button" data-profile="woman">🌿 Femme seule</button>
+<button class="profile-btn" type="button" data-profile="family">👨‍👩‍👧 Famille avec enfants</button>
+</div>
+<div class="profile-advice" id="proto-profile-advice"></div>
+<div class="proto-grid">
+<div>
+<h3>Checklist partagée du groupe</h3>
+<p class="proto-help">Ajoutez les participants, attribuez chaque élément à une personne et indiquez si elle l’a déjà ou doit encore se le procurer.</p>
+<div class="people" id="proto-people"></div>
+<div class="proto-row">
+<input id="proto-person-name" maxlength="24" placeholder="Prénom du participant">
+<button class="proto-btn" id="proto-add-person" type="button">Ajouter</button>
+</div>
+<div class="proto-progress" aria-hidden="true"><span id="proto-progress-bar"></span></div>
+<div class="proto-summary"><span id="proto-progress-text"></span><strong id="proto-missing-text"></strong></div>
+<ul class="shared-list" id="proto-items"></ul>
+<div class="proto-row">
+<input id="proto-item-name" maxlength="60" placeholder="Ajouter un élément commun">
+<button class="proto-btn" id="proto-add-item" type="button">Ajouter</button>
+<button class="proto-btn light" id="proto-reset" type="button">Réinitialiser</button>
+</div>
+</div>
+<div>
+<h3>Budget du voyage</h3>
+<p class="proto-help">Fixez l’enveloppe du groupe, puis estimez chaque poste. Nomadly calcule le reste et le coût par participant.</p>
+<div class="budget-grid" id="proto-budget-fields"></div>
+<div class="budget-total">
+<div><span>Dépenses estimées</span><strong id="proto-budget-spent">0 €</strong></div>
+<div><span>Reste disponible</span><strong id="proto-budget-left">0 €</strong></div>
+<div><span>Par participant</span><strong id="proto-budget-person">0 €</strong></div>
+<div class="budget-bar" aria-hidden="true"><span id="proto-budget-bar"></span></div>
+<p id="proto-budget-message" class="budget-ok"></p>
+</div>
+</div>
+</div>
+<div class="share-bar">
+<div><h3>Partager avec le groupe</h3><p>Envoyez un lien contenant les participants, la checklist et le budget. La personne qui l’ouvre récupère le voyage sur son appareil et peut vous renvoyer un lien mis à jour. Toute personne ayant le lien peut voir ces informations.</p><p class="share-status" id="proto-share-status" role="status"></p></div>
+<div class="share-actions">
+<button class="proto-btn" id="proto-share" type="button">Partager le voyage</button>
+<button class="proto-btn light" id="proto-copy-link" type="button">Copier le lien</button>
+<a class="proto-btn light" id="proto-whatsapp" href="#" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>
+</div>
+</div>
 </div>
 </div>
 </section>
@@ -430,75 +486,14 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </section>
 
-<section id="prototype">
-<div class="wrap">
-<h2>Essayez le prototype V1</h2>
-<p class="lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
-<div class="proto-box">
-<div class="profile-picker" id="proto-profiles" aria-label="Profil de voyage">
-<button class="profile-btn" type="button" data-profile="group">👥 Groupe</button>
-<button class="profile-btn" type="button" data-profile="solo">🧭 Solo</button>
-<button class="profile-btn" type="button" data-profile="woman">🌿 Femme seule</button>
-<button class="profile-btn" type="button" data-profile="family">👨‍👩‍👧 Famille avec enfants</button>
-</div>
-<div class="profile-advice" id="proto-profile-advice"></div>
-<div class="proto-grid">
-<div>
-<h3>Checklist partagée du groupe</h3>
-<p class="proto-help">Ajoutez les participants, attribuez chaque élément à une personne et indiquez si elle l’a déjà ou doit encore se le procurer.</p>
-<div class="people" id="proto-people"></div>
-<div class="proto-row">
-<input id="proto-person-name" maxlength="24" placeholder="Prénom du participant">
-<button class="proto-btn" id="proto-add-person" type="button">Ajouter</button>
-</div>
-<div class="proto-progress" aria-hidden="true"><span id="proto-progress-bar"></span></div>
-<div class="proto-summary"><span id="proto-progress-text"></span><strong id="proto-missing-text"></strong></div>
-<ul class="shared-list" id="proto-items"></ul>
-<div class="proto-row">
-<input id="proto-item-name" maxlength="60" placeholder="Ajouter un élément commun">
-<button class="proto-btn" id="proto-add-item" type="button">Ajouter</button>
-<button class="proto-btn light" id="proto-reset" type="button">Réinitialiser</button>
-</div>
-</div>
-<div>
-<h3>Budget du voyage</h3>
-<p class="proto-help">Fixez l’enveloppe du groupe, puis estimez chaque poste. Nomadly calcule le reste et le coût par participant.</p>
-<div class="budget-grid" id="proto-budget-fields"></div>
-<div class="budget-total">
-<div><span>Dépenses estimées</span><strong id="proto-budget-spent">0 €</strong></div>
-<div><span>Reste disponible</span><strong id="proto-budget-left">0 €</strong></div>
-<div><span>Par participant</span><strong id="proto-budget-person">0 €</strong></div>
-<div class="budget-bar" aria-hidden="true"><span id="proto-budget-bar"></span></div>
-<p id="proto-budget-message" class="budget-ok"></p>
-</div>
-</div>
-</div>
-<div class="share-bar">
-<div><h3>Partager avec le groupe</h3><p>Envoyez un lien contenant les participants, la checklist et le budget. La personne qui l’ouvre récupère le voyage sur son appareil et peut vous renvoyer un lien mis à jour. Toute personne ayant le lien peut voir ces informations.</p><p class="share-status" id="proto-share-status" role="status"></p></div>
-<div class="share-actions">
-<button class="proto-btn" id="proto-share" type="button">Partager le voyage</button>
-<button class="proto-btn light" id="proto-copy-link" type="button">Copier le lien</button>
-<a class="proto-btn light" id="proto-whatsapp" href="#" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>
-</div>
-</div>
-</div>
-</div>
-</section>
 
 <section id="tarifs">
 <div class="wrap">
-<h2>Ne payez que quand vous partez</h2>
-<p class="lead">Pas d’abonnement toute l’année pour un seul voyage d’été.</p>
+<h2>Gratuit pendant le prototype</h2>
+<p class="lead">La checklist partagée, le budget et le partage par lien sont utilisables gratuitement aujourd’hui. Les offres payantes seront annoncées uniquement lorsque les fonctions correspondantes seront livrées.</p>
 <div class="plans">
-<article class="plan"><h3>Explorateur</h3><p class="price">0&nbsp;€ <small>pour toujours</small></p><p class="fine">Tout sur votre appareil, sans compte Cloud.</p>
-<ul class="ck"><li>Les 7 univers de planification, en illimité</li><li>Cartes hors-ligne (en développement)</li><li>Checklists et fiches formalités</li><li>Coffre-fort local (en développement)</li><li>Reels et carrousels créés en local</li><li>Bouton SOS local (en développement)</li></ul>
-<a class="btn ghost" href="#beta">Commencer gratuitement</a></article>
-<article class="plan w"><h3>Pass Voyage</h3><p class="price">14,90&nbsp;€ <small>pour 30 jours</small></p><p class="fine">Ou 24,90&nbsp;€ pour 90 jours. Paiement unique, sans renouvellement automatique.</p>
-<ul class="ck"><li>Tout Explorateur</li><li>Coffre-fort Cloud de 5&nbsp;Go (en développement)</li><li>Journal en ligne et posts programmés</li><li>Synchronisation web et mobile</li><li>Reels et carrousels hébergés</li><li>SOS Cloud (en développement)</li></ul>
-<a class="btn" href="#beta">Réserver mon Pass bêta</a></article>
-<article class="plan d"><span class="badge">Le plus avantageux si vous partez souvent</span><h3>Nomade Annuel</h3><p class="price">39,90&nbsp;€ <small>par an, soit 3,32&nbsp;€ par mois</small></p><p class="fine">Pour vanlifers, cyclovoyageurs, navigateurs et baroudeurs réguliers.</p>
-<ul class="ck"><li>Voyages illimités toute l’année</li><li>25&nbsp;Go de stockage Cloud</li><li>Carnets conservés en ligne</li><li>Coffre-fort Cloud étendu (en développement)</li><li>SOS Cloud étendu (en développement)</li><li>Accès prioritaire aux nouveautés</li></ul>
-<a class="btn" href="#beta">Rejoindre la liste Nomade</a></article>
+<article class="plan w"><h3>Prototype V1</h3><p class="price">0&nbsp;€</p><p class="fine">Disponible maintenant, sans compte.</p><ul class="ck"><li>Checklist « qui prend quoi »</li><li>Inventaire : je l’ai, à acheter, à louer, à emprunter</li><li>Budget prévisionnel et coût par participant</li><li>Profils groupe, solo, femme seule et famille</li><li>Partage par lien ou WhatsApp</li></ul><a class="btn" href="#prototype">Essayer maintenant</a></article>
+<article class="plan"><h3>À venir</h3><p class="price">Prix à annoncer</p><p class="fine">Aucun paiement n’est demandé pour des fonctions non livrées.</p><ul class="ck"><li>Synchronisation temps réel</li><li>Comptes et invitations</li><li>Cartes hors-ligne</li><li>Coffre-fort documentaire</li><li>SOS Cloud</li></ul><a class="btn ghost" href="#beta">Être prévenu</a></article>
 </div>
 </div>
 </section>
@@ -536,7 +531,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <footer>
 <div class="wrap">
 <div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Le couteau suisse numérique des voyageurs à vélo, à pied, en van, en voiture, en avion, en bateau et en kayak. Local d’abord, vie privée par défaut.</p></div>
-<ul><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#tarifs">Tarifs</a></li></ul>
+<ul><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#local-vs-cloud">Local ou Cloud</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#tarifs">Prix</a></li></ul>
 <ul><li><a href="confidentialite.html">Confidentialité et suppression des données</a></li><li><a href="conditions-utilisation.html">Conditions d’utilisation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="contact.html">Contact</a></li><li><a href="mailto:contact@nomadlytravel.com">contact@nomadlytravel.com</a></li><li>© 2026 Nomadly Travel</li></ul>
 </div>
 </footer>
@@ -1404,8 +1399,8 @@ e.preventDefault();const m=f.querySelector('.msg'),d=Object.fromEntries(new Form
 if(!f.email.checkValidity()||!d.email){m.textContent='Saisissez une adresse e-mail valide, par exemple vous@exemple.com.';f.email.focus();return}
 try{
 if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:NOMADLY_CONFIG.supabaseAnonKey,Authorization:'Bearer '+NOMADLY_CONFIG.supabaseAnonKey,Prefer:'return=minimal'},body:JSON.stringify({email:d.email,travel_mode:d.mode||null,source:'website'})});if(!r.ok&&r.status!==409)throw 0;m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
-else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponent('Inscription à la bêta')+'&body='+encodeURIComponent('E-mail : '+d.email+'\nMode de voyage : '+d.mode);m.textContent='Votre messagerie s’ouvre : envoyez le message pour finaliser votre inscription.'}
-}catch(_){m.textContent='L’inscription a échoué. Réessayez ou écrivez à contact@nomadlytravel.com.'}}));
+else{const r=await fetch('https://formsubmit.co/ajax/contact@nomadlytravel.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:d.email,mode:d.mode,_subject:'Inscription à la bêta Nomadly',_template:'table',_captcha:'false'})});const result=await r.json().catch(()=>({}));if(!r.ok||String(result.success)!=='true')throw new Error(result.message||'form');m.textContent='Inscription enregistrée. Merci, nous vous écrirons à l’ouverture de la bêta.';f.reset()}
+}catch(_){m.textContent='L’inscription n’a pas pu être confirmée. Réessayez dans un instant ou écrivez à contact@nomadlytravel.com.'}}));
 
 /* Prototype V1 : checklist partagée, inventaire et budget */
 (function(){
