@@ -202,6 +202,10 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 .budget-bar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:8px}
 .budget-bar span{display:block;height:100%;background:#8fd6b0;transition:width .25s}
 .budget-alert{font-weight:700;color:#ffb4ab}.budget-ok{font-weight:700;color:#8fd6b0}
+
+.share-bar{margin-top:24px;background:#f3f7f6;border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.share-bar p{color:var(--mut);font-size:.9rem;max-width:62ch}.share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.share-status{font-weight:700;color:var(--forest);min-height:1.4em}
 </style>
 </head>
 <body>
@@ -450,6 +454,14 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <div class="budget-bar" aria-hidden="true"><span id="proto-budget-bar"></span></div>
 <p id="proto-budget-message" class="budget-ok"></p>
 </div>
+</div>
+</div>
+<div class="share-bar">
+<div><h3>Partager avec le groupe</h3><p>Envoyez un lien contenant les participants, la checklist et le budget. La personne qui l’ouvre récupère le voyage sur son appareil et peut vous renvoyer un lien mis à jour. Toute personne ayant le lien peut voir ces informations.</p><p class="share-status" id="proto-share-status" role="status"></p></div>
+<div class="share-actions">
+<button class="proto-btn" id="proto-share" type="button">Partager le voyage</button>
+<button class="proto-btn light" id="proto-copy-link" type="button">Copier le lien</button>
+<a class="proto-btn light" id="proto-whatsapp" href="#" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp</a>
 </div>
 </div>
 </div>
@@ -1453,7 +1465,7 @@ else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponen
     if(left<0){msg.className='budget-alert';msg.textContent='Budget dépassé de '+money(Math.abs(left))+'.';}
     else{msg.className='budget-ok';msg.textContent=pct+' % du budget utilisé.';}
   }
-  function render(){renderPeople();renderItems();renderBudgetFields();renderBudget();save();}
+  function render(){renderPeople();renderItems();renderBudgetFields();renderBudget();save();if(document.getElementById('proto-whatsapp'))updateShareLinks();}
   document.getElementById('proto-add-person').addEventListener('click',function(){
     var input=document.getElementById('proto-person-name');var name=input.value.trim();
     if(!name||state.people.indexOf(name)>-1)return;
@@ -1490,7 +1502,53 @@ else{location.href='mailto:contact@nomadlytravel.com?subject='+encodeURIComponen
     var key=e.target.getAttribute('data-budget');if(!key)return;
     state.budget[key]=Math.max(0,Number(e.target.value)||0);renderBudget();save();
   });
-  render();
+
+  function encodeState(){
+    var bytes=new TextEncoder().encode(JSON.stringify(state));
+    var binary='';bytes.forEach(function(b){binary+=String.fromCharCode(b);});
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeState(value){
+    var base64=value.replace(/-/g,'+').replace(/_/g,'/');
+    while(base64.length%4)base64+='=';
+    var binary=atob(base64);var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function shareUrl(){
+    return location.origin+location.pathname+'?voyage='+encodeState()+'#prototype';
+  }
+  function updateShareLinks(){
+    var url=shareUrl();
+    document.getElementById('proto-whatsapp').href='https://wa.me/?text='+encodeURIComponent('Voici notre voyage Nomadly : qui prend quoi et le budget du groupe '+url);
+    return url;
+  }
+  var imported=false;
+  try{
+    var shared=new URLSearchParams(location.search).get('voyage');
+    if(shared){
+      var incoming=decodeState(shared);
+      if(incoming&&Array.isArray(incoming.people)&&Array.isArray(incoming.items)&&incoming.budget){
+        state=incoming;imported=true;
+        history.replaceState(null,'',location.pathname+'#prototype');
+      }
+    }
+  }catch(e){}
+  document.getElementById('proto-share').addEventListener('click',function(){
+    var url=updateShareLinks();var status=document.getElementById('proto-share-status');
+    if(navigator.share){
+      navigator.share({title:'Voyage Nomadly',text:'Qui prend quoi et le budget de notre voyage',url:url}).catch(function(){});
+    }else if(navigator.clipboard){
+      navigator.clipboard.writeText(url).then(function(){status.textContent='Lien copié ✓';});
+    }else{status.textContent=url;}
+  });
+  document.getElementById('proto-copy-link').addEventListener('click',function(){
+    var url=updateShareLinks();var status=document.getElementById('proto-share-status');
+    if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){status.textContent='Lien copié ✓';});}
+    else{status.textContent=url;}
+  });
+  render();updateShareLinks();
+  if(imported)document.getElementById('proto-share-status').textContent='Voyage partagé importé ✓';
 })();
 
 </script>
