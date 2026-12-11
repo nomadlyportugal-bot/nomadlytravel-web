@@ -233,6 +233,41 @@ footer a:hover{color:var(--ink);text-decoration:underline}
  .sticky .btn{display:flex;width:100%;box-shadow:0 16px 34px -14px rgba(176,42,30,.65)}
  footer{padding-bottom:120px}
 }
+
+/* Passe de détails UX/UI */
+.audience-switch button{min-height:44px}
+.person button{min-height:44px;padding:4px 10px}
+footer ul{gap:4px}
+footer ul a{display:inline-block;padding:6px 0}
+.logo{min-height:44px}
+.back-link{padding:10px 0}
+nav a[aria-current="page"]{color:var(--accent);font-weight:800}
+.nav-signup{display:none}
+@media(max-width:899px){.nav-signup{display:block}}
+@media(max-width:520px){
+ header .wrap{gap:8px}
+ .logo{font-size:1.05rem;gap:6px}
+ .logo svg{width:22px;height:22px}
+ .audience-switch button{padding:7px 9px;font-size:.82rem}
+ .burger{width:44px;height:44px;padding:10px}
+}
+.world-hud{flex-wrap:wrap}
+.hud-pill{max-width:100%}
+@media(max-width:640px){
+ .orbit-hint{white-space:normal;text-align:center;max-width:92%}
+ .world-canvas{height:360px}
+ .world-wrap{min-height:360px}
+ .gear-list{max-height:none;overflow:visible}
+}
+.panel .btn{min-width:230px}
+@media(max-width:560px){.panel .btn{min-width:0;width:100%}}
+.mission-card .kicker{margin-bottom:10px}
+.mission-card .lead{margin-top:10px}
+details summary:hover{color:var(--accent-d)}
+.tab,.check-filter,.profile-btn,.noma-choice{transition:background .18s,color .18s,transform .18s}
+.tab:hover,.check-filter:hover,.profile-btn:hover{transform:translateY(-1px)}
+input,select{font-size:16px}
+@media(min-width:641px){.proto-row input,.proto-row select,.budget-grid input,.atelier-controls input,.atelier-controls select,.gear-adder select,.custom-gear input,.custom-gear select{font-size:inherit}}
 </style>
 <meta property="og:image" content="https://nomadlytravel.com/og-nomadly.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -244,7 +279,7 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
 <div class="audience-switch" role="group" aria-label="Choisir la version Parents ou Enfants"><button type="button" data-audience-btn="parents" class="active">Parents</button><button type="button" data-audience-btn="kids">Enfants</button></div>
-<nav id="main-nav" aria-label="Navigation principale"><a href="#prototype" id="nav-prototype">Prototype</a><a href="#noma">Enfants</a><a href="#univers">Univers</a></nav>
+<nav id="main-nav" aria-label="Navigation principale"><a href="#prototype" id="nav-prototype">Prototype</a><a href="#noma">Enfants</a><a href="#univers">Univers</a><a class="nav-signup" href="#inscription">S’inscrire</a></nav>
 <a class="btn" href="#inscription">S’inscrire</a>
 <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
 </div>
@@ -1277,6 +1312,17 @@ animate();
  function syncProto(){if(proto)proto.href=document.body.dataset.audience==='kids'?'#noma':'#prototype';}
  document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setTimeout(syncProto,30);});});
  setTimeout(syncProto,60);
+})();
+</script>
+
+<script>
+(function(){
+ var sticky=document.querySelector('.sticky'),target=document.getElementById('inscription');
+ if(!sticky||!target||!('IntersectionObserver' in window))return;
+ var stickyObserver=new IntersectionObserver(function(entries){
+  sticky.style.display=entries[0].isIntersecting?'none':'';
+ },{rootMargin:'-80px 0px 0px 0px'});
+ stickyObserver.observe(target);
 })();
 </script>
 </body>

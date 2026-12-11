@@ -11,6 +11,8 @@
 <meta property="og:title" content="Mission Sac — Préparez votre équipement | Nomadly Travel">
 <meta property="og:description" content="Tournez autour de la scène, cochez ce qui est prêt : la checklist d’équipement Nomadly par univers de voyage.">
 <meta property="og:image" content="https://nomadlytravel.com/og-nomadly.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nomadlytravel.com/og-nomadly.svg">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧭%3C/text%3E%3C/svg%3E">
 <style>
@@ -280,13 +282,48 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 .back-link{display:inline-block;margin-bottom:28px;font-weight:700;text-decoration:none;color:var(--mut)}
 .back-link:hover{color:var(--ink)}
 @media(max-width:899px){.mission-hero{padding-top:48px}.mission-main{padding-bottom:80px}}
+
+/* Passe de détails UX/UI */
+.audience-switch button{min-height:44px}
+.person button{min-height:44px;padding:4px 10px}
+footer ul{gap:4px}
+footer ul a{display:inline-block;padding:6px 0}
+.logo{min-height:44px}
+.back-link{padding:10px 0}
+nav a[aria-current="page"]{color:var(--accent);font-weight:800}
+.nav-signup{display:none}
+@media(max-width:899px){.nav-signup{display:block}}
+@media(max-width:520px){
+ header .wrap{gap:8px}
+ .logo{font-size:1.05rem;gap:6px}
+ .logo svg{width:22px;height:22px}
+ .audience-switch button{padding:7px 9px;font-size:.82rem}
+ .burger{width:44px;height:44px;padding:10px}
+}
+.world-hud{flex-wrap:wrap}
+.hud-pill{max-width:100%}
+@media(max-width:640px){
+ .orbit-hint{white-space:normal;text-align:center;max-width:92%}
+ .world-canvas{height:360px}
+ .world-wrap{min-height:360px}
+ .gear-list{max-height:none;overflow:visible}
+}
+.panel .btn{min-width:230px}
+@media(max-width:560px){.panel .btn{min-width:0;width:100%}}
+.mission-card .kicker{margin-bottom:10px}
+.mission-card .lead{margin-top:10px}
+details summary:hover{color:var(--accent-d)}
+.tab,.check-filter,.profile-btn,.noma-choice{transition:background .18s,color .18s,transform .18s}
+.tab:hover,.check-filter:hover,.profile-btn:hover{transform:translateY(-1px)}
+input,select{font-size:16px}
+@media(min-width:641px){.proto-row input,.proto-row select,.budget-grid input,.atelier-controls input,.atelier-controls select,.gear-adder select,.custom-gear input,.custom-gear select{font-size:inherit}}
 </style>
 </head>
 <body>
 <header>
 <div class="wrap">
 <a class="logo" href="index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
-<nav id="main-nav" aria-label="Navigation principale"><a href="index.html#prototype">Prototype</a><a href="index.html#noma">Enfants</a><a href="index.html#univers">Univers</a></nav>
+<nav id="main-nav" aria-label="Navigation principale"><a href="index.html#prototype">Prototype</a><a href="index.html#noma">Enfants</a><a href="index.html#univers">Univers</a><a href="equipement.html" aria-current="page">Mission Sac</a><a class="nav-signup" href="index.html#inscription">S’inscrire</a></nav>
 <a class="btn" href="index.html#inscription">S’inscrire</a>
 <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
 </div>
@@ -347,7 +384,7 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 </div>
 
 <div class="gear-panel">
-<h3 id="gear-heading">Checklist de départ</h3>
+<h2 id="gear-heading" style="font-size:1.35rem;letter-spacing:-.015em">Checklist de départ</h2>
 <p class="fine" id="gear-tip">Cochez ce qui est prêt, ajoutez vos affaires.</p>
 <div class="check-progress" aria-hidden="true"><span id="check-progress-bar" style="width:0%"></span></div>
 <div class="check-summary"><span id="check-summary">0 élément prêt</span><strong id="check-percent">0 %</strong></div>
