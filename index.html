@@ -334,10 +334,10 @@ header nav a:hover{opacity:1;text-decoration:none}
 <h3 id="demo-title">Traversée des Alpes → Méditerranée</h3>
 <p class="sub" id="demo-sub">Étape 1 sur 5 · Village de départ · Carte locale prête</p>
 <ul class="st">
-<li><span>Carte hors-ligne (142 Mo)</span><em>disponible</em></li>
+<li><span>Carte hors-ligne</span><em>en développement</em></li>
 <li><span>Étape et tracé GPX</span><em>disponible</em></li>
-<li><span>Coffre-fort sur le téléphone</span><em>disponible</em></li>
-<li class="cloud"><span>Journal partagé (Cloud)</span><em id="cl">en ligne</em></li>
+<li><span>Coffre-fort sur le téléphone</span><em>en développement</em></li>
+<li class="cloud"><span>Journal partagé (Cloud)</span><em id="cl">en développement</em></li>
 </ul>
 <p class="live" id="live" aria-live="polite">Cliquez sur « Étape suivante » pour avancer sur l’île ou coupez le réseau.</p>
 <button class="sosbar" id="sos-btn" type="button">Alerte SOS en 2 clics, avec confirmation</button>
@@ -689,10 +689,10 @@ net.onclick=()=>{
   net.setAttribute('aria-pressed',isOffline);
   demo.classList.toggle('off',isOffline);
   net.textContent=isOffline?'Rétablir le réseau':'Couper le réseau';
-  cl.textContent=isOffline?'hors ligne':'en ligne';
+  cl.textContent='en développement';
   live.textContent=isOffline
-    ?'Sans réseau : carte hors-ligne, coffre-fort local et SOS prêt restent disponibles. Le partage Cloud attend le retour du réseau.'
-    :'Réseau actif. Coupez-le pour vérifier ce qui reste disponible en zone blanche.';
+    ?'Sans réseau : la checklist et le budget du prototype restent sur ton appareil. Carte hors-ligne, coffre-fort et partage Cloud sont en développement.'
+    :'Réseau actif. Coupez-le pour voir ce qui reste disponible en zone blanche.';
 };
 
 /* Bouton SOS interactif */
