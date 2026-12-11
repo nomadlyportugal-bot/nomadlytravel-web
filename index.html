@@ -116,7 +116,7 @@ main h1,main h2{position:relative}}
 .tab small{margin-left:7px;font-size:.75rem;font-weight:500;color:var(--mut)}
 .tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tab[aria-selected=true] small{color:#b9ccd0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
 @media(max-width:760px){.panel{grid-template-columns:1fr}}
 .panel .lead{font-size:1rem;margin:10px 0 18px}
 .panel ul{list-style:none;padding:0;display:grid;gap:9px;margin-top:8px}
@@ -285,6 +285,8 @@ header nav a:hover{opacity:1;text-decoration:none}
  .audience-switch{margin-left:auto}
 }
 @media(max-width:520px){.logo{font-size:1.15rem}.audience-switch button{padding:7px 9px;font-size:.88rem}}
+.hero{padding:72px 0 80px}.hero-visual{margin:0}.hero-visual img{width:100%;height:auto;display:block;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 30px 50px -32px rgba(16,48,58,.55)}
+@media(max-width:899px){.hero{padding:40px 0 56px}}
 </style>
 <meta property="og:image" content="https://nomadlytravel.com/og-nomadly.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -306,44 +308,22 @@ header nav a:hover{opacity:1;text-decoration:none}
 <section class="hero">
 <div class="wrap">
 <div>
-<h1 id="hero-title">Qui prend quoi ? Répartissez matériel et budget avant le départ.</h1>
-<p class="lead" id="hero-lead">Pour les familles et les groupes d’amis qui préparent un voyage ensemble : chacun sait ce qu’il prend, le budget est réparti en toute clarté, et les enfants participent avec Noma, leur petit explorateur.</p><p style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#prototype">Essayer le prototype</a><a class="btn ghost" href="#noma">Découvrir le monde de Noma</a></p>
-<ul class="ok-list"><li>Prototype gratuit, sans compte</li><li>Checklist « qui prend quoi » et budget par participant</li><li>Partage du voyage par lien ou WhatsApp</li></ul>
+<h1 id="hero-title">Qui prend quoi ?</h1>
+<p class="lead" id="hero-lead">Familles et groupes d’amis : répartissez le matériel et le budget avant le départ. Les enfants préparent le leur avec Noma.</p>
+<p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:28px"><a class="btn" href="#prototype">Essayer le prototype gratuit</a><a href="#noma" style="font-weight:700">Découvrir le monde de Noma</a></p>
+<p class="fine" style="margin-top:14px">Sans compte. Vos données restent sur votre appareil.</p>
 </div>
-
-<div class="demo" id="demo">
-<div class="demo-top">
-<b>Aperçu 3D jouable</b>
-<div class="demo-actions">
-<button class="net" id="cam-toggle" type="button" aria-pressed="false">Vue île</button>
-<button class="net" id="net" type="button" aria-pressed="false">Couper le réseau</button>
-</div>
-</div>
-<div class="stage3d" id="stage3d" role="region" aria-label="Carte 3D interactive de l’itinéraire">
-<button class="step-btn" id="step-btn" type="button">Étape suivante (1/5)</button>
-</div>
-<h3 id="demo-title">Traversée des Alpes → Méditerranée</h3>
-<p class="sub" id="demo-sub">Étape 1 sur 5 · Village de départ · Carte locale prête</p>
-<ul class="st">
-<li><span>Carte hors-ligne</span><em>en développement</em></li>
-<li><span>Étape et tracé GPX</span><em>disponible</em></li>
-<li><span>Coffre-fort sur le téléphone</span><em>en développement</em></li>
-<li class="cloud"><span>Journal partagé (Cloud)</span><em id="cl">en développement</em></li>
-</ul>
-<p class="live" id="live" aria-live="polite">Cliquez sur « Étape suivante » pour avancer sur l’île ou coupez le réseau.</p>
-<button class="sosbar" id="sos-btn" type="button">Alerte SOS en 2 clics, avec confirmation</button>
-</div>
+<figure class="hero-visual"><img src="prototype-preview.svg" alt="Aperçu du prototype Nomadly : checklist partagée, responsables et budget du groupe" width="1200" height="760"></figure>
 </div>
 </section>
 
 <section id="comment-ca-marche" style="background:#fff">
 <div class="wrap">
 <h2>Comment ça marche</h2>
-<p class="lead">Trois étapes, et le voyage est prêt avant le départ.</p>
 <div class="roadmap-grid">
-<article class="roadmap-card now"><span class="roadmap-step">Étape 1</span><h3>Créez votre voyage</h3><p>Ajoutez les participants : famille, amis, chacun voit la même préparation.</p></article>
-<article class="roadmap-card next"><span class="roadmap-step">Étape 2</span><h3>Répartissez qui prend quoi</h3><p>Matériel et budget sont partagés entre tous, sans doublon et sans oubli.</p></article>
-<article class="roadmap-card later"><span class="roadmap-step">Étape 3</span><h3>Les enfants préparent leur sac</h3><p>Avec Noma, ils choisissent le décor, le véhicule et l’équipement, en jouant.</p></article>
+<article class="roadmap-card now"><span class="roadmap-step">1</span><h3>Créez votre voyage</h3><p>Ajoutez la famille ou les amis qui partent avec vous.</p></article>
+<article class="roadmap-card next"><span class="roadmap-step">2</span><h3>Répartissez qui prend quoi</h3><p>Matériel et budget partagés, sans doublon ni oubli.</p></article>
+<article class="roadmap-card later"><span class="roadmap-step">3</span><h3>Les enfants préparent leur sac</h3><p>Avec Noma, en jouant, dans leur monde.</p></article>
 </div>
 </div>
 </section>
@@ -351,9 +331,8 @@ header nav a:hover{opacity:1;text-decoration:none}
 <section id="prototype">
 <div class="wrap">
 <h2 id="proto-title">Essayez maintenant, c’est gratuit</h2>
-<p class="lead" id="proto-lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
+<p class="lead" id="proto-lead">Ajoutez les participants, répartissez le matériel, fixez le budget. Tout est sauvegardé sur cet appareil.</p>
 <div class="proto-box">
-<figure style="margin:0 0 24px"><img src="prototype-preview.svg" alt="Aperçu du prototype Nomadly : checklist partagée, responsables et budget du groupe" style="width:100%;height:auto;border:1.5px solid var(--line);border-radius:16px"><figcaption class="fine">Aperçu du prototype réel : participants, responsables, éléments sans responsable et budget.</figcaption></figure>
 <div class="kids-panel" id="kids-panel">
 <p class="fine" style="color:#fde68a;font-weight:900;text-transform:uppercase;letter-spacing:.08em">Nomadly Enfants</p>
 <h3>Prépare ton voyage comme un grand, dans ton monde</h3>
@@ -380,7 +359,7 @@ header nav a:hover{opacity:1;text-decoration:none}
 <div class="proto-grid">
 <div>
 <h3 id="checklist-title">Checklist partagée du groupe</h3>
-<p class="proto-help">Ajoutez les participants, attribuez chaque élément à une personne et indiquez si elle l’a déjà ou doit encore se le procurer.</p>
+<p class="proto-help">Qui prend quoi, et qui l’a déjà.</p>
 <div class="people" id="proto-people"></div>
 <div class="proto-row">
 <input id="proto-person-name" maxlength="24" placeholder="Prénom du participant">
@@ -397,7 +376,7 @@ header nav a:hover{opacity:1;text-decoration:none}
 </div>
 <div>
 <h3 id="budget-title">Budget du voyage</h3>
-<p class="proto-help">Fixez l’enveloppe du groupe, puis estimez chaque poste. Nomadly calcule le reste et le coût par participant.</p>
+<p class="proto-help">Le reste et le coût par participant, calculés pour vous.</p>
 <div class="budget-grid" id="proto-budget-fields"></div>
 <div class="budget-total">
 <div><span>Dépenses estimées</span><strong id="proto-budget-spent">0 €</strong></div>
@@ -409,7 +388,7 @@ header nav a:hover{opacity:1;text-decoration:none}
 </div>
 </div>
 <div class="share-bar">
-<div><h3>Partager avec le groupe</h3><p>Envoyez un lien contenant les participants, la checklist et le budget. La personne qui l’ouvre récupère le voyage sur son appareil et peut vous renvoyer un lien mis à jour. Toute personne ayant le lien peut voir ces informations.</p><p class="share-status" id="proto-share-status" role="status"></p></div>
+<div><h3>Partager avec le groupe</h3><p>Un lien suffit : participants, checklist et budget voyagent avec lui. Toute personne ayant le lien peut les voir.</p><p class="share-status" id="proto-share-status" role="status"></p></div>
 <div class="share-actions">
 <button class="proto-btn" id="proto-share" type="button">Partager le voyage</button>
 <button class="proto-btn light" id="proto-copy-link" type="button">Copier le lien</button>
@@ -419,23 +398,10 @@ header nav a:hover{opacity:1;text-decoration:none}
 </div>
 </div>
 </section>
-<section id="parents-enfants" style="background:#fff">
-<div class="wrap">
-<p class="fine" style="font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.08em">Pour toute la famille</p>
-<h2>Les parents organisent. Les enfants vivent l’aventure.</h2>
-<p class="lead">Le même voyage, les mêmes informations, mais deux mondes : une version claire et rassurante pour les parents, une version ultra gamifiée pour donner aux enfants envie de préparer le départ.</p>
-<div class="two-worlds">
-<article class="world-card"><h3>Nomadly Parents</h3><p>Le centre de contrôle du voyage familial.</p><ul><li>Checklist, budget et documents</li><li>Validation des choix des enfants</li><li>Sécurité, contacts et partage privé</li><li>Vision complète de ce qui manque</li></ul></article>
-<article class="world-card kids"><h3>Nomadly Enfants</h3><p>Le même voyage transformé en jeu d’exploration.</p><ul><li>Missions de préparation et étoiles</li><li>Badges, niveaux et carte au trésor</li><li>Choix d’activités et journal de voyage</li><li>Responsabilités adaptées à l’âge</li></ul></article>
-</div>
-<p class="roadmap-note">Utilisez le bouton <strong>Parents / Enfants</strong> en haut du site pour passer d’un monde à l’autre, sans perdre la checklist ni le budget.</p>
-</div>
-</section>
 <section id="noma" class="noma-wrap">
 <div class="wrap">
-<p class="fine" style="font-weight:800;color:#8a6d3b;text-transform:uppercase;letter-spacing:.08em">Nomadly Enfants</p>
-<h2>Le monde de Noma, pour les enfants</h2>
-<p class="lead">Noma prépare le même voyage que les parents, mais dans son monde : il choisit le décor, son moyen de transport, puis équipe son véhicule pour l’aventure.</p>
+<h2>Les parents organisent. Les enfants vivent l’aventure.</h2>
+<p class="lead">Dans le monde de Noma, votre enfant prépare le même voyage en jouant : le décor, le véhicule, l’équipement. Ce qu’il choisit rejoint votre checklist.</p>
 <div class="noma-shell">
 <div class="noma-stage" id="noma-stage" aria-label="Monde 3D de Noma : glissez pour tourner autour de la scène, molette ou pincement pour zoomer">
 <div class="noma-question"><small id="noma-step-label">Étape 1 sur 4</small><h3 id="noma-question">Où va-t-on ?</h3><p id="noma-subtitle">Choisis le décor de ton voyage.</p><div class="noma-dots" id="noma-dots"><span class="on"></span><span></span><span></span><span></span></div></div>
@@ -451,16 +417,13 @@ header nav a:hover{opacity:1;text-decoration:none}
 </section>
 <section id="univers">
 <div class="wrap">
-<h2>Choisissez votre façon de partir</h2>
-<p class="lead">Cartes, points d’intérêt et checklist s’adaptent à votre mode de transport. Deux univers ouvrent en bêta, les autres suivront selon vos votes.</p>
+<h2>Votre façon de partir</h2>
+<p class="lead">Sept univers, une même préparation. Choisissez le vôtre :</p>
 <div class="tabs" id="tabs" role="tablist" aria-label="Univers de voyage"></div>
 <div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
-</div>
-</section>
-<section id="atelier-3d">
-<div class="wrap">
-<h2>Visualisez votre équipement en 3D</h2>
-<p class="lead">Tournez autour de la scène, ajoutez ou retirez des éléments : la checklist de votre univers prend vie en 3D, avec des volumes estimés.</p>
+<div id="atelier-3d" style="margin-top:64px">
+<h3 style="font-size:1.6rem">Votre équipement en 3D</h3>
+<p class="lead">Tournez autour de la scène, cochez ce qui est prêt.</p>
 
 <div class="atelier-box">
 <div class="atelier-controls">
@@ -505,7 +468,7 @@ header nav a:hover{opacity:1;text-decoration:none}
 
 <div class="gear-panel">
 <h3 id="gear-heading">Checklist de départ</h3>
-<p class="fine" id="gear-tip">Une liste pensée pour votre mode de voyage : cochez ce qui est prêt, retirez ce qui ne vous sert pas et ajoutez vos propres affaires.</p>
+<p class="fine" id="gear-tip">Cochez ce qui est prêt, ajoutez vos affaires.</p>
 <div class="check-progress" aria-hidden="true"><span id="check-progress-bar" style="width:0%"></span></div>
 <div class="check-summary"><span id="check-summary">0 élément prêt</span><strong id="check-percent">0 %</strong></div>
 <div class="check-filters" role="group" aria-label="Filtrer la checklist">
@@ -535,101 +498,24 @@ header nav a:hover{opacity:1;text-decoration:none}
 </div>
 </div>
 </div>
-</section>
-<section id="fonctionnalites">
-<div class="wrap">
-<h2>Ce que Nomadly fait, aujourd’hui et demain</h2>
-<p class="lead">La préparation du voyage est disponible dès maintenant dans le prototype. Le reste arrive ensuite, et c’est indiqué clairement.</p>
-<div class="rows">
-<div><div><h3>Itinéraire et cartes hors-ligne</h3><span class="tag">En développement</span></div><p>Tracez vos étapes, importez vos GPX et téléchargez les cartes avant le départ, pour naviguer en zone blanche. Cette fonction est en développement.</p></div>
-<div><div><h3>Checklists et formalités</h3><span class="tag">Disponible dans le prototype</span></div><p>Conditions d’entrée, visas, vaccins et durées de séjour par destination, plus une checklist adaptée à votre mode de voyage. Les fiches sont indicatives : vérifiez toujours auprès du site officiel du pays.</p></div>
-<div><div><h3>Coffre-fort éphémère</h3><span class="tag">En développement</span></div><p>Passeport, billets et assurance : le coffre-fort local puis Cloud éphémère est en développement. Il n’est pas encore disponible.</p></div>
-<div><div><h3>Journal de voyage</h3><span class="tag">En développement</span></div><p>Racontez chaque étape sur une carte interactive et choisissez qui voit quoi. Cette fonction est en développement.</p></div>
-<div><div><h3>Reels et carrousels souvenirs</h3><span class="tag">En développement</span></div><p>Transformez vos photos et vidéos d’étape en reel ou en carrousel en quelques secondes. Cette fonction est en développement.</p></div>
-<div><div><h3>Alerte SOS en 2 clics</h3><span class="tag">En développement</span></div><p>Désignez une personne de confiance avant le départ. En cas de danger, deux clics et une confirmation (contre les faux déclenchements) préparent l’envoi de votre position GPS exacte. Sans réseau, aucun message ne peut partir : il s’envoie dès que votre téléphone capte. En urgence vitale, appelez le 112 en Europe.</p></div>
-</div>
 </div>
 </section>
-<section id="local-vs-cloud">
-<div class="wrap">
-<h2>Vos données restent chez vous</h2>
-<p class="lead">Le prototype fonctionne sur votre appareil, sans compte. Le Cloud, quand il arrivera, servira uniquement à synchroniser et partager, si vous le choisissez.</p>
-<div class="tw"><table>
-<thead><tr><th scope="col">Fonction</th><th scope="col">Gratuit, 100 % local</th><th scope="col">Cloud payant</th></tr></thead>
-<tbody>
-<tr><td>Planification et checklists</td><td>Illimitée sur votre appareil, sauvegarde par export de fichier</td><td>Synchronisation entre mobile, tablette et ordinateur</td></tr>
-<tr><td>Cartes hors-ligne et formalités (en développement)</td><td>Téléchargées dans la mémoire du téléphone</td><td>Identique, plus sauvegarde en ligne de vos repères et tracés</td></tr>
-<tr><td>Coffre-fort (en développement)</td><td>Chiffré sur votre téléphone, aucune copie sur un serveur</td><td>Accessible en cas de vol ou de perte, suppression automatique avec alertes e-mail et pop-up</td></tr>
-<tr><td>Journal et posts programmés (en développement)</td><td>Carnet privé sur l’appareil, export local</td><td>Publication en ligne pour vos proches, contrôle d’accès, programmation</td></tr>
-<tr><td>Reels et carrousels (en développement)</td><td>Créés et enregistrés dans la galerie</td><td>Hébergés en HD, partageables par lien</td></tr>
-<tr><td>Alerte SOS (en développement)</td><td>Ouvre SMS, WhatsApp ou e-mail avec votre position GPS déjà remplie</td><td>Envoi automatique par SMS ou e-mail, suivi GPS en direct</td></tr>
-</tbody></table></div>
-</div>
-</section>
-<section id="roadmap">
-<div class="wrap">
-<h2>Ce qui arrive ensuite</h2>
-<p class="lead">Nomadly grandit par étapes, en commençant par ce qui sert avant le départ.</p>
-<div class="roadmap-grid">
-<article class="roadmap-card now">
-<span class="roadmap-step">Première version</span>
-<h3>Préparer sans rien oublier</h3>
-<ul>
-<li><strong>Checklist partagée « qui prend quoi ? »</strong> : chacun réserve un élément, les doublons disparaissent et le groupe voit ce qui manque encore.</li>
-<li><strong>Inventaire personnel</strong> : je l’ai déjà, à acheter, à louer ou à emprunter.</li>
-<li><strong>Budget du voyage</strong> : prévisionnel, dépenses réelles, coût par personne et alertes en cas de dépassement.</li>
-<li><strong>Profils adaptés</strong> : voyage solo, femme seule, famille avec enfants, avec checklists et conseils spécifiques.</li>
-</ul>
-</article>
-<article class="roadmap-card next">
-<span class="roadmap-step">Ensuite</span>
-<h3>Voyager plus sereinement</h3>
-<ul>
-<li><strong>Guides matériel</strong> pour choisir duvet, matelas, tente et équipement selon la saison, le poids et le budget, avant les recommandations de marques.</li>
-<li><strong>Lieux sûrs et entraide</strong> entre voyageurs, avec profils vérifiés, avis et modération.</li>
-<li><strong>Position en temps réel</strong> uniquement pour un cercle privé, activée volontairement et limitée dans le temps.</li>
-<li><strong>Conseiller personnalisé</strong> pour construire un voyage sur mesure avec un humain.</li>
-</ul>
-</article>
-<article class="roadmap-card later">
-<span class="roadmap-step">Plus tard</span>
-<h3>Rencontrer la route</h3>
-<ul>
-<li><strong>Compagnons de route</strong> : entraide, covoyage et rencontres amicales entre voyageurs.</li>
-<li>Des espaces communautaires pensés d’abord pour la confiance et la sécurité.</li>
-<li>Chaque nouveauté arrivera seulement lorsqu’elle pourra être encadrée correctement.</li>
-</ul>
-</article>
-</div>
-<p class="roadmap-note">Notre priorité : une application simple et utile avant le départ, pas une usine à gaz. La checklist partagée et le budget sont au cœur de la première version.</p>
-</div>
-</section>
-<section id="tarifs">
+<section id="tarifs" style="background:#fff">
 <div class="wrap">
 <h2>Gratuit pendant le prototype</h2>
-<p class="lead">La checklist partagée, le budget et le partage par lien sont utilisables gratuitement aujourd’hui. Les offres payantes seront annoncées uniquement lorsque les fonctions correspondantes seront livrées.</p>
-<div class="plans">
-<article class="plan w"><h3>Prototype V1</h3><p class="price">0&nbsp;€</p><p class="fine">Disponible maintenant, sans compte.</p><ul class="ck"><li>Checklist « qui prend quoi »</li><li>Inventaire : je l’ai, à acheter, à louer, à emprunter</li><li>Budget prévisionnel et coût par participant</li><li>Profils groupe, solo, femme seule et famille</li><li>Partage par lien ou WhatsApp</li></ul><a class="btn" href="#prototype">Essayer maintenant</a></article>
-<article class="plan"><h3>À venir</h3><p class="price">Prix à annoncer</p><p class="fine">Aucun paiement n’est demandé pour des fonctions non livrées.</p><ul class="ck"><li>Synchronisation temps réel</li><li>Comptes et invitations</li><li>Cartes hors-ligne</li><li>Coffre-fort documentaire</li><li>SOS Cloud</li></ul><a class="btn ghost" href="#inscription">Être prévenu</a></article>
-</div>
-</div>
-</section>
-<section id="faq">
-<div class="wrap">
+<p class="lead">Checklist, budget et partage par lien : 0&nbsp;€, sans compte.<br>Les offres payantes arriveront avec les fonctions correspondantes, pas avant.</p>
+<div id="faq" style="margin-top:72px">
 <h2>Questions fréquentes</h2>
 <div style="margin-top:28px">
-<details><summary>Mes données locales peuvent-elles disparaître ?</summary><p>Le prototype conserve ses données sur votre appareil. Le coffre-fort chiffré est encore en développement. Si vous désinstallez l’app ou videz le stockage du navigateur, elles peuvent être perdues : exportez une sauvegarde avant de partir, nous vous le rappellerons.</p></details>
-<details><summary>Le SOS fonctionne-t-il sans réseau ?</summary><p>Aucun téléphone ne peut envoyer de message sans réseau. L’alerte est prête à l’avance et part dès que le téléphone capte à nouveau. Elle ne remplace pas les secours : en urgence vitale, appelez le 112 en Europe.</p></details>
-<details><summary>Les infos de visas sont-elles fiables ?</summary><p>Elles sont indicatives. Vérifiez toujours auprès du site officiel du pays de destination avant le départ.</p></details>
-<details><summary>Puis-je naviguer en bateau ou en kayak avec Nomadly ?</summary><p>L’app aide à planifier et à suivre vos étapes. Elle ne remplace ni les cartes marines officielles ni l’équipement de sécurité réglementaire.</p></details>
-<details><summary>Que devient mon coffre-fort Cloud à la fin du Pass ?</summary><p>Cette fonction est en développement. Son comportement exact, les alertes et les délais de suppression seront précisés avant son ouverture.</p></details>
+<details><summary>C’est vraiment gratuit ?</summary><p>Oui, pendant le prototype : checklist, budget et partage par lien, sans compte. Les offres payantes seront annoncées quand les fonctions correspondantes seront livrées.</p></details>
+<details><summary>Où sont mes données ?</summary><p>Sur votre appareil. Si vous partagez le voyage par lien, toute personne ayant le lien peut le voir. Cartes hors-ligne, coffre-fort et synchronisation sont en développement.</p></details>
+<details><summary>Pour quel voyage ?</summary><p>Vélo, van, rando, voiture, avion, bateau ou kayak, en famille, entre amis ou en solo.</p></details>
+<details><summary>Et les enfants ?</summary><p>Ils préparent le voyage avec Noma, en jouant. Les parents gardent la main sur le budget et la sécurité : pas de contact avec des inconnus, pas de position publique.</p></details>
 </div>
 </div>
-</section>
-<section id="inscription">
-<div class="wrap">
+<div id="inscription" style="margin-top:72px">
 <div class="cta">
-<div><h2>Rejoignez la bêta gratuite</h2><p class="lead">Laissez votre e-mail et votre façon de voyager : nous vous préviendrons à l’ouverture de la bêta.</p></div>
+<div><h2>Rejoignez la bêta gratuite</h2><p class="lead">Un e-mail, votre façon de voyager, et nous vous prévenons à l’ouverture.</p></div>
 <form class="signup" novalidate>
 <label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
 <label>Votre façon de voyager
@@ -638,6 +524,7 @@ header nav a:hover{opacity:1;text-decoration:none}
 <p class="msg" role="status"></p>
 <p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta. Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
 </form>
+</div>
 </div>
 </div>
 </section>
@@ -669,9 +556,9 @@ header nav a:hover{opacity:1;text-decoration:none}
 
 <footer>
 <div class="wrap">
-<div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Le couteau suisse numérique des voyageurs à vélo, à pied, en van, en voiture, en avion, en bateau et en kayak. Local d’abord, vie privée par défaut.</p></div>
-<ul><li><a href="#comment-ca-marche">Comment ça marche</a></li><li><a href="#prototype">Prototype</a></li><li><a href="#noma">Monde de Noma</a></li><li><a href="#univers">Les 7 univers</a></li><li><a href="#atelier-3d">Atelier 3D</a></li><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#roadmap">Ce qui arrive ensuite</a></li><li><a href="#tarifs">Prix</a></li><li><a href="#faq">Questions</a></li></ul>
-<ul><li><a href="confidentialite.html">Confidentialité et suppression des données</a></li><li><a href="conditions-utilisation.html">Conditions d’utilisation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="contact.html">Contact</a></li><li><a href="mailto:nomadly.portugal@gmail.com">nomadly.portugal@gmail.com</a></li><li>© 2026 Nomadly Travel</li></ul>
+<div><a class="logo" href="#top">Nomadly</a><p style="margin-top:8px">Préparer le voyage ensemble, parents et enfants.</p></div>
+<ul><li><a href="#prototype">Prototype</a></li><li><a href="#noma">Monde de Noma</a></li><li><a href="#univers">Univers</a></li><li><a href="#tarifs">Prix</a></li><li><a href="#faq">Questions</a></li></ul>
+<ul><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="conditions-utilisation.html">Conditions d’utilisation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="contact.html">Contact</a></li><li><a href="mailto:nomadly.portugal@gmail.com">nomadly.portugal@gmail.com</a></li><li>© 2026 Nomadly Travel</li></ul>
 </div>
 </footer>
 
@@ -684,48 +571,15 @@ if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))lo
 
 const NOMADLY_CONFIG=window.NOMADLY_CONFIG||{};const ENDPOINT=NOMADLY_CONFIG.supabaseUrl?NOMADLY_CONFIG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/beta_signups":"";
 
-/* Démo « couper le réseau » */
-const demo=document.getElementById('demo'),net=document.getElementById('net'),live=document.getElementById('live'),cl=document.getElementById('cl');
-let isOffline=false;
-net.onclick=()=>{
-  isOffline=!isOffline;
-  net.setAttribute('aria-pressed',isOffline);
-  demo.classList.toggle('off',isOffline);
-  net.textContent=isOffline?'Rétablir le réseau':'Couper le réseau';
-  cl.textContent='en développement';
-  live.textContent=isOffline
-    ?'Sans réseau : la checklist et le budget du prototype restent sur ton appareil. Carte hors-ligne, coffre-fort et partage Cloud sont en développement.'
-    :'Réseau actif. Coupez-le pour voir ce qui reste disponible en zone blanche.';
-};
-
-/* Bouton SOS interactif */
-const sosBtn=document.getElementById('sos-btn');
-let sosArmed=false;
-sosBtn.onclick=()=>{
-  if(!sosArmed){
-    sosArmed=true;
-    sosBtn.textContent='Confirmer l’alerte SOS avec position GPS ?';
-    live.textContent=isOffline
-      ?'SOS armé en mode hors-ligne : position GPS prête, envoi automatique dès que le réseau revient.'
-      :'SOS armé : cliquez encore pour confirmer l’envoi de votre position GPS.';
-  }else{
-    sosArmed=false;
-    sosBtn.textContent='Alerte SOS en 2 clics, avec confirmation';
-    live.textContent=isOffline
-      ?'Position GPS enregistrée en local. Envoi déclenché dès le retour d’une connexion.'
-      :'Alerte SOS confirmée : coordonnées GPS préparées pour votre contact de confiance.';
-  }
-};
-
 /* Univers : [emoji, nom, statut, titre, description, checklist, note] */
 const U={
-velo:['🚲','Vélo','beta','Cyclovoyage et bivouac','Étapes par jour avec dénivelé, import GPX, points d’eau, ateliers vélo et spots de bivouac.',['Kit de réparation et chambres à air','Cartes téléchargées avant la zone blanche','Ravitaillement en eau repéré sur chaque étape']],
-van:['🚐','Van et camping-car','beta','Vanlife et camping-car','Étapes, aires de stationnement et services (eau, vidange, électricité) pour voyager en autonomie.',['Aires et points de vidange repérés','Gaz, eau et batterie vérifiés avant le départ','Assurance et papiers du véhicule dans le coffre-fort']],
-rando:['🥾','Rando','soon','Rando et itinérance','Tracés à pied, points d’eau, refuges et météo de montagne.',['Cartes et GPX hors-ligne','Équipement adapté à l’altitude','Réservations de refuges à vérifier']],
-voiture:['🚗','Roadtrip','soon','Roadtrip en voiture','Étapes, haltes, points d’intérêt et durées de conduite.',['Papiers du véhicule et assurance','Cartes hors-ligne des zones sans réseau','Péages et vignettes par pays']],
-avion:['✈️','Avion','soon','Voyage en avion','Formalités d’entrée, documents et organisation des escales.',['Passeport valide et visas','Copies numériques dans le coffre-fort','Bagage cabine : liquides et batteries']],
-bateau:['⛵','Bateau','soon','Navigation et croisière','Planification des étapes, ports et mouillages, checklist de sécurité.',['Papiers du bateau et assurance','Équipements de sécurité à bord','Météo marine consultée avant chaque départ'],'Aide à la planification : ne remplace pas les cartes marines officielles.'],
-kayak:['🛶','Kayak','soon','Expédition kayak','Mise à l’eau, étapes, bivouacs et points de débarquement.',['Gilet de sauvetage et sac étanche','Marées et courants vérifiés','Plan de route laissé à un proche'],'Aide à la planification : ne remplace pas une préparation nautique.']};
+velo:['🚲','Vélo','beta','Cyclovoyage et bivouac','Checklist et budget adaptés au cyclovoyage et au bivouac.',['Kit de réparation et chambres à air','Cartes téléchargées avant la zone blanche','Ravitaillement en eau repéré sur chaque étape']],
+van:['🚐','Van et camping-car','beta','Vanlife et camping-car','Checklist et budget adaptés à la vie en van et en camping-car.',['Aires et points de vidange repérés','Gaz, eau et batterie vérifiés avant le départ','Assurance et papiers du véhicule dans le coffre-fort']],
+rando:['🥾','Rando','soon','Rando et itinérance','Checklist et budget adaptés à la randonnée itinérante.',['Cartes et GPX hors-ligne','Équipement adapté à l’altitude','Réservations de refuges à vérifier']],
+voiture:['🚗','Roadtrip','soon','Roadtrip en voiture','Checklist et budget adaptés au roadtrip en voiture.',['Papiers du véhicule et assurance','Cartes hors-ligne des zones sans réseau','Péages et vignettes par pays']],
+avion:['✈️','Avion','soon','Voyage en avion','Checklist et budget adaptés au voyage en avion.',['Passeport valide et visas','Copies numériques dans le coffre-fort','Bagage cabine : liquides et batteries']],
+bateau:['⛵','Bateau','soon','Navigation et croisière','Checklist et budget adaptés à la navigation. Ne remplace pas les cartes marines officielles.',['Papiers du bateau et assurance','Équipements de sécurité à bord','Météo marine consultée avant chaque départ'],'Aide à la planification : ne remplace pas les cartes marines officielles.'],
+kayak:['🛶','Kayak','soon','Expédition kayak','Checklist et budget adaptés à l’expédition en kayak.',['Gilet de sauvetage et sac étanche','Marées et courants vérifiés','Plan de route laissé à un proche'],'Aide à la planification : ne remplace pas une préparation nautique.']};
 
 const tabs=document.getElementById('tabs'),panel=document.getElementById('panel'),modeSelect=document.getElementById('mode-select');
 tabs.innerHTML=Object.entries(U).map(([k,v])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-controls="panel">${v[0]} ${v[1]}<small>${v[2]==='beta'?'bêta':'bientôt'}</small></button>`).join('');
@@ -735,7 +589,7 @@ function show(k){
   const[e,,s,t,d,c,n]=U[k];
   tabs.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   panel.setAttribute('aria-labelledby','t-'+k);
-  panel.innerHTML=`<div><p class="status ${s}">${s==='beta'?'Disponible en bêta':'Bientôt'}</p><h3>${e} ${t}</h3><p class="lead">${d}</p>${n?`<p class="note">${n}</p>`:''}${s==='beta'?'<a class="btn" href="#inscription">Rejoindre la bêta</a>':`<button class="btn ghost vote" type="button" data-k="${k}">Voter pour ouvrir cet univers</button>`}</div><div><p class="note">Exemple de checklist</p><ul>${c.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  panel.innerHTML=`<div><h3>${e} ${t}</h3><p class="lead">${d}</p>${s==='beta'?'<a class="btn" href="#inscription">Rejoindre la bêta</a>':`<button class="btn ghost vote" type="button" data-k="${k}">Voter pour ouvrir cet univers</button>`}</div>`;
   if(modeSelect)modeSelect.value=k;
   if(typeof setAtelierMode==='function')setAtelierMode(k);
 }
@@ -748,64 +602,6 @@ document.querySelectorAll('select[name=mode]').forEach(s=>s.value=b.dataset.k);
 document.getElementById('inscription').scrollIntoView();
 document.querySelector('#inscription input[name=email]').focus({preventScroll:true})};
 show('velo');
-
-/* Mini carte 3D du Hero */
-(function initHero3D(){
-  const stage=document.getElementById('stage3d'),stepBtn=document.getElementById('step-btn'),camToggle=document.getElementById('cam-toggle'),demoSub=document.getElementById('demo-sub');
-  if(!stage||typeof THREE==='undefined')return;
-  const T=THREE,sc=new T.Scene();
-  sc.background=new T.Color('#88c9dc');sc.fog=new T.Fog('#88c9dc',95,280);
-  const cam=new T.PerspectiveCamera(45,stage.clientWidth/(stage.clientHeight||190),0.5,500);
-  const R=new T.WebGLRenderer({antialias:true});
-  R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;
-  stage.prepend(R.domElement);
-  function resize3D(){const w=stage.clientWidth||320,h=stage.clientHeight||190;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  resize3D();window.addEventListener('resize',resize3D);
-  sc.add(new T.HemisphereLight('#fff7e6','#2f6d80',0.85));
-  const sun=new T.DirectionalLight('#ffe0ad',0.9);sun.position.set(45,70,25);sun.castShadow=true;sc.add(sun);
-
-  const route=u=>{const a=u*Math.PI*2,r=28+4.5*Math.sin(a*3)+2*Math.cos(a*5);return new T.Vector3(Math.cos(a)*r,1.2,Math.sin(a)*r)};
-  const pts=Array.from({length:180},(_,i)=>route(i/180));
-  const dist=(x,z)=>Math.sqrt(Math.min(...pts.map(p=>(p.x-x)**2+(p.z-z)**2)));
-  function haut(x,z){const r=Math.hypot(x,z);let h=1.5+Math.sin(x*0.16)*Math.cos(z*0.14)*1.8+Math.max(0,18-r)*0.55;const k=Math.min(1,Math.max(0,(dist(x,z)-2.5)/5.5));h=1.1+(h-1.1)*k;return r>38?h-(r-38)*0.6:h}
-
-  let g=new T.PlaneGeometry(110,110,70,70);g.rotateX(-Math.PI/2);let P=g.attributes.position;
-  for(let i=0;i<P.count;i++)P.setY(i,haut(P.getX(i),P.getZ(i)));
-  g=g.toNonIndexed();P=g.attributes.position;const col=[];
-  for(let i=0;i<P.count;i+=3){const y=(P.getY(i)+P.getY(i+1)+P.getY(i+2))/3;const c=new T.Color(y<0.9?'#ecd298':y<3?'#7ec262':y<6.5?'#4e9654':'#968c82');for(let j=0;j<3;j++)col.push(c.r,c.g,c.b)}
-  g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const sol=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.9}));sol.receiveShadow=true;sc.add(sol);
-  const mer=new T.Mesh(new T.CircleGeometry(360,48),new T.MeshStandardMaterial({color:'#2c9cb0',flatShading:true,roughness:0.7}));mer.rotation.x=-Math.PI/2;mer.position.y=-0.2;sc.add(mer);
-  const pathMat=new T.MeshStandardMaterial({color:'#e8c998',flatShading:true});
-  pts.forEach((p,i)=>{const q=pts[(i+1)%180];const seg=new T.Mesh(new T.BoxGeometry(2.4,0.16,p.distanceTo(q)+0.25),pathMat);seg.position.set(p.x,1.16,p.z);seg.lookAt(q.x,1.16,q.z);sc.add(seg)});
-
-  const ETAPES=[[0.05,'Village de départ','Tracé GPX & carte locale prêts'],[0.25,'Zone blanche','Carte hors-ligne active sans réseau'],[0.45,'Point d’eau & pause','Repères locaux & journal prêts'],[0.68,'Belvédère','Carnet & partage Cloud optionnel'],[0.88,'Bivouac','Coffre-fort & fin d’étape']];
-  const beaconMat=new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true});
-  ETAPES.forEach(([u])=>{const p=route(u).multiplyScalar(1.12),y=Math.max(haut(p.x,p.z),0.8);const b=new T.Mesh(new T.ConeGeometry(0.9,2.2,5),beaconMat);b.position.set(p.x,y+1.1,p.z);b.rotation.x=Math.PI;sc.add(b)});
-
-  const traveler=new T.Group();
-  const bodyMesh=new T.Mesh(new T.BoxGeometry(1.1,1.1,1.8),new T.MeshStandardMaterial({color:'#ff6b5f',flatShading:true}));bodyMesh.position.y=0.9;bodyMesh.castShadow=true;
-  const headMesh=new T.Mesh(new T.SphereGeometry(0.45,10,8),new T.MeshStandardMaterial({color:'#f2c19b',flatShading:true}));headMesh.position.set(0,1.85,0.2);
-  traveler.add(bodyMesh,headMesh);sc.add(traveler);
-
-  let u=ETAPES[0][0],targetU=ETAPES[0][0],stepIdx=0,overview=false,prev=0;const lookPt=new T.Vector3();
-  function updateStepUI(){const [posU,label,info]=ETAPES[stepIdx];targetU=posU;stepBtn.textContent=`Étape suivante (${stepIdx+1}/${ETAPES.length})`;demoSub.textContent=`Étape ${stepIdx+1} sur ${ETAPES.length} · ${label} · ${info}`}
-  updateStepUI();
-  stepBtn.onclick=()=>{stepIdx=(stepIdx+1)%ETAPES.length;updateStepUI();live.textContent=`Étape ${stepIdx+1} : ${ETAPES[stepIdx][1]} (${ETAPES[stepIdx][2]}).`};
-  camToggle.onclick=()=>{overview=!overview;camToggle.setAttribute('aria-pressed',overview);camToggle.textContent=overview?'Suivre l’étape':'Vue île'};
-  cam.position.set(0,65,85);
-  function loop(t){
-    const dt=Math.min((t-prev)/1000,0.05);prev=t;
-    if(Math.abs(targetU-u)>0.001){const diff=(targetU-u+1)%1;u=(u+Math.min(diff,dt*0.28))%1}else{u=targetU}
-    const p=route(u),q=route((u+0.01)%1),groundY=Math.max(haut(p.x,p.z),0.9);
-    traveler.position.set(p.x,groundY,p.z);traveler.lookAt(q.x,groundY,q.z);
-    const desiredCam=overview?new T.Vector3(Math.cos(t*0.00025)*72,48,Math.sin(t*0.00025)*72):p.clone().setY(groundY).add(new T.Vector3(0,14,22));
-    const desiredLook=overview?new T.Vector3(0,2,0):p.clone().setY(groundY+1.2);
-    cam.position.lerp(desiredCam,0.05);lookPt.lerp(desiredLook,0.08);cam.lookAt(lookPt);
-    R.render(sc,cam);requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-})();
 
 /* Atelier 3D par univers + ambiance destination + checklist 3D */
 (function initAtelier3D(){
@@ -1734,8 +1530,8 @@ else{const r=await fetch('https://formsubmit.co/ajax/nomadly.portugal@gmail.com'
 <script>
 (function(){
  var copy={
-  parents:{hero:'Qui prend quoi ? Répartissez matériel et budget avant le départ.',lead:'Pour les familles et les groupes d’amis qui préparent un voyage ensemble : chacun sait ce qu’il prend, le budget est réparti en toute clarté, et les enfants participent avec Noma, leur petit explorateur.',proto:'Essayez maintenant, c’est gratuit',protoLead:'Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.',check:'Checklist partagée du groupe',budget:'Budget du voyage'},
-  kids:{hero:'À toi de préparer le voyage de la famille !',lead:'Choisis tes missions, prépare ton sac, gagne des étoiles et aide les grands à ne rien oublier. Le voyage commence avant le départ.',proto:'Ton quartier général d’explorateur',protoLead:'Les mêmes outils que les parents, transformés en missions : équipe, sac à préparer et trésor du voyage.',check:'Missions du sac',budget:'Trésor du voyage'}
+  parents:{hero:'Qui prend quoi ?',lead:'Familles et groupes d’amis : répartissez le matériel et le budget avant le départ. Les enfants préparent le leur avec Noma.',proto:'Essayez maintenant, c’est gratuit',protoLead:'Ajoutez les participants, répartissez le matériel, fixez le budget. Tout est sauvegardé sur cet appareil.',check:'Checklist partagée du groupe',budget:'Budget du voyage'},
+  kids:{hero:'À toi de préparer le voyage !',lead:'Choisis tes missions, prépare ton sac et gagne des étoiles avec Noma.',proto:'Ton quartier général d’explorateur',protoLead:'Les mêmes outils que les parents, transformés en missions.',check:'Missions du sac',budget:'Trésor du voyage'}
  };
  function setAudience(mode){
   if(mode!=='kids')mode='parents';
