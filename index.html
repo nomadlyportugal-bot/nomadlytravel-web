@@ -212,6 +212,35 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 .profile-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .profile-advice{background:#eaf5ef;border:1.5px solid #b7dec9;border-radius:14px;padding:16px 18px;margin-bottom:24px}
 .profile-advice strong{display:block;margin-bottom:5px}.profile-advice p{color:#2d454e}
+
+/* Deux mondes, un voyage : Parents / Enfants */
+.audience-switch{display:flex;background:#e7efec;border:1.5px solid #b9cbc9;border-radius:99px;padding:3px;gap:3px;flex:none}
+.audience-switch button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;border-radius:99px;padding:8px 14px;cursor:pointer}
+.audience-switch button.active{background:var(--ink);color:#fff}
+body[data-audience="kids"]{background:#fff8df}
+body[data-audience="kids"] header{background:rgba(255,248,223,.96)}
+body[data-audience="kids"] .audience-switch button.active{background:#7c3aed}
+body[data-audience="kids"] h1{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;letter-spacing:-.02em}
+body[data-audience="kids"] .btn{border-radius:99px;background:#7c3aed;box-shadow:0 5px 0 #4c1d95}
+body[data-audience="kids"] .proto-box{border:3px solid #7c3aed;border-radius:30px;background:linear-gradient(180deg,#fff,#fff7ed);box-shadow:0 10px 0 #fbbf24}
+body[data-audience="kids"] .shared-item{border-radius:18px;border-width:2px}
+body[data-audience="kids"] .shared-item.done{background:#dcfce7;border-color:#22c55e}
+body[data-audience="kids"] .person{background:#ede9fe;border-color:#c4b5fd}
+body[data-audience="kids"] .proto-btn{border-radius:99px;background:#7c3aed}
+body[data-audience="kids"] .budget-total{background:#4c1d95;border-radius:24px}
+.kids-panel{display:none;margin:0 0 24px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:24px;padding:22px}
+body[data-audience="kids"] .kids-panel{display:block}
+.kids-panel h3{color:#fff;font-size:1.45rem}.kids-panel p{color:#ede9fe}
+.kids-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.kids-stat{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);border-radius:18px;padding:14px}
+.kids-stat strong{display:block;font-size:1.5rem;color:#fde68a}
+.kids-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.kids-mission{background:#fff;color:var(--ink);border-radius:18px;padding:15px;font-weight:700}
+.kids-mission.done{background:#dcfce7}.kids-mission span{display:block;color:var(--mut);font-weight:600;margin-top:4px}
+.two-worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}
+.world-card{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:24px}
+.world-card.kids{border:3px solid #7c3aed;background:#fff7ed}.world-card ul{padding-left:20px;display:grid;gap:8px;margin-top:14px}
+@media(max-width:760px){header nav{display:none}.audience-switch button{padding:7px 10px}}
 </style>
 <meta property="og:image" content="https://nomadlytravel.com/og-nomadly.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -222,6 +251,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <header>
 <div class="wrap">
 <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#10303a"/><path d="M13 4l4.5 9h-9z" fill="#ff6b5f"/><path d="M13 22l-4.5-9h9z" fill="#fff" opacity=".85"/></svg>Nomadly</a>
+<div class="audience-switch" role="group" aria-label="Choisir la version Parents ou Enfants"><button type="button" data-audience-btn="parents" class="active">Parents</button><button type="button" data-audience-btn="kids">Enfants</button></div>
 <nav aria-label="Navigation principale"><a href="#inscription">Inscription</a><a href="#atelier-3d">Atelier 3D</a><a href="#univers">Les 7 univers</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#local-vs-cloud">Local ou Cloud</a><a href="#roadmap">Roadmap</a><a href="#prototype">Prototype V1</a><a href="#tarifs">Prix</a><a href="#faq">Questions</a></nav>
 <a class="btn" href="#inscription">S’inscrire à la bêta</a>
 </div>
@@ -231,8 +261,8 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <section class="hero">
 <div class="wrap">
 <div>
-<h1>Qui prend quoi ? Répartissez matériel et budget avant le départ.</h1>
-<p class="lead">Nomadly aide les groupes d’amis et les familles à préparer un voyage ensemble : chaque élément a un responsable, chaque poste de budget est visible, et le lien du voyage se partage en un clic.</p><p><a class="btn" href="#prototype">Essayer le prototype gratuit</a></p>
+<h1 id="hero-title">Qui prend quoi ? Répartissez matériel et budget avant le départ.</h1>
+<p class="lead" id="hero-lead">Nomadly aide les groupes d’amis et les familles à préparer un voyage ensemble : chaque élément a un responsable, chaque poste de budget est visible, et le lien du voyage se partage en un clic.</p><p><a class="btn" href="#prototype">Essayer le prototype gratuit</a></p>
 <form class="signup" novalidate>
 <label>Votre e-mail<input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.com"></label>
 <label>Votre façon de voyager
@@ -286,10 +316,26 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </section>
 <section id="prototype">
 <div class="wrap">
-<h2>Essayez le prototype V1</h2>
-<p class="lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
+<h2 id="proto-title">Essayez le prototype V1</h2>
+<p class="lead" id="proto-lead">Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.</p>
 <div class="proto-box">
 <figure style="margin:0 0 24px"><img src="prototype-preview.svg" alt="Aperçu du prototype Nomadly : checklist partagée, responsables et budget du groupe" style="width:100%;height:auto;border:1.5px solid var(--line);border-radius:16px"><figcaption class="fine">Aperçu du prototype réel : participants, responsables, éléments sans responsable et budget.</figcaption></figure>
+<div class="kids-panel" id="kids-panel">
+<p class="fine" style="color:#fde68a;font-weight:900;text-transform:uppercase;letter-spacing:.08em">Nomadly Enfants</p>
+<h3>Prépare ton voyage comme un grand, dans ton monde</h3>
+<p>Chaque objet prêt rapporte des étoiles. Termine les missions, fais grandir ton niveau d’explorateur et aide toute l’équipe à partir.</p>
+<div class="kids-stats">
+<div class="kids-stat"><strong id="kids-xp">0 étoile</strong>Points d’explorateur</div>
+<div class="kids-stat"><strong id="kids-level">Niveau 1</strong>Apprenti voyageur</div>
+<div class="kids-stat"><strong id="kids-badge">Sac à préparer</strong>Badge en cours</div>
+</div>
+<div class="kids-missions">
+<div class="kids-mission" id="mission-team">Mission Équipe<span>Donne un responsable à chaque objet.</span></div>
+<div class="kids-mission" id="mission-pack">Mission Sac prêt<span>Coche les objets quand ils sont vraiment prêts.</span></div>
+<div class="kids-mission" id="mission-treasure">Mission Trésor<span>Garde le budget du voyage dans le vert.</span></div>
+</div>
+<p class="fine" style="color:#ede9fe;margin-top:14px">Les parents gardent la main sur le budget, les documents et la sécurité. Pas de discussion avec des inconnus, pas de position publique.</p>
+</div>
 <div class="profile-picker" id="proto-profiles" aria-label="Profil de voyage">
 <button class="profile-btn" type="button" data-profile="group">👥 Groupe</button>
 <button class="profile-btn" type="button" data-profile="solo">🧭 Solo</button>
@@ -299,7 +345,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 <div class="profile-advice" id="proto-profile-advice"></div>
 <div class="proto-grid">
 <div>
-<h3>Checklist partagée du groupe</h3>
+<h3 id="checklist-title">Checklist partagée du groupe</h3>
 <p class="proto-help">Ajoutez les participants, attribuez chaque élément à une personne et indiquez si elle l’a déjà ou doit encore se le procurer.</p>
 <div class="people" id="proto-people"></div>
 <div class="proto-row">
@@ -316,7 +362,7 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </div>
 <div>
-<h3>Budget du voyage</h3>
+<h3 id="budget-title">Budget du voyage</h3>
 <p class="proto-help">Fixez l’enveloppe du groupe, puis estimez chaque poste. Nomadly calcule le reste et le coût par participant.</p>
 <div class="budget-grid" id="proto-budget-fields"></div>
 <div class="budget-total">
@@ -340,6 +386,18 @@ footer p{max-width:46ch}footer ul{list-style:none;padding:0;display:grid;gap:4px
 </div>
 </section>
 
+<section id="parents-enfants" style="background:#fff">
+<div class="wrap">
+<p class="fine" style="font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.08em">Deux applications, un seul voyage</p>
+<h2>Les parents organisent. Les enfants vivent l’aventure.</h2>
+<p class="lead">Le même voyage, les mêmes informations, mais deux mondes : une version claire et rassurante pour les parents, une version ultra gamifiée pour donner aux enfants envie de préparer le départ.</p>
+<div class="two-worlds">
+<article class="world-card"><h3>Nomadly Parents</h3><p>Le centre de contrôle du voyage familial.</p><ul><li>Checklist, budget et documents</li><li>Validation des choix des enfants</li><li>Sécurité, contacts et partage privé</li><li>Vision complète de ce qui manque</li></ul></article>
+<article class="world-card kids"><h3>Nomadly Enfants</h3><p>Le même voyage transformé en jeu d’exploration.</p><ul><li>Missions de préparation et étoiles</li><li>Badges, niveaux et carte au trésor</li><li>Choix d’activités et journal de voyage</li><li>Responsabilités adaptées à l’âge</li></ul></article>
+</div>
+<p class="roadmap-note">Utilisez le bouton <strong>Parents / Enfants</strong> en haut du site : le prototype ci-dessus change de monde sans perdre la checklist ni le budget.</p>
+</div>
+</section>
 <section id="atelier-3d">
 <div class="wrap">
 <h2>Préparez votre équipage dans son petit monde 3D</h2>
@@ -1604,6 +1662,50 @@ else{const r=await fetch('https://formsubmit.co/ajax/nomadly.portugal@gmail.com'
   if(imported)document.getElementById('proto-share-status').textContent='Voyage partagé importé ✓';
 })();
 
+</script>
+
+<script>
+(function(){
+ var copy={
+  parents:{hero:'Qui prend quoi ? Répartissez matériel et budget avant le départ.',lead:'Nomadly aide les groupes d’amis et les familles à préparer un voyage ensemble : chaque élément a un responsable, chaque poste de budget est visible, et le lien du voyage se partage en un clic.',proto:'Essayez le prototype V1',protoLead:'Qui prend quoi, ce que vous possédez déjà et combien coûte le voyage : le cœur de Nomadly, sauvegardé automatiquement sur cet appareil.',check:'Checklist partagée du groupe',budget:'Budget du voyage'},
+  kids:{hero:'À toi de préparer le voyage de la famille !',lead:'Choisis tes missions, prépare ton sac, gagne des étoiles et aide les grands à ne rien oublier. Le voyage commence avant le départ.',proto:'Ton quartier général d’explorateur',protoLead:'Les mêmes outils que les parents, transformés en missions : équipe, sac à préparer et trésor du voyage.',check:'Missions du sac',budget:'Trésor du voyage'}
+ };
+ function setAudience(mode){
+  if(mode!=='kids')mode='parents';
+  document.body.dataset.audience=mode;
+  document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.classList.toggle('active',b.dataset.audienceBtn===mode);b.setAttribute('aria-pressed',b.dataset.audienceBtn===mode?'true':'false')});
+  var c=copy[mode];
+  document.getElementById('hero-title').textContent=c.hero;
+  document.getElementById('hero-lead').textContent=c.lead;
+  document.getElementById('proto-title').textContent=c.proto;
+  document.getElementById('proto-lead').textContent=c.protoLead;
+  document.getElementById('checklist-title').textContent=c.check;
+  document.getElementById('budget-title').textContent=c.budget;
+  try{localStorage.setItem('nomadly-audience',mode)}catch(e){}
+  updateKids();
+ }
+ function updateKids(){
+  var boxes=[].slice.call(document.querySelectorAll('#proto-items input[type="checkbox"]'));
+  var done=boxes.filter(function(x){return x.checked}).length;
+  var xp=done*20;
+  var level=1+Math.floor(xp/60);
+  var names=['Apprenti voyageur','Explorateur','Capitaine du sac','Chef d’expédition','Légende du voyage'];
+  var xpEl=document.getElementById('kids-xp');if(!xpEl)return;
+  xpEl.textContent=xp+' étoile'+(xp>1?'s':'');
+  document.getElementById('kids-level').textContent='Niveau '+level+' · '+names[Math.min(level-1,names.length-1)];
+  document.getElementById('kids-badge').textContent=boxes.length&&done===boxes.length?'Sac de champion':done>=3?'Explorateur en route':'Sac à préparer';
+  var missing=(document.getElementById('proto-missing-text')||{}).textContent||'';
+  document.getElementById('mission-team').classList.toggle('done',/0 élément/.test(missing));
+  document.getElementById('mission-pack').classList.toggle('done',boxes.length>0&&done===boxes.length);
+  var msg=document.getElementById('proto-budget-message');
+  document.getElementById('mission-treasure').classList.toggle('done',!!msg&&msg.classList.contains('budget-ok'));
+ }
+ document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setAudience(b.dataset.audienceBtn);document.getElementById('prototype').scrollIntoView({behavior:'smooth'})})});
+ document.addEventListener('change',function(){setTimeout(updateKids,30)});
+ document.addEventListener('click',function(){setTimeout(updateKids,60)});
+ var params=new URLSearchParams(location.search);var saved=null;try{saved=localStorage.getItem('nomadly-audience')}catch(e){}
+ setAudience(params.get('mode')==='enfants'?'kids':saved);
+})();
 </script>
 </body>
 </html>
