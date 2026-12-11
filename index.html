@@ -351,24 +351,6 @@ body[data-audience="kids"] .kids-panel{display:block}
 </form>
 </div>
 </section>
-<section id="noma" class="noma-wrap">
-<div class="wrap">
-<p class="fine" style="font-weight:900;color:#7c3aed;text-transform:uppercase;letter-spacing:.08em">Nomadly Enfants</p>
-<h2>Bienvenue dans le monde de Noma</h2>
-<p class="lead">Noma prépare le même voyage que les parents, mais dans son monde : il choisit le décor, son moyen de transport, puis équipe son véhicule pour l’aventure.</p>
-<div class="noma-stage" id="noma-stage" data-place="mer">
-<div class="noma-question"><small id="noma-step-label">Étape 1 sur 4</small><h3 id="noma-question">Où va-t-on ?</h3><div class="noma-dots" id="noma-dots"><span class="on"></span><span></span><span></span><span></span></div></div>
-<div class="noma-decor" id="noma-decor" aria-hidden="true">🌊🏖️</div>
-<div class="noma-vehicle" id="noma-vehicle" aria-hidden="true">🚐</div>
-<div class="noma-character" aria-label="Noma vu de dos, prêt à partir"><div class="noma-head"></div><div class="noma-cap"></div><div class="noma-body"></div><div class="noma-pack"></div><div class="noma-legs"></div></div>
-</div>
-<div class="noma-controls">
-<div class="noma-choices" id="noma-choices"></div>
-<div class="noma-nav"><button class="secondary" id="noma-back" type="button">Retour</button><button id="noma-next" type="button">Continuer</button></div>
-<div class="noma-summary" id="noma-summary">Choisis un décor pour commencer l’aventure de Noma.</div>
-</div>
-</div>
-</section>
 <section id="prototype">
 <div class="wrap">
 <h2 id="proto-title">Essayez le prototype V1</h2>
@@ -1755,7 +1737,7 @@ else{const r=await fetch('https://formsubmit.co/ajax/nomadly.portugal@gmail.com'
   var msg=document.getElementById('proto-budget-message');
   document.getElementById('mission-treasure').classList.toggle('done',!!msg&&msg.classList.contains('budget-ok'));
  }
- document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setAudience(b.dataset.audienceBtn);document.getElementById(mode==='kids'?'noma':'prototype').scrollIntoView({behavior:'smooth'})})});
+ document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setAudience(b.dataset.audienceBtn);document.getElementById('prototype').scrollIntoView({behavior:'smooth'})})});
  document.addEventListener('change',function(){setTimeout(updateKids,30)});
  document.addEventListener('click',function(){setTimeout(updateKids,60)});
  var params=new URLSearchParams(location.search);var saved=null;try{saved=localStorage.getItem('nomadly-audience')}catch(e){}
@@ -1763,66 +1745,5 @@ else{const r=await fetch('https://formsubmit.co/ajax/nomadly.portugal@gmail.com'
 })();
 </script>
 
-<script>
-(function(){
- var places={mer:{label:'La mer',icon:'🌊🏖️'},montagne:{label:'La montagne',icon:'🏔️🌲'},campagne:{label:'La campagne',icon:'🌻🐄'},foret:{label:'La forêt',icon:'🌲🦉'},desert:{label:'Le désert',icon:'🏜️🐪'},ville:{label:'La ville',icon:'🏙️🚦'},neige:{label:'La neige',icon:'❄️⛄'}};
- var vehicles={velo:{label:'Vélo',icon:'🚲',options:['Petit vélo','Grand vélo'],equip:['Casque','Gourde','Kit réparation','Lampe','Sacoche']},van:{label:'Camping-car',icon:'🚐',options:['Petit camping-car','Grand camping-car'],equip:['Eau','Table','Chaises','Lampe','Trousse de secours']},voiture:{label:'Voiture',icon:'🚗',options:['Petite voiture','Grande voiture'],equip:['Valise','Goûter','Carte','Batterie','Jeux de route']},kayak:{label:'Kayak',icon:'🛶',options:['Kayak 1 place','Kayak 2 places'],equip:['Gilet','Pagaie','Sac étanche','Eau','Casquette']},avion:{label:'Avion',icon:'✈️',options:['Sac cabine','Grande valise'],equip:['Passeport','Casque audio','Livre','Goûter','Doudou']},bateau:{label:'Bateau',icon:'⛵',options:['Petit bateau','Grand voilier'],equip:['Gilet','Corde','Lampe','Eau','Trousse de secours']},rando:{label:'À pied',icon:'🥾',options:['Petite randonnée','Grande randonnée'],equip:['Chaussures','Sac à dos','Gourde','Bâtons','Carte']}};
- var state={step:0,place:'mer',vehicle:'van',option:'',equip:[]};
- try{var saved=JSON.parse(localStorage.getItem('nomadly-noma')||'null');if(saved)state=Object.assign(state,saved)}catch(e){}
- var questions=['Où va-t-on ?','On part comment ?','Tu choisis quel modèle ?','On équipe ton véhicule !'];
- var stage=document.getElementById('noma-stage'),choices=document.getElementById('noma-choices');
- function save(){try{localStorage.setItem('nomadly-noma',JSON.stringify(state))}catch(e){}}
- function button(label,value,selected){return '<button type="button" class="noma-choice'+(selected?' selected':'')+'" data-value="'+value+'">'+label+'</button>'}
- function render(){
-  document.getElementById('noma-step-label').textContent='Étape '+(state.step+1)+' sur 4';
-  document.getElementById('noma-question').textContent=questions[state.step];
-  document.querySelectorAll('#noma-dots span').forEach(function(d,i){d.classList.toggle('on',i<=state.step)});
-  stage.dataset.place=state.place;
-  document.getElementById('noma-decor').textContent=places[state.place].icon;
-  document.getElementById('noma-vehicle').textContent=vehicles[state.vehicle].icon;
-  stage.classList.toggle('has-vehicle',state.step>=2);
-  var html='';
-  if(state.step===0)html=Object.keys(places).map(function(k){return button(places[k].icon+' '+places[k].label,k,state.place===k)}).join('');
-  if(state.step===1)html=Object.keys(vehicles).map(function(k){return button(vehicles[k].icon+' '+vehicles[k].label,k,state.vehicle===k)}).join('');
-  if(state.step===2)html=vehicles[state.vehicle].options.map(function(o){return button(o,o,state.option===o)}).join('');
-  if(state.step===3)html=vehicles[state.vehicle].equip.map(function(o){return button((state.equip.includes(o)?'★ ':'☆ ')+o,o,state.equip.includes(o))}).join('');
-  choices.innerHTML=html;
-  document.getElementById('noma-back').style.visibility=state.step?'visible':'hidden';
-  document.getElementById('noma-next').textContent=state.step===3?'Voir mon voyage':'Continuer';
-  var summary='Noma part vers <strong>'+places[state.place].label.toLowerCase()+'</strong> en <strong>'+vehicles[state.vehicle].label.toLowerCase()+'</strong>';
-  if(state.option)summary+=' : '+state.option.toLowerCase();
-  if(state.equip.length)summary+='<br>Équipement choisi : '+state.equip.join(', ')+'.';
-  summary+='<br><span class="fine">Les parents retrouvent les mêmes choix dans leur version, avec la checklist et le budget complets.</span>';
-  document.getElementById('noma-summary').innerHTML=summary;
-  save();
- }
- choices.addEventListener('click',function(e){
-  var b=e.target.closest('[data-value]');if(!b)return;var v=b.dataset.value;
-  if(state.step===0){state.place=v;var d=document.getElementById('noma-decor');d.style.animation='none';void d.offsetWidth;d.style.animation=''}
-  if(state.step===1){state.vehicle=v;state.option='';state.equip=[]}
-  if(state.step===2)state.option=v;
-  if(state.step===3){var i=state.equip.indexOf(v);if(i>=0)state.equip.splice(i,1);else{state.equip.push(v);addToParentChecklist(v)}}
-  render();
- });
- function addToParentChecklist(name){
-  var labels=[].slice.call(document.querySelectorAll('#proto-items label')).map(function(x){return x.textContent.trim().toLowerCase()});
-  if(labels.some(function(x){return x.includes(name.toLowerCase())}))return;
-  var input=document.getElementById('proto-item-name');input.value=name;document.getElementById('proto-add-item').click();input.value='';
- }
- document.getElementById('noma-next').addEventListener('click',function(){
-  if(state.step===2&&!state.option)state.option=vehicles[state.vehicle].options[0];
-  if(state.step<3)state.step++;else document.getElementById('prototype').scrollIntoView({behavior:'smooth'});
-  render();
- });
- document.getElementById('noma-back').addEventListener('click',function(){if(state.step>0)state.step--;render()});
- var startX=null;
- stage.addEventListener('pointerdown',function(e){startX=e.clientX});
- stage.addEventListener('pointerup',function(e){
-  if(startX===null||state.step!==1)return;var dx=e.clientX-startX;startX=null;if(Math.abs(dx)<45)return;
-  var keys=Object.keys(vehicles),i=keys.indexOf(state.vehicle);i=(i+(dx<0?1:-1)+keys.length)%keys.length;state.vehicle=keys[i];state.option='';state.equip=[];render();
- });
- render();
-})();
-</script>
 </body>
 </html>
