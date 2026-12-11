@@ -245,9 +245,12 @@ body[data-audience="kids"] .kids-panel{display:block}
 /* Le monde de Noma — scène 3D */
 .noma-wrap{background:linear-gradient(180deg,#f3ead8,#fffaf0)}
 .noma-shell{border:1.5px solid #d8c9a8;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 24px 50px -30px rgba(70,52,20,.55)}
-.noma-stage{position:relative;height:min(68vh,620px);min-height:480px;background:#bfe3f2;touch-action:pan-y;cursor:grab}
+.noma-stage{position:relative;height:min(68vh,620px);min-height:480px;background:#bfe3f2;cursor:grab}
 .noma-stage:active{cursor:grabbing}
-.noma-stage canvas{display:block;width:100%;height:100%}
+.noma-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.noma-arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(120,96,55,.35);background:rgba(255,253,248,.92);color:#4a3a1c;font-size:1.7rem;line-height:1;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -12px rgba(60,45,15,.55);display:none;align-items:center;justify-content:center;padding:0 0 4px}
+.noma-arrow:hover{background:#fff}
+.noma-arrow.prev{left:14px}.noma-arrow.next{right:14px}
 .noma-question{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);width:min(92%,680px);background:rgba(255,253,248,.94);border:1.5px solid rgba(120,96,55,.25);border-radius:22px;padding:14px 20px 12px;text-align:center;box-shadow:0 14px 34px -18px rgba(60,45,15,.5);backdrop-filter:blur(6px)}
 .noma-question small{font-weight:800;color:#8a6d3b;text-transform:uppercase;letter-spacing:.09em;font-size:.75rem}
 .noma-question h3{font-size:clamp(1.45rem,3.6vw,2.2rem);margin:2px 0 4px;color:#3d2f16}
@@ -263,7 +266,7 @@ body[data-audience="kids"] .kids-panel{display:block}
 .noma-nav button{border:0;border-radius:99px;padding:12px 24px;font:inherit;font-weight:800;cursor:pointer;background:#3d2f16;color:#fff}
 .noma-nav button.secondary{background:#fff;color:#4a3a1c;border:1.5px solid #d8c9a8}
 .noma-summary{margin-top:16px;background:#f6efdd;border:1.5px solid #e2d3ac;border-radius:18px;padding:16px 18px;color:#4a3a1c}
-@media(max-width:640px){.noma-stage{min-height:520px;height:66vh}.noma-choice{padding:11px 14px}.noma-hint{display:none}}
+@media(max-width:640px){.noma-stage{min-height:520px;height:66vh}.noma-choice{padding:11px 14px}.noma-hint{font-size:.74rem;max-width:92%;white-space:normal;text-align:center}}
 
 /* Menu épuré */
 .burger{display:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;width:44px;height:44px;cursor:pointer;flex:none;padding:10px}
@@ -363,9 +366,9 @@ header nav a:hover{opacity:1;text-decoration:none}
 <h2>Bienvenue dans le monde de Noma</h2>
 <p class="lead">Noma prépare le même voyage que les parents, mais dans son monde : il choisit le décor, son moyen de transport, puis équipe son véhicule pour l’aventure.</p>
 <div class="noma-shell">
-<div class="noma-stage" id="noma-stage" aria-label="Monde 3D de Noma : glissez pour changer de véhicule à l’étape transport">
+<div class="noma-stage" id="noma-stage" aria-label="Monde 3D de Noma : glissez pour tourner autour de la scène, molette ou pincement pour zoomer">
 <div class="noma-question"><small id="noma-step-label">Étape 1 sur 4</small><h3 id="noma-question">Où va-t-on ?</h3><p id="noma-subtitle">Choisis le décor de ton voyage.</p><div class="noma-dots" id="noma-dots"><span class="on"></span><span></span><span></span><span></span></div></div>
-<div class="noma-hint" id="noma-hint">Glisse sur la scène pour regarder autour de Noma</div>
+<button type="button" class="noma-arrow prev" id="noma-vehicle-prev" aria-label="Véhicule précédent">‹</button><button type="button" class="noma-arrow next" id="noma-vehicle-next" aria-label="Véhicule suivant">›</button><div class="noma-hint" id="noma-hint">Glisse pour tourner autour de Noma</div>
 </div>
 <div class="noma-controls">
 <div class="noma-choices" id="noma-choices"></div>
@@ -1797,7 +1800,7 @@ var VEHICLES={
 };
 var QUESTIONS=[
  {q:'Où va-t-on ?',sub:'Choisis le décor de ton voyage.'},
- {q:'On part comment ?',sub:'Glisse sur la scène ou touche un véhicule.'},
+ {q:'On part comment ?',sub:'Touche un véhicule ou les flèches sur la scène.'},
  {q:'Tu choisis quel modèle ?',sub:'Deux tailles, à toi de décider.'},
  {q:'On équipe ton véhicule !',sub:'Touche les objets pour les ajouter au voyage.'}
 ];
@@ -2152,7 +2155,9 @@ function renderUI(){
  document.getElementById('noma-question').textContent=QUESTIONS[state.step].q;
  document.getElementById('noma-subtitle').textContent=QUESTIONS[state.step].sub;
  document.querySelectorAll('#noma-dots span').forEach(function(d,i){d.classList.toggle('on',i<=state.step);});
- document.getElementById('noma-hint').textContent=state.step===1?'Glisse à gauche ou à droite pour changer de véhicule':'Glisse sur la scène pour regarder autour de Noma';
+ document.getElementById('noma-hint').textContent='Glisse pour tourner autour de Noma · molette ou pincement pour zoomer';
+ document.getElementById('noma-vehicle-prev').style.display=state.step===1?'flex':'none';
+ document.getElementById('noma-vehicle-next').style.display=state.step===1?'flex':'none';
  var html='';
  if(state.step===0)html=Object.keys(PLACES).map(function(k){return choiceBtn(PLACES[k].label,k,state.place===k);}).join('');
  if(state.step===1)html=Object.keys(VEHICLES).map(function(k){return choiceBtn(VEHICLES[k].label,k,state.vehicle===k);}).join('');
@@ -2201,24 +2206,69 @@ document.getElementById('noma-back').addEventListener('click',function(){
  renderUI();
 });
 
-/* ---------- Interaction scène : parallaxe + swipe ---------- */
-var pointer={down:false,x:0,y:0,tx:0,ty:0};
-stage.addEventListener('pointerdown',function(e){pointer.down=true;pointer.x=e.clientX;pointer.y=e.clientY;});
-stage.addEventListener('pointermove',function(e){
- var r=stage.getBoundingClientRect();
- pointer.tx=((e.clientX-r.left)/r.width-0.5)*2;
- pointer.ty=((e.clientY-r.top)/r.height-0.5)*2;
+/* ---------- Interaction scène : orbite complète ---------- */
+var orbit={theta:0.02,phi:1.43,radius:10.9,vTheta:0,vPhi:0,dragging:false,lastInteract:performance.now(),auto:0};
+var orbitTarget=new T.Vector3(-0.2,1.35,-1.2);
+var pointers=new Map(),pinchDist=0;
+function clampOrbit(){orbit.phi=Math.max(0.32,Math.min(1.52,orbit.phi));orbit.radius=Math.max(6,Math.min(16,orbit.radius));}
+function cycleVehicle(dir){
+ var keys=Object.keys(VEHICLES),i=keys.indexOf(state.vehicle);
+ i=(i+dir+keys.length)%keys.length;
+ state.vehicle=keys[i];state.option='';state.equip=[];setVehicle(true);renderUI();
+}
+document.getElementById('noma-vehicle-prev').addEventListener('click',function(){cycleVehicle(-1);});
+document.getElementById('noma-vehicle-next').addEventListener('click',function(){cycleVehicle(1);});
+var canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',function(e){
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ orbit.dragging=true;orbit.vTheta=0;orbit.vPhi=0;orbit.auto=0;orbit.lastInteract=performance.now();
+ if(pointers.size===2){var pts=[...pointers.values()];pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);}
 });
-stage.addEventListener('pointerup',function(e){
- if(!pointer.down)return;pointer.down=false;
- var dx=e.clientX-pointer.x;
- if(state.step===1&&Math.abs(dx)>48){
-  var keys=Object.keys(VEHICLES),i=keys.indexOf(state.vehicle);
-  i=(i+(dx<0?1:-1)+keys.length)%keys.length;
-  state.vehicle=keys[i];state.option='';state.equip=[];setVehicle(true);renderUI();
+canvas.addEventListener('pointermove',function(e){
+ if(!pointers.has(e.pointerId))return;
+ var prev=pointers.get(e.pointerId);
+ var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ orbit.lastInteract=performance.now();orbit.auto=0;
+ if(pointers.size===2){
+  var pts=[...pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  if(pinchDist>0&&d>0)orbit.radius*=pinchDist/d;
+  pinchDist=d;clampOrbit();return;
  }
+ var dTheta=-dx*0.0075,dPhi=-dy*0.0055;
+ orbit.theta+=dTheta;orbit.phi+=dPhi;clampOrbit();
+ orbit.vTheta=Math.max(-2.5,Math.min(2.5,dTheta*60));orbit.vPhi=Math.max(-1.5,Math.min(1.5,dPhi*60));
 });
-stage.addEventListener('pointerleave',function(){pointer.down=false;pointer.tx=0;pointer.ty=0;});
+function endPointer(e){
+ pointers.delete(e.pointerId);pinchDist=0;
+ if(pointers.size===0){orbit.dragging=false;orbit.lastInteract=performance.now();}
+}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',function(e){
+ e.preventDefault();
+ orbit.radius*=Math.exp(e.deltaY*0.0011);clampOrbit();
+ orbit.auto=0;orbit.lastInteract=performance.now();
+},{passive:false});
+function updateCamera(dt){
+ if(!orbit.dragging){
+  if(Math.abs(orbit.vTheta)>0.0001||Math.abs(orbit.vPhi)>0.0001){
+   orbit.theta+=orbit.vTheta*dt;orbit.phi+=orbit.vPhi*dt;clampOrbit();
+   var damp=Math.pow(0.06,dt);orbit.vTheta*=damp;orbit.vPhi*=damp;
+   orbit.lastInteract=performance.now();
+  }else if(performance.now()-orbit.lastInteract>4000){
+   orbit.auto=Math.min(1,orbit.auto+dt*0.5);
+   orbit.theta+=dt*0.07*orbit.auto;
+  }
+ }
+ var sp=Math.sin(orbit.phi);
+ camera.position.set(
+  orbitTarget.x+orbit.radius*sp*Math.sin(orbit.theta),
+  orbitTarget.y+orbit.radius*Math.cos(orbit.phi),
+  orbitTarget.z+orbit.radius*sp*Math.cos(orbit.theta));
+ camera.lookAt(orbitTarget);
+}
 
 /* ---------- Boucle ---------- */
 function resize(){
@@ -2270,12 +2320,8 @@ function animate(){
  nomaGroup.position.x=-2.15+Math.sin(t*0.4)*0.05;
  /* nuages */
  clouds.children.forEach(function(c,i){c.position.x+=dt*(0.14+i*0.035);if(c.position.x>13)c.position.x=-13;});
- /* parallaxe caméra */
- var gx=camBase.x+pointer.tx*0.85,gy=camBase.y-pointer.ty*0.45;
- camera.position.x+=(gx-camera.position.x)*0.045;
- camera.position.y+=(gy-camera.position.y)*0.045;
- camera.position.z=camBase.z;
- camera.lookAt(camTarget);
+ /* caméra orbitale (glisser = tourner autour, molette/pincement = zoom) */
+ updateCamera(dt);
  renderer.render(scene,camera);
 }
 animate();
