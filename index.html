@@ -241,6 +241,43 @@ body[data-audience="kids"] .kids-panel{display:block}
 .world-card{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:24px}
 .world-card.kids{border:3px solid #7c3aed;background:#fff7ed}.world-card ul{padding-left:20px;display:grid;gap:8px;margin-top:14px}
 @media(max-width:760px){header nav{display:none}.audience-switch button{padding:7px 10px}}
+
+/* Le monde de Noma */
+.noma-wrap{background:linear-gradient(180deg,#ede9fe,#fff8df)}
+.noma-stage{position:relative;overflow:hidden;border:4px solid #4c1d95;border-radius:34px;min-height:560px;background:linear-gradient(#7dd3fc 0 55%,#fde68a 55%);box-shadow:0 12px 0 #f59e0b;transition:background .6s}
+.noma-stage[data-place="mer"]{background:linear-gradient(#38bdf8 0 48%,#0ea5e9 48% 72%,#fde68a 72%)}
+.noma-stage[data-place="montagne"]{background:linear-gradient(#bae6fd 0 52%,#86efac 52%)}
+.noma-stage[data-place="campagne"]{background:linear-gradient(#7dd3fc 0 50%,#4ade80 50%)}
+.noma-stage[data-place="foret"]{background:linear-gradient(#a7f3d0 0 45%,#166534 45%)}
+.noma-stage[data-place="desert"]{background:linear-gradient(#fde68a 0 48%,#f59e0b 48%)}
+.noma-stage[data-place="ville"]{background:linear-gradient(#c4b5fd 0 55%,#94a3b8 55%)}
+.noma-stage[data-place="neige"]{background:linear-gradient(#e0f2fe 0 50%,#fff 50%)}
+.noma-decor{position:absolute;inset:70px 0 120px;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(5rem,15vw,11rem);line-height:1;filter:drop-shadow(0 12px 8px rgba(0,0,0,.18));animation:nomaPop .55s ease both}
+.noma-question{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);width:min(92%,720px);background:rgba(255,255,255,.96);border:3px solid #4c1d95;border-radius:26px;padding:16px 20px;text-align:center;box-shadow:0 6px 0 rgba(76,29,149,.35)}
+.noma-question small{font-weight:900;color:#7c3aed;text-transform:uppercase;letter-spacing:.08em}
+.noma-question h3{font-size:clamp(1.5rem,4vw,2.4rem);margin:2px 0}
+.noma-dots{display:flex;gap:7px;justify-content:center;margin-top:8px}.noma-dots span{width:11px;height:11px;border-radius:50%;background:#ddd6fe}.noma-dots span.on{background:#f59e0b;transform:scale(1.25)}
+.noma-character{position:absolute;z-index:2;left:50%;bottom:104px;transform:translateX(-50%);width:118px;height:170px;animation:nomaBob 2.2s ease-in-out infinite}
+.noma-head{position:absolute;left:29px;top:0;width:60px;height:60px;border-radius:50%;background:#8b5e3c;border:5px solid #5b3a24}
+.noma-cap{position:absolute;left:22px;top:-8px;width:74px;height:38px;border-radius:50px 50px 12px 12px;background:#ef4444;border:4px solid #991b1b}
+.noma-body{position:absolute;left:24px;top:58px;width:70px;height:76px;border-radius:28px 28px 18px 18px;background:#2563eb;border:5px solid #1e3a8a}
+.noma-pack{position:absolute;left:36px;top:70px;width:46px;height:52px;border-radius:16px;background:#f59e0b;border:4px solid #92400e}
+.noma-pack:after{content:"★";position:absolute;inset:8px;color:#fff;font-size:28px;text-align:center}
+.noma-legs{position:absolute;left:32px;top:132px;width:54px;height:34px;background:linear-gradient(90deg,#334155 0 42%,transparent 42% 58%,#334155 58%);border-radius:0 0 14px 14px}
+.noma-vehicle{position:absolute;z-index:1;left:50%;bottom:92px;transform:translateX(-50%) scale(.4);font-size:clamp(7rem,20vw,13rem);line-height:1;opacity:0;transition:.65s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 16px 10px rgba(0,0,0,.25))}
+.noma-stage.has-vehicle .noma-vehicle{opacity:1;transform:translateX(-50%) scale(1)}
+.noma-stage.has-vehicle .noma-character{left:calc(50% - 150px);bottom:92px;transform:scale(.82)}
+.noma-controls{position:relative;z-index:4;margin-top:-92px;padding:0 18px 20px}
+.noma-choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.noma-choice{border:3px solid #4c1d95;background:#fff;color:#312e81;border-radius:22px;padding:13px 17px;font:inherit;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #4c1d95}
+.noma-choice:hover{transform:translateY(-2px)}.noma-choice.selected{background:#fde68a}
+.noma-nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.noma-nav button{border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer;background:#4c1d95;color:#fff}
+.noma-nav button.secondary{background:#fff;color:#4c1d95;border:2px solid #4c1d95}
+.noma-summary{margin-top:18px;background:#fff;border:3px solid #f59e0b;border-radius:24px;padding:18px;font-weight:700}
+@keyframes nomaPop{from{opacity:0;transform:translateY(35px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes nomaBob{0%,100%{margin-bottom:0}50%{margin-bottom:8px}}
+@media(max-width:640px){.noma-stage{min-height:600px}.noma-stage.has-vehicle .noma-character{left:24%}.noma-choice{padding:11px 13px}}
 </style>
 <meta property="og:image" content="https://nomadlytravel.com/og-nomadly.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -312,6 +349,24 @@ body[data-audience="kids"] .kids-panel{display:block}
 <p class="msg" role="status"></p>
 <p class="fine">Votre e-mail sert uniquement à vous prévenir de l’ouverture de la bêta.</p>
 </form>
+</div>
+</section>
+<section id="noma" class="noma-wrap">
+<div class="wrap">
+<p class="fine" style="font-weight:900;color:#7c3aed;text-transform:uppercase;letter-spacing:.08em">Nomadly Enfants</p>
+<h2>Bienvenue dans le monde de Noma</h2>
+<p class="lead">Noma prépare le même voyage que les parents, mais dans son monde : il choisit le décor, son moyen de transport, puis équipe son véhicule pour l’aventure.</p>
+<div class="noma-stage" id="noma-stage" data-place="mer">
+<div class="noma-question"><small id="noma-step-label">Étape 1 sur 4</small><h3 id="noma-question">Où va-t-on ?</h3><div class="noma-dots" id="noma-dots"><span class="on"></span><span></span><span></span><span></span></div></div>
+<div class="noma-decor" id="noma-decor" aria-hidden="true">🌊🏖️</div>
+<div class="noma-vehicle" id="noma-vehicle" aria-hidden="true">🚐</div>
+<div class="noma-character" aria-label="Noma vu de dos, prêt à partir"><div class="noma-head"></div><div class="noma-cap"></div><div class="noma-body"></div><div class="noma-pack"></div><div class="noma-legs"></div></div>
+</div>
+<div class="noma-controls">
+<div class="noma-choices" id="noma-choices"></div>
+<div class="noma-nav"><button class="secondary" id="noma-back" type="button">Retour</button><button id="noma-next" type="button">Continuer</button></div>
+<div class="noma-summary" id="noma-summary">Choisis un décor pour commencer l’aventure de Noma.</div>
+</div>
 </div>
 </section>
 <section id="prototype">
@@ -1700,11 +1755,73 @@ else{const r=await fetch('https://formsubmit.co/ajax/nomadly.portugal@gmail.com'
   var msg=document.getElementById('proto-budget-message');
   document.getElementById('mission-treasure').classList.toggle('done',!!msg&&msg.classList.contains('budget-ok'));
  }
- document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setAudience(b.dataset.audienceBtn);document.getElementById('prototype').scrollIntoView({behavior:'smooth'})})});
+ document.querySelectorAll('[data-audience-btn]').forEach(function(b){b.addEventListener('click',function(){setAudience(b.dataset.audienceBtn);document.getElementById(mode==='kids'?'noma':'prototype').scrollIntoView({behavior:'smooth'})})});
  document.addEventListener('change',function(){setTimeout(updateKids,30)});
  document.addEventListener('click',function(){setTimeout(updateKids,60)});
  var params=new URLSearchParams(location.search);var saved=null;try{saved=localStorage.getItem('nomadly-audience')}catch(e){}
  setAudience(params.get('mode')==='enfants'?'kids':saved);
+})();
+</script>
+
+<script>
+(function(){
+ var places={mer:{label:'La mer',icon:'🌊🏖️'},montagne:{label:'La montagne',icon:'🏔️🌲'},campagne:{label:'La campagne',icon:'🌻🐄'},foret:{label:'La forêt',icon:'🌲🦉'},desert:{label:'Le désert',icon:'🏜️🐪'},ville:{label:'La ville',icon:'🏙️🚦'},neige:{label:'La neige',icon:'❄️⛄'}};
+ var vehicles={velo:{label:'Vélo',icon:'🚲',options:['Petit vélo','Grand vélo'],equip:['Casque','Gourde','Kit réparation','Lampe','Sacoche']},van:{label:'Camping-car',icon:'🚐',options:['Petit camping-car','Grand camping-car'],equip:['Eau','Table','Chaises','Lampe','Trousse de secours']},voiture:{label:'Voiture',icon:'🚗',options:['Petite voiture','Grande voiture'],equip:['Valise','Goûter','Carte','Batterie','Jeux de route']},kayak:{label:'Kayak',icon:'🛶',options:['Kayak 1 place','Kayak 2 places'],equip:['Gilet','Pagaie','Sac étanche','Eau','Casquette']},avion:{label:'Avion',icon:'✈️',options:['Sac cabine','Grande valise'],equip:['Passeport','Casque audio','Livre','Goûter','Doudou']},bateau:{label:'Bateau',icon:'⛵',options:['Petit bateau','Grand voilier'],equip:['Gilet','Corde','Lampe','Eau','Trousse de secours']},rando:{label:'À pied',icon:'🥾',options:['Petite randonnée','Grande randonnée'],equip:['Chaussures','Sac à dos','Gourde','Bâtons','Carte']}};
+ var state={step:0,place:'mer',vehicle:'van',option:'',equip:[]};
+ try{var saved=JSON.parse(localStorage.getItem('nomadly-noma')||'null');if(saved)state=Object.assign(state,saved)}catch(e){}
+ var questions=['Où va-t-on ?','On part comment ?','Tu choisis quel modèle ?','On équipe ton véhicule !'];
+ var stage=document.getElementById('noma-stage'),choices=document.getElementById('noma-choices');
+ function save(){try{localStorage.setItem('nomadly-noma',JSON.stringify(state))}catch(e){}}
+ function button(label,value,selected){return '<button type="button" class="noma-choice'+(selected?' selected':'')+'" data-value="'+value+'">'+label+'</button>'}
+ function render(){
+  document.getElementById('noma-step-label').textContent='Étape '+(state.step+1)+' sur 4';
+  document.getElementById('noma-question').textContent=questions[state.step];
+  document.querySelectorAll('#noma-dots span').forEach(function(d,i){d.classList.toggle('on',i<=state.step)});
+  stage.dataset.place=state.place;
+  document.getElementById('noma-decor').textContent=places[state.place].icon;
+  document.getElementById('noma-vehicle').textContent=vehicles[state.vehicle].icon;
+  stage.classList.toggle('has-vehicle',state.step>=2);
+  var html='';
+  if(state.step===0)html=Object.keys(places).map(function(k){return button(places[k].icon+' '+places[k].label,k,state.place===k)}).join('');
+  if(state.step===1)html=Object.keys(vehicles).map(function(k){return button(vehicles[k].icon+' '+vehicles[k].label,k,state.vehicle===k)}).join('');
+  if(state.step===2)html=vehicles[state.vehicle].options.map(function(o){return button(o,o,state.option===o)}).join('');
+  if(state.step===3)html=vehicles[state.vehicle].equip.map(function(o){return button((state.equip.includes(o)?'★ ':'☆ ')+o,o,state.equip.includes(o))}).join('');
+  choices.innerHTML=html;
+  document.getElementById('noma-back').style.visibility=state.step?'visible':'hidden';
+  document.getElementById('noma-next').textContent=state.step===3?'Voir mon voyage':'Continuer';
+  var summary='Noma part vers <strong>'+places[state.place].label.toLowerCase()+'</strong> en <strong>'+vehicles[state.vehicle].label.toLowerCase()+'</strong>';
+  if(state.option)summary+=' : '+state.option.toLowerCase();
+  if(state.equip.length)summary+='<br>Équipement choisi : '+state.equip.join(', ')+'.';
+  summary+='<br><span class="fine">Les parents retrouvent les mêmes choix dans leur version, avec la checklist et le budget complets.</span>';
+  document.getElementById('noma-summary').innerHTML=summary;
+  save();
+ }
+ choices.addEventListener('click',function(e){
+  var b=e.target.closest('[data-value]');if(!b)return;var v=b.dataset.value;
+  if(state.step===0){state.place=v;var d=document.getElementById('noma-decor');d.style.animation='none';void d.offsetWidth;d.style.animation=''}
+  if(state.step===1){state.vehicle=v;state.option='';state.equip=[]}
+  if(state.step===2)state.option=v;
+  if(state.step===3){var i=state.equip.indexOf(v);if(i>=0)state.equip.splice(i,1);else{state.equip.push(v);addToParentChecklist(v)}}
+  render();
+ });
+ function addToParentChecklist(name){
+  var labels=[].slice.call(document.querySelectorAll('#proto-items label')).map(function(x){return x.textContent.trim().toLowerCase()});
+  if(labels.some(function(x){return x.includes(name.toLowerCase())}))return;
+  var input=document.getElementById('proto-item-name');input.value=name;document.getElementById('proto-add-item').click();input.value='';
+ }
+ document.getElementById('noma-next').addEventListener('click',function(){
+  if(state.step===2&&!state.option)state.option=vehicles[state.vehicle].options[0];
+  if(state.step<3)state.step++;else document.getElementById('prototype').scrollIntoView({behavior:'smooth'});
+  render();
+ });
+ document.getElementById('noma-back').addEventListener('click',function(){if(state.step>0)state.step--;render()});
+ var startX=null;
+ stage.addEventListener('pointerdown',function(e){startX=e.clientX});
+ stage.addEventListener('pointerup',function(e){
+  if(startX===null||state.step!==1)return;var dx=e.clientX-startX;startX=null;if(Math.abs(dx)<45)return;
+  var keys=Object.keys(vehicles),i=keys.indexOf(state.vehicle);i=(i+(dx<0?1:-1)+keys.length)%keys.length;state.vehicle=keys[i];state.option='';state.equip=[];render();
+ });
+ render();
 })();
 </script>
 </body>
