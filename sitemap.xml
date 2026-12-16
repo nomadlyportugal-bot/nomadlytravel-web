@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://nomadlytravel.com/</loc></url>
+<url><loc>https://nomadlytravel.com/application.html</loc></url>
+<url><loc>https://nomadlytravel.com/prix.html</loc></url>
+<url><loc>https://nomadlytravel.com/a-propos.html</loc></url>
 <url><loc>https://nomadlytravel.com/equipement.html</loc></url>
+<url><loc>https://nomadlytravel.com/famille-velo.html</loc></url>
+<url><loc>https://nomadlytravel.com/famille-van.html</loc></url>
+<url><loc>https://nomadlytravel.com/famille-rando.html</loc></url>
 <url><loc>https://nomadlytravel.com/velo.html</loc></url>
 <url><loc>https://nomadlytravel.com/van-camping-car.html</loc></url>
 <url><loc>https://nomadlytravel.com/rando.html</loc></url>
