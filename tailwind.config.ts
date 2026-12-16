@@ -28,13 +28,13 @@ export default {
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))',
-					dark: '#168259',
-					light: '#E8F5F0',
+					dark: '#0f3d2c',
+					light: '#dce8dd',
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
 					foreground: 'hsl(var(--secondary-foreground))',
-					dark: '#E67D33',
+					dark: '#a84a2e',
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
@@ -70,14 +70,14 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Nouvelle palette Campanda
-				campanda: {
-					primary: '#1D9E6A',          // Vert Campanda principal
-					'primary-dark': '#168259',   // Vert foncé pour hover
-					'primary-light': '#E8F5F0',  // Vert très clair pour fonds
-					secondary: '#FF8C38',        // Orange pour accents et CTAs secondaires
-					'secondary-dark': '#E67D33', // Orange foncé pour hover
-					'text': '#333333',           // Gris texte principal
+				// Nouvelle palette Nomadly
+				nomadly: {
+					primary: '#174f3a',          // Vert Nomadly principal
+					'primary-dark': '#0f3d2c',   // Vert foncé pour hover
+					'primary-light': '#dce8dd',  // Vert très clair pour fonds
+					secondary: '#c75b39',        // Orange pour accents et CTAs secondaires
+					'secondary-dark': '#a84a2e', // Orange foncé pour hover
+					'text': '#14231d',           // Gris texte principal
 					'text-light': '#666666',     // Texte secondaire 
 					'background': '#FFFFFF',     // Fond blanc
 					'gray': '#F5F5F5',           // Gris clair

@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import { Star, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Univers } from '@/data/content';
+import { NomaSolo } from './Brand';
+
+export default function MissionNoma({ univers }: { univers: Univers }) {
+  const [etape, setEtape] = useState(0);
+  const [trouves, setTrouves] = useState<string[]>([]);
+  const total = univers.mission.length + 1;
+  const fini = etape >= total;
+  const choixEtape = etape === univers.mission.length;
+
+  const avancer = (objet: string) => {
+    setTrouves((t) => [...t, objet]);
+    setEtape((e) => e + 1);
+  };
+  const rejouer = () => { setEtape(0); setTrouves([]); };
+
+  return (
+    <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission Noma, démonstration">
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
+        <NomaSolo className="-mt-2 h-28 w-20 shrink-0" />
+      </div>
+      <div className="mt-3 flex items-center gap-2" aria-live="polite">
+        {Array.from({ length: total }).map((_, i) => (
+          <Star key={i} className={i < trouves.length ? 'h-6 w-6 fill-[#e9b44c] text-[#e9b44c]' : 'h-6 w-6 text-[#dce8dd]'} />
+        ))}
+        <span className="ml-2 text-sm font-semibold text-[#14231d]">{trouves.length} sur {total} étoiles</span>
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-b-2xl rounded-t-lg border-2 border-[#a84a2e] bg-white" aria-hidden="true">
+          <div className="absolute inset-x-0 bottom-0 bg-[#e9b44c] transition-all" style={{ height: `${(trouves.length / total) * 100}%` }} />
+          <div className="absolute inset-x-2 top-2 h-3 rounded-full bg-[#c75b39]" />
+        </div>
+        <div className="flex-1">
+          <p className="font-bold text-[#14231d]">Le sac de Noma se remplit</p>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
+            <div className="h-full bg-[#c75b39] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
+          </div>
+          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé fait monter le niveau d'exploratrice.</p>
+        </div>
+      </div>
+      {trouves.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {trouves.map((o) => (
+            <li key={o} className="rounded-full bg-[#dce8dd] px-3 py-1 text-sm font-medium text-[#174f3a]">{o}</li>
+          ))}
+        </ul>
+      )}
+      {!fini && !choixEtape && (
+        <div className="mt-6 text-center">
+          <p className="text-lg font-semibold text-[#14231d]">Noma te demande : aide-moi à remplir ton sac.</p>
+          <p className="mt-4 text-6xl" aria-hidden="true">{univers.mission[etape].icone}</p>
+          <p className="mt-2 text-xl font-bold text-[#14231d]">{univers.mission[etape].objet}</p>
+          <Button onClick={() => avancer(univers.mission[etape].objet)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
+            Je l'ai trouvé !
+          </Button>
+        </div>
+      )}
+      {!fini && choixEtape && (
+        <div className="mt-6 text-center">
+          <p className="text-lg font-semibold text-[#14231d]">Dernier choix, c'est toi qui décides :</p>
+          <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+            {univers.choixPlaisir.map((c) => (
+              <Button key={c} onClick={() => avancer(c)} className="min-h-[60px] rounded-2xl bg-[#c75b39] px-6 text-base font-bold text-[#14231d] hover:bg-[#a84a2e]">{c}</Button>
+            ))}
+          </div>
+        </div>
+      )}
+      {fini && (
+        <div className="mt-6 text-center">
+          <p className="text-2xl font-bold text-[#174f3a]">Sac plein, {total} étoiles gagnées.</p>
+          <p className="mt-3 text-[#14231d]">Dans l'application, les choix de ton enfant arrivent dans ta liste. Tu valides, personne d'autre ne le voit.</p>
+          <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
+            <RotateCcw className="mr-2 h-4 w-4" /> Rejouer
+          </Button>
+        </div>
+      )}
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Démonstration du mode enfants, distincte de la liste de ta famille. Rien n'est enregistré, aucun prénom demandé.</p>
+    </div>
+  );
+}

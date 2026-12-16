@@ -1,20 +1,13 @@
-
-import React from 'react';
-import { BrowserRouter } from 'react-router-dom';
-import { AuthProvider } from './hooks/useAuth';
+import { BrowserRouter, HashRouter } from 'react-router-dom';
 import AppRoutes from './AppRoutes';
-import './App.css';
-import { Toaster } from './components/ui/toaster';
 
-function App() {
+// Routage par ancre uniquement pour l'aperçu autonome en un seul fichier.
+const Router = import.meta.env.VITE_HASH_ROUTER === '1' ? HashRouter : BrowserRouter;
+
+export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-        <Toaster />
-      </AuthProvider>
-    </BrowserRouter>
+    <Router>
+      <AppRoutes />
+    </Router>
   );
 }
-
-export default App;

@@ -1,587 +1,264 @@
-
-import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Calendar, MapPin, Truck, Users, Search, ArrowRight, Star, MessageSquare, Award } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from '@/hooks/use-toast';
+import { Bike, BusFront, Footprints, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
+import Quiz from '@/components/Quiz';
+import MissionNoma from '@/components/MissionNoma';
+import BetaForm from '@/components/BetaForm';
+import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
+import { NomaFamily } from '@/components/Brand';
+import { UNIVERS, FAQ } from '@/data/content';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
-const Home = () => {
-  const [scrollY, setScrollY] = useState(0);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
-  
-  // Effet de parallaxe pour la hero section
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
+const section = 'mx-auto max-w-6xl px-4 py-14';
+const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
 
-  // Featured company vans (Nomadly fleet)
-  const companyVans = [
-    {
-      id: 'cv-1',
-      name: 'Aventurier Deluxe',
-      image: 'https://images.unsplash.com/photo-1565863459771-56342e9a2b56',
-      price: 120,
-      location: 'Faro, Portugal',
-      sleeps: 4,
-      type: 'Fourgon aménagé'
-    },
-    {
-      id: 'cv-2',
-      name: 'Voyageur Premium',
-      image: 'https://images.unsplash.com/photo-1627666259356-c5c442f0f157',
-      price: 150,
-      location: 'Lagos, Portugal',
-      sleeps: 6,
-      type: 'Profilé'
-    },
-    {
-      id: 'cv-3',
-      name: 'Explorer Compact',
-      image: 'https://images.unsplash.com/photo-1520707918534-4ea583008f86',
-      price: 95,
-      location: 'Sagres, Portugal',
-      sleeps: 2,
-      type: 'Van aménagé'
-    }
-  ];
-
-  // Featured marketplace vans (other owners)
-  const marketplaceVans = [
-    {
-      id: 'mv-1',
-      name: 'Horizon Capucine',
-      image: 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7',
-      price: 110,
-      location: 'Albufeira, Portugal',
-      sleeps: 5,
-      type: 'Capucine',
-      owner: 'Marco S.'
-    },
-    {
-      id: 'mv-2',
-      name: 'Étoile des Routes',
-      image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a',
-      price: 85,
-      location: 'Portimão, Portugal',
-      sleeps: 3,
-      type: 'Fourgon aménagé',
-      owner: 'Luisa F.'
-    }
-  ];
-
-  // Available van types for search
-  const vanTypes = [
-    "Tous les types",
-    "Van aménagé",
-    "Fourgon",
-    "Profilé",
-    "Intégral",
-    "Capucine"
-  ];
-
+export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen overflow-hidden bg-white">
-      {/* Hero Section avec formulaire de recherche */}
-      <div 
-        ref={heroRef}
-        className="relative flex flex-col items-center justify-center min-h-[80vh] text-center px-4 overflow-hidden"
-      >
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat z-0"
-          style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1517971053567-8bde93bc6a58)',
-            transform: `translateY(${scrollY * 0.4}px)`,
-            filter: 'brightness(0.6)'
-          }}
-        />
-        
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-            Nomadly - Location de camping-cars
-            <span className="block mt-2">Pour votre aventure en liberté</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-white mb-12 max-w-2xl mx-auto">
-            Découvrez notre flotte exclusive ou réservez auprès de propriétaires particuliers. 
-            Votre road trip en Algarve commence ici.
+    <>
+      {/* 1. Hero 2027 plein écran */}
+      <section className="bg-[#f7f1e5] text-[#14231d]">
+        <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Vélo · Van · Rando, en famille</p>
+            <h1 className="mt-6 font-display text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
+            <p className="mt-6 max-w-xl text-xl leading-relaxed text-[#3d4f45]">
+              Nomadly prépare ton voyage en famille : tu dis où vous allez, comment vous partez et avec qui.
+              La liste se construit selon ta façon de voyager, se répartit entre vous, et chaque enfant prépare son sac avec Noma.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a href="#preparer" className="rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">Préparer notre voyage</a>
+              <a href="#comment" className="rounded-full border-2 border-[#0e3a45] px-7 py-4 font-bold text-[#0e3a45] hover:bg-[#0e3a45] hover:text-[#f7f1e5]">Comment ça marche</a>
+            </div>
+            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
+          </div>
+          <div className="relative">
+            <NomaFamily className="mx-auto w-full max-w-[560px] drop-shadow-2xl" />
+            <div className="relative z-10 mx-auto -mt-3 max-w-md rounded-3xl border border-[#e2d5bd] bg-white p-5 text-[#14231d] shadow-xl">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-2xl font-bold">Qui prend quoi ?</h2>
+                <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
+              </div>
+              <ul className="mt-4 space-y-2.5">
+                {[
+                  ['Tente ou abri commun', 'Parent 1'],
+                  ['Trousse de secours', 'Parent 2'],
+                  ['Gourde', 'Chaque voyageur'],
+                  ['Mission Noma : remplir son sac', 'Enfant'],
+                ].map(([objet, qui]) => (
+                  <li key={objet} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5">
+                    <span>{objet}</span>
+                    <span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold">{qui}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-[#5d6d63]">Rappels : 3 semaines avant, 3 jours avant, la veille.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Dualité Nomadly : mode parents sérieux, mode Noma gaming */}
+      <section className="bg-[#f7f1e5]">
+        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-2">
+          <article className="rounded-[2rem] border-2 border-[#0e3a45] bg-white p-8 text-[#14231d]">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0e3a45]">Mode parents</p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">L'organisateur de voyage, sérieux et clair.</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">Checklist répartie, budget partagé, rappels, GPS et tribu. Vous gardez la main sur tout, sans penser à tout tout seuls.</p>
+            <ul className="mt-6 space-y-2.5 font-semibold">
+              <li>Qui prend quoi, sans doublon ni oubli</li>
+              <li>Budget prévu, dépensé, coût par voyageur</li>
+              <li>Documents, sécurité et validation des parents</li>
+            </ul>
+          </article>
+          <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Mode Noma · enfants</p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Noma organise le voyage avec ses parents.</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">Noma est une petite fille voyageuse. Dans son mode, préparer le sac devient un jeu : missions, étoiles, niveaux d'exploratrice et sac qui se remplit.</p>
+            <ul className="mt-6 space-y-2.5 font-semibold">
+              <li>Une mission, un objet à la fois, une étoile gagnée</li>
+              <li>Badges et niveaux d'exploratrice d'un voyage à l'autre</li>
+              <li>Ses choix arrivent dans la liste des parents, qui valident</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      {/* 2. Réassurance */}
+      <section className="bg-[#efe0c8]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Gratuit', 'le prototype, sans compte'],
+            ['Sans envoi', 'tes choix restent dans la page'],
+            ['Enfants protégés', 'jamais visibles, aucun contact inconnu'],
+            ['En famille', 'chacun voit sa part dans la liste'],
+          ].map(([a, b]) => (
+            <p key={a}><strong className="block text-lg">{a}</strong><span className="text-[#5d6d63]">{b}</span></p>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Problème */}
+      <section className={section}>
+        <h2 className={titre}>Préparer un voyage en famille, c'est souvent une seule personne qui pense à tout.</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {[
+            ['Les oublis', 'La trousse, les gourdes des enfants, le chargeur : on s\u2019en aperçoit sur la route.'],
+            ['Les doublons', 'Deux tentes, trois lampes, et personne n\u2019a pris l\u2019essentiel.'],
+            ['Les enfants spectateurs', 'Ils regardent les parents tout préparer, puis cherchent leurs affaires dans le sac des autres.'],
+          ].map(([a, b]) => (
+            <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6">
+              <h3 className="text-xl font-bold">{a}</h3>
+              <p className="mt-2 text-[#5d6d63]">{b}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Mécanisme avant / pendant / fin */}
+      <section id="comment" className="bg-white border-y border-[#e2d5bd]">
+        <div className={section}>
+          <h2 className={titre}>Avant, pendant, et après le voyage</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <article className="rounded-3xl bg-[#f7f1e5] p-6">
+              <p className="font-bold text-[#174f3a]">Avant</p>
+              <h3 className="mt-1 text-xl font-bold">Où, comment, avec qui</h3>
+              <p className="mt-2 text-[#5d6d63]">Destination, mode de voyage, voyageurs : la liste se génère et se répartit, le budget se pose, les rappels se calent.</p>
+            </article>
+            <article className="rounded-3xl bg-[#f7f1e5] p-6">
+              <p className="font-bold text-[#174f3a]">Pendant</p>
+              <h3 className="mt-1 text-xl font-bold">Le voyage se vit ensemble</h3>
+              <p className="mt-2 text-[#5d6d63]">Dépenses suivies par rapport au prévu, missions des enfants en route. Le GPS avec étapes sur carte et hors ligne arrive en V2, la tribu des familles en V3, étiquetés comme tels.</p>
+            </article>
+            <article className="rounded-3xl bg-[#f7f1e5] p-6">
+              <p className="font-bold text-[#174f3a]">Après</p>
+              <h3 className="mt-1 text-xl font-bold">Garder la mémoire</h3>
+              <p className="mt-2 text-[#5d6d63]">Carnet de voyage et album imprimé sont prévus en V2. Le deuxième voyage repart de ce que la famille a appris.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Quiz */}
+      <section id="preparer" className={section}>
+        <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, rien n'est envoyé.</p>
+        <div className="mt-8"><Quiz /></div>
+      </section>
+
+      {/* 6. Enfants Noma */}
+      <section className="bg-white border-y border-[#e2d5bd]">
+        <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
+          <div>
+            <h2 className={titre}>Les enfants préparent avec Noma, pas à côté.</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">
+              Noma, petite fille voyageuse, organise le voyage avec ses parents. Une mission courte, un objet à la fois, le sac qui se remplit, une étoile par objet trouvé, des niveaux d'exploratrice à gagner,
+              et un vrai choix à la fin. Leurs choix arrivent dans ta liste, tu valides.
+            </p>
+            <ul className="mt-5 space-y-3 font-semibold">
+              <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Missions adaptées au vélo, au van et à la rando</li>
+              <li className="flex gap-2"><ShieldCheck className="text-[#174f3a]" /> Jamais visibles par des inconnus</li>
+              <li className="flex gap-2"><Users className="text-[#174f3a]" /> Objectif d'équipe, jamais de classement entre enfants</li>
+            </ul>
+          </div>
+          <div><NomaFamily className="mx-auto mb-6 w-full max-w-[420px]" /><MissionNoma univers={UNIVERS.velo} /></div>
+        </div>
+      </section>
+
+      {/* 7. Bénéfices + univers */}
+      <section className={section}>
+        <h2 className={titre}>Ce que ça change pour ta famille</h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            [Users, 'Réparti entre vous', 'Chaque objet a un responsable, fini les doublons.'],
+            [Wallet, 'Budget clair', 'Prévu, dépensé, coût par voyageur.'],
+            [BellRing, 'Rappels au bon moment', '3 semaines avant, 3 jours avant, la veille.'],
+            [Smartphone, 'Sans compte', 'Le prototype marche tout de suite, sur ton appareil.'],
+          ].map(([Icon, a, b]) => {
+            const I = Icon as typeof Users;
+            return (
+              <article key={a as string} className="rounded-3xl bg-white border border-[#e2d5bd] p-6">
+                <I className="h-8 w-8 text-[#174f3a]" />
+                <h3 className="mt-3 text-lg font-bold">{a as string}</h3>
+                <p className="mt-1 text-[#5d6d63]">{b as string}</p>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {[
+            [Bike, 'Famille à vélo', '/famille-velo'],
+            [BusFront, 'Famille en van', '/famille-van'],
+            [Footprints, 'Famille en rando', '/famille-rando'],
+          ].map(([Icon, label, href]) => {
+            const I = Icon as typeof Bike;
+            return (
+              <Link key={href as string} to={href as string} className="rounded-3xl bg-[#dce8dd] p-6 font-bold text-[#174f3a] hover:bg-[#c9dccb]">
+                <I className="mb-3 h-9 w-9" /> {label as string}
+                <span className="block text-sm font-semibold text-[#14231d]">Quiz de préparation et mission Noma</span>
+              </Link>
+            );
+          })}
+        </div>
+        <p className="mt-5 text-[#5d6d63]">Avion, bateau et kayak : liste d'attente bêta, pas encore disponibles.</p>
+      </section>
+
+      {/* 7 bis. GPS V2 et tribu V3 */}
+      <section className="bg-white border-y border-[#e2d5bd]">
+        <div className={section}>
+          <p className="font-extrabold uppercase tracking-wide text-[#c75b39]">Pendant et après la préparation</p>
+          <h2 className={`${titre} mt-2`}>Le GPS en V2, la tribu en V3</h2>
+          <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">
+            La préparation reste le cœur. Ensuite, l’itinéraire pourra vivre sur une carte hors ligne,
+            puis les adultes pourront rencontrer d’autres familles sur le même chemin, en sécurité.
           </p>
-          
-          {/* Formulaire de recherche */}
-          <Card className="bg-white/95 backdrop-blur-sm p-4 md:p-6 mb-8">
-            <CardContent className="p-0">
-              <form className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                  <Input
-                    type="text"
-                    placeholder="Destination"
-                    className="w-full pl-10 pr-4 py-2 border rounded-md"
-                  />
-                </div>
-                
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                  <Input
-                    type="date"
-                    placeholder="Date de départ"
-                    className="w-full pl-10 pr-4 py-2 border rounded-md"
-                  />
-                </div>
-                
-                <div className="relative">
-                  <Users className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                  <Select>
-                    <SelectTrigger className="w-full pl-10">
-                      <SelectValue placeholder="Type de véhicule" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {vanTypes.map(type => (
-                        <SelectItem key={type} value={type.toLowerCase()}>{type}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <Button 
-                  onClick={() => {
-                    toast({
-                      title: "Recherche en cours",
-                      description: "Cette fonctionnalité sera disponible prochainement"
-                    })
-                  }}
-                  className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700"
-                >
-                  <Search className="h-4 w-4" />
-                  Rechercher
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-          
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button 
-              size="lg" 
-              className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6"
-              asChild
-            >
-              <Link to="/vans">
-                Réserver un camping-car
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </Button>
-            
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="border-2 border-white bg-transparent text-white hover:bg-white/20 gap-2 px-6"
-              asChild
-            >
-              <Link to="/my-dashboard">
-                Mettre mon camping-car en location
-                <Truck className="h-5 w-5" />
-              </Link>
-            </Button>
-            
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="border-2 border-white bg-transparent text-white hover:bg-white/20 gap-2 px-6"
-              asChild
-            >
-              <Link to="/itineraries">
-                Organiser mon road trip
-                <MapPin className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
+          <FutureLinks />
+          <div className="mt-10"><GpsDemo compact /></div>
+          <div className="mt-10"><TribuDemo compact /></div>
         </div>
-        
-        <div className="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-white to-transparent z-10" />
-      </div>
+      </section>
 
-      {/* Section "Notre flotte Nomadly" */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto">
-          <div className="flex justify-between items-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
-              Notre flotte Nomadly
-            </h2>
-            <Button asChild variant="outline" className="gap-2">
-              <Link to="/vans">
-                Voir toute la flotte
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {companyVans.map((van) => (
-              <Card key={van.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div 
-                  className="h-56 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${van.image})` }}
-                >
-                  <div className="bg-blue-600 text-white px-3 py-1 inline-block mt-4 ml-4 rounded-md">
-                    Flotte Nomadly
-                  </div>
-                </div>
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-bold mb-2">{van.name}</h3>
-                  <div className="flex justify-between items-center mb-4">
-                    <p className="text-blue-600 font-bold text-lg">{van.price}€ <span className="text-sm font-normal text-gray-500">/ jour</span></p>
-                    <div className="flex items-center text-gray-600">
-                      <Users className="h-4 w-4 mr-1" />
-                      <span>{van.sleeps} pers.</span>
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center text-gray-600">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      <span>{van.location}</span>
-                    </div>
-                    <span className="text-gray-600 text-sm">{van.type}</span>
-                  </div>
-                  <Button className="w-full mt-4 bg-blue-600 hover:bg-blue-700" asChild>
-                    <Link to={`/vans/${van.id}`}>
-                      Voir les détails
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+      {/* 8. Prix */}
+      <section className="bg-white border-y border-[#e2d5bd]">
+        <div className={section}>
+          <h2 className={titre}>Préparer reste gratuit</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <article className="rounded-3xl border-2 border-[#174f3a] bg-[#f7f1e5] p-7">
+              <h3 className="text-xl font-bold">Gratuit</h3>
+              <p className="mt-2 text-4xl font-extrabold">0 €</p>
+              <ul className="mt-4 space-y-2 text-[#5d6d63]">
+                <li>Créer un voyage et générer la liste</li>
+                <li>Répartition entre les voyageurs</li>
+                <li>Budget et rappels</li>
+                <li>Missions Noma pour les enfants</li>
+              </ul>
+            </article>
+            <article className="rounded-3xl bg-[#f7f1e5] border border-[#e2d5bd] p-7">
+              <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Hypothèse à tester</span>
+              <h3 className="mt-3 text-xl font-bold">Premium famille</h3>
+              <p className="mt-2 text-[#5d6d63]">Un prix envisagé autour de 2,99 € par mois ou 19,99 € par an, pour du confort en plus. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
+              <Link to="/prix" className="mt-4 inline-block font-bold text-[#174f3a]">Voir le détail des prix</Link>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* Section "Marketplace" */}
-      <section className="py-16 px-4 bg-gray-50">
-        <div className="container mx-auto">
-          <div className="flex justify-between items-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
-              Marketplace des propriétaires
-            </h2>
-            <Button asChild variant="outline" className="gap-2">
-              <Link to="/vans">
-                Explorer la marketplace
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {marketplaceVans.map((van) => (
-              <Card key={van.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="md:flex">
-                  <div 
-                    className="md:w-2/5 h-56 md:h-auto bg-cover bg-center"
-                    style={{ backgroundImage: `url(${van.image})` }}
-                  />
-                  <CardContent className="p-6 md:w-3/5">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-xl font-bold">{van.name}</h3>
-                      <div className="flex items-center bg-gray-100 px-2 py-1 rounded-md">
-                        <Star className="h-4 w-4 text-amber-500 mr-1" />
-                        <span className="text-sm font-medium">4.9</span>
-                      </div>
-                    </div>
-                    
-                    <p className="text-gray-600 mb-4 flex items-center">
-                      <span className="font-medium mr-2">Propriétaire:</span> {van.owner}
-                    </p>
-                    
-                    <div className="flex justify-between items-center mb-4">
-                      <p className="text-blue-600 font-bold text-lg">{van.price}€ <span className="text-sm font-normal text-gray-500">/ jour</span></p>
-                      <div className="flex items-center text-gray-600">
-                        <Users className="h-4 w-4 mr-1" />
-                        <span>{van.sleeps} pers.</span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex justify-between items-center mb-4">
-                      <div className="flex items-center text-gray-600">
-                        <MapPin className="h-4 w-4 mr-1" />
-                        <span>{van.location}</span>
-                      </div>
-                      <span className="text-gray-600 text-sm">{van.type}</span>
-                    </div>
-                    
-                    <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700" asChild>
-                      <Link to={`/vans/${van.id}`}>
-                        Voir les détails
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </div>
-              </Card>
-            ))}
-          </div>
-          
-          <div className="mt-12 text-center">
-            <Button 
-              size="lg" 
-              variant="outline" 
-              className="gap-2 border-blue-600 text-blue-600 hover:bg-blue-50"
-              asChild
-            >
-              <Link to="/my-dashboard">
-                Mettre mon camping-car en location
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
+      {/* 9. FAQ + bêta */}
+      <section id="faq" className={section}>
+        <h2 className={titre}>Questions des parents</h2>
+        <Accordion type="single" collapsible className="mt-6 rounded-3xl bg-white border border-[#e2d5bd] px-6">
+          {FAQ.map((f, i) => (
+            <AccordionItem key={f.q} value={`q${i}`}>
+              <AccordionTrigger className="text-left font-bold">{f.q}</AccordionTrigger>
+              <AccordionContent className="text-[#5d6d63]">{f.r}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+        <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+          <h2 className="text-3xl font-extrabold">Rejoins la bêta familles</h2>
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Un e-mail, rien d'autre. Tu testes la préparation avec ton vrai voyage et tu nous dis ce qui bloque.</p>
+          <div className="mt-6"><BetaForm compact /></div>
         </div>
       </section>
-
-      {/* Section "Road Trips" */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto">
-          <div className="flex justify-between items-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
-              Road Trips en Algarve
-            </h2>
-            <Button asChild variant="outline" className="gap-2">
-              <Link to="/itineraries">
-                Tous les itinéraires
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-              <div 
-                className="h-48 bg-cover bg-center"
-                style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1499678329028-101435549a4e)' }}
-              >
-                <div className="bg-blue-600 text-white px-3 py-1 inline-block mt-4 ml-4 rounded-md">
-                  Populaire
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold mb-2">Côte d'Algarve - 7 jours</h3>
-                <p className="text-gray-600 mb-4">
-                  Un parcours complet le long des plus belles plages et falaises de l'Algarve, avec des arrêts dans les villages historiques.
-                </p>
-                <div className="flex justify-between items-center mb-4">
-                  <div className="flex items-center text-gray-600">
-                    <Calendar className="h-4 w-4 mr-1" />
-                    <span>7 jours</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Star className="h-4 w-4 text-amber-500 mr-1" />
-                    <span className="font-medium">4.8</span>
-                    <span className="text-gray-500 text-sm ml-1">(124)</span>
-                  </div>
-                </div>
-                <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700" asChild>
-                  <Link to={`/itineraries/1`}>
-                    Voir l'itinéraire
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-            
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-              <div 
-                className="h-48 bg-cover bg-center"
-                style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd)' }}
-              >
-                <div className="bg-green-600 text-white px-3 py-1 inline-block mt-4 ml-4 rounded-md">
-                  Nouveau
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold mb-2">Villages de l'Algarve - 5 jours</h3>
-                <p className="text-gray-600 mb-4">
-                  Découvrez l'authenticité de l'Algarve à travers ses villages traditionnels, marchés locaux et gastronomie.
-                </p>
-                <div className="flex justify-between items-center mb-4">
-                  <div className="flex items-center text-gray-600">
-                    <Calendar className="h-4 w-4 mr-1" />
-                    <span>5 jours</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Star className="h-4 w-4 text-amber-500 mr-1" />
-                    <span className="font-medium">4.7</span>
-                    <span className="text-gray-500 text-sm ml-1">(89)</span>
-                  </div>
-                </div>
-                <Button className="w-full mt-2 bg-blue-600 hover:bg-blue-700" asChild>
-                  <Link to={`/itineraries/2`}>
-                    Voir l'itinéraire
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <div className="mt-12 text-center">
-            <Button 
-              size="lg" 
-              className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
-              asChild
-            >
-              <Link to="/itineraries">
-                Organiser mon road trip
-                <MapPin className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Section "Avantages" */}
-      <section className="py-16 px-4 bg-gray-50">
-        <div className="container mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-16">
-            Pourquoi choisir Nomadly?
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="text-center p-6 hover:shadow-lg transition-shadow">
-              <div className="mx-auto w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-6">
-                <Truck className="h-8 w-8 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Flotte de qualité</h3>
-              <p className="text-gray-600">
-                Des véhicules récents, parfaitement entretenus et équipés pour tous vos besoins d'aventure.
-              </p>
-            </Card>
-            
-            <Card className="text-center p-6 hover:shadow-lg transition-shadow">
-              <div className="mx-auto w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-6">
-                <MapPin className="h-8 w-8 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Itinéraires exclusifs</h3>
-              <p className="text-gray-600">
-                Accédez à des parcours créés par des experts locaux pour vivre une expérience unique en Algarve.
-              </p>
-            </Card>
-            
-            <Card className="text-center p-6 hover:shadow-lg transition-shadow">
-              <div className="mx-auto w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-6">
-                <MessageSquare className="h-8 w-8 text-blue-600" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Support 24/7</h3>
-              <p className="text-gray-600">
-                Notre équipe est disponible en permanence pour vous assister tout au long de votre voyage.
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Témoignages clients */}
-      <section className="py-16 px-4 bg-white">
-        <div className="container mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-10">
-            Ce que disent nos clients
-          </h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="p-6">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
-                <div>
-                  <h4 className="font-bold">Jean-Pierre M.</h4>
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 text-amber-500" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <p className="text-gray-600">
-                "Service impeccable! Le camping-car était en parfait état et le parcours suggéré nous a permis de découvrir des coins magnifiques de l'Algarve."
-              </p>
-            </Card>
-            
-            <Card className="p-6">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
-                <div>
-                  <h4 className="font-bold">Sarah L.</h4>
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 text-amber-500" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <p className="text-gray-600">
-                "Notre première expérience en camping-car et ce fut un succès total! Nomadly nous a fourni toutes les informations nécessaires et le véhicule était parfait."
-              </p>
-            </Card>
-            
-            <Card className="p-6">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
-                <div>
-                  <h4 className="font-bold">Miguel C.</h4>
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 text-amber-500" />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <p className="text-gray-600">
-                "La mise en location de mon camping-car a été simple et rentable. L'équipe de Nomadly gère tout de manière professionnelle."
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Call to Action */}
-      <section className="py-20 px-4 bg-blue-600 text-white">
-        <div className="container mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Prêt à partir à l'aventure?
-          </h2>
-          <p className="text-xl md:text-2xl mb-10 max-w-2xl mx-auto">
-            Réservez dès maintenant votre camping-car et découvrez l'Algarve en toute liberté.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button 
-              size="lg" 
-              variant="secondary"
-              className="bg-white text-blue-600 hover:bg-gray-100 gap-2 px-6"
-              asChild
-            >
-              <Link to="/vans">
-                Voir les camping-cars disponibles
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </Button>
-            
-            <Button 
-              size="lg" 
-              variant="outline"
-              className="border-white text-white hover:bg-blue-700 gap-2 px-6"
-              asChild
-            >
-              <Link to="/itineraries">
-                Explorer les road trips
-                <MapPin className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
-};
-
-export default Home;
+}

@@ -10,17 +10,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-campanda-primary text-white hover:bg-campanda-primary-dark shadow-sm",
+        default: "bg-nomadly-primary text-white hover:bg-nomadly-primary-dark shadow-sm",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border-2 border-campanda-primary bg-transparent text-campanda-primary hover:bg-campanda-primary-light",
+          "border-2 border-nomadly-primary bg-transparent text-nomadly-primary hover:bg-nomadly-primary-light",
         secondary:
-          "bg-campanda-secondary text-white hover:bg-campanda-secondary-dark",
-        ghost: "hover:bg-muted hover:text-campanda-primary",
-        link: "text-campanda-primary underline-offset-4 hover:underline hover:text-campanda-primary-dark",
-        cta: "bg-campanda-secondary text-white hover:bg-campanda-secondary-dark shadow-md transform hover:-translate-y-0.5 active:translate-y-0 transition-transform",
-        accent: "bg-campanda-primary text-white hover:bg-campanda-primary-dark", 
+          "bg-nomadly-secondary text-white hover:bg-nomadly-secondary-dark",
+        ghost: "hover:bg-muted hover:text-nomadly-primary",
+        link: "text-nomadly-primary underline-offset-4 hover:underline hover:text-nomadly-primary-dark",
+        cta: "bg-nomadly-secondary text-white hover:bg-nomadly-secondary-dark shadow-md transform hover:-translate-y-0.5 active:translate-y-0 transition-transform",
+        accent: "bg-nomadly-primary text-white hover:bg-nomadly-primary-dark", 
         muted: "bg-muted text-muted-foreground hover:bg-muted/80",
       },
       size: {
