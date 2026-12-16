@@ -1,17 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X, AlertCircle } from "lucide-react";
-
-const features = [
-  { name: "Modèle tarifaire", nomadly: "29€/mois", yescapa: "20%", goboony: "18%", indie: "25%" },
-  { name: "Commission sur location", nomadly: "0%", yescapa: "20%", goboony: "18%", indie: "25%" },
-  { name: "Paiement direct propriétaire", nomadly: "✅", yescapa: "❌", goboony: "❌", indie: "❌" },
-  { name: "Assurance incluse", nomadly: "✅", yescapa: "✅", goboony: "✅", indie: "✅" },
-  { name: "Contrats auto-générés + e-signature", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "❌" },
-  { name: "États des lieux digital", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "⚠️" },
-  { name: "Support 7j/7", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "✅" },
-  { name: "Dashboard analytics", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "✅" },
-  { name: "Délai versement revenus", nomadly: "Immédiat", yescapa: "7j", goboony: "5j", indie: "10j" },
-];
+import { Capacitor } from "@capacitor/core";
 
 const getIcon = (value: string) => {
   if (value === "✅") return <Check className="h-5 w-5 text-primary" />;
@@ -21,6 +10,19 @@ const getIcon = (value: string) => {
 };
 
 const CompetitorComparison = () => {
+  const isIOS = Capacitor.getPlatform() === "ios";
+
+  const features = [
+    { name: "Modèle tarifaire", nomadly: isIOS ? "39€/mois via App Store" : "39€/mois via Stripe", yescapa: "20%", goboony: "18%", indie: "25%" },
+    { name: "Commission sur location", nomadly: "0%", yescapa: "20%", goboony: "18%", indie: "25%" },
+    { name: "Paiement direct propriétaire", nomadly: "✅", yescapa: "❌", goboony: "❌", indie: "❌" },
+    { name: "Assurance incluse", nomadly: "✅", yescapa: "✅", goboony: "✅", indie: "✅" },
+    { name: "Contrats auto-générés + e-signature", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "❌" },
+    { name: "États des lieux digital", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "⚠️" },
+    { name: "Support 7j/7", nomadly: "✅", yescapa: "⚠️", goboony: "⚠️", indie: "✅" },
+    { name: "Dashboard analytics", nomadly: "✅", yescapa: "⚠️", goboony: "❌", indie: "✅" },
+    { name: "Délai versement revenus", nomadly: "Immédiat", yescapa: "7j", goboony: "5j", indie: "10j" },
+  ];
   return (
     <section className="py-20 bg-muted/30">
       <div className="container">

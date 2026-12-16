@@ -12,8 +12,8 @@ interface CreateBookingData {
   selected_options?: string[];
 }
 
-// 🛑 GLOBAL EMERGENCY KILL-SWITCH: Block ALL new bookings for now (simulated mode)
-const BLOCK_ALL_BOOKINGS = true;
+// 🛑 GLOBAL EMERGENCY KILL-SWITCH: Block ALL new bookings for now (Set to false for Launch)
+const BLOCK_ALL_BOOKINGS = false;
 
 export const useCreateBooking = () => {
   const { toast } = useToast();
@@ -55,6 +55,23 @@ export const useCreateBooking = () => {
       }
 
       const { selected_options, ...bookingFields } = bookingData;
+
+      // 🛡️ SECURITY: Final availability check before insertion
+      const { data: isAvailable, error: availError } = await supabase.rpc(
+        'check_campervan_availability',
+        {
+          p_campervan_id: bookingData.campervan_id,
+          p_start_date: bookingData.start_date,
+          p_end_date: bookingData.end_date
+        }
+      );
+
+      if (availError) {
+        console.error("Availability check error:", availError);
+        // We continue if RPC fails, but log it (non-destructive fallback)
+      } else if (!isAvailable) {
+        throw new Error("Désolé, ce véhicule n'est plus disponible pour ces dates. Un autre voyageur a peut-être réservé entre-temps.");
+      }
 
       const { data, error } = await supabase
         .from("bookings")

@@ -1,14 +1,15 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { X, Upload, Image as ImageIcon, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-interface PhotoFile {
+export interface PhotoFile {
+  id: string;
   file: File;
   preview: string;
   order: number;
-  isExisting?: boolean; // true = already saved in DB, file object is a placeholder
+  isExisting?: boolean;
 }
 
 interface PhotoUploaderProps {
@@ -23,69 +24,67 @@ export const PhotoUploader = ({
   maxPhotos = 15
 }: PhotoUploaderProps) => {
   const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 🧹 Cleanup Object URLs to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      photos.forEach(photo => {
+        if (!photo.isExisting && photo.preview.startsWith('blob:')) {
+          URL.revokeObjectURL(photo.preview);
+        }
+      });
+    };
+  }, []);
 
   const handleFileChange = useCallback((files: FileList | null) => {
     if (!files) return;
 
     const remainingSlots = maxPhotos - photos.length;
-    const filesToAdd = Array.from(files).slice(0, remainingSlots);
+    if (remainingSlots <= 0) return;
 
-    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+    const filesToAdd = Array.from(files).slice(0, remainingSlots);
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // Increase to 10MB for HD photos
 
     const newPhotos: PhotoFile[] = filesToAdd
       .filter(file => {
-        // Check if file is empty — skip for new uploads only
-        if (file.size === 0) {
-          console.warn(`File ${file.name} is empty (0 bytes), skipping`);
-          return false;
-        }
-        if (!file.type.startsWith('image/') && file.type !== '') {
-          console.warn(`File ${file.name} is not an image`);
-          return false;
-        }
-        if (file.size > MAX_FILE_SIZE) {
-          console.warn(`File ${file.name} is too large (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
-          return false;
-        }
+        if (file.size === 0) return false;
+        if (!file.type.startsWith('image/') && file.type !== '') return false;
+        if (file.size > MAX_FILE_SIZE) return false;
         return true;
       })
       .map((file, index) => ({
+        id: `new-${Date.now()}-${index}-${Math.random().toString(36).substr(2, 9)}`,
         file,
         preview: URL.createObjectURL(file),
         order: photos.length + index,
         isExisting: false,
       }));
 
-    if (newPhotos.length < filesToAdd.length) {
-      console.warn(`Some files were skipped (format or size issues)`);
+    if (newPhotos.length > 0) {
+      onPhotosChange([...photos, ...newPhotos]);
     }
 
-    onPhotosChange([...photos, ...newPhotos]);
+    // 🔄 Reset input so same file can be uploaded again if deleted
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   }, [photos, maxPhotos, onPhotosChange]);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    handleFileChange(e.dataTransfer.files);
-  }, [handleFileChange]);
+  const removePhoto = useCallback((id: string) => {
+    const photoToRemove = photos.find(p => p.id === id);
+    if (photoToRemove && !photoToRemove.isExisting && photoToRemove.preview.startsWith('blob:')) {
+      URL.revokeObjectURL(photoToRemove.preview);
+    }
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  }, []);
-
-  const removePhoto = useCallback((index: number) => {
-    const newPhotos = photos.filter((_, i) => i !== index);
-    // Reorder remaining photos
-    newPhotos.forEach((photo, i) => {
-      photo.order = i;
-    });
-    onPhotosChange(newPhotos);
+    const filteredPhotos = photos.filter(p => p.id !== id);
+    // 🧱 Immutable reordering
+    const reorderedPhotos = filteredPhotos.map((photo, i) => ({
+      ...photo,
+      order: i
+    }));
+    
+    onPhotosChange(reorderedPhotos);
   }, [photos, onPhotosChange]);
 
   const movePhoto = useCallback((index: number, direction: 'up' | 'down') => {
@@ -94,32 +93,37 @@ export const PhotoUploader = ({
 
     if (targetIndex < 0 || targetIndex >= newPhotos.length) return;
 
-    [newPhotos[index], newPhotos[targetIndex]] = [newPhotos[targetIndex], newPhotos[index]];
+    // 🧱 Immutable Swap
+    const temp = { ...newPhotos[index] };
+    newPhotos[index] = { ...newPhotos[targetIndex] };
+    newPhotos[targetIndex] = temp;
 
-    // Update orders
-    newPhotos.forEach((photo, i) => {
-      photo.order = i;
-    });
+    // 🧱 Immutable Reordering
+    const updatedPhotos = newPhotos.map((photo, i) => ({
+      ...photo,
+      order: i
+    }));
 
-    onPhotosChange(newPhotos);
+    onPhotosChange(updatedPhotos);
   }, [photos, onPhotosChange]);
 
   return (
-    <div className="space-y-4">
-      {/* Upload Zone */}
+    <div className="space-y-6">
+      {/* Upload Zone — Produit Fini Styling */}
       {photos.length < maxPhotos && (
         <div
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
+          onDrop={(e) => { e.preventDefault(); setIsDragging(false); handleFileChange(e.dataTransfer.files); }}
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={(e) => { e.preventDefault(); setIsDragging(false); }}
           className={cn(
-            "relative border-2 border-dashed rounded-xl p-8 transition-all duration-200",
+            "relative border-2 border-dashed rounded-[2rem] p-12 transition-all duration-300",
             isDragging
-              ? "border-primary bg-primary/5 scale-[1.02]"
-              : "border-border hover:border-primary/50 hover:bg-muted/30"
+              ? "border-slate-900 bg-slate-50 scale-[1.01]"
+              : "border-slate-200 hover:border-slate-400 hover:bg-slate-50/50"
           )}
         >
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             multiple
@@ -128,109 +132,87 @@ export const PhotoUploader = ({
             id="photo-upload"
           />
 
-          <label
-            htmlFor="photo-upload"
-            className="flex flex-col items-center justify-center cursor-pointer"
-          >
-            <div className="p-4 bg-primary/10 rounded-full mb-4">
-              {isDragging ? (
-                <Upload className="h-10 w-10 text-primary animate-bounce" />
-              ) : (
-                <ImageIcon className="h-10 w-10 text-primary" />
-              )}
+          <label htmlFor="photo-upload" className="flex flex-col items-center justify-center cursor-pointer text-center">
+            <div className="p-5 bg-slate-900 text-white rounded-full mb-6 shadow-xl">
+               <Upload className={cn("h-6 w-6", isDragging && "animate-bounce")} />
             </div>
 
-            <h3 className="text-lg font-semibold mb-2">
-              {isDragging ? "Déposez vos photos ici" : "Ajoutez des photos"}
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
+              {isDragging ? "Déposez ici" : "Ajouter des photos"}
             </h3>
 
-            <p className="text-sm text-muted-foreground text-center mb-2">
-              Glissez-déposez ou cliquez pour sélectionner
+            <p className="text-sm text-slate-500 font-medium max-w-xs">
+              Glissez-déposez vos fichiers ou cliquez pour parcourir votre galerie.
             </p>
 
-            <p className="text-xs text-muted-foreground">
-              {photos.length} / {maxPhotos} photos • JPG, PNG, WEBP
-            </p>
+            <div className="mt-6 px-4 py-1.5 bg-slate-100 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                {photos.length} / {maxPhotos} Photos • JPG, PNG, WEBP
+            </div>
           </label>
         </div>
       )}
 
-      {/* Photos Grid */}
+      {/* High-Definition Photos Grid */}
       {photos.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">
-              Photos ({photos.length}/{maxPhotos})
+        <div className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-widest">
+              Galerie Sélectionnée
             </h3>
-            {photos.length > 0 && (
-              <p className="text-xs text-muted-foreground">
-                La première photo sera la photo principale
-              </p>
-            )}
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+              La première photo sera mise en avant
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
             {photos.map((photo, index) => (
               <Card
-                key={index}
+                key={photo.id}
                 className={cn(
-                  "relative group overflow-hidden transition-all hover:shadow-lg",
-                  index === 0 && "ring-2 ring-primary ring-offset-2"
+                  "relative group overflow-hidden border-none shadow-lg transition-all duration-500 rounded-[1.5rem]",
+                  index === 0 && "ring-2 ring-slate-900 ring-offset-4"
                 )}
               >
-                <div className="aspect-square relative">
+                <div className="aspect-[4/5] relative">
                   <img
                     src={photo.preview}
-                    alt={`Photo ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    alt={`Aperçu ${index + 1}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
 
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                    {/* Order buttons */}
-                    <div className="flex gap-1">
+                  {/* High Contrast Overlay */}
+                  <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-4">
+                    <div className="flex gap-2">
                       {index > 0 && (
-                        <Button
-                          size="icon"
-                          variant="secondary"
-                          className="h-8 w-8"
-                          onClick={() => movePhoto(index, 'up')}
-                        >
+                        <Button size="icon" variant="secondary" className="h-10 w-10 rounded-xl" onClick={() => movePhoto(index, 'up')}>
                           <ArrowUp className="h-4 w-4" />
                         </Button>
                       )}
                       {index < photos.length - 1 && (
-                        <Button
-                          size="icon"
-                          variant="secondary"
-                          className="h-8 w-8"
-                          onClick={() => movePhoto(index, 'down')}
-                        >
+                        <Button size="icon" variant="secondary" className="h-10 w-10 rounded-xl" onClick={() => movePhoto(index, 'down')}>
                           <ArrowDown className="h-4 w-4" />
                         </Button>
                       )}
                     </div>
 
-                    {/* Delete button */}
                     <Button
                       size="icon"
                       variant="destructive"
-                      className="h-8 w-8"
-                      onClick={() => removePhoto(index)}
+                      className="h-10 w-10 rounded-xl bg-red-600 hover:bg-red-700"
+                      onClick={() => removePhoto(photo.id)}
                     >
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
 
-                  {/* Badge for main photo */}
+                  {/* Main Badge */}
                   {index === 0 && (
-                    <div className="absolute top-2 left-2 px-2 py-1 bg-primary text-primary-foreground text-xs font-medium rounded">
-                      Photo principale
+                    <div className="absolute top-4 left-4 px-3 py-1 bg-slate-900 text-white text-[9px] font-bold uppercase tracking-widest rounded-full shadow-lg">
+                      Photo Principale
                     </div>
                   )}
 
-                  {/* Photo number */}
-                  <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/70 text-white text-xs rounded">
+                  <div className="absolute bottom-4 right-4 px-3 py-1 bg-white/90 backdrop-blur-sm text-slate-900 text-[10px] font-bold rounded-full border border-slate-100 shadow-sm">
                     #{index + 1}
                   </div>
                 </div>

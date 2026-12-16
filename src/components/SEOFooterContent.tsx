@@ -16,7 +16,7 @@ const SEOFooterContent = () => {
             Location de Camping-Car au Portugal - Votre Aventure Commence Ici
           </h2>
 
-          <div className="grid md:grid-cols-4 gap-6 mb-12">
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6 mb-12">
             <div>
               <h3 className="text-lg font-semibold mb-4 text-foreground">
                 📍 Par Destination

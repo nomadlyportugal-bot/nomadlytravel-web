@@ -44,7 +44,6 @@
     "kidsQuest": "Little Nomads"
   },
   "hero": {
-    "badge": "Europe's leading campervan rental platform",
     "title": "Adventure",
     "titleHighlight": "Starts Here.",
     "subtitle": "Exceptional vehicles, verified and insured, to create your most beautiful memories.",
@@ -251,7 +250,7 @@
   "pricing": {
     "title": "Boost your revenue with Nomadly",
     "subtitle": "Simple and transparent pricing for owners.",
-    "launchOffer": "Launch Offer: 6 months free (until July)",
+    "launchOffer": "Maximize your rental income",
     "modelTitle": "Per-Vehicle Subscription",
     "price": "€39",
     "period": "per month / vehicle",

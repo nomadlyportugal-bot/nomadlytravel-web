@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:seo": "vite build && node prerender.js",
     "build:dev": "vite build --mode development",
     "build:mobile": "npm run build && npx cap sync",
     "ios:open": "npx cap open ios",
     "android:open": "npx cap open android",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && python3 deploy_sftp.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.2",
@@ -65,6 +67,7 @@
     "dotenv": "^17.3.1",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.24.7",
+    "gsap": "^3.15.0",
     "html2canvas": "^1.4.1",
     "i18next": "^25.7.2",
     "i18next-browser-languagedetector": "^8.2.0",
@@ -74,7 +77,6 @@
     "lucide-react": "^0.462.0",
     "next-themes": "^0.3.0",
     "pako": "^2.1.0",
-    "stackblur-canvas": "^2.7.0",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
@@ -89,8 +91,10 @@
     "react-signature-canvas": "^1.1.0-alpha.2",
     "recharts": "^2.15.4",
     "sonner": "^1.7.4",
+    "stackblur-canvas": "^2.7.0",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.184.0",
     "vaul": "^0.9.9",
     "vite-plugin-pwa": "^1.2.0",
     "zod": "^3.25.76"

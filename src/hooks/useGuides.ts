@@ -10,6 +10,11 @@ export interface Guide {
   read_time: string;
   image_url: string | null;
   content: string[];
+  language: string;
+  slug: string;
+  tags?: string[];
+  meta_title?: string | null;
+  meta_description?: string | null;
   is_published: boolean;
   display_order: number;
   created_at: string;
@@ -35,20 +40,41 @@ export const useAllGuides = () => {
   });
 };
 
-// Fetch published guides only (for public)
-export const usePublishedGuides = () => {
+// Fetch published guides only (for public) with language filter
+export const usePublishedGuides = (lang: string = 'fr') => {
   return useQuery({
-    queryKey: ['guides', 'published'],
+    queryKey: ['guides', 'published', lang],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('guides')
         .select('*')
         .eq('is_published', true)
+        .eq('language', lang)
         .order('display_order', { ascending: true });
 
       if (error) throw error;
       return data as Guide[];
     },
+  });
+};
+
+// Fetch a single guide by slug and language
+export const useGuideBySlug = (slug: string, lang: string = 'fr') => {
+  return useQuery({
+    queryKey: ['guide', slug, lang],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('guides')
+        .select('*')
+        .eq('slug', slug)
+        .eq('language', lang)
+        .eq('is_published', true)
+        .single();
+
+      if (error) throw error;
+      return data as Guide;
+    },
+    enabled: !!slug,
   });
 };
 
@@ -62,7 +88,7 @@ export const useCreateGuide = () => {
         .from('guides')
         .insert(guide)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       return data;
@@ -88,13 +114,15 @@ export const useUpdateGuide = () => {
         .update(updates)
         .eq('id', id)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) throw new Error("Sécurité (RLS) : La base de données a silencieusement rejeté l'enregistrement de l'image.");
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['guides'] });
+      queryClient.invalidateQueries({ queryKey: ['guide'] });
       toast.success("Guide mis à jour avec succès");
     },
     onError: (error: Error) => {
@@ -137,7 +165,7 @@ export const useToggleGuidePublish = () => {
         .update({ is_published })
         .eq('id', id)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       return data;

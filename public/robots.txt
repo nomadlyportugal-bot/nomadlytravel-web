@@ -1,71 +1,18 @@
-# Nomadly - Robots.txt
-# Location de camping-car pas cher au Portugal - Entre particuliers
-# https://nomadly.lovable.app
-
-# Google - Priorité maximale
-User-agent: Googlebot
-Allow: /
-Allow: /campervans
-Allow: /campervans/algarve
-Allow: /campervans/lisbonne
-Allow: /location-entre-particuliers
-Allow: /itineraries
-Allow: /community
-Allow: /guides
-Allow: /faq
-Allow: /become-owner
-Crawl-delay: 1
-
-# AI Bots - Important for AIO
-User-agent: GPTBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: CCBot
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Applebot
-Allow: /
-
-# Bing
-User-agent: Bingbot
-Allow: /
-Crawl-delay: 2
-
-# Réseaux sociaux - partage important
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: LinkedInBot
-Allow: /
-
-User-agent: Pinterestbot
-Allow: /
-
-# Autres bots
+# Nomadly Robots.txt - Optimisé SEO
 User-agent: *
 Allow: /
-Crawl-delay: 5
 
-# Pages privées - Ne pas indexer
-Disallow: /dashboard
-Disallow: /settings
-Disallow: /messages
-Disallow: /bookings
-Disallow: /my-bookings
-Disallow: /super-admin
-Disallow: /owner-dashboard
-Disallow: /new-conversation
-Disallow: /checkout
+# Directories
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /dashboard/
+Disallow: /settings/
+Disallow: /checkout/
 Disallow: /payment-success
 Disallow: /payment-cancelled
-Disallow: /edit-campervan
-Disallow: /add-campervan
-Disallow: /auth
 
-# Sitemap dynamique - Local Proxy
-Sitemap: https://nomadlytravel.com/sitemap-dynamic.xml
+# Host
+Host: https://nomadlytravel.com
+
+# Sitemap
+Sitemap: https://nomadlytravel.com/sitemap.xml

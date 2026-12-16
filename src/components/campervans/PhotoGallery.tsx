@@ -41,77 +41,78 @@ export const PhotoGallery = ({ mainPhoto, photos, alt }: PhotoGalleryProps) => {
 
   return (
     <>
-      <div className="relative h-full group">
-        {/* Main Image */}
-        <img
-          src={allPhotos[selectedIndex]}
-          alt={`${alt} - Photo ${selectedIndex + 1}`}
-          className="w-full h-full object-cover cursor-pointer transition-transform duration-700 group-hover:scale-105"
-          onClick={() => setIsFullscreen(true)}
-        />
-
-        {/* Navigation Arrows */}
-        {allPhotos.length > 1 && (
-          <>
-            <Button
-              variant="secondary"
-              size="icon"
-              className="absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 bg-background/40 backdrop-blur-md border-white/10 hover:bg-background/60 transition-all duration-300 shadow-lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                goToPrev();
-              }}
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon"
-              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 bg-background/40 backdrop-blur-md border-white/10 hover:bg-background/60 transition-all duration-300 shadow-lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                goToNext();
-              }}
-            >
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-          </>
-        )}
-
-        {/* Zoom Button */}
-        <Button
-          variant="secondary"
-          size="icon"
-          className="absolute bottom-6 right-6 bg-background/60 backdrop-blur-xl border-white/20 hover:bg-background/80 transition-all shadow-xl active:scale-95 z-10"
-          onClick={() => setIsFullscreen(true)}
-        >
-          <ZoomIn className="h-5 w-5 text-primary" />
-        </Button>
-
-        {/* Thumbnail Dots */}
-        {allPhotos.length > 1 && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2.5 p-2 rounded-full bg-black/20 backdrop-blur-md border border-white/10 z-10">
-            {allPhotos.map((_, index) => (
-              <button
-                key={index}
-                className={cn(
-                  "w-1.5 h-1.5 rounded-full transition-all duration-300",
-                  index === selectedIndex
-                    ? "bg-primary w-5"
-                    : "bg-white/40 hover:bg-white/70"
-                )}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedIndex(index);
-                }}
-              />
-            ))}
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 h-[300px] sm:h-[400px] md:h-[500px] overflow-hidden rounded-2xl shadow-xl hover:shadow-2xl transition-shadow duration-500">
+          {/* Main Large Image */}
+          <div className="md:col-span-2 relative group cursor-pointer overflow-hidden" onClick={() => setIsFullscreen(true)}>
+            <img
+              src={allPhotos[selectedIndex] || allPhotos[0]}
+              alt={`${alt} - Main`}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-300" />
           </div>
-        )}
 
-        {/* Photo Counter */}
-        <div className="absolute top-6 right-6 bg-black/40 backdrop-blur-md border border-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg z-10">
-          {selectedIndex + 1} / {allPhotos.length}
+          {/* Side Grid */}
+          <div className="hidden md:grid md:col-span-2 grid-cols-2 gap-3 relative">
+            {allPhotos.slice(1, 5).map((photo, index) => (
+              <div 
+                key={index} 
+                className="relative group cursor-pointer overflow-hidden"
+                onClick={() => {
+                  setSelectedIndex(index + 1);
+                  setIsFullscreen(true);
+                }}
+              >
+                <img
+                  src={photo}
+                  alt={`${alt} - Photo ${index + 2}`}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
+              </div>
+            ))}
+            
+            {/* Placeholder if less than 5 photos */}
+            {allPhotos.length < 5 && Array.from({ length: 4 - (allPhotos.length - 1) }).map((_, i) => (
+              <div key={`placeholder-${i}`} className="bg-muted flex items-center justify-center rounded-sm border border-dashed border-muted-foreground/20">
+                <p className="text-[10px] text-muted-foreground uppercase opacity-30 font-bold tracking-widest">Nomadly Preview</p>
+              </div>
+            ))}
+
+            {/* View All Button Overlay */}
+            <Button
+              variant="secondary"
+              className="absolute bottom-6 right-6 bg-white/90 backdrop-blur-md text-foreground hover:bg-white shadow-xl border-none font-bold px-6 rounded-xl transition-all hover:scale-105 active:scale-95"
+              onClick={() => setIsFullscreen(true)}
+            >
+              <ZoomIn className="h-4 w-4 mr-2" />
+              Afficher les {allPhotos.length} photos
+            </Button>
+          </div>
+        </div>
+
+        {/* Mobile swipe controls */}
+        <div className="md:hidden absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-3">
+          {allPhotos.length > 1 && (
+            <>
+              <button 
+                className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center" 
+                onClick={() => setSelectedIndex(prev => (prev - 1 + allPhotos.length) % allPhotos.length)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <div className="bg-black/60 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold ring-1 ring-white/20">
+                {selectedIndex + 1} / {allPhotos.length}
+              </div>
+              <button 
+                className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center" 
+                onClick={() => setSelectedIndex(prev => (prev + 1) % allPhotos.length)}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </>
+          )}
         </div>
       </div>
 

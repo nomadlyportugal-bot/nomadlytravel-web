@@ -36,7 +36,7 @@ const organizationSchema = {
       "@type": "ContactPoint",
       "telephone": "+351-PENDING",
       "contactType": "customer service",
-      "email": "contact@nomadlytravel.com",
+      "email": "nomadly.portugal@gmail.com",
       "availableLanguage": ["French", "Portuguese", "English", "Spanish"],
       "areaServed": "PT"
     }

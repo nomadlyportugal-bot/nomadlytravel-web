@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { calculateRevenue, calculateAmortization, PRESET_SCENARIOS } from "@/lib/revenue-calculator";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { Capacitor } from "@capacitor/core";
 
 const RevenueCalculator = () => {
   const [daysPerYear, setDaysPerYear] = useState(120);
@@ -133,7 +134,7 @@ const RevenueCalculator = () => {
                     <span className="font-semibold">{revenue.grossRevenue.toLocaleString()}€</span>
                   </div>
                   <div className="flex justify-between text-destructive">
-                    <span>- Abonnement Nomadly (29€/mois)</span>
+                    <span>{Capacitor.getPlatform() === 'ios' ? "- Abonnement Nomadly (via App Store)" : "- Abonnement Nomadly (39€/mois)"}</span>
                     <span>-{revenue.subscriptionCost.toLocaleString()}€</span>
                   </div>
                   <div className="flex justify-between text-destructive">

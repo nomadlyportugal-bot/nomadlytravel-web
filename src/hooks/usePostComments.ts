@@ -12,10 +12,12 @@ export interface Comment {
   parent_comment_id: string | null;
   author?: {
     id: string;
+    username?: string;
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
   };
+
   replies?: Comment[];
 }
 
@@ -36,7 +38,8 @@ export const usePostComments = (postId: string) => {
         (data || []).map(async (comment) => {
           const { data: author } = await supabase
             .from('profiles')
-            .select('id, first_name, last_name, avatar_url')
+            .select('id, first_name, last_name, avatar_url, username')
+
             .eq('id', comment.author_id)
             .maybeSingle();
 

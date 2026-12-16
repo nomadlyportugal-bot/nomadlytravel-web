@@ -3,6 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { uploadMultipleCommunityPhotos, deleteCommunityPhoto } from "@/lib/storage-utils";
 
+import { generateUniqueSlug } from "@/lib/slug-utils";
+
+
+
 export interface CommunityPost {
   id: string;
   author_id: string;
@@ -16,12 +20,16 @@ export interface CommunityPost {
   is_flagged: boolean;
   is_moderated: boolean;
   itinerary_id?: string;
+  slug?: string;
   author?: {
     id: string;
+    username?: string;
     first_name?: string;
     last_name?: string;
     avatar_url?: string;
   };
+
+
   itinerary?: {
     id: string;
     title: string;
@@ -86,7 +94,8 @@ export const useCommunityPosts = (filters?: PostFilters) => {
           // Fetch only public-safe fields for author profile
           const { data: author } = await supabase
             .from('profiles')
-            .select('id, first_name, last_name, avatar_url')
+            .select('id, first_name, last_name, avatar_url, username')
+
             .eq('id', post.author_id)
             .maybeSingle();
 
@@ -183,18 +192,22 @@ export const useCreatePost = () => {
         photoUrls = await uploadMultipleCommunityPhotos(photos, user.id);
       }
 
+      const postData = {
+        author_id: user.id,
+        post_type: postType as 'advice' | 'experience' | 'question' | 'photo',
+        title,
+        content,
+        photos_urls: photoUrls.length > 0 ? photoUrls : null,
+        tags: tags && tags.length > 0 ? tags : null,
+        slug: generateUniqueSlug(title || content.substring(0, 30))
+      };
+
       const { data, error } = await supabase
         .from('community_posts')
-        .insert({
-          author_id: user.id,
-          post_type: postType as 'advice' | 'experience' | 'question' | 'photo',
-          title,
-          content,
-          photos_urls: photoUrls.length > 0 ? photoUrls : null,
-          tags: tags && tags.length > 0 ? tags : null
-        })
+        .insert(postData)
         .select()
         .single();
+
 
       if (error) throw error;
       return data;

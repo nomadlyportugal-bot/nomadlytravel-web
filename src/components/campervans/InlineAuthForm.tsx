@@ -13,7 +13,7 @@ import { Lock, Eye, EyeOff } from "lucide-react";
 const signupSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  phone: z.string().min(10, "Le numéro de téléphone est requis (min 10 chiffres)"),
+  phone: z.string().min(10, "Le numéro doit faire au moins 10 chiffres").optional().or(z.literal("")),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   acceptTerms: z.boolean().refine(val => val === true, "Vous devez accepter les conditions"),
@@ -231,7 +231,7 @@ export const InlineAuthForm = ({ onSuccess }: InlineAuthFormProps) => {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Numéro de téléphone</FormLabel>
+                    <FormLabel>Numéro de téléphone (Optionnel)</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="06 12 34 56 78"

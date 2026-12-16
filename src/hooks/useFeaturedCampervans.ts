@@ -11,7 +11,8 @@ export const useFeaturedCampervans = () => {
         .from("campervans_public")
         .select("*")
         .eq("is_featured", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(6);
       if (error) throw error;
       return data as Campervan[];
     },

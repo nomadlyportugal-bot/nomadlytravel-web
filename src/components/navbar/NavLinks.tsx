@@ -9,9 +9,24 @@ interface NavLinksProps {
   links: NavLink[];
   onLinkClick?: () => void;
   isMobile?: boolean;
+  isTransparent?: boolean;
 }
 
-const DropdownNavItem = ({ link, onLinkClick, isMobile }: { link: NavLink; onLinkClick?: () => void; isMobile: boolean }) => {
+
+
+const DropdownNavItem = ({ 
+  link, 
+  onLinkClick, 
+  isMobile,
+  isTransparent
+}: { 
+  link: NavLink; 
+  onLinkClick?: () => void; 
+  isMobile: boolean;
+  isTransparent?: boolean;
+}) => {
+
+
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
@@ -56,7 +71,12 @@ const DropdownNavItem = ({ link, onLinkClick, isMobile }: { link: NavLink; onLin
     <li ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 text-foreground/80 hover:text-primary font-medium transition-colors"
+        className={cn(
+          "flex items-center gap-1 font-bold transition-colors",
+          isTransparent ? "text-primary hover:text-primary/80" : "text-slate-500 hover:text-slate-900"
+        )}
+
+
       >
         {t(link.labelKey)}
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
@@ -79,22 +99,29 @@ const DropdownNavItem = ({ link, onLinkClick, isMobile }: { link: NavLink; onLin
   );
 };
 
-export const NavLinks = ({ links, onLinkClick, isMobile = false }: NavLinksProps) => {
+export const NavLinks = ({ links, onLinkClick, isMobile = false, isTransparent = false }: NavLinksProps) => {
+
+
   const { t } = useTranslation();
   
   return (
     <>
       {links.map((link) => 
         link.children ? (
-          <DropdownNavItem key={link.href} link={link} onLinkClick={onLinkClick} isMobile={isMobile} />
+          <DropdownNavItem key={link.href} link={link} onLinkClick={onLinkClick} isMobile={isMobile} isTransparent={isTransparent} />
+
+
         ) : (
           <li key={link.href}>
             <Link
               to={link.href}
               className={cn(
-                "text-foreground/80 hover:text-primary font-medium transition-colors",
-                isMobile && "block"
+                "font-bold transition-colors",
+                isTransparent ? "text-primary hover:text-primary/80" : "text-slate-500 hover:text-slate-900",
+                isMobile && "block text-foreground/80 hover:text-primary font-medium"
               )}
+
+
               onClick={onLinkClick}
             >
               {t(link.labelKey)}

@@ -19,7 +19,7 @@ const CampervanSection = () => {
 
   const isLoading = isLoadingFeatured || isLoadingAll;
   const displayedCampervans = (featuredCampervans && featuredCampervans.length > 0)
-    ? featuredCampervans
+    ? featuredCampervans.slice(0, 6)
     : (allCampervans?.slice(0, 6) || []);
 
   const hasFeatured = featuredCampervans && featuredCampervans.length > 0;
@@ -47,7 +47,7 @@ const CampervanSection = () => {
 
         {isLoading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-            {[...Array(3)].map((_, i) => (
+            {[...Array(6)].map((_, i) => (
               <div key={i} className="space-y-4">
                 <Skeleton className="h-64 w-full rounded-2xl" />
                 <Skeleton className="h-4 w-3/4" />
@@ -65,7 +65,7 @@ const CampervanSection = () => {
             </Button>
           </div>
         ) : (
-          <div className={`grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12 ${inView ? "animate-fade-in stagger-2" : "opacity-0"}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-12 overflow-hidden ${inView ? "animate-fade-in stagger-2" : "opacity-0"}`}>
             {displayedCampervans.map((campervan, index) => (
               <div
                 key={campervan.id}

@@ -39,7 +39,7 @@ const Legal = () => {
                 <Building2 className="h-8 w-8 text-primary" />
                 <h1 className="text-4xl font-bold">Mentions Légales</h1>
               </div>
-              <p className="text-muted-foreground">Dernière mise à jour : 27 novembre 2024</p>
+              <p className="text-muted-foreground">Dernière mise à jour : 5 avril 2026</p>
             </div>
 
             <div className="grid lg:grid-cols-4 gap-8">
@@ -56,16 +56,15 @@ const Legal = () => {
                 </Alert>
 
                 <LegalSection id="editeur" title="1. Éditeur du site">
-                  <p><strong>Raison sociale :</strong> Nomadly</p>
-                  <p className="mt-2"><strong>Forme juridique :</strong> Sociedade par Quotas (Lda)</p>
-                  <p className="mt-2"><strong>Capital social :</strong> 1 000 €</p>
-                  <p className="mt-2"><strong>Siège social :</strong> Lisbonne, Portugal</p>
-                  <p className="mt-2"><strong>Numéro d'identification fiscale (NIF) :</strong> PT 500 000 000</p>
-                  <p className="mt-2"><strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a></p>
-                  <p className="mt-2"><strong>Téléphone :</strong> <a href="tel:+351912345678" className="text-primary underline">+351 912 345 678</a></p>
-                  <p className="mt-2"><strong>Directeur de publication :</strong> [Nom et fonction à définir]</p>
+                  <p><strong>Éditeur / Gérant :</strong> Stephane Dordoigne</p>
+                  <p className="mt-2"><strong>Forme juridique :</strong> Empresário em Nome Individual</p>
+                  <p className="mt-2"><strong>Siège social :</strong> Vale Covo - Boliqueime, Portugal</p>
+                  <p className="mt-2"><strong>Numéro d'identification fiscale (NIF) :</strong> 288824881</p>
+                  <p className="mt-2"><strong>Email :</strong> <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a></p>
+                  <p className="mt-2 text-sm text-muted-foreground italic">Support 100% digital - Réponse sous 48h max</p>
+                  <p className="mt-2"><strong>Directeur de publication :</strong> Stephane Dordoigne</p>
                   <p className="mt-4 text-sm text-muted-foreground">
-                    Le site est la propriété de Nomadly, société immatriculée au registre du commerce de Lisbonne.
+                    Le site est la propriété de Stephane Dordoigne, enregistré en tant qu'entrepreneur individuel au Portugal.
                   </p>
                 </LegalSection>
 
@@ -178,7 +177,7 @@ const Legal = () => {
                   <h3 className="text-xl font-semibold mb-2 mt-4">9.2 Liens entrants</h3>
                   <p>
                     Tout site souhaitant établir un lien vers notre site doit en demander l'autorisation préalable à{" "}
-                    <a href="mailto:contact@nomadly.com" className="text-primary underline">contact@nomadly.com</a>. Les liens profonds 
+                    <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a>. Les liens profonds 
                     (vers des pages autres que la page d'accueil) sont autorisés, à condition qu'ils respectent la charte graphique et 
                     l'image de Nomadly.
                   </p>
@@ -212,7 +211,7 @@ const Legal = () => {
                 <LegalSection id="droit" title="12. Droit applicable">
                   <p>
                     Les présentes mentions légales sont régies par le droit portugais. En cas de litige relatif à l'interprétation ou à 
-                    l'exécution des présentes, et à défaut d'accord amiable, les tribunaux de <strong>Lisbonne</strong> seront seuls compétents.
+                    l'exécution des présentes, et à défaut d'accord amiable, les tribunaux de <strong>Loulé / Faro</strong> seront seuls compétents.
                   </p>
                   <p className="mt-4">
                     Conformément au droit européen, les consommateurs peuvent également recourir à la plateforme de règlement en ligne des 
@@ -227,8 +226,8 @@ const Legal = () => {
                   <Info className="h-4 w-4" />
                   <AlertDescription>
                     Pour toute question concernant ces mentions légales, contactez-nous à{" "}
-                    <a href="mailto:support@nomadlytravel.com" className="text-primary underline font-medium">
-                      support@nomadlytravel.com
+                    <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline font-medium">
+                      nomadly.portugal@gmail.com
                     </a>
                   </AlertDescription>
                 </Alert>

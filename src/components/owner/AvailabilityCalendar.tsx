@@ -14,7 +14,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { toast as sonnerToast } from "sonner";
-import { format, parseISO, eachDayOfInterval, isSameDay, formatDistanceToNow } from "date-fns";
+import { format, parseISO, eachDayOfInterval, isSameDay, formatDistanceToNow, addYears } from "date-fns";
 import { fr } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
 import { 
@@ -210,6 +210,15 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
     }
   };
 
+  const handleBlockAll = () => {
+    const today = new Date();
+    const twoYearsLater = addYears(today, 2);
+    blockDatesMutation.mutate({
+      startDate: today,
+      endDate: twoYearsLater,
+    });
+  };
+
   const handleCopyExportUrl = async () => {
     try {
       await navigator.clipboard.writeText(exportUrl);
@@ -288,12 +297,43 @@ const AvailabilityCalendar = ({ campervanId, campervanName }: AvailabilityCalend
       {/* Calendrier principal */}
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            📅 Calendrier et disponibilités
-          </CardTitle>
-          <CardDescription>
-            Sélectionnez des dates pour les bloquer ou les rendre indisponibles
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                📅 Calendrier et disponibilités
+              </CardTitle>
+              <CardDescription>
+                Sélectionnez des dates pour les bloquer ou les rendre indisponibles
+              </CardDescription>
+            </div>
+            
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                  <CalendarOff className="mr-2 h-4 w-4" />
+                  Tout bloquer
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Bloquer tout le calendrier ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette action marquera votre véhicule comme **indisponible pour les 2 prochaines années**. 
+                    Cela empêchera toute nouvelle réservation pendant cette période.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleBlockAll}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Confirmer le blocage total
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Légende */}

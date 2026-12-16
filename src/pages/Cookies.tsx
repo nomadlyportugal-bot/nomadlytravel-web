@@ -36,7 +36,7 @@ const Cookies = () => {
                 <Cookie className="h-8 w-8 text-primary" />
                 <h1 className="text-4xl font-bold">Politique de Cookies</h1>
               </div>
-              <p className="text-muted-foreground">Dernière mise à jour : 27 novembre 2024</p>
+              <p className="text-muted-foreground">Dernière mise à jour : 5 avril 2026</p>
             </div>
 
             <div className="grid lg:grid-cols-4 gap-8">
@@ -233,8 +233,8 @@ const Cookies = () => {
                   </ul>
                   
                   <p className="mt-6">
-                    <strong>Contact :</strong> Pour toute question concernant l'utilisation des cookies sur Nomadly, contactez-nous à{" "}
-                    <a href="mailto:cookies@nomadly.com" className="text-primary underline">cookies@nomadly.com</a>
+                    <strong>Contact :</strong> Pour toute question concernant l'utilisation des cookies sur Nomadly, contactez-nous par email (réponse sous 48h) à{" "}
+                    <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a>
                   </p>
                 </LegalSection>
 

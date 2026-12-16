@@ -1,8 +1,15 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { isUuid } from "@/lib/slug-utils";
+
+import { useEffect } from "react";
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useItinerary } from "@/hooks/useItineraries";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+
 import { generateItinerarySEO } from "@/hooks/useDynamicSEO";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -26,7 +33,18 @@ import { getDifficultyColor, getDifficultyLabel } from "@/lib/itinerary-utils";
 const ItineraryDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const { data: itinerary, isLoading } = useItinerary(id || "");
+  
+  useEffect(() => {
+    if (itinerary?.slug && isUuid(id)) {
+
+      navigate(`/itineraries/${itinerary.slug}`, { replace: true });
+    }
+  }, [itinerary?.slug, id, navigate]);
+
+
   
   // Generate dynamic SEO
   const seoData = itinerary ? generateItinerarySEO(itinerary) : null;
@@ -74,7 +92,8 @@ const ItineraryDetail = () => {
           title={seoData.title}
           description={seoData.description}
           keywords={seoData.keywords}
-          canonicalUrl={`/itineraries/${id}`}
+          canonicalUrl={`/itineraries/${itinerary.slug || id}`}
+
           ogImage={seoData.ogImage}
           ogType="article"
           structuredData={seoData.structuredData}
@@ -176,11 +195,23 @@ const ItineraryDetail = () => {
                                 variant="outline" 
                                 size="sm" 
                                 className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 hover:bg-emerald-500 hover:text-white font-bold rounded-full transition-all"
-                                onClick={() => navigate(`/navigator?dest=${encodeURIComponent(stop.place_name)}`)}
+                                onClick={() => {
+                                  if (!user || user.is_anonymous) {
+                                    toast({
+                                      title: "Inscription requise",
+                                      description: "Veuillez vous inscrire pour utiliser le guidage GPS.",
+                                      variant: "destructive",
+                                    });
+                                    navigate("/auth");
+                                    return;
+                                  }
+                                  navigate(`/navigator?stops=${stop.longitude},${stop.latitude}`);
+                                }}
                              >
                                 <Navigation className="w-4 h-4 mr-2" />
                                 Naviguer
                              </Button>
+
                           </div>
                           <p className="text-muted-foreground mb-4">{stop.description}</p>
 
@@ -260,7 +291,18 @@ const ItineraryDetail = () => {
                   <Button 
                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-12 rounded-xl shadow-lg border-b-4 border-primary-foreground/20 active:border-b-0 active:translate-y-1 transition-all" 
                     size="lg"
-                    onClick={() => navigate(`/navigator?dest=${itinerary.stops?.[0]?.place_name || itinerary.title}`)}
+                    onClick={() => {
+                      if (!user || user.is_anonymous) {
+                        toast({
+                          title: "Inscription requise",
+                          description: "Veuillez vous inscrire pour utiliser le guidage GPS.",
+                          variant: "destructive",
+                        });
+                        navigate("/auth");
+                        return;
+                      }
+                      navigate(`/navigator?dest=${itinerary.stops?.[0]?.place_name || itinerary.title}`);
+                    }}
                   >
                     <Navigation className="mr-2 h-5 w-5 animate-pulse" />
                     Démarrer le Guidage GPS

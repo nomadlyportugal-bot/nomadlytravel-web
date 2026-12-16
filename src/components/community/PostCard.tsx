@@ -20,9 +20,12 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { AutoLinker } from "./seo/AutoLinker";
+import { TribuItineraryConversionCTA } from "./seo/TribuItineraryConversionCTA";
 
 interface PostCardProps {
   post: CommunityPost;
+  isDetail?: boolean;
 }
 
 const POST_TYPE_CONFIG = {
@@ -52,7 +55,7 @@ const POST_TYPE_CONFIG = {
   },
 };
 
-export const PostCard = ({ post }: PostCardProps) => {
+export const PostCard = ({ post, isDetail = false }: PostCardProps) => {
   const navigate = useNavigate();
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
@@ -71,13 +74,11 @@ export const PostCard = ({ post }: PostCardProps) => {
     });
   }, [post.author_id]);
 
-  const hasAuthorInfo = post.author?.first_name && post.author?.last_name;
-  const authorDisplayName = hasAuthorInfo 
-    ? `${post.author.first_name} ${post.author.last_name}` 
-    : "Un voyageur";
-  const authorInitials = hasAuthorInfo 
-    ? `${post.author.first_name?.[0]}${post.author.last_name?.[0]}` 
+  const authorDisplayName = post.author?.username || "Un voyageur";
+  const authorInitials = post.author?.username 
+    ? post.author.username[0].toUpperCase() 
     : "?";
+
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -90,7 +91,7 @@ export const PostCard = ({ post }: PostCardProps) => {
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const url = `${window.location.origin}/community/posts/${post.id}`;
+    const url = `${window.location.origin}/community/posts/${post.slug || post.id}`;
     if (navigator.share) {
       await navigator.share({ url, title: post.title || "Post Nomadly" });
     } else {
@@ -102,7 +103,8 @@ export const PostCard = ({ post }: PostCardProps) => {
   const handleAuthorClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isAuthenticated && hasAuthorInfo) {
-      navigate(`/community/profile/${post.author_id}`);
+      navigate(`/community/profile/${post.author?.username || post.author_id}`);
+
     } else if (!isAuthenticated) {
       navigate('/auth');
     }
@@ -127,147 +129,116 @@ export const PostCard = ({ post }: PostCardProps) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5 }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative mb-12"
+      className={`
+        relative group overflow-hidden rounded-3xl sm:rounded-[2.5rem] transition-all duration-500 mb-10
+        ${isDetail ? 'bg-transparent border-none p-0' : 'bg-zinc-900/40 backdrop-blur-3xl border border-white/5 hover:border-emerald-500/30 hover:bg-zinc-900/60 shadow-2xl'}
+      `}
     >
-      {/* Background Shadow Effect */}
-      <div className={`absolute -inset-2 bg-gradient-to-b from-transparent to-black/5 rounded-[3rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+      {/* Dynamic Background Glow on Hover */}
+      {!isDetail && (
+        <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500/0 via-emerald-500/10 to-emerald-500/0 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-700 pointer-events-none" />
+      )}
 
-      <div className="relative bg-white dark:bg-zinc-900/50 backdrop-blur-sm rounded-[2.5rem] overflow-hidden border border-zinc-100 dark:border-zinc-800 shadow-sm transition-all duration-500 group-hover:shadow-2xl group-hover:shadow-primary/5">
-        
-        {/* Header - Minimalist Instagram Style */}
-        <div className="px-6 py-5 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={handleAuthorClick}>
-            <div className="relative p-0.5 rounded-2xl bg-gradient-to-tr from-primary to-amber-400">
-                <Avatar className="h-10 w-10 border-2 border-white dark:border-zinc-900 rounded-[0.9rem]">
-                <AvatarImage src={post.author?.avatar_url || undefined} className="object-cover" />
-                <AvatarFallback className="bg-zinc-50 dark:bg-zinc-800 text-primary font-bold text-sm uppercase">
-                    {authorInitials}
-                </AvatarFallback>
-                </Avatar>
-            </div>
-            <div>
-              <p className="text-sm font-bold tracking-tight hover:text-primary transition-colors">
-                {authorDisplayName}
-              </p>
-              <p className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-                {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: fr })}
-              </p>
-            </div>
+      {/* Header Section */}
+      <div className={`p-5 flex items-center justify-between relative z-10 ${isDetail ? 'mb-4' : 'border-b border-white/5 bg-white/[0.02]'}`}>
+        <div 
+          className="flex items-center gap-3 cursor-pointer" 
+          onClick={handleAuthorClick}
+        >
+          <div className="relative">
+             <Avatar className="h-10 w-10 border border-white/10 ring-2 ring-emerald-500/20 rounded-2xl overflow-hidden">
+               <AvatarImage src={post.author?.avatar_url || undefined} className="object-cover" />
+               <AvatarFallback className="bg-zinc-800 text-white font-bold">{authorInitials}</AvatarFallback>
+             </Avatar>
+             <div className="absolute -bottom-1 -right-1 bg-emerald-500 w-3 h-3 rounded-full border-2 border-zinc-900"></div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className={`${typeConfig.badgeClass} rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider border-none`}>
-              {typeConfig.icon} {typeConfig.label}
-            </Badge>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-2xl p-2 border-zinc-100 shadow-xl">
-                <DropdownMenuItem onClick={handleShare} className="rounded-xl flex items-center gap-2 py-2.5">
-                  <Share2 className="h-4 w-4" /> Partager
-                </DropdownMenuItem>
-                <DropdownMenuItem className="rounded-xl flex items-center gap-2 py-2.5">
-                  <Flag className="h-4 w-4" /> Signaler
-                </DropdownMenuItem>
-                {isOwnPost && (
-                  <DropdownMenuItem 
-                    onClick={() => deletePost.mutate(post.id)}
-                    className="rounded-xl flex items-center gap-2 py-2.5 text-destructive focus:text-destructive"
-                  >
-                    Supprimer
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div>
+            <h3 className="font-bold text-white text-sm tracking-tight hover:text-emerald-400 transition-colors uppercase tracking-widest">{authorDisplayName}</h3>
+            <p className="text-[10px] font-black tracking-widest text-zinc-500 uppercase">
+               {formatDistanceToNow(new Date(post.created_at), { addSuffix: true, locale: fr })}
+            </p>
           </div>
         </div>
 
+        <div className="flex items-center gap-2">
+           <Badge className={`border-none rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${typeConfig.badgeClass} opacity-80 group-hover:opacity-100 transition-opacity`}>
+             <span className="mr-1.5">{typeConfig.icon}</span>
+             {typeConfig.label}
+           </Badge>
+           
+           <DropdownMenu>
+             <DropdownMenuTrigger asChild>
+               <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-500 hover:text-white rounded-xl">
+                 <MoreVertical className="h-4 w-4" />
+               </Button>
+             </DropdownMenuTrigger>
+             <DropdownMenuContent align="end" className="bg-zinc-900 border-white/10 text-white rounded-2xl shadow-2xl backdrop-blur-3xl">
+               <DropdownMenuItem onClick={handleShare} className="gap-2 focus:bg-white/10 transition-colors rounded-xl">
+                 <Share2 className="h-4 w-4" /> Partager
+               </DropdownMenuItem>
+               <DropdownMenuItem className="text-amber-400 gap-2 focus:bg-white/10 transition-colors rounded-xl">
+                 <Flag className="h-4 w-4" /> Signaler
+               </DropdownMenuItem>
+               {isOwnPost && (
+                 <DropdownMenuItem 
+                   className="text-red-400 gap-2 focus:bg-white/10 transition-colors rounded-xl font-bold"
+                   onClick={() => deletePost.mutate(post.id)}
+                 >
+                   Supprimer
+                 </DropdownMenuItem>
+               )}
+             </DropdownMenuContent>
+           </DropdownMenu>
+        </div>
+      </div>
+
+      <div className="relative z-10">
+        {/* Title Section */}
+        {post.title && (
+          <div className={`px-5 ${isDetail ? 'pt-0 pb-6' : 'pt-5 pb-3'}`}>
+             <h2 
+               className={`font-black tracking-tighter leading-tight text-white hover:text-emerald-400 transition-colors cursor-pointer ${isDetail ? 'text-4xl md:text-5xl mb-2' : 'text-xl md:text-2xl'}`}
+               onClick={() => !isDetail && navigate(`/community/posts/${post.slug || post.id}`)}
+             >
+               {post.title}
+             </h2>
+          </div>
+        )}
+
         {/* Content & Media Section */}
         <div 
-          className="px-4 pb-4 cursor-pointer" 
-          onClick={() => navigate(`/community/posts/${post.id}`)}
+          className="cursor-pointer" 
+          onClick={() => {
+            if (!isDetail) navigate(`/community/posts/${post.slug || post.id}`);
+          }}
         >
-          {/* Main Photo - Full Width Hybrid View */}
+          {/* Main Photo with cinematic focus */}
           {mainPhoto && (
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] shadow-inner bg-zinc-50 dark:bg-zinc-800">
+            <div className={`relative overflow-hidden ${isDetail ? 'aspect-video rounded-3xl sm:rounded-[2.5rem] mx-5 mb-10' : 'h-56 sm:h-72 border-y border-white/5 bg-zinc-900'}`}>
               <motion.img 
                 src={mainPhoto} 
                 alt={post.title || ""} 
                 whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.8 }}
-                className="w-full h-full object-cover"
+                transition={{ duration: 1.5 }}
+                className="w-full h-full object-cover opacity-90 group-hover:opacity-100" 
               />
-              
-              {/* Interaction Bar Overlay - Glassmorphism Snapchat Style */}
-              <div className="absolute bottom-4 left-4 right-4 h-14 bg-white/30 dark:bg-black/20 backdrop-blur-xl border border-white/20 rounded-[1.5rem] flex items-center justify-between px-4 shadow-lg active:scale-95 transition-transform">
-                <div className="flex items-center gap-4">
-                  <button 
-                    onClick={handleLike}
-                    className="flex items-center gap-1.5 group/btn"
-                  >
-                    <Heart className={`h-5 w-5 transition-all ${post.is_liked ? 'fill-red-500 text-red-500 scale-125' : 'text-white group-hover/btn:scale-110'}`} />
-                    <span className="text-xs font-bold text-white">{post.likes_count || 0}</span>
-                  </button>
-                  <div className="flex items-center gap-1.5">
-                    <MessageCircle className="h-5 w-5 text-white" />
-                    <span className="text-xs font-bold text-white">{post.comments_count || 0}</span>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  {!isOwnPost && (
-                    <Button 
-                      variant="ghost" 
-                      onClick={handleMessageAuthor}
-                      disabled={isContacting}
-                      className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/40 border-none text-white p-0"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                    </Button>
-                  )}
-                  <Button 
-                    variant="ghost" 
-                    onClick={handleShare}
-                    className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/40 border-none text-white p-0"
-                  >
-                    <Share2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Extra Photos Count Overlay */}
-              {post.photos_urls && post.photos_urls.length > 1 && (
-                <div className="absolute top-4 right-4 px-3 py-1 bg-black/40 backdrop-blur-md rounded-full text-[10px] font-bold text-white border border-white/10 uppercase tracking-tighter">
-                  + {post.photos_urls.length - 1} photos
-                </div>
-              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
             </div>
           )}
 
-          {/* Text Content */}
-          <div className={`${mainPhoto ? 'pt-6 px-4' : 'px-4 py-4'}`}>
-            {post.title && (
-              <h2 className="text-xl font-black text-zinc-900 dark:text-zinc-50 leading-tight mb-2 group-hover:text-primary transition-colors">
-                {post.title}
-              </h2>
-            )}
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium line-clamp-3">
-              {post.content}
-            </p>
-
-            {/* Tags - Organic Style */}
+          <div className={`px-5 pb-6 ${isDetail ? 'prose prose-invert max-w-none' : ''}`}>
+            <div className={`text-zinc-300 font-medium leading-relaxed ${isDetail ? 'text-lg md:text-xl' : 'line-clamp-3 text-base'}`}>
+               <AutoLinker text={post.content} />
+            </div>
+            
             {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-4 opacity-70">
-                {post.tags.map((tag) => (
-                  <span key={tag} className="text-xs font-bold text-primary hover:underline">
+              <div className={`flex flex-wrap gap-2 ${isDetail ? 'mt-8' : 'mt-4'}`}>
+                {post.tags.map(tag => (
+                  <span key={tag} className="text-[10px] font-black uppercase tracking-widest text-emerald-400/60 hover:text-emerald-400 transition-colors bg-white/5 border border-white/10 px-3 py-1 rounded-full backdrop-blur-md">
                     #{tag}
                   </span>
                 ))}
@@ -276,16 +247,59 @@ export const PostCard = ({ post }: PostCardProps) => {
           </div>
         </div>
 
-        {/* Footer - Minimal Info */}
-        <div className="px-8 pb-6 pt-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-300 dark:text-zinc-600">
-           <div className="flex items-center gap-1.5">
-             <MapPin className="h-3 w-3" />
-             Expédition Nomade
+        {/* Detailed Extras */}
+        {isDetail && post.itinerary_id && (
+           <div className="px-5 pb-10">
+             <TribuItineraryConversionCTA itineraryId={post.itinerary_id} />
            </div>
-           <div className="flex items-center gap-1.5 cursor-pointer hover:text-primary" onClick={() => navigate(`/community/posts/${post.id}`)}>
-             L'aventure continue <ExternalLink className="h-3 w-3" />
-           </div>
+        )}
+
+        {/* Action Bar (Futuristic Telemetry style) */}
+        <div className={`px-5 py-4 flex items-center justify-between border-t border-white/5 bg-black/40 ${isDetail ? 'rounded-b-3xl sm:rounded-b-[2.5rem]' : ''}`}>
+          <div className="flex items-center gap-1.5 font-black text-[10px] tracking-widest uppercase text-zinc-500">
+             <div 
+               onClick={handleLike}
+               className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer group/like ${post.is_liked ? 'bg-red-500/10 text-red-500 border border-red-500/20' : 'bg-white/5 border border-white/5 text-zinc-400 hover:bg-white/10 hover:text-white'}`}
+             >
+               <Heart className={`h-4 w-4 ${post.is_liked ? 'fill-current' : 'group-hover/like:scale-110 transition-transform'}`} />
+               <span>{post.likes_count || 0}</span>
+             </div>
+             
+             <div 
+               onClick={() => !isDetail && navigate(`/community/posts/${post.slug || post.id}#comments`)}
+               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-zinc-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer group/msg"
+             >
+               <MessageCircle className="h-4 w-4 group-hover/msg:rotate-12 transition-transform" />
+               <span>{post.comments_count || 0}</span>
+             </div>
+          </div>
+
+          <Button
+             variant="ghost"
+             size="sm"
+             onClick={handleShare}
+             className="h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-emerald-950 font-black text-[10px] uppercase tracking-widest gap-2 transition-all hover:scale-105 active:scale-95"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            Partager
+          </Button>
         </div>
+        
+        {/* Itinerary Context Footer */}
+        {!isDetail && post.itinerary && (
+           <div className="px-5 py-3.5 bg-emerald-500/[0.03] flex items-center justify-between text-[10px] font-black uppercase tracking-[0.2em] border-t border-emerald-500/10 border-b border-white/5 h-12">
+             <div className="flex items-center gap-2 text-zinc-500">
+               <MapPin className="h-3 w-3 text-emerald-500 animate-pulse" />
+               Expédition Nomade
+             </div>
+             <div 
+               className="flex items-center gap-1.5 cursor-pointer text-emerald-400 hover:text-emerald-300 transition-all group/link" 
+               onClick={() => navigate(`/community/posts/${post.slug || post.id}`)}
+             >
+               Ouvrir l'aventure <ExternalLink className="h-2.5 w-2.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
+             </div>
+           </div>
+        )}
       </div>
     </motion.div>
   );

@@ -1,27 +1,327 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <!-- ============================================ -->
+  <!-- HOMEPAGE — Priority 1.0                      -->
+  <!-- ============================================ -->
   <url>
     <loc>https://nomadlytravel.com/</loc>
-    <lastmod>2024-03-20</lastmod>
+    <lastmod>2026-04-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+
+  <!-- ============================================ -->
+  <!-- MAIN LISTING PAGES — Priority 0.9            -->
+  <!-- ============================================ -->
   <url>
     <loc>https://nomadlytravel.com/campervans</loc>
-    <lastmod>2024-03-20</lastmod>
+    <lastmod>2026-04-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
+
+  <!-- ============================================ -->
+  <!-- REGIONAL LANDING PAGES — Priority 0.9        -->
+  <!-- Critical for Local SEO targeting             -->
+  <!-- ============================================ -->
   <url>
-    <loc>https://nomadlytravel.com/itineraries</loc>
-    <lastmod>2024-03-20</lastmod>
+    <loc>https://nomadlytravel.com/campervans/algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/campervans/lisbonne</loc>
+    <lastmod>2026-04-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/campervans/porto</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/campervans/faro</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/campervans/lagos</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- SEO LANDING PAGES — Priority 0.8             -->
+  <!-- Keyword-targeted content pillars             -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/location-entre-particuliers</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/location-camping-car-pas-cher</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/road-trip-portugal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- CONTENT HUB PAGES — Priority 0.7             -->
+  <!-- Blog-like content for topical authority       -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/itineraries</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nomadlytravel.com/guides</loc>
-    <lastmod>2024-03-20</lastmod>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/community</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- COMMERCIAL PAGES — Priority 0.7              -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/sales</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/become-owner</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/pricing</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- SUPPORT & INFO PAGES — Priority 0.5          -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/faq</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/about</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/contact</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- LEGAL PAGES — Priority 0.3                   -->
+  <!-- Required but low priority for ranking         -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/terms</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/privacy</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/legal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/cookies</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- PRIORITY KEYWORD LANDING PAGES               -->
+  <!-- User's top-priority keywords (PT/EN/FR)       -->
+  <!-- ============================================ -->
+
+  <!-- 🔴 TOP PRIORITY — aluguel de autocaravana Algarve -->
+  <url>
+    <loc>https://nomadlytravel.com/aluguel-de-autocaravana-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — aluguel camping car -->
+  <url>
+    <loc>https://nomadlytravel.com/aluguel-camping-car</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — van camper rental Boliqueime -->
+  <url>
+    <loc>https://nomadlytravel.com/van-camper-rental-boliqueime</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — camping car Algarve -->
+  <url>
+    <loc>https://nomadlytravel.com/camping-car-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — aluguel de autocaravana -->
+  <url>
+    <loc>https://nomadlytravel.com/aluguel-de-autocaravana</loc>
+    <lastmod>2026-04-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+
+  <!-- 🔴 TOP PRIORITY — rent campervan Portugal -->
+  <url>
+    <loc>https://nomadlytravel.com/rent-campervan-portugal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — autocaravana Boliqueime -->
+  <url>
+    <loc>https://nomadlytravel.com/autocaravana-boliqueime</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — motorhome rental Algarve -->
+  <url>
+    <loc>https://nomadlytravel.com/motorhome-rental-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — caravana aluguel Algarve -->
+  <url>
+    <loc>https://nomadlytravel.com/caravana-aluguel-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — aluguel de veículos recreativos -->
+  <url>
+    <loc>https://nomadlytravel.com/aluguel-de-veiculos-recreativos</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 🔴 TOP PRIORITY — camping car férias Algarve -->
+  <url>
+    <loc>https://nomadlytravel.com/camping-car-ferias-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- SECONDARY — EN/DE/ES -->
+  <url>
+    <loc>https://nomadlytravel.com/campervan-rental-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/motorhome-rental-portugal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/wohnmobil-mieten-portugal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/wohnmobil-mieten-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/alquiler-autocaravana-portugal</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/alquiler-autocaravana-algarve</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- ============================================ -->
+  <!-- KIDS / FAMILY CONTENT — Priority 0.4         -->
+  <!-- Engagement & brand content                    -->
+  <!-- ============================================ -->
+  <url>
+    <loc>https://nomadlytravel.com/kids</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://nomadlytravel.com/kids/coloriages</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+
 </urlset>

@@ -59,7 +59,7 @@ const VirtualTourPromo = () => {
                         </div>
                     </div>
 
-                    <div className="relative lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl border bg-background/50 backdrop-blur">
+                    <div className="relative h-64 sm:h-80 lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl border bg-background/50 backdrop-blur">
                         {/* Simulation d'interface de scan ou vidéo placeholder */}
                         <div className="absolute inset-0 bg-muted/50 flex items-center justify-center group cursor-pointer">
                             <div className="relative w-full h-full">

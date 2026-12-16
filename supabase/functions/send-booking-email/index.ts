@@ -141,7 +141,7 @@ const generateEmailHtml = (
           </p>
         </div>
         <div style="text-align: center;">
-          <a href="https://vanlife.lovable.dev/mes-reservations" style="${buttonStyle}">
+          <a href="https://nomadlytravel.com/mes-reservations" style="${buttonStyle}">
             Voir ma réservation
           </a>
         </div>
@@ -167,7 +167,7 @@ const generateEmailHtml = (
           </p>
         </div>
         <div style="text-align: center;">
-          <a href="https://vanlife.lovable.dev/mes-reservations" style="${buttonStyle}">
+          <a href="https://nomadlytravel.com/mes-reservations" style="${buttonStyle}">
             Accéder à mes réservations
           </a>
         </div>
@@ -192,7 +192,7 @@ const generateEmailHtml = (
           </p>
         </div>
         <div style="text-align: center;">
-          <a href="https://vanlife.lovable.dev/checkout/${booking.id}" style="${buttonStyle}">
+          <a href="https://nomadlytravel.com/checkout/${booking.id}" style="${buttonStyle}">
             Réessayer le paiement
           </a>
         </div>
@@ -221,7 +221,7 @@ const generateEmailHtml = (
           </ul>
         </div>
         <div style="text-align: center;">
-          <a href="https://vanlife.lovable.dev/mes-reservations" style="${buttonStyle}">
+          <a href="https://nomadlytravel.com/mes-reservations" style="${buttonStyle}">
             Voir les détails
           </a>
         </div>
@@ -247,7 +247,7 @@ const generateEmailHtml = (
         </p>
         ${bookingDetails}
         <div style="text-align: center;">
-          <a href="https://vanlife.lovable.dev/mes-reservations" style="${buttonStyle}">
+          <a href="https://nomadlytravel.com/mes-reservations" style="${buttonStyle}">
             Voir ma réservation
           </a>
         </div>
@@ -376,7 +376,7 @@ serve(async (req: Request): Promise<Response> => {
                 <p style="margin: 0;"><strong>Dates :</strong> ${formatDate(booking.start_date)} - ${formatDate(booking.end_date)}</p>
                 <p style="margin: 8px 0 0 0;"><strong>Montant :</strong> ${formatPrice(booking.total_price)}</p>
               </div>
-              <a href="https://abjzdbmysdekduuckbbk.lovableproject.com/dashboard" style="display: inline-block; background: #16a34a; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+              <a href="https://nomadlytravel.com/dashboard" style="display: inline-block; background: #16a34a; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">
                 Voir mes réservations
               </a>
             </div>

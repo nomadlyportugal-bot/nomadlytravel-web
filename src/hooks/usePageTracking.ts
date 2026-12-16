@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getCookiePreferences, hasGivenConsent } from "@/components/CookieConsent";
+import { Capacitor } from "@capacitor/core";
 
 // Generate or retrieve session ID
 const getSessionId = () => {
@@ -32,6 +33,10 @@ const getDeviceInfo = () => {
 // Check if analytics tracking is allowed
 const checkAnalyticsAllowed = (): boolean => {
   try {
+    // Disable tracking completely on iOS native to avoid cookie/tracking prompts
+    if (Capacitor.getPlatform() === "ios") {
+      return false;
+    }
     if (!hasGivenConsent()) return false;
     const prefs = getCookiePreferences();
     return prefs?.analytics === true;

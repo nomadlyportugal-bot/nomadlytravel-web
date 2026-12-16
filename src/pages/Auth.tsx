@@ -7,17 +7,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import SEOHead from "@/components/SEOHead";
 
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, signIn, signUp, loading, resetPassword, updatePassword } = useAuth();
+  const { user, signIn, signUp, loading, resetPassword, updatePassword, resendConfirmation, isVerified } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(searchParams.get("verification") === "pending");
   const [mode, setMode] = useState<"auth" | "forgot" | "reset">(
     () => (searchParams.get("mode") === "reset" || window.location.hash.includes("type=recovery")) ? "reset" : "auth"
   );
+
+  const handleBack = () => {
+    if (window.history.length > 2) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
 
   // Form states
   const [loginEmail, setLoginEmail] = useState("");
@@ -40,44 +51,33 @@ const Auth = () => {
     }
   }, [searchParams]);
 
-  // Redirect if already logged in (except for password reset)
+  // Redirect if already logged in and verified (except for password reset)
   useEffect(() => {
-    if (user && !loading && mode !== "reset") {
+    if (user && isVerified && !loading && mode !== "reset") {
       const params = new URLSearchParams(window.location.search);
       const returnTo = params.get('returnTo');
-      const isAddingCampervan = sessionStorage.getItem('isAddingCampervan');
 
-      if (isAddingCampervan === 'true') {
-        navigate('/add-campervan');
-      } else if (returnTo) {
+      if (returnTo) {
         navigate(returnTo);
       } else {
         navigate("/");
       }
     }
-  }, [user, loading, navigate, mode]);
+  }, [user, isVerified, loading, navigate, mode]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await signIn(loginEmail, loginPassword);
+    const { error } = await signIn(loginEmail, loginPassword);
+    if (error && error.message.toLowerCase().includes("email not confirmed")) {
+      setVerificationPending(true);
+    }
     setIsLoading(false);
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!acceptTerms) {
-      toast.error("Vous devez accepter les conditions d'utilisation");
-      return;
-    }
-
-    setIsLoading(true);
-    const { error } = await signUp(signupEmail, signupPassword, signupFirstName, signupLastName, signupPhone, acceptNewsletter);
-    if (!error) {
-      // Auto-redirect handled by useAuth
-    }
-    setIsLoading(false);
+    toast.error("Les inscriptions publiques sont fermées pour le moment.");
   };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -109,6 +109,7 @@ const Auth = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+        <SEOHead title="Chargement..." noIndex={true} />
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -117,7 +118,8 @@ const Auth = () => {
   // Password reset form
   if (mode === "reset") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4">
+      <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-[calc(2rem+env(safe-area-inset-top,0px))] pb-8">
+        <SEOHead title="Nouveau mot de passe | Nomadly" description="Réinitialisez votre mot de passe." noIndex={true} />
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold">Nouveau mot de passe</CardTitle>
@@ -178,7 +180,8 @@ const Auth = () => {
   // Forgot password form
   if (mode === "forgot") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4">
+      <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-[calc(2rem+env(safe-area-inset-top,0px))] pb-8">
+        <SEOHead title="Mot de passe oublié | Nomadly" description="Récupérez l'accès à votre compte." noIndex={true} />
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold">Mot de passe oublié</CardTitle>
@@ -225,20 +228,95 @@ const Auth = () => {
     );
   }
 
+  // Verification pending view
+  if (verificationPending) {
+    return (
+      <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-[calc(2rem+env(safe-area-inset-top,0px))] pb-8">
+        <SEOHead title="Vérification en attente | Nomadly" description="Vérifiez votre boîte mail." noIndex={true} />
+        <Card className="w-full max-w-md border-primary/20 shadow-2xl">
+          <CardHeader className="text-center space-y-4">
+            <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
+              <Mail className="h-10 w-10 text-primary" />
+            </div>
+            <CardTitle className="text-2xl font-bold">Vérifiez votre boîte mail</CardTitle>
+            <CardDescription className="text-base text-center">
+              Un lien de confirmation a été envoyé à l'adresse suivante :
+              <p className="font-bold text-foreground mt-2">{signupEmail || loginEmail || searchParams.get("email") || "votre email"}</p>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6 text-center">
+            <div className="bg-muted p-4 rounded-xl text-sm text-muted-foreground flex items-start gap-3 text-left">
+              <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+              <p>
+                Vous devez cliquer sur le lien dans l'email pour activer votre compte Nomadly et accéder à toutes nos fonctionnalités.
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              {(signupEmail || loginEmail) && (
+                <Button
+                  className="w-full h-12 rounded-xl"
+                  disabled={isResending}
+                  onClick={async () => {
+                    setIsResending(true);
+                    await resendConfirmation(signupEmail || loginEmail);
+                    setIsResending(false);
+                  }}
+                >
+                  {isResending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Envoi en cours...
+                    </>
+                  ) : (
+                    "Renvoyer l'email de confirmation"
+                  )}
+                </Button>
+              )}
+              <Button 
+                variant="outline" 
+                className="w-full h-12 rounded-xl"
+                onClick={() => setVerificationPending(false)}
+              >
+                Retour à la connexion
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Vous n'avez pas reçu l'email ? Regardez dans vos spams ou attendez quelques minutes.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-start md:justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-10 pb-20 overflow-y-auto overflow-x-hidden">
-      <Card className="w-full max-w-md shadow-lg border-primary/10 mb-8 mt-4 md:mt-0">
+    <div className="min-h-[100dvh] w-full flex flex-col items-center justify-start md:justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 pt-[calc(2rem+env(safe-area-inset-top,0px))] pb-20 overflow-y-auto overflow-x-hidden">
+      <SEOHead title="Connexion / Inscription | Nomadly" description="Rejoignez la communauté Nomadly." noIndex={true} />
+      
+      <div className="w-full max-w-md flex justify-start mb-2">
+        <Button 
+          variant="ghost" 
+          size="sm"
+          className="flex items-center gap-2 text-muted-foreground hover:text-foreground h-10 px-3 rounded-lg"
+          onClick={handleBack}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Retour
+        </Button>
+      </div>
+
+      <Card className="w-full max-w-md shadow-lg border-primary/10 mb-8">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">Nomadly</CardTitle>
           <CardDescription>
-            Rejoignez la communauté des aventuriers en camping-car
+            Connectez-vous à votre espace Nomadly
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-1">
               <TabsTrigger value="login">Connexion</TabsTrigger>
-              <TabsTrigger value="signup">Inscription</TabsTrigger>
             </TabsList>
 
             <TabsContent value="login">
@@ -285,6 +363,8 @@ const Auth = () => {
                 >
                   Mot de passe oublié ?
                 </Button>
+
+
               </form>
             </TabsContent>
 
@@ -315,14 +395,13 @@ const Auth = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-phone">Numéro de téléphone</Label>
+                  <Label htmlFor="signup-phone">Numéro de téléphone (Optionnel)</Label>
                   <Input
                     id="signup-phone"
                     type="tel"
                     placeholder="06 12 34 56 78"
                     value={signupPhone}
                     onChange={(e) => setSignupPhone(e.target.value)}
-                    required
                   />
                 </div>
                 <div className="space-y-2">

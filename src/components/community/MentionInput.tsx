@@ -77,7 +77,8 @@ export const MentionInput = ({ value, onChange, placeholder, className }: Mentio
     } else if (e.key === 'Enter' && users[selectedIndex]) {
       e.preventDefault();
       const user = users[selectedIndex];
-      insertMention(user.username || `${user.first_name}${user.last_name}`.replace(/\s/g, ''));
+      const name = user.username || `${user.first_name}${user.last_name}`.replace(/\s/g, '');
+      insertMention(name);
     } else if (e.key === 'Escape') {
       setShowSuggestions(false);
     }
@@ -108,23 +109,23 @@ export const MentionInput = ({ value, onChange, placeholder, className }: Mentio
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={cn("min-h-[80px] resize-none", className)}
+        className={cn("min-h-[120px] resize-none bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus-visible:ring-emerald-500/50 focus-visible:border-emerald-500/50 rounded-2xl transition-all duration-300", className)}
       />
 
       {showSuggestions && (users.length > 0 || isLoading) && (
         <div
           ref={suggestionsRef}
-          className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-lg shadow-lg overflow-hidden"
+          className="absolute z-50 w-full mt-2 bg-zinc-900/90 backdrop-blur-3xl border border-white/10 rounded-[1.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden p-1"
         >
           {isLoading ? (
-            <div className="p-3 text-sm text-muted-foreground text-center">
-              Recherche...
+            <div className="p-4 text-xs font-black uppercase tracking-widest text-zinc-500 text-center animate-pulse">
+              Initialisation...
             </div>
           ) : (
             users.map((user, index) => {
               const displayName = user.username || 
                 `${user.first_name || ''}${user.last_name || ''}`.replace(/\s/g, '') ||
-                'utilisateur';
+                'nomade';
               const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
 
               return (
@@ -132,24 +133,24 @@ export const MentionInput = ({ value, onChange, placeholder, className }: Mentio
                   key={user.id}
                   type="button"
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 text-left transition-colors",
+                    "w-full flex items-center gap-3 px-4 py-3 text-left transition-all duration-200 rounded-xl",
                     index === selectedIndex 
-                      ? "bg-accent text-accent-foreground" 
-                      : "hover:bg-muted"
+                      ? "bg-emerald-500/20 text-emerald-400" 
+                      : "hover:bg-white/5 text-zinc-400"
                   )}
                   onClick={() => insertMention(displayName)}
                   onMouseEnter={() => setSelectedIndex(index)}
                 >
-                  <Avatar className="h-7 w-7">
+                  <Avatar className="h-8 w-8 border border-white/10">
                     <AvatarImage src={user.avatar_url || undefined} />
-                    <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                    <AvatarFallback className="text-[10px] font-bold bg-zinc-800 text-white">
                       {user.first_name?.[0]}{user.last_name?.[0]}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">@{displayName}</div>
+                    <div className="text-sm font-black tracking-tight">@{displayName}</div>
                     {fullName && (
-                      <div className="text-xs text-muted-foreground truncate">{fullName}</div>
+                      <div className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider transition-colors">{fullName}</div>
                     )}
                   </div>
                 </button>

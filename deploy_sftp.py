@@ -1,69 +1,60 @@
-
 import os
 import paramiko
 from stat import S_ISDIR
+from dotenv import load_dotenv
 
-# SFTP Credentials
-HOST = "ftp.cluster120.hosting.ovh.net"  # Cluster 120 (User provided)
-PORT = 22
-USER = "guestalgif"
-PASS = "Gabriel95"
-REMOTE_PATH = "/home/guestalgif/nomadly"  # Correct web root for nomadlytravel.com
+# Charger les variables d'environnement
+load_dotenv()
 
-def put_dir(sftp, local_dir, remote_dir):
-    # Ensure remote directory exists
+# Configuration SFTP (OVH)
+# Ces variables doivent être définies dans votre fichier .env ou exportées
+HOST = os.getenv("SFTP_HOST", "ftp.cluster120.hosting.ovh.net")
+PORT = int(os.getenv("SFTP_PORT", 22))
+USER = os.getenv("SFTP_USER", "votre_login")
+PASSWORD = os.getenv("SFTP_PASS", "votre_mot_de_passe")
+REMOTE_PATH = os.getenv("SFTP_REMOTE_PATH", "/home/votre_login/www")
+LOCAL_PATH = "dist"
+
+def sftp_upload_dir(sftp, local_dir, remote_dir):
+    """Téléverse un dossier récursivement via SFTP"""
+    print(f"Création/Vérification du dossier distant : {remote_dir}")
     try:
         sftp.mkdir(remote_dir)
-        print(f"Created remote directory: {remote_dir}")
     except IOError:
-        pass  # Directory likely already exists
+        pass  # Le dossier existe déjà
 
     for item in os.listdir(local_dir):
         local_path = os.path.join(local_dir, item)
-        remote_path = f"{remote_dir}/{item}"
+        remote_path = os.path.join(remote_dir, item)
 
         if os.path.isfile(local_path):
-            print(f"Uploading {item}...")
+            print(f"Envoi du fichier : {local_path} -> {remote_path}")
             sftp.put(local_path, remote_path)
         elif os.path.isdir(local_path):
-            put_dir(sftp, local_path, remote_path)
+            sftp_upload_dir(sftp, local_path, remote_path)
 
 def main():
-    print("Connecting to SFTP...")
-    
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            transport = paramiko.Transport((HOST, PORT))
-            transport.connect(username=USER, password=PASS)
-            sftp = paramiko.SFTPClient.from_transport(transport)
-            print("Connected!")
-            break
-        except EOFError as e:
-            print(f"Connection attempt {attempt + 1} failed with EOFError.")
-            if attempt < max_retries - 1:
-                import time
-                print("Retrying in 3 seconds...")
-                time.sleep(3)
-            else:
-                print("Max retries reached. SFTP server is closing the connection. Please try again later.")
-                return
-        except Exception as e:
-            print(f"Connection error: {e}")
-            return
-    
-    local_dist_path = "dist"
-    
-    if not os.path.exists(local_dist_path):
-        print("Error: 'dist' folder not found. Run 'npm run build' first.")
+    if not os.path.exists(LOCAL_PATH):
+        print(f"Erreur : Le dossier {LOCAL_PATH} n'existe pas. Lancez 'npm run build' d'abord.")
         return
 
-    print(f"Uploading '{local_dist_path}' to '{REMOTE_PATH}'...")
-    put_dir(sftp, local_dist_path, REMOTE_PATH)
+    print(f"Connexion à {HOST}...")
+    transport = paramiko.Transport((HOST, PORT))
     
-    sftp.close()
-    transport.close()
-    print("Deployment complete!")
+    try:
+        transport.connect(username=USER, password=PASSWORD)
+        sftp = paramiko.SFTPClient.from_transport(transport)
+        
+        print("Début du téléchargement vers OVH...")
+        sftp_upload_dir(sftp, LOCAL_PATH, REMOTE_PATH)
+        
+        print("\n--- DÉPLOIEMENT RÉUSSI ---")
+        print(f"Votre site est en ligne sur {HOST}")
+        
+    except Exception as e:
+        print(f"Erreur lors du déploiement : {e}")
+    finally:
+        transport.close()
 
 if __name__ == "__main__":
     main()

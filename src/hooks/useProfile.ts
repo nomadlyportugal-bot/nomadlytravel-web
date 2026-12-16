@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Database } from "@/integrations/supabase/types";
+import { isUuid } from "@/lib/slug-utils";
+
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
@@ -18,8 +20,10 @@ export const useProfile = (userId: string | undefined) => {
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
-        .eq("id", userId)
+        .eq(isUuid(userId) ? "id" : "username", userId)
+
         .single();
+
 
       if (error) throw error;
       return data as Profile;

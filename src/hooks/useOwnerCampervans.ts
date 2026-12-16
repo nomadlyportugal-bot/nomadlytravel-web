@@ -3,6 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Database } from "@/integrations/supabase/types";
 
+import { generateUniqueSlug } from "@/lib/slug-utils";
+
+
+
 type Campervan = Database["public"]["Tables"]["campervans"]["Row"];
 type CampervanInsert = Database["public"]["Tables"]["campervans"]["Insert"];
 
@@ -42,7 +46,10 @@ export const useCreateCampervan = () => {
         .insert({
           ...campervanData,
           owner_id: user.id,
+          slug: generateUniqueSlug(campervanData.name || "van")
         })
+
+
         .select()
         .single();
 

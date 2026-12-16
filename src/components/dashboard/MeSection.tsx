@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useTranslation } from "react-i18next";
@@ -10,9 +11,34 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Camera, Save, Car, FileText, AlertCircle, Check, Mail, Phone, MapPin, AtSign, Globe } from "lucide-react";
+import { 
+  Camera, 
+  Save, 
+  Car, 
+  FileText, 
+  AlertCircle, 
+  Check, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  AtSign, 
+  Globe,
+  Trash2, 
+  ShieldAlert 
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle,
+  AlertDialogTrigger
+} from "@/components/ui/alert-dialog";
 import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, LANGUAGE_FLAGS, type SupportedLanguage } from "@/i18n/config";
 
 export const MeSection = () => {
@@ -42,6 +68,10 @@ export const MeSection = () => {
   const [checkingUsername, setCheckingUsername] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
 
   useEffect(() => {
     if (profile) {
@@ -175,6 +205,57 @@ export const MeSection = () => {
     });
   };
 
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    console.log("Initiating account deletion request to Edge Function: delete-user-data");
+    
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Vous devez être connecté");
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('delete-user-data', {
+        body: { confirmDelete: true },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      });
+
+      console.log("Edge Function Response Data:", data);
+      
+      if (error) {
+        console.error("Edge Function Invocation Error:", error);
+        throw error;
+      }
+
+      if (data && data.success) {
+        toast.success("Votre compte a été supprimé. Au revoir !");
+        await signOut();
+        navigate("/");
+      } else {
+        const errorMsg = data?.error || "Erreur lors de la suppression (Réponse invalide)";
+        console.error("Deletion Logic Error:", errorMsg);
+        throw new Error(errorMsg);
+      }
+    } catch (error: any) {
+      console.error('Full Deletion Process Error Object:', error);
+      
+      // Specifically handle common network/connectivity errors
+      let errorMessage = error.message || "Erreur lors de la suppression du compte";
+      
+      if (error.message?.includes("Failed to send a request") || error.name === "FetchError") {
+        errorMessage = "Impossible de contacter le serveur. La fonction est-elle déployée ?";
+        console.warn("Connectivity issue detected. Please ensure 'supabase functions deploy delete-user-data' has been run.");
+      }
+
+      toast.error(errorMessage);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="max-w-xl mx-auto">
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -214,7 +295,7 @@ export const MeSection = () => {
         <Card>
           <CardContent className="pt-6 space-y-4">
             {/* Prénom & Nom */}
-            <div className="grid gap-4 grid-cols-2">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="first_name" className="text-base">Prénom</Label>
                 <Input
@@ -384,7 +465,7 @@ export const MeSection = () => {
                   className="h-12"
                 />
               </div>
-              <div className="grid gap-4 grid-cols-2">
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="driving_license_expiry">Date d'expiration</Label>
                   <Input
@@ -433,7 +514,7 @@ export const MeSection = () => {
                   className="h-12"
                 />
               </div>
-              <div className="grid gap-4 grid-cols-2">
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="nationality">Nationalité</Label>
                   <Input
@@ -470,6 +551,63 @@ export const MeSection = () => {
           {isUpdating ? "Enregistrement..." : "💾 Enregistrer"}
         </Button>
       </form>
+
+      {/* Danger Zone */}
+      <div className="mt-12 pt-8 border-t">
+        <Card className="border-destructive/20 bg-destructive/5 overflow-hidden">
+          <CardContent className="pt-6 space-y-4">
+            <div className="flex items-center gap-3 text-destructive">
+              <ShieldAlert className="h-6 w-6" />
+              <h3 className="text-lg font-bold">Zone de danger</h3>
+            </div>
+            
+            <p className="text-sm text-muted-foreground">
+              La suppression de votre compte est définitive. Toutes vos données personnelles seront anonymisées et vos contenus communautaires seront effacés conformément au RGPD.
+            </p>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" className="w-full h-12">
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Supprimer mon compte définitivement
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
+                  <AlertDialogDescription className="space-y-4">
+                    <p>
+                      Cette action est irréversible. Elle supprimera votre accès à Nomadly et anonymisera vos données personnelles.
+                    </p>
+                    <div className="space-y-2 pt-2">
+                      <Label htmlFor="confirm-delete" className="text-xs font-bold uppercase text-muted-foreground tracking-widest">
+                        Tapez "SUPPRIMER" ou "DELETE" pour confirmer / Type "DELETE" or "SUPPRIMER" to confirm
+                      </Label>
+                      <Input
+                        id="confirm-delete"
+                        value={deleteConfirmation}
+                        onChange={(e) => setDeleteConfirmation(e.target.value)}
+                        placeholder="SUPPRIMER / DELETE"
+                        className="border-destructive/50 focus-visible:ring-destructive"
+                      />
+                    </div>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setDeleteConfirmation("")}>Annuler</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteAccount}
+                    disabled={(deleteConfirmation.trim().toUpperCase() !== "SUPPRIMER" && deleteConfirmation.trim().toUpperCase() !== "DELETE") || isDeleting}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {isDeleting ? "Suppression..." : "Confirmer la suppression"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

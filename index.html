@@ -5,12 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-  <!-- Primary SEO Meta Tags - Optimisé Top 1 Google -->
-  <title>Location Camping-Car Portugal Pas Cher | Algarve dès 65€/jour | Nomadly</title>
+  <!-- Primary Meta Tags -->
+  <title>Nomadly — Prépare, vis et garde tes voyages, en famille</title>
   <meta name="description"
-    content="🚐 Location camping-car & van aménagé pas cher au Portugal. Algarve, Lisbonne, Porto dès 65€/jour. Location entre particuliers, +500 véhicules vérifiés, assurance incluse. N°1 location économique Portugal." />
+    content="L'appli qui prépare le voyage itinérant en famille (vélo, van, rando, road trip) : Qui prend quoi ?, rappels, budget et mode Noma pour les enfants." />
   <meta name="keywords"
-    content="location camping-car algarve, location camping-car portugal, location camping-car pas cher, location van entre particuliers, location van portugal, location van algarve pas cher, camping-car economique portugal, van aménagé portugal, road trip portugal, camping-car lisbonne, camping-car porto, louer van algarve, location fourgon portugal" />
+    content="organisateur voyage famille, checklist voyage vélo, qui prend quoi, voyage itinérant famille, mode noma, nomadly" />
   <meta name="author" content="Nomadly" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="googlebot" content="index, follow, max-image-preview:large" />
@@ -54,10 +54,7 @@
   <link rel="apple-touch-icon" sizes="167x167" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="152x152" href="/favicon.png" />
 
-  <!-- iOS Safe Area & Viewport -->
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <!-- iOS Safe Area already handled by viewport meta above -->
 
   <!-- Open Graph / Facebook - Rich Snippets -->
   <meta property="og:type" content="website" />
@@ -87,26 +84,68 @@
   <!-- Replace YOUR_VERIFICATION_CODE with your actual Google Search Console verification code -->
   <meta name="google-site-verification" content="zbplgNphkvElf26N3ApkauGsVV4PtPOaYkTYKNlFTnA" />
 
-  <!-- Additional Search Engine Verifications -->
-  <meta name="msvalidate.01" content="YOUR_BING_CODE" />
-  <meta name="yandex-verification" content="YOUR_YANDEX_CODE" />
+  <!-- Additional Search Engine Verifications (add codes when available) -->
 
   <!-- Preconnect for performance - Core Web Vitals -->
-  <link rel="preconnect" href="https://wmhmqxevbkdzvujauonr.supabase.co" crossorigin />
-  <link rel="dns-prefetch" href="https://wmhmqxevbkdzvujauonr.supabase.co" />
+  <link rel="preconnect" href="https://kgbhugupimefusruyydl.supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://kgbhugupimefusruyydl.supabase.co" />
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="dns-prefetch" href="https://images.unsplash.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <!-- MapLibre for 3D Navigation (Waze style) -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <!-- Leaflet & Stadia Maps — Non-render-blocking (Core Web Vitals LCP) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" /></noscript>
+
+  <!-- MapLibre for 3D Navigation — Deferred (non-parser-blocking) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" media="print" onload="this.media='all'" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
 </head>
 
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
+
+  <!-- SEO Fallback — Visible to bots that don't execute JavaScript -->
+  <noscript>
+    <div style="max-width:900px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;">
+      <h1>Nomadly — Location Camping-Car & Van Aménagé au Portugal</h1>
+      <p>Louez un camping-car ou van aménagé entre particuliers au Portugal. Algarve, Lisbonne, Porto dès 65€/jour. Assurance incluse, véhicules vérifiés.</p>
+
+      <h2>Nos Destinations</h2>
+      <ul>
+        <li><a href="/campervans/algarve">Location Camping-Car Algarve</a> — Dès 65€/jour</li>
+        <li><a href="/campervans/lisbonne">Location Van Aménagé Lisbonne</a></li>
+        <li><a href="/campervans/porto">Camping-Car Porto & Douro</a></li>
+        <li><a href="/campervans/faro">Location Aéroport Faro</a></li>
+        <li><a href="/campervans/lagos">Van Lagos & Sagres</a></li>
+      </ul>
+
+      <h2>Pourquoi Choisir Nomadly ?</h2>
+      <ul>
+        <li>0% de commission — paiement direct au propriétaire</li>
+        <li>Assurance tous risques incluse</li>
+        <li>Location entre particuliers vérifiés</li>
+        <li>Prix dès 65€/jour — 30 à 40% moins cher que les agences</li>
+      </ul>
+
+      <h2>Liens Utiles</h2>
+      <ul>
+        <li><a href="/campervans">Tous nos véhicules</a></li>
+        <li><a href="/location-camping-car-pas-cher">Location Pas Cher</a></li>
+        <li><a href="/location-entre-particuliers">Location Entre Particuliers</a></li>
+        <li><a href="/road-trip-portugal">Guide Road Trip Portugal</a></li>
+        <li><a href="/itineraries">Itinéraires</a></li>
+        <li><a href="/guides">Guides de Voyage</a></li>
+        <li><a href="/faq">Questions Fréquentes</a></li>
+        <li><a href="/about">À Propos de Nomadly</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+
+      <p>© 2026 Nomadly — <a href="https://nomadlytravel.com">nomadlytravel.com</a></p>
+    </div>
+  </noscript>
 </body>
 
 </html>

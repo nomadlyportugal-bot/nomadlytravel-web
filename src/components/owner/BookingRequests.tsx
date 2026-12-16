@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 import { BookingWithDetails, useUpdateBookingStatus } from "@/hooks/useOwnerBookings";
 import { BookingActionCard } from "@/components/owner/BookingActionCard";
 import { ContractGenerationDialog } from "@/components/owner/ContractGenerationDialog";
@@ -109,26 +110,28 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
             {pendingBookings.map((booking) => (
-              <Card key={booking.id}>
-                <CardHeader>
+              <Card key={booking.id} className="overflow-hidden border-none shadow-md hover:shadow-lg transition-all rounded-2xl bg-white">
+                <CardHeader className="pb-3">
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-lg">
+                      <CardTitle className="text-xl font-bold tracking-tight">
                         {booking.campervan.name}
                       </CardTitle>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-muted-foreground font-medium">
                         {booking.campervan.brand} {booking.campervan.model}
                       </p>
                     </div>
-                    <Badge>En attente</Badge>
+                    <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100 border-none px-3 py-1 font-bold">
+                      En attente
+                    </Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Info voyageur enrichie */}
-                  <div className="space-y-3 p-4 bg-muted/30 rounded-lg">
-                    <h4 className="font-semibold text-sm mb-3">Informations du locataire</h4>
+                  <div className="space-y-3 p-5 bg-slate-50 rounded-2xl border border-slate-100 mb-6">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-slate-400 mb-4">Profil du locataire</h4>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="flex items-center gap-2">
@@ -200,22 +203,26 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                   </div>
 
                   {/* Infos réservation */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-muted-foreground" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-xl bg-primary/5 border border-primary/10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-white rounded-lg shadow-sm">
+                        <Calendar className="w-4 h-4 text-primary" />
+                      </div>
                       <div>
-                        <p className="text-sm font-medium">
+                        <p className="text-sm font-bold">
                           {format(new Date(booking.start_date), "dd MMM", { locale: fr })} -{" "}
                           {format(new Date(booking.end_date), "dd MMM yyyy", { locale: fr })}
                         </p>
-                        <p className="text-xs text-muted-foreground">Dates</p>
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground/60">Dates du séjour</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-muted-foreground" />
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-white rounded-lg shadow-sm">
+                        <DollarSign className="w-4 h-4 text-emerald-600" />
+                      </div>
                       <div>
-                        <p className="text-sm font-medium">{booking.total_price}€</p>
-                        <p className="text-xs text-muted-foreground">Prix total</p>
+                        <p className="text-sm font-bold text-emerald-700">{booking.total_price}€</p>
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground/60">Revenu estimé</p>
                       </div>
                     </div>
                   </div>
@@ -230,13 +237,13 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                     </>
                   )}
                   
-                  <div className="flex gap-2 pt-2">
+                  <div className="flex gap-3 pt-4">
                     {/* Bloquer l'acceptation si permis expiré */}
                     {booking.renter?.driving_license_expiry && new Date(booking.renter.driving_license_expiry) < new Date() ? (
                       <>
                         <Button
                           disabled
-                          className="flex-1 opacity-50"
+                          className="flex-1 opacity-50 h-11 rounded-xl"
                         >
                           <Check className="w-4 h-4 mr-2" />
                           Permis expiré
@@ -245,7 +252,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                           onClick={() => handleReject(booking.id)}
                           disabled={updateStatus.isPending}
                           variant="destructive"
-                          className="flex-1"
+                          className="flex-1 h-11 rounded-xl shadow-lg shadow-destructive/20"
                         >
                           <X className="w-4 h-4 mr-2" />
                           Refuser
@@ -256,7 +263,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                         <Button
                           onClick={() => handleAccept(booking.id)}
                           disabled={updateStatus.isPending}
-                          className="flex-1"
+                          className="flex-1 h-11 rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 font-bold"
                         >
                           <Check className="w-4 h-4 mr-2" />
                           Accepter
@@ -265,7 +272,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
                           onClick={() => handleReject(booking.id)}
                           disabled={updateStatus.isPending}
                           variant="outline"
-                          className="flex-1"
+                          className="flex-1 h-11 rounded-xl hover:bg-destructive/5 hover:text-destructive hover:border-destructive/20 transition-all"
                         >
                           <X className="w-4 h-4 mr-2" />
                           Refuser
@@ -292,7 +299,7 @@ const BookingRequests = ({ pendingBookings, activeBookings }: BookingRequestsPro
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
             {activeBookings.map((booking) => (
               <BookingActionCard
                 key={booking.id}

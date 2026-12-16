@@ -4,6 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { Database } from "@/integrations/supabase/types";
 
+import { generateSlug, isUuid } from "@/lib/slug-utils";
+
+
+
 type Itinerary = Database["public"]["Tables"]["itineraries"]["Row"];
 type ItineraryStop = Database["public"]["Tables"]["itinerary_stops"]["Row"];
 
@@ -68,7 +72,9 @@ export const useItinerary = (id: string) => {
           *,
           stops:itinerary_stops(*)
         `)
-        .eq("id", id)
+        .eq(isUuid(id) ? "id" : "slug", id)
+
+
         .order("stop_order", { foreignTable: "itinerary_stops", ascending: true })
         .single();
 
@@ -88,6 +94,7 @@ export const useCreateItinerary = () => {
     mutationFn: async (itineraryData: {
       title: string;
       description: string;
+      seo_article?: string;
       duration_days: number;
       difficulty: string;
       tags: string[];
@@ -119,7 +126,9 @@ export const useCreateItinerary = () => {
           tags: itineraryData.tags,
           is_public: itineraryData.is_public,
           created_by: user.id,
+          slug: generateSlug(itineraryData.title) + '-' + Math.random().toString(36).substring(2, 8)
         }])
+
         .select()
         .single();
 
@@ -159,9 +168,11 @@ export const useCreateItinerary = () => {
         await supabase.from('community_posts').insert({
           author_id: user.id,
           post_type: 'experience',
-          title: `🗺️ ${variables.title}`,
-          content: `${variables.description}\n\n**Parcours (${variables.duration_days} jours) :**\n${stopsSummary}${moreStops}\n\n✨ Découvrez tous les détails de cet itinéraire ci-dessous !`,
-          tags: [...(variables.tags || []), 'itineraire', 'roadtrip'],
+          title: `📝 ${variables.title}`,
+          content: variables.seo_article && variables.seo_article.length > 50 
+            ? `${variables.seo_article}\n\n**Parcours (${variables.duration_days} jours) :**\n${stopsSummary}${moreStops}`
+            : `${variables.description}\n\n**Parcours (${variables.duration_days} jours) :**\n${stopsSummary}${moreStops}`,
+          tags: [...(variables.tags || []), 'itineraire', 'roadtrip', 'vanlife'],
           itinerary_id: itinerary.id,
           photos_urls: null
         });

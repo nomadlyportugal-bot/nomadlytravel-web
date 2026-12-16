@@ -15,15 +15,20 @@ interface ICalEvent {
 function parseICalDate(dateStr: string): string | undefined {
   if (!dateStr) return undefined;
   
-  // Handle both DATE and DATETIME formats
-  const cleanDate = dateStr.replace(/[TZ]/g, '').substring(0, 8);
-  if (cleanDate.length !== 8) return undefined;
+  // Clean string and find first sequence that looks like a date
+  // Handle YYYYMMDD
+  const basicMatch = dateStr.match(/(\d{4})(\d{2})(\d{2})/);
+  if (basicMatch && !dateStr.includes('-')) {
+    return `${basicMatch[1]}-${basicMatch[2]}-${basicMatch[3]}`;
+  }
   
-  const year = cleanDate.substring(0, 4);
-  const month = cleanDate.substring(4, 6);
-  const day = cleanDate.substring(6, 8);
+  // Handle YYYY-MM-DD
+  const dashMatch = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (dashMatch) {
+    return `${dashMatch[1]}-${dashMatch[2]}-${dashMatch[3]}`;
+  }
   
-  return `${year}-${month}-${day}`;
+  return undefined;
 }
 
 function parseICalContent(icalContent: string): ICalEvent[] {
@@ -161,8 +166,31 @@ Deno.serve(async (req) => {
     }
 
     // Parse iCal content
-    const events = parseICalContent(icalContent);
-    console.log(`Parsed ${events.length} events from iCal`);
+    let events: ICalEvent[];
+    try {
+      events = parseICalContent(icalContent);
+      console.log(`Parsed ${events.length} events from iCal`);
+    } catch (parseError: unknown) {
+      console.error('Error parsing iCal:', parseError);
+      const errorMessage = parseError instanceof Error ? parseError.message : 'Unknown parsing error';
+      
+      await supabase
+        .from('campervan_calendar_syncs')
+        .update({
+          sync_status: 'error',
+          error_message: `Erreur de traitement iCal: ${errorMessage}`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', sync_id);
+
+      return new Response(JSON.stringify({ 
+        error: 'Failed to parse iCal',
+        details: errorMessage 
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // Delete existing external blocked dates for this sync
     const { error: deleteError } = await supabase

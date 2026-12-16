@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Premium Design System - Référence Mondiale Location Camping-Car */
+/* Premium Design System - Nomadly */
 
 @layer base {
   :root {
@@ -132,15 +132,21 @@
     /* Minimum touch target sizes */
     --touch-target-min: 44px;
     height: 100%;
-    overflow-x: hidden;
   }
 
-  /* Touch target minimum sizes for interactive elements */
-  button,
-  a,
-  [role="button"],
-  input[type="checkbox"],
-  input[type="radio"],
+  /* Body scroll lock for mobile menu overlays */
+  body.menu-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Touch target minimum sizes — only for primary interactive elements,
+     NOT for inline badges, micro-icons, or nested interactive elements */
+  nav > ul > li > a,
+  nav > ul > li > button,
+  form button[type="submit"],
   .touch-target {
     min-height: var(--touch-target-min);
     min-width: var(--touch-target-min);
@@ -364,4 +370,87 @@
       transform: translateY(0);
     }
   }
+  /* Premium Markdown Styles */
+  .prose-nomadly h1, .prose-nomadly h2, .prose-nomadly h3 {
+    @apply font-bold tracking-tight text-foreground;
+  }
+  
+  .prose-nomadly p {
+    @apply leading-relaxed text-foreground/90;
+  }
+  
+  .prose-nomadly a {
+    @apply text-primary no-underline hover:underline transition-all;
+  }
+  
+  .prose-nomadly img {
+    @apply rounded-2xl shadow-xl transition-all duration-500;
+  }
+
+  .markdown-callout {
+    @apply my-6 p-4 rounded-xl border-l-4 flex gap-4 animate-fade-in shadow-xl;
+  }
+
+  .callout-tip {
+    @apply bg-primary/5 border-primary text-primary-foreground/90;
+  }
+
+  .callout-warning {
+    @apply bg-warning/5 border-warning text-warning-foreground/90;
+  }
+
+  .callout-important {
+    @apply bg-destructive/5 border-destructive text-destructive-foreground/90;
+  }
+
+  .callout-icon {
+    @apply shrink-0 mt-1 h-5 w-5;
+  }
+
+  /* Image zoom effect */
+  .guide-image-container {
+    @apply relative overflow-hidden rounded-2xl transition-all duration-500 shadow-xl hover:shadow-2xl;
+  }
+
+  .guide-image-container img {
+    @apply transition-transform duration-700 ease-out;
+  }
+
+  .guide-image-container:hover img {
+    @apply scale-105;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .shadow-3xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 40px rgba(16, 185, 129, 0.1);
+  }
+}
+/* Lusion-style Animation Utilities */
+@layer utilities {
+  .mask-reveal {
+    clip-path: inset(100% 0 0 0);
+    animation: maskReveal 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  }
+
+  .liquid-hover {
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .parallax-bg {
+    will-change: transform;
+    transition: transform 0.1s linear;
+  }
+}
+
+@keyframes maskReveal {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(50px); }
+  to { clip-path: inset(0% 0 0 0); transform: translateY(0); }
+}
+
+@keyframes liquid {
+  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+  50% { border-radius: 30% 60% 70% 30% / 50% 60% 30% 60%; }
 }

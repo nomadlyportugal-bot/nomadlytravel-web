@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import ColoringCanvas from "@/components/kids/ColoringCanvas";
 import { COLORING_PAGES, ELEMENT_COLORS, type ColoringPage } from "@/lib/coloring-pages-data";
 import { ArrowLeft } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const ELEMENT_FILTERS = ["all", "camping", "vent", "eau", "pierre", "feu", "etoiles"] as const;
 
@@ -29,6 +30,11 @@ const KidsColoriages = () => {
           background: "linear-gradient(180deg, #87CEEB 0%, #E0F4FF 40%, #FFF9E6 100%)",
         }}
       >
+        <SEOHead
+          title={`Coloriage ${selectedPage.title} | Enfants`}
+          description="Coloriage interactif pour les enfants sur le thème du camping-car et de la nature."
+          canonicalUrl={`/kids/coloriages`}
+        />
         <Navbar />
         {/* Floating clouds */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -58,6 +64,11 @@ const KidsColoriages = () => {
         background: "linear-gradient(180deg, #87CEEB 0%, #E0F4FF 40%, #FFF9E6 100%)",
       }}
     >
+      <SEOHead
+        title="Coloriages Nomadly pour Enfants"
+        description="Des dizaines de dessins sur le thème du camping-car et de l'aventure à colorier en ligne."
+        canonicalUrl="/kids/coloriages"
+      />
       <Navbar />
 
       {/* Floating clouds */}

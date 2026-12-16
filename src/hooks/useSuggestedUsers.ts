@@ -10,7 +10,8 @@ export const useSuggestedUsers = () => {
       // Get users the current user is NOT following
       let query = supabase
         .from('profiles')
-        .select('id, first_name, last_name, avatar_url, bio')
+        .select('id, first_name, last_name, avatar_url, bio, username')
+
         .is('deleted_at', null)
         .limit(5);
 

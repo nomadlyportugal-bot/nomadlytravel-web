@@ -107,8 +107,8 @@ const CollectionsCarousel = () => {
                           )}
 
                           {/* Content - positioned at bottom left */}
-                          <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                            <h3 className="text-3xl font-serif font-bold mb-2 tracking-tight">
+                          <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
+                            <h3 className="text-xl sm:text-3xl font-serif font-bold mb-1 sm:mb-2 tracking-tight line-clamp-1">
                               {title}
                             </h3>
                             <p className="text-white/90 text-sm mb-4">

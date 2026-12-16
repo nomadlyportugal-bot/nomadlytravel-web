@@ -13,6 +13,7 @@ import SEOHead from "@/components/SEOHead";
 import SEOFooterContent from "@/components/SEOFooterContent";
 import VirtualTourPromo from "@/components/VirtualTourPromo";
 import ForSalePromo from "@/components/ForSalePromo";
+import LatestGuides from "@/components/LatestGuides";
 import {
   GlobalStructuredData,
   HowToStructuredData,
@@ -130,6 +131,7 @@ const Index = () => {
         <ForSalePromo /> {/* MISE EN AVANT VENTE */}
         <HowItWorks />
         <TestimonialsSection />
+        <LatestGuides />
         <LegendaryTrips />
         <KidsQuestPromo />
         <FinalCTA />

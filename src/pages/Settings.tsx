@@ -17,6 +17,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotificationPreferences } from "@/components/settings/NotificationPreferences";
 import { DataPrivacySection } from "@/components/settings/DataPrivacySection";
+import { edlDb } from "@/lib/edlDb";
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle 
+} from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -35,6 +49,8 @@ const Settings = () => {
   const [checkingUsername, setCheckingUsername] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -153,10 +169,52 @@ const Settings = () => {
       avatar_url: avatarUrl,
     });
   };
+  
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Vous devez être connecté");
+        return;
+      }
+
+      const response = await supabase.functions.invoke("delete-user-data", {
+        body: { confirmDelete: true },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      });
+
+      if (response.error) {
+        throw response.error;
+      }
+
+      // Nettoyage complet des données locales pour RGPD & conformité Apple App Review
+      localStorage.clear();
+      sessionStorage.clear();
+      try {
+        window.indexedDB.deleteDatabase('edl_universal_db');
+      } catch (err) {
+        console.error("Error deleting offline IndexedDB database:", err);
+      }
+
+      toast.success("Votre compte a été supprimé");
+      await supabase.auth.signOut();
+      navigate("/");
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Erreur lors de la suppression du compte");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteDialog(false);
+    }
+  };
 
   if (authLoading || isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
+        <SEOHead title="Chargement des paramètres..." noIndex={true} />
         <Navbar />
         <main className="flex-1 container mx-auto px-4 py-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
           <Skeleton className="h-8 w-48 mb-6" />
@@ -169,6 +227,7 @@ const Settings = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEOHead title="Paramètres du profil | Nomadly" description="Gérez votre compte et vos préférences sur Nomadly." noIndex={true} />
       <Navbar />
       <main className="flex-1 container mx-auto px-4 py-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] md:pt-[calc(7rem+env(safe-area-inset-top,0px))]">
         <Button
@@ -186,8 +245,12 @@ const Settings = () => {
             Gérez vos informations personnelles et votre identité sur Nomadly
           </p>
 
-          <Tabs defaultValue="profile" className="space-y-6">
-            <TabsList>
+          <Tabs defaultValue="account" className="space-y-6">
+            <TabsList className="w-full sm:w-auto overflow-x-auto flex">
+              <TabsTrigger value="account">
+                <Trash2 className="h-4 w-4 mr-2" />
+                Compte
+              </TabsTrigger>
               <TabsTrigger value="profile">
                 <User className="h-4 w-4 mr-2" />
                 Profil
@@ -306,8 +369,79 @@ const Settings = () => {
                       {isUpdating ? "Enregistrement..." : "Enregistrer"}
                     </Button>
                   </form>
+
+                  {/* Danger Zone */}
+                  <div className="mt-12 pt-8 border-t border-destructive/20">
+                    <h3 className="text-sm font-semibold text-destructive uppercase tracking-wider mb-4">
+                      Zone de danger
+                    </h3>
+                    <Card className="border-destructive/30 bg-destructive/5">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle className="h-5 w-5 text-destructive" />
+                          <CardTitle className="text-lg text-destructive">Supprimer le compte</CardTitle>
+                        </div>
+                        <CardDescription>
+                          Cette action est irréversible. Toutes vos données seront définitivement effacées.
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button 
+                          variant="destructive" 
+                          onClick={() => setShowDeleteDialog(true)}
+                          className="w-full sm:w-auto"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Supprimer mon compte Nomadly
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* ===== COMPTE TAB — Account Deletion (Apple requirement 5.1.1v) ===== */}
+            <TabsContent value="account">
+              <div className="space-y-6">
+                <Alert className="border-destructive/50 bg-destructive/5">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                  <AlertDescription className="text-destructive font-medium">
+                    La suppression de compte est définitive et irréversible. Toutes vos données personnelles seront effacées.
+                  </AlertDescription>
+                </Alert>
+
+                <Card className="border-destructive/30">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="h-5 w-5 text-destructive" />
+                      <CardTitle className="text-destructive">Supprimer mon compte</CardTitle>
+                    </div>
+                    <CardDescription>
+                      En supprimant votre compte Nomadly, vous perdrez définitivement accès à tous vos services, annonces et données.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <ul className="text-sm text-muted-foreground space-y-2 list-disc pl-4">
+                      <li>Vos données personnelles seront supprimées</li>
+                      <li>Vos publications et commentaires seront effacés</li>
+                      <li>Vos réservations passées seront anonymisées</li>
+                      <li>Vous ne pourrez plus récupérer votre compte</li>
+                      <li>Les données financières (factures) sont conservées 5 ans conformément à la loi</li>
+                    </ul>
+                    <Button
+                      id="delete-account-btn"
+                      variant="destructive"
+                      onClick={() => setShowDeleteDialog(true)}
+                      className="w-full"
+                      style={{ touchAction: 'manipulation' }}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Supprimer définitivement mon compte Nomadly
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
 
             <TabsContent value="username">
@@ -386,6 +520,50 @@ const Settings = () => {
           </Tabs>
         </div>
       </main>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-5 w-5" />
+              Confirmer la suppression du compte
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-3">
+              <p>
+                Cette action est <strong>définitive et irréversible</strong>. En supprimant votre compte :
+              </p>
+              <ul className="list-disc pl-4 space-y-1 text-sm">
+                <li>Vos données personnelles seront supprimées</li>
+                <li>Vos publications et commentaires seront effacés</li>
+                <li>Vos réservations passées seront anonymisées</li>
+                <li>Vous ne pourrez plus récupérer votre compte</li>
+              </ul>
+              <p className="text-sm">
+                Les données financières (factures, paiements) sont conservées 5 ans conformément à la loi portugaise.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAccount}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Suppression...
+                </>
+              ) : (
+                "Supprimer définitivement"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <Footer />
     </div>
   );

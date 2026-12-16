@@ -91,12 +91,12 @@ const LegendaryTrips = () => {
                   {/* Content */}
                   <div className="absolute inset-0 p-6 flex flex-col text-white">
                     {/* Header */}
-                    <div className="flex items-center justify-between mb-auto">
-                      <div className="flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full">
-                        <span className="text-lg">{trip.flag}</span>
-                        <span className="font-medium text-sm">{trip.country}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-y-2 mb-auto">
+                      <div className="flex items-center gap-2 px-2.5 py-1 bg-white/20 backdrop-blur-sm rounded-full">
+                        <span className="text-base sm:text-lg">{trip.flag}</span>
+                        <span className="font-bold text-[10px] sm:text-sm uppercase tracking-wide">{trip.country}</span>
                       </div>
-                      <div className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(trip.difficultyKey)}`}>
+                      <div className={`px-2.5 py-1 rounded-full text-[9px] sm:text-xs font-bold uppercase tracking-wide ${getDifficultyColor(trip.difficultyKey)}`}>
                         <Mountain className="inline h-3 w-3 mr-1" />
                         {t(trip.difficultyKey)}
                       </div>
@@ -104,7 +104,7 @@ const LegendaryTrips = () => {
 
                     {/* Body */}
                     <div>
-                      <h3 className="text-2xl font-bold mb-3">{t(trip.titleKey)}</h3>
+                      <h3 className="text-xl sm:text-2xl font-bold mb-3 line-clamp-1">{t(trip.titleKey)}</h3>
                       <p className="text-white/80 text-sm mb-4 line-clamp-2">
                         {t(trip.descKey)}
                       </p>

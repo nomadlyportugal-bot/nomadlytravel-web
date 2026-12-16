@@ -92,6 +92,16 @@ serve(async (req) => {
         }
 
         if (paymentData?.booking_id) {
+          // [STABILISATION] CRITICAL: Update the booking status to confirmed
+          logStep("Updating booking status to confirmed", { bookingId: paymentData.booking_id });
+          const { error: bookingUpdateError } = await supabaseAdmin
+            .from("bookings")
+            .update({ status: "confirmed" })
+            .eq("id", paymentData.booking_id);
+
+          if (bookingUpdateError) {
+            logStep("Failed to update booking status", { error: bookingUpdateError.message });
+          }
           // Generate invoice automatically
           logStep("Triggering invoice generation", { bookingId: paymentData.booking_id });
           try {

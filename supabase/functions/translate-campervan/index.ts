@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -19,68 +19,83 @@ serve(async (req) => {
     try {
         const { name, description, target_languages }: TranslateRequest = await req.json();
 
-        const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-        if (!LOVABLE_API_KEY) {
-            throw new Error("LOVABLE_API_KEY not configured");
+        // 🚀 Gemini-Only Migration (Replacing Lovable)
+        const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+        if (!GEMINI_API_KEY) {
+            console.error("GEMINI_API_KEY is not set in Supabase secrets.");
+            throw new Error("Clé Gemini non configurée sur le serveur.");
         }
 
-        const systemPrompt = `Tu es un expert en traduction et en marketing touristique spécialisé dans la location de camping-cars.
-Ton rôle est de traduire le titre et la description d'une annonce de camping-car du français vers d'autres langues.
-- Les traductions doivent être naturelles, vendeuses et adaptées au marché du voyage.
-- Respecte le ton original (amical, professionnel, aventureux).
-- Pour chaque langue demandée, fournis le titre et la description.
-- IMPORTANT: Si le contenu original contient des détails techniques (modèle, équipements), assure-toi qu'ils sont traduits ou conservés de manière appropriée dans la langue cible.`;
+        const systemPrompt = `Tu es un expert en voyages (Nomadly). Ton rôle est de traduire un titre et une description d'annonce de camping-car.
+- Langues cibles : ${target_languages.join(", ")}
+- Ton : Professionnel, inspirant, axé sur l'aventure.
+- IMPORTANT : Réponds EXCLUSIVEMENT sous la forme d'un objet JSON pur.
 
-        const userPrompt = `Traduis l'annonce suivante dans les langues suivantes : ${target_languages.join(", ")}
-    
-Titre original : ${name}
-Description originale : ${description}
-
-Format de réponse : Renvoie UNIQUEMENT un objet JSON valide avec la structure suivante :
 {
   "translations": [
     {
       "language": "en",
-      "name": "Translated Title",
-      "description": "Translated Description"
-    },
-    ...
+      "name": "...",
+      "description": "..."
+    }
   ]
 }`;
 
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        const userPrompt = `Traduis ce contenu :
+Titre : ${name}
+Description : ${description}`;
+
+        console.log(`Translating with Gemini 1.5 into: ${target_languages.join(", ")}`);
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
             method: "POST",
             headers: {
-                "Authorization": `Bearer ${LOVABLE_API_KEY}`,
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                model: "google/gemini-2.0-flash",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user", content: userPrompt },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                contents: [
+                    {
+                        parts: [{ text: userPrompt }]
+                    }
                 ],
-                response_format: { type: "json_object" }
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.2
+                }
             }),
         });
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(`AI Gateway error: ${response.status} - ${errorText}`);
+            console.error(`Gemini Error (${response.status}):`, errorText);
+            throw new Error(`Erreur Gemini (${response.status})`);
         }
 
-        const aiResponse = await response.json();
-        const content = aiResponse.choices[0]?.message?.content;
-        const result = JSON.parse(content);
+        const data = await response.json();
+        const content = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (!content) {
+            throw new Error("Réponse vide de l'IA Gemini");
+        }
+
+        // Clean potentially returned markdown code blocks
+        const sanitizedContent = content.replace(/^```json\s*/, '').replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
+        const result = JSON.parse(sanitizedContent);
 
         return new Response(JSON.stringify(result), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
 
-    } catch (error) {
-        console.error("Error in translate-campervan:", error);
+    } catch (error: any) {
+        console.error("Critical error in translate-campervan:", error);
         return new Response(
-            JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+            JSON.stringify({ 
+                error: error.message || "Erreur inconnue",
+                details: "Vérifiez que la clé GEMINI_API_KEY est bien configurée dans Supabase."
+            }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }

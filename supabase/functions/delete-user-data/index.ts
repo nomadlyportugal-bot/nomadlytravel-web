@@ -68,32 +68,44 @@ Deno.serve(async (req) => {
     };
 
     // Update profile to anonymized state
-    await serviceClient
+    const { error: profileError } = await serviceClient
       .from("profiles")
       .update(anonymizedProfile)
       .eq("id", user.id);
 
+    if (profileError) {
+      console.error("Error anonymizing profile:", profileError);
+    }
+
+    // Handle Campervans (Owners) - Anonymize instead of delete to keep platform stability
+    try {
+      await serviceClient
+        .from("campervans")
+        .update({ owner_id: null }) // Or keep as is since profile is already anonymized
+        .eq("owner_id", user.id);
+    } catch (e) {
+      console.error("Error cleaning up campervans:", e);
+    }
+
+    // Handle Bookings (Travelers and Owners) - Financial records must be kept
+    // We already anonymized the profile, so any FK from bookings to profiles 
+    // will now point to an anonymized row.
+    
     // Delete community content (posts, comments, likes)
-    await Promise.all([
-      serviceClient.from("post_comments").delete().eq("author_id", user.id),
-      serviceClient.from("post_likes").delete().eq("user_id", user.id),
-      serviceClient.from("community_posts").delete().eq("author_id", user.id),
-      serviceClient.from("user_follows").delete().eq("follower_id", user.id),
-      serviceClient.from("user_follows").delete().eq("following_id", user.id),
-      serviceClient.from("notifications").delete().eq("user_id", user.id)
-    ]);
-
-    // Delete notification preferences
-    await serviceClient
-      .from("notification_preferences")
-      .delete()
-      .eq("user_id", user.id);
-
-    // Mark user roles for deletion
-    await serviceClient
-      .from("user_roles")
-      .delete()
-      .eq("user_id", user.id);
+    try {
+      await Promise.all([
+        serviceClient.from("post_comments").delete().eq("author_id", user.id),
+        serviceClient.from("post_likes").delete().eq("user_id", user.id),
+        serviceClient.from("community_posts").delete().eq("author_id", user.id),
+        serviceClient.from("user_follows").delete().eq("follower_id", user.id),
+        serviceClient.from("user_follows").delete().eq("following_id", user.id),
+        serviceClient.from("notifications").delete().eq("user_id", user.id),
+        serviceClient.from("notification_preferences").delete().eq("user_id", user.id),
+        serviceClient.from("user_roles").delete().eq("user_id", user.id)
+      ]);
+    } catch (e) {
+      console.error("Error cleaning up community data:", e);
+    }
 
     // Log the deletion action for compliance
     await serviceClient.from("admin_actions").insert({

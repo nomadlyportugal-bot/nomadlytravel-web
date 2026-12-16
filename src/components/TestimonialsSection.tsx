@@ -116,12 +116,12 @@ const TestimonialsSection = () => {
           
           {/* Average rating display */}
           {averageRating && (
-            <div className="flex items-center justify-center gap-4 mb-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mb-4 px-4">
               <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, i) => (
                   <Star 
                     key={i} 
-                    className={`h-6 w-6 ${
+                    className={`h-5 w-5 sm:h-6 sm:w-6 ${
                       i < Math.round(Number(averageRating)) 
                         ? "text-amber-500 fill-amber-500" 
                         : "text-muted-foreground/30"
@@ -129,10 +129,12 @@ const TestimonialsSection = () => {
                   />
                 ))}
               </div>
-              <span className="text-2xl font-bold">{averageRating}/5</span>
-              <span className="text-muted-foreground">
-                {t("testimonials.basedOn", { count: reviews?.length })}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xl sm:text-2xl font-black">{averageRating}/5</span>
+                <span className="text-[11px] sm:text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                  {t("testimonials.basedOn", { count: reviews?.length })}
+                </span>
+              </div>
             </div>
           )}
         </div>

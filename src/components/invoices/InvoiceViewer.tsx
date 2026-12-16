@@ -175,7 +175,7 @@ export const InvoiceViewer = ({ invoice, open, onClose }: InvoiceViewerProps) =>
           <div className="text-sm text-muted-foreground text-center space-y-1">
             <p>Merci pour votre confiance!</p>
             <p>Cette facture a été générée automatiquement par Nomadly.</p>
-            <p>Pour toute question, contactez-nous à support@nomadly.pt</p>
+            <p>Pour toute question, contactez-nous à nomadly.portugal@gmail.com</p>
           </div>
         </div>
       </DialogContent>

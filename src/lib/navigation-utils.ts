@@ -1,6 +1,6 @@
 interface NavLink {
   href: string;
-  labelKey: string; // i18n key instead of static label
+  labelKey: string;
   requiresAuth?: boolean;
   hideForOwners?: boolean;
   showOnlyForOwners?: boolean;
@@ -10,37 +10,18 @@ interface NavLink {
 
 export type { NavLink };
 
-export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin: boolean = false): NavLink[] => {
+export const getNavLinks = (isAuthenticated: boolean, _isOwner: boolean, isAdmin: boolean = false): NavLink[] => {
   const allLinks: NavLink[] = [
-    { href: "/campervans", labelKey: "nav.campervans" },
-    { href: "/sales", labelKey: "nav.buy" },
-    {
-      href: "/itineraries",
-      labelKey: "nav.itineraries",
-      children: [
-        { href: "/itineraries", labelKey: "nav.itineraries" },
-        { href: "/navigator", labelKey: "nav.navigator" },
-      ]
-    },
-    {
-      href: "/community",
-      labelKey: "nav.community",
-      children: [
-        { href: "/community", labelKey: "nav.community" },
-        { href: "/kids", labelKey: "nav.kidsQuest" },
-      ]
-    },
-    { href: "/guides", labelKey: "nav.guides" },
-    { href: "/pricing", labelKey: "footer.pricing" },
+    { href: "/", labelKey: "Voyages" },
+    { href: "/trip/new", labelKey: "Préparer" },
+    { href: "/navigator", labelKey: "nav.navigator" },
+    { href: "/community", labelKey: "nav.community" },
+    { href: "/noma", labelKey: "Mode Noma" },
+    { href: "/family", labelKey: "Famille" },
     {
       href: "/messages",
       labelKey: "nav.messages",
       requiresAuth: true,
-    },
-    {
-      href: "/become-owner",
-      labelKey: "nav.becomeOwner",
-      hideForOwners: true,
     },
     {
       href: "/super-admin",
@@ -50,10 +31,8 @@ export const getNavLinks = (isAuthenticated: boolean, isOwner: boolean, isAdmin:
     },
   ];
 
-  return allLinks.filter(link => {
+  return allLinks.filter((link) => {
     if (link.requiresAuth && !isAuthenticated) return false;
-    if (link.hideForOwners && isOwner) return false;
-    if (link.showOnlyForOwners && !isOwner) return false;
     if (link.showOnlyForAdmins && !isAdmin) return false;
     return true;
   });

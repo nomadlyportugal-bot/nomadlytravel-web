@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Shield, CreditCard, Headphones } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 
 interface HeroOwnerProps {
   onCalculate: () => void;
@@ -39,14 +40,16 @@ const HeroOwner = ({ onCalculate, onAddCampervan }: HeroOwnerProps) => {
             </Button>
           </div>
 
-          <div className="mb-8">
-            <Link
-              to="/pricing"
-              className="text-primary-foreground/80 hover:text-primary-foreground underline underline-offset-4 transition-colors font-medium"
-            >
-              Voir nos tarifs (Offre de lancement : 6 mois offerts)
-            </Link>
-          </div>
+          {Capacitor.getPlatform() !== 'ios' && (
+            <div className="mb-8">
+              <Link
+                to="/pricing"
+                className="text-primary-foreground/80 hover:text-primary-foreground underline underline-offset-4 transition-colors font-medium"
+              >
+                Voir nos tarifs et avantages
+              </Link>
+            </div>
+          )}
 
           <div className="flex flex-wrap justify-center gap-4">
             <Badge variant="secondary" className="px-4 py-2">

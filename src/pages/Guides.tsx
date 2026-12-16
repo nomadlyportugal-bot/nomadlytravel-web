@@ -7,9 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, CheckCircle, Loader2 } from "lucide-react";
 import { usePublishedGuides } from "@/hooks/useGuides";
+import { useTranslation } from "react-i18next";
 
 const Guides = () => {
-  const { data: guides, isLoading } = usePublishedGuides();
+  const { i18n } = useTranslation();
+  const currentLang = i18n.language || 'fr';
+  const { data: guides, isLoading } = usePublishedGuides(currentLang);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -35,8 +38,8 @@ const Guides = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
-        title="Guides et Conseils Location Camping-Car Portugal"
-        description="Découvrez tous nos guides pratiques : comment choisir son camping-car, prix détaillés, meilleurs itinéraires au Portugal, conseils stationnement."
+        title={currentLang === 'pt' ? 'Guias e Dicas Aluguer Autocaravanas Portugal' : currentLang === 'en' ? 'Campervan Rental Guides & Tips Portugal' : 'Guides et Conseils Location Camping-Car Portugal'}
+        description={currentLang === 'pt' ? 'Descubra todos os nossos guias práticos para o seu aluguer.' : currentLang === 'en' ? 'Discover all our practical guides for your campervan rental.' : 'Découvrez tous nos guides pratiques pour réussir votre location de camping-car au Portugal.'}
         keywords="guide location camping-car, conseils camping-car Portugal, prix location, itinéraires Portugal"
         canonicalUrl="/guides"
         structuredData={structuredData}
@@ -64,14 +67,20 @@ const Guides = () => {
             <div className="container mx-auto px-4">
               {/* Featured Guide */}
               {featuredGuide && (
-                <Link to={`/guides/${featuredGuide.id}`} className="group block mb-12">
+                <Link to={`/guides/${featuredGuide.slug}`} className="group block mb-12">
                   <Card className="overflow-hidden hover:shadow-xl transition-all">
                     <div className="grid md:grid-cols-2 gap-0">
                       <div className="relative h-64 md:h-auto">
                         <img
-                          src={featuredGuide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=800"}
+                          src={featuredGuide.image_url || "/placeholder.svg"}
                           alt={featuredGuide.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          onError={(e) => {
+                            const img = e.target as HTMLImageElement;
+                            if (img.src !== "/placeholder.svg") {
+                              img.src = "/placeholder.svg";
+                            }
+                          }}
                         />
                         <Badge className="absolute top-4 left-4">{featuredGuide.category}</Badge>
                       </div>
@@ -99,13 +108,19 @@ const Guides = () => {
               {otherGuides && otherGuides.length > 0 && (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {otherGuides.map((guide) => (
-                    <Link key={guide.id} to={`/guides/${guide.id}`} className="group">
+                    <Link key={guide.id} to={`/guides/${guide.slug}`} className="group">
                       <Card className="overflow-hidden h-full hover:shadow-lg transition-all">
                         <div className="relative h-48 overflow-hidden">
                           <img
-                            src={guide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400"}
+                            src={guide.image_url || "/placeholder.svg"}
                             alt={guide.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            onError={(e) => {
+                              const img = e.target as HTMLImageElement;
+                              if (img.src !== "/placeholder.svg") {
+                                img.src = "/placeholder.svg";
+                              }
+                            }}
                           />
                           <Badge className="absolute top-3 left-3">{guide.category}</Badge>
                         </div>

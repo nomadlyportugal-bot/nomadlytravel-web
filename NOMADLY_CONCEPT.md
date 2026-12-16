@@ -41,7 +41,7 @@ Ce document sert de référence ultime pour le projet Nomadly. Il résume la vis
 
 ### 🏠 Espace Propriétaire
 - **Elite Host (Hôte Élite)** : Système de confiance récompensant les meilleurs loueurs via des critères de performance et de qualité.
-- **Visite Virtuelle 3D** : Utilisation du scanner LiDAR (exclusivité iPhone) pour créer des jumeaux numériques des véhicules.
+- **Visite Virtuelle 3D** : Utilisation du scanner LiDAR (exclusivité iPhone) pour créer des modèles 3D interactifs des véhicules.
 - **Gestion Digitalisée** : État des lieux de départ/retour photo-numérique, génération automatique de contrats de location.
 
 ### 🏕️ Expérience Voyageur

@@ -62,7 +62,7 @@ const Contact = () => {
       
       toast({
         title: "Message envoyé !",
-        description: "Nous vous répondrons dans les plus brefs délais. Un email de confirmation vous a été envoyé.",
+        description: "Nous vous répondrons sous 48h maximum. Un email de confirmation vous a été envoyé.",
       });
       
       form.reset();
@@ -82,20 +82,9 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      content: "contact@nomadly.com",
-      link: "mailto:contact@nomadly.com",
-    },
-    {
-      icon: Phone,
-      title: "Téléphone",
-      content: "+351 912 345 678",
-      link: "tel:+351912345678",
-    },
-    {
-      icon: MapPin,
-      title: "Adresse",
-      content: "Lisbonne, Portugal",
-      link: null,
+      content: "nomadly.portugal@gmail.com",
+      link: "mailto:nomadly.portugal@gmail.com",
+      description: "Réponse sous 48h max",
     },
   ];
 
@@ -137,39 +126,38 @@ const Contact = () => {
                 );
 
                 return (
-                  <Card key={info.title}>
+                  <Card key={info.title} className="border-primary/20 bg-primary/5">
                     <CardHeader>
                       <div className="flex items-center gap-3">
-                        <div className="p-3 rounded-lg bg-primary/10">
+                        <div className="p-3 rounded-lg bg-primary/20">
                           <Icon className="h-6 w-6 text-primary" />
                         </div>
                         <CardTitle className="text-lg">{info.title}</CardTitle>
                       </div>
                     </CardHeader>
-                    <CardContent>
-                      {content}
+                    <CardContent className="space-y-1">
+                      <div>{content}</div>
+                      {info.description && (
+                        <p className="text-sm font-medium text-primary italic">
+                          {info.description}
+                        </p>
+                      )}
                     </CardContent>
                   </Card>
                 );
               })}
 
-              <Card className="bg-primary/5 border-primary/20">
+              <Card className="bg-muted/50 border-dashed">
                 <CardHeader>
-                  <CardTitle>Horaires d'ouverture</CardTitle>
+                  <CardTitle className="text-base">Support 100% Digital</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Lundi - Vendredi</span>
-                    <span className="font-medium">9h - 18h</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Samedi</span>
-                    <span className="font-medium">10h - 16h</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Dimanche</span>
-                    <span className="font-medium">Fermé</span>
-                  </div>
+                <CardContent className="space-y-2 text-sm text-muted-foreground">
+                  <p>
+                    Pour maintenir nos tarifs à 0% commission, nous privilégions le support par email.
+                  </p>
+                  <p className="font-medium text-foreground">
+                    Une réponse humaine vous sera apportée sous 48h ouvrées.
+                  </p>
                 </CardContent>
               </Card>
             </div>

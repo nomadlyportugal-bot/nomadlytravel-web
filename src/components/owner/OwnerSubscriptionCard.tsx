@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useOwnerSubscription, useCreateOwnerSubscription } from "@/hooks/useOwnerSubscription";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,14 +15,20 @@ import {
   Sparkles
 } from "lucide-react";
 import { toast } from "sonner";
+import { useCapacitor } from "@/hooks/useCapacitor";
 
 interface OwnerSubscriptionCardProps {
   campervanId?: string;
 }
 
 export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProps) {
+  const { isIOS } = useCapacitor();
   const { data: status, isLoading, error } = useOwnerSubscription();
   const createSubscription = useCreateOwnerSubscription();
+
+  if (isIOS) {
+    return null;
+  }
 
   if (isLoading) {
     return (
@@ -88,7 +95,9 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
           <Alert className="border-primary/20 bg-primary/5">
             <Gift className="h-4 w-4 text-primary" />
             <AlertDescription>
-              Après votre première réservation confirmée, un abonnement de <strong>39€/mois</strong> sera nécessaire pour continuer à recevoir des réservations.
+              {isIOS 
+                ? "Après votre première réservation confirmée, un abonnement de 39€/mois via l'App Store sera nécessaire pour continuer à recevoir des réservations."
+                : "Après votre première réservation confirmée, un abonnement de 39€/mois sera nécessaire pour continuer à recevoir des réservations."}
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -124,7 +133,9 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
 
           <div className="p-4 rounded-lg border bg-muted/50">
             <div className="flex items-center justify-between mb-2">
-              <span className="font-medium">Abonnement Propriétaire</span>
+              <span className="font-medium">
+                {isIOS ? "Abonnement App Store" : "Abonnement Propriétaire"}
+              </span>
               <span className="text-2xl font-bold">39€<span className="text-sm font-normal text-muted-foreground">/mois</span></span>
             </div>
             <ul className="space-y-1 text-sm text-muted-foreground">
@@ -138,30 +149,30 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle className="h-3 w-3 text-green-500" />
-                100% des revenus de location
+                100% des revenus de location (0% commission)
               </li>
             </ul>
           </div>
 
-          <Button 
-            onClick={handleSubscribe}
-            disabled={createSubscription.isPending}
-            className="w-full"
-            size="lg"
-          >
-            {createSubscription.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Redirection...
-              </>
-            ) : (
-              <>
-                <Crown className="mr-2 h-4 w-4" />
-                S'abonner maintenant
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </>
-            )}
-          </Button>
+            <Button 
+              onClick={handleSubscribe}
+              disabled={createSubscription.isPending}
+              className="w-full animate-pulse hover:animate-none"
+              size="lg"
+            >
+              {createSubscription.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Redirection...
+                </>
+              ) : (
+                <>
+                  <Crown className="mr-2 h-4 w-4" />
+                  S'abonner maintenant
+                  <ExternalLink className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
         </CardContent>
       </Card>
     );
@@ -169,8 +180,9 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
 
   // Active subscription
   if (status.status === "active") {
+    const isAppleIap = status.subscriptionEndsAt?.startsWith("apple_iap_") || !status.subscriptionEndsAt;
     return (
-      <Card className="border-green-500/20">
+      <Card className="border-green-500/20 font-sans">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
@@ -183,7 +195,9 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
             </Badge>
           </div>
           <CardDescription>
-            Vous bénéficiez de toutes les fonctionnalités propriétaire
+            {isAppleIap 
+              ? "Vous bénéficiez de toutes les fonctionnalités propriétaires via l'App Store" 
+              : "Vous bénéficiez de toutes les fonctionnalités propriétaires"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -202,10 +216,17 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
             </div>
           </div>
 
-          {status.subscriptionEndsAt && (
+          {!isIOS && status.subscriptionEndsAt && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="h-4 w-4" />
               Prochain renouvellement : {new Date(status.subscriptionEndsAt).toLocaleDateString("fr-FR")}
+            </div>
+          )}
+          
+          {isIOS && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <Clock className="h-4 w-4 text-primary" />
+              <span>Géré via les abonnements de votre compte Apple</span>
             </div>
           )}
         </CardContent>
@@ -216,7 +237,7 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
   // Expired or canceled
   if (status.status === "expired" || status.status === "canceled") {
     return (
-      <Card className="border-destructive/20">
+      <Card className="border-destructive/20 font-sans relative">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
@@ -237,25 +258,25 @@ export function OwnerSubscriptionCard({ campervanId }: OwnerSubscriptionCardProp
             </AlertDescription>
           </Alert>
 
-          <Button 
-            onClick={handleSubscribe}
-            disabled={createSubscription.isPending}
-            className="w-full"
-            size="lg"
-          >
-            {createSubscription.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Redirection...
-              </>
-            ) : (
-              <>
-                <Crown className="mr-2 h-4 w-4" />
-                Réactiver l'abonnement
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </>
-            )}
-          </Button>
+            <Button 
+              onClick={handleSubscribe}
+              disabled={createSubscription.isPending}
+              className="w-full"
+              size="lg"
+            >
+              {createSubscription.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Redirection...
+                </>
+              ) : (
+                <>
+                  <Crown className="mr-2 h-4 w-4" />
+                  Réactiver l'abonnement
+                  <ExternalLink className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
         </CardContent>
       </Card>
     );

@@ -6,8 +6,10 @@ import fr from "./locales/fr.json";
 import en from "./locales/en.json";
 import pt from "./locales/pt.json";
 import es from "./locales/es.json";
+import de from "./locales/de.json";
+import it from "./locales/it.json";
 
-export const SUPPORTED_LANGUAGES = ["fr", "en", "pt", "es"] as const;
+export const SUPPORTED_LANGUAGES = ["fr", "en", "pt", "es", "de", "it"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
@@ -15,6 +17,8 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: "English",
   pt: "Português",
   es: "Español",
+  de: "Deutsch",
+  it: "Italiano",
 };
 
 export const LANGUAGE_FLAGS: Record<SupportedLanguage, string> = {
@@ -22,6 +26,8 @@ export const LANGUAGE_FLAGS: Record<SupportedLanguage, string> = {
   en: "🇬🇧",
   pt: "🇵🇹",
   es: "🇪🇸",
+  de: "🇩🇪",
+  it: "🇮🇹",
 };
 
 i18n
@@ -33,6 +39,8 @@ i18n
       en: { translation: en },
       pt: { translation: pt },
       es: { translation: es },
+      de: { translation: de },
+      it: { translation: it },
     },
     fallbackLng: "fr",
     supportedLngs: SUPPORTED_LANGUAGES,

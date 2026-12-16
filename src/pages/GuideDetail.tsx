@@ -8,39 +8,30 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, ArrowRight, Clock, Calendar, ChevronLeft, Share2, Bookmark, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Calendar, ChevronLeft, Share2, Bookmark, User, CheckCircle, X, Cloud } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import type { Guide } from "@/hooks/useGuides";
+import { useGuideBySlug } from "@/hooks/useGuides";
 import ReactMarkdown from "react-markdown";
+import { GuideConversionCTA } from "@/components/guides/GuideConversionCTA";
 
 const GuideDetail = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id: slug } = useParams<{ id: string }>();
+  // Default to 'fr' but we could detect from URL if we had /fr/guides/...
+  const currentLang = "fr"; 
 
-  const { data: guide, isLoading } = useQuery({
-    queryKey: ['guide', id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('guides')
-        .select('*')
-        .eq('id', id)
-        .eq('is_published', true)
-        .single();
-
-      if (error) throw error;
-      return data as Guide;
-    },
-    enabled: !!id,
-  });
+  const { data: guide, isLoading } = useGuideBySlug(slug || "", currentLang);
 
   const { data: allGuides } = useQuery({
-    queryKey: ['guides', 'published', 'navigation'],
+    queryKey: ['guides', 'published', 'navigation', currentLang],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('guides')
-        .select('id, title, display_order, image_url, excerpt, category')
+        .select('id, title, display_order, image_url, excerpt, category, slug')
         .eq('is_published', true)
+        .eq('language', currentLang)
         .order('display_order', { ascending: true });
 
       if (error) throw error;
@@ -48,13 +39,13 @@ const GuideDetail = () => {
     },
   });
 
-  const currentIndex = allGuides?.findIndex(g => g.id === id) ?? -1;
+  const currentIndex = allGuides?.findIndex(g => g.slug === slug) ?? -1;
   const prevGuide = currentIndex > 0 ? allGuides?.[currentIndex - 1] : null;
   const nextGuide = currentIndex >= 0 && currentIndex < (allGuides?.length ?? 0) - 1
     ? allGuides?.[currentIndex + 1]
     : null;
 
-  const suggestedGuides = allGuides?.filter(g => g.id !== id).slice(0, 3);
+  const suggestedGuides = allGuides?.filter(g => g.slug !== slug).slice(0, 3);
 
   const handleShare = async () => {
     try {
@@ -117,8 +108,8 @@ const GuideDetail = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": guide.title,
-    "description": guide.excerpt,
+    "headline": guide.meta_title || guide.title,
+    "description": guide.meta_description || guide.excerpt,
     "image": guide.image_url,
     "datePublished": guide.created_at,
     "dateModified": guide.updated_at,
@@ -135,10 +126,10 @@ const GuideDetail = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
-        title={`${guide.title} | Nomadly`}
-        description={guide.excerpt}
-        keywords={`${guide.category}, camping-car, Portugal, location, guide`}
-        canonicalUrl={`/guides/${guide.id}`}
+        title={`${guide.meta_title || guide.title} | Nomadly`}
+        description={guide.meta_description || guide.excerpt}
+        keywords={`${guide.category}, camping-car, Portugal, location, guide, ${guide.tags?.join(", ") || ""}`}
+        canonicalUrl={`/guides/${guide.slug}`}
         ogImage={guide.image_url || undefined}
         structuredData={structuredData}
       />
@@ -148,9 +139,13 @@ const GuideDetail = () => {
         {/* Hero */}
         <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
           <img
-            src={guide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=1200"}
+            src={guide.image_url || "/placeholder.svg"}
             alt={guide.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-opacity duration-500"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/placeholder.svg";
+              console.warn("Hero image failed to load, using local fallback.");
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
@@ -209,54 +204,98 @@ const GuideDetail = () => {
             </div>
 
             {/* Excerpt */}
-            <p className="text-xl text-muted-foreground mb-10 leading-relaxed font-medium border-l-4 border-primary pl-6">
+            <p className="text-xl text-muted-foreground mb-10 leading-relaxed font-medium border-l-4 border-primary pl-6 italic bg-primary/5 py-4 rounded-r-xl">
               {guide.excerpt}
             </p>
 
-            {/* Content */}
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-strong:text-foreground prose-li:text-foreground/90">
-              <ReactMarkdown
-                components={{
-                  h1: ({ children }) => <h1 className="text-3xl font-bold mt-8 mb-4">{children}</h1>,
-                  h2: ({ children }) => <h2 className="text-2xl font-semibold mt-6 mb-3 border-b pb-2">{children}</h2>,
-                  h3: ({ children }) => <h3 className="text-xl font-semibold mt-4 mb-2">{children}</h3>,
-                  p: ({ children }) => <p className="text-foreground/90 leading-relaxed mb-4 text-lg">{children}</p>,
-                  ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
-                  ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
-                  li: ({ children }) => <li className="text-foreground/90">{children}</li>,
-                  strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
-                  em: ({ children }) => <em className="italic">{children}</em>,
-                  a: ({ href, children }) => (
-                    <a href={href} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
-                      {children}
-                    </a>
-                  ),
-                  blockquote: ({ children }) => (
-                    <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-4">
-                      {children}
-                    </blockquote>
-                  ),
-                  img: ({ src, alt }) => (
-                    <figure className="my-6">
-                      <img
-                        src={src}
-                        alt={alt || ''}
-                        className="w-full rounded-xl shadow-lg"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                      {alt && (
-                        <figcaption className="text-center text-sm text-muted-foreground mt-2">
-                          {alt}
-                        </figcaption>
-                      )}
-                    </figure>
-                  ),
-                }}
-              >
-                {guide.content.join("\n\n")}
-              </ReactMarkdown>
+            <div className="prose prose-lg prose-nomadly dark:prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground/90 prose-strong:text-foreground prose-li:text-foreground/90">
+              {guide.content.map((block, idx) => {
+                if (block === "[CTA]") {
+                  return (
+                    <GuideConversionCTA 
+                      key={idx}
+                      city={guide.category.includes("Algarve") ? "Algarve" : undefined}
+                      tags={guide.tags}
+                    />
+                  );
+                }
+                return (
+                  <ReactMarkdown
+                    key={idx}
+                    components={{
+                      h1: ({ children }) => <h1 className="text-3xl font-bold mt-8 mb-4">{children}</h1>,
+                      h2: ({ children }) => <h2 className="text-2xl font-semibold mt-6 mb-3 border-b pb-2">{children}</h2>,
+                      h3: ({ children }) => <h3 className="text-xl font-semibold mt-4 mb-2">{children}</h3>,
+                      p: ({ children }) => <p className="text-foreground/90 leading-relaxed mb-4 text-lg">{children}</p>,
+                      ul: ({ children }) => <ul className="list-disc pl-6 mb-4 space-y-2">{children}</ul>,
+                      ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 space-y-2">{children}</ol>,
+                      li: ({ children }) => <li className="text-foreground/90">{children}</li>,
+                      strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+                      em: ({ children }) => <em className="italic">{children}</em>,
+                      a: ({ href, children }) => (
+                        <a href={href} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+                          {children}
+                        </a>
+                      ),
+                      blockquote: ({ children }) => {
+                        const content = String(children?.[1]?.props?.children || children?.[0]?.props?.children || "");
+                        let type = "default";
+                        let icon = null;
+                        let cleanContent = children;
+
+                        if (content.startsWith("[!TIP]")) {
+                          type = "tip";
+                          icon = <CheckCircle className="callout-icon" />;
+                          cleanContent = String(children?.[1]?.props?.children || "").replace("[!TIP]", "");
+                        } else if (content.startsWith("[!WARNING]")) {
+                          type = "warning";
+                          icon = <X className="callout-icon" />;
+                          cleanContent = String(children?.[1]?.props?.children || "").replace("[!WARNING]", "");
+                        } else if (content.startsWith("[!IMPORTANT]")) {
+                          type = "important";
+                          icon = <Cloud className="callout-icon" />;
+                          cleanContent = String(children?.[1]?.props?.children || "").replace("[!IMPORTANT]", "");
+                        }
+
+                        if (type !== "default") {
+                          return (
+                            <div className={`markdown-callout callout-${type}`}>
+                              {icon}
+                              <div className="flex-1">{cleanContent}</div>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-4 bg-muted/20 py-2 rounded-r-lg">
+                            {children}
+                          </blockquote>
+                        );
+                      },
+                      img: ({ src, alt }) => (
+                        <div className="guide-image-container my-8 drop-shadow-2xl">
+                          <img
+                            src={src}
+                            alt={alt || ''}
+                            className="w-full h-auto"
+                            onError={(e) => {
+                              console.error("Erreur chargement image guide:", src);
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                          {alt && (
+                            <div className="bg-background/80 backdrop-blur-md p-2 text-center text-xs text-muted-foreground italic border-t">
+                              {alt}
+                            </div>
+                          )}
+                        </div>
+                      ),
+                    }}
+                  >
+                    {block}
+                  </ReactMarkdown>
+                );
+              })}
             </div>
 
             {/* Navigation */}
@@ -265,7 +304,7 @@ const GuideDetail = () => {
               <div className="grid sm:grid-cols-2 gap-4">
                 {prevGuide ? (
                   <Link
-                    to={`/guides/${prevGuide.id}`}
+                    to={`/guides/${prevGuide.slug}`}
                     className="group p-4 rounded-xl border hover:border-primary/50 hover:bg-muted/50 transition-all"
                   >
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
@@ -281,7 +320,7 @@ const GuideDetail = () => {
                 )}
                 {nextGuide ? (
                   <Link
-                    to={`/guides/${nextGuide.id}`}
+                    to={`/guides/${nextGuide.slug}`}
                     className="group p-4 rounded-xl border hover:border-primary/50 hover:bg-muted/50 transition-all text-right"
                   >
                     <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground mb-2">
@@ -305,16 +344,22 @@ const GuideDetail = () => {
                 <div className="grid md:grid-cols-3 gap-6">
                   {suggestedGuides.map((suggestedGuide) => (
                     <Link
-                      key={suggestedGuide.id}
-                      to={`/guides/${suggestedGuide.id}`}
+                      key={suggestedGuide.slug}
+                      to={`/guides/${suggestedGuide.slug}`}
                       className="group"
                     >
                       <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                         <div className="relative h-32 overflow-hidden">
                           <img
-                            src={suggestedGuide.image_url || "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400"}
+                            src={suggestedGuide.image_url || "/placeholder.svg"}
                             alt={suggestedGuide.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            onError={(e) => {
+                              const img = e.target as HTMLImageElement;
+                              if (img.src !== "/placeholder.svg") {
+                                img.src = "/placeholder.svg";
+                              }
+                            }}
                           />
                           <Badge className="absolute top-2 left-2 text-xs">{suggestedGuide.category}</Badge>
                         </div>

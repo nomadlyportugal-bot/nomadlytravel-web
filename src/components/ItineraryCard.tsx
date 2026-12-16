@@ -43,7 +43,8 @@ const ItineraryCard = ({ itinerary, index = 0 }: ItineraryCardProps) => {
     <Card
       className="overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-slide-up cursor-pointer"
       style={{ animationDelay: `${index * 0.1}s` }}
-      onClick={() => navigate(`/itineraries/${itinerary.id}`)}
+      onClick={() => navigate(`/itineraries/${itinerary.slug || itinerary.id}`)}
+
     >
       <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 to-primary/5">
         <img
@@ -122,7 +123,8 @@ const ItineraryCard = ({ itinerary, index = 0 }: ItineraryCardProps) => {
           className="w-full mt-4"
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/itineraries/${itinerary.id}`);
+            navigate(`/itineraries/${itinerary.slug || itinerary.id}`);
+
           }}
         >
           Voir l'itinéraire

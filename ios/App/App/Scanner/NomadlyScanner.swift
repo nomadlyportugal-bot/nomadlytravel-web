@@ -6,11 +6,13 @@ import SwiftUI
 import Combine
 import os
 
+private let SCAN_API_URL = "https://api.nomadly.com/api/v1/scan"
+private let SCAN_API_KEY = "nmd_scan_e16fcfba200edb05e29f912fc1ac24c6d478d2246cfeaa71"
+
 @objc(NomadlyScannerPlugin)
 public class NomadlyScannerPlugin: CAPPlugin {
     
     @objc func startScan(_ call: CAPPluginCall) {
-        // La photogrammétrie embarquée avec ObjectCapture nécessite iOS 17 minimum.
         guard #available(iOS 17.0, *) else {
             call.reject("Le scanner 3D photoréaliste nécessite iOS 17 ou plus récent.")
             return
@@ -20,7 +22,7 @@ public class NomadlyScannerPlugin: CAPPlugin {
         
         DispatchQueue.main.async {
             guard ObjectCaptureSession.isSupported else {
-                call.reject("Cet appareil n'est pas compatible avec la fonction Scanner 3D (LiDAR requis).")
+                call.reject("La visite 3D LiDAR nécessite iOS 17. Compatible avec iPhone 12 Pro, 13 Pro, 14 Pro, 15 Pro et iPad Pro.")
                 return
             }
             
@@ -121,7 +123,7 @@ class ObjectCaptureViewController: UIViewController {
     
     private func setupControls() {
         // Instruction Label (Top Center)
-        instructionLabel.text = "Ajustez la boîte autour du véhicule"
+        instructionLabel.text = "Déplacez-vous autour du véhicule"
         instructionLabel.textColor = .white
         instructionLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         instructionLabel.textAlignment = .center
@@ -198,7 +200,7 @@ class ObjectCaptureViewController: UIViewController {
         container.alignment = .center
         container.translatesAutoresizingMaskIntoConstraints = false
         
-        loadingLabel.text = "Création du modèle 3D...\nCela peut prendre plusieurs minutes."
+        loadingLabel.text = "Envoi des images au serveur...\nVeuillez patienter."
         loadingLabel.textColor = .white
         loadingLabel.font = .systemFont(ofSize: 18, weight: .bold)
         loadingLabel.textAlignment = .center
@@ -243,7 +245,7 @@ class ObjectCaptureViewController: UIViewController {
             startButton.isHidden = true
             finishButton.isHidden = false
         case .completed:
-            startReconstruction()
+            uploadToServer()
         case .failed(let error):
             pluginCall?.reject("La capture a échoué : \(error.localizedDescription)")
             dismiss(animated: true)
@@ -271,70 +273,157 @@ class ObjectCaptureViewController: UIViewController {
         session.finish()
     }
     
-    // MARK: - Photogrammetry Processing
+    // MARK: - Server Upload and Polling
     
-    private func startReconstruction() {
-        // Afficher l'écran de chargement
+    private func uploadToServer() {
         blurEffectView.isHidden = false
         finishButton.isHidden = true
         cancelButton.isHidden = true
+        loadingLabel.text = "Envoi des images...\n0%"
+        progressView.progress = 0
         
         Task {
-            let modelURL = scanDirectory.appendingPathComponent("nomadly_scan_\(UUID().uuidString).usdz")
+            let imagesDir = scanDirectory.appendingPathComponent("Images/")
+            var files: [URL] = []
             
             do {
-                let configuration = PhotogrammetrySession.Configuration()
-                
-                let photogrammetrySession = try PhotogrammetrySession(
-                    input: scanDirectory.appendingPathComponent("Images/"),
-                    configuration: configuration
-                )
-                
-                let request = PhotogrammetrySession.Request.modelFile(url: modelURL, detail: .reduced)
-                try photogrammetrySession.process(requests: [request])
-                
-                for try await output in photogrammetrySession.outputs {
-                    switch output {
-                    case .processingComplete:
-                        DispatchQueue.main.async {
-                            // On notifie Ionic/Capacitor du succès avec le chemin du USDZ et des images RAW pour l'IA
-                            self.plugin?.notifyListeners("scanComplete", data: [
-                                "url": modelURL.absoluteString,
-                                "imagesUrl": self.scanDirectory.appendingPathComponent("Images/").absoluteString,
-                                "mode": self.scanMode,
-                                "success": true
-                            ])
-                            self.pluginCall?.resolve()
-                            self.dismiss(animated: true)
-                        }
-                        
-                    case .requestProgress(_, let fractionComplete):
-                        DispatchQueue.main.async {
-                            self.progressView.progress = Float(fractionComplete)
-                            self.loadingLabel.text = "Création du modèle 3D...\n\((Float(fractionComplete) * 100).rounded())%"
-                        }
-                        
-                    case .requestError(_, let error):
-                        DispatchQueue.main.async {
-                            self.pluginCall?.reject("Erreur de reconstruction : \(error.localizedDescription)")
-                            self.dismiss(animated: true)
-                        }
-                        
-                    case .processingCancelled:
-                        DispatchQueue.main.async {
-                            self.pluginCall?.reject("Reconstruction photogrammétrique annulée.")
-                            self.dismiss(animated: true)
-                        }
-                    default:
-                        break
-                    }
-                }
+                let fileManager = FileManager.default
+                let contents = try fileManager.contentsOfDirectory(at: imagesDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
+                files = contents.filter { $0.pathExtension.lowercased() == "jpg" || $0.pathExtension.lowercased() == "jpeg" || $0.pathExtension.lowercased() == "heic" || $0.pathExtension.lowercased() == "png" }
             } catch {
                 DispatchQueue.main.async {
-                    self.pluginCall?.reject("Erreur fatale de photogrammétrie : \(error.localizedDescription)")
+                    self.pluginCall?.reject("Erreur de lecture des images: \(error.localizedDescription)")
+                    self.dismiss(animated: true)
+                }
+                return
+            }
+            
+            if files.isEmpty {
+                DispatchQueue.main.async {
+                    self.pluginCall?.reject("Aucune image trouvée. Veuillez refaire la capture.")
+                    self.stateTask?.cancel()
+                    self.dismiss(animated: true)
+                }
+                return
+            }
+            guard let url = URL(string: "\(SCAN_API_URL)/process") else { return }
+            let boundary = UUID().uuidString
+            
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("Bearer \(SCAN_API_KEY)", forHTTPHeaderField: "Authorization")
+            request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+            
+            var body = Data()
+            
+            for file in files {
+                if let fileData = try? Data(contentsOf: file) {
+                    body.append("--\(boundary)\r\n".data(using: .utf8)!)
+                    body.append("Content-Disposition: form-data; name=\"images\"; filename=\"\(file.lastPathComponent)\"\r\n".data(using: .utf8)!)
+                    body.append("Content-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
+                    body.append(fileData)
+                    body.append("\r\n".data(using: .utf8)!)
+                }
+            }
+            
+            body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+            request.httpBody = body
+            
+            let config = URLSessionConfiguration.default
+            config.timeoutIntervalForRequest = 300
+            let session = URLSession(configuration: config)
+            
+            do {
+                let (data, response) = try await session.data(for: request)
+                
+                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                    DispatchQueue.main.async {
+                        self.stateTask?.cancel()
+                        self.pluginCall?.reject("Erreur serveur lors de l'upload.")
+                        self.dismiss(animated: true)
+                    }
+                    return
+                }
+                
+                if let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                   let jobId = json["jobId"] as? String {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                        self.pollJobStatus(jobId: jobId, retryCount: 0)
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.pluginCall?.reject("Réponse invalide du serveur.")
+                        self.dismiss(animated: true)
+                    }
+                }
+                
+            } catch {
+                DispatchQueue.main.async {
+                    self.stateTask?.cancel()
+                    self.pluginCall?.reject("Erreur de connexion: \(error.localizedDescription)")
                     self.dismiss(animated: true)
                 }
             }
         }
+    }
+    
+    private func pollJobStatus(jobId: String, retryCount: Int) {
+        if retryCount >= 60 {
+            self.pluginCall?.reject("Timeout: La reconstruction a pris trop de temps.")
+            self.dismiss(animated: true)
+            return
+        }
+        
+        guard let url = URL(string: "\(SCAN_API_URL)/status/\(jobId)") else { return }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(SCAN_API_KEY)", forHTTPHeaderField: "Authorization")
+        
+        let task = URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                DispatchQueue.main.async {
+                    self.pluginCall?.reject("Erreur réseau: \(error.localizedDescription)")
+                    self.dismiss(animated: true)
+                }
+                return
+            }
+            
+            guard let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
+                DispatchQueue.main.async {
+                    self.pluginCall?.reject("Format de réponse invalide.")
+                    self.dismiss(animated: true)
+                }
+                return
+            }
+            
+            let status = json["status"] as? String ?? "unknown"
+            
+            DispatchQueue.main.async {
+                if status == "done" {
+                    let resultUrl = json["url"] as? String ?? ""
+                    self.plugin?.notifyListeners("scanComplete", data: ["url": resultUrl, "mode": self.scanMode, "success": true])
+                    self.stateTask?.cancel()
+                    self.pluginCall?.resolve()
+                    self.dismiss(animated: true)
+                } else if status == "error" {
+                    let errorMessage = json["error"] as? String ?? "Erreur de reconstruction sur le serveur."
+                    self.stateTask?.cancel()
+                    self.pluginCall?.reject(errorMessage)
+                    self.dismiss(animated: true)
+                } else {
+                    let progress = (json["progress"] as? Double ?? 0.0) / 100.0
+                    self.progressView.progress = Float(progress)
+                    self.loadingLabel.text = "Reconstruction 3D en cours...\n\(Int(progress * 100))%"
+                    
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                        self.pollJobStatus(jobId: jobId, retryCount: retryCount + 1)
+                    }
+                }
+            }
+        }
+        
+        task.resume()
     }
 }

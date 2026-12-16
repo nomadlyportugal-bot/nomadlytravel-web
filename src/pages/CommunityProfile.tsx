@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { isUuid } from "@/lib/slug-utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useCommunityPosts } from "@/hooks/useCommunityPosts";
@@ -12,11 +13,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PostCard } from "@/components/community/PostCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Calendar, MessageCircle, Grid3X3, List, MapPin } from "lucide-react";
+import { User, Calendar, MessageCircle, Grid3X3, List, MapPin, Star } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import SEOHead from "@/components/SEOHead";
 
 export default function CommunityProfile() {
   const { id } = useParams<{ id: string }>();
@@ -30,15 +31,21 @@ export default function CommunityProfile() {
   const { getOrCreateConversation } = useConversations(user?.id);
   const [isContacting, setIsContacting] = useState(false);
   const [activeTab, setActiveTab] = useState("grid");
+  
+  useEffect(() => {
+    if (profile?.username && isUuid(id)) {
+      navigate(`/community/profile/${profile.username}`, { replace: true });
+    }
+  }, [profile?.username, id, navigate]);
 
   const isOwnProfile = user?.id === id;
   const allPosts = postsData?.pages.flatMap(page => page.posts) || [];
   
-  // Extract all photos for the grid view
   const allPhotos = allPosts.flatMap(post => 
     (post.photos_urls || []).map(url => ({
       url,
       postId: post.id,
+      slug: post.slug,
       title: post.title
     }))
   );
@@ -49,13 +56,10 @@ export default function CommunityProfile() {
       return;
     }
     if (!id) return;
-
     setIsContacting(true);
     try {
-      const convId = await getOrCreateConversation(id);
-      if (convId) {
-        navigate(`/messages?conversation=${convId}`);
-      }
+      const convId = await getOrCreateConversation(id, "community");
+      if (convId) navigate(`/messages?conversation=${convId}`);
     } finally {
       setIsContacting(false);
     }
@@ -63,99 +67,77 @@ export default function CommunityProfile() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="pt-24 container mx-auto px-4 py-12">
-          <Skeleton className="h-64 w-full rounded-3xl" />
-          <div className="mt-[-64px] px-8 flex flex-col md:flex-row gap-6 items-end">
-            <Skeleton className="h-32 w-32 rounded-full border-4 border-background" />
-            <div className="flex-1 space-y-2 pb-4">
-              <Skeleton className="h-8 w-48" />
-              <Skeleton className="h-4 w-32" />
-            </div>
-          </div>
+        <div className="pt-32 container mx-auto px-4">
+          <Skeleton className="h-64 w-full rounded-3xl bg-slate-100" />
         </div>
       </div>
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="container mx-auto px-4 py-32 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <h1 className="text-3xl font-bold mb-4">Voyageur introuvable</h1>
-            <p className="text-muted-foreground mb-8 text-lg">Ce profil n'existe pas ou a été déplacé.</p>
-            <Button size="lg" onClick={() => navigate("/community")} className="rounded-full px-8">
-              Retour à la Tribu
-            </Button>
-          </motion.div>
-        </div>
-      </div>
-    );
-  }
+  if (!profile) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-screen bg-white flex flex-col font-sans antialiased text-slate-900">
+      <SEOHead
+        title={`Profil de ${profile.username || 'Nomade'}`}
+        description={profile.bio || `Découvrez les aventures de ${profile.username || 'ce voyageur'} sur Nomadly.`}
+        ogImage={profile.avatar_url || undefined}
+        canonicalUrl={`/community/profile/${id}`}
+      />
       <Navbar />
       
-      {/* Premium Hero Banner - Reduced height & Fallback Gradient */}
-      <div className="relative h-48 md:h-64 w-full overflow-hidden bg-gradient-to-br from-primary/10 via-amber-50 to-primary/5 dark:from-zinc-900 dark:to-black">
-        <div 
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-700 hover:scale-105"
-          style={{ 
-            backgroundImage: "url('https://images.unsplash.com/photo-1544831633-87ce80267258?q=80&w=2000&auto=format&fit=crop')", // Scenic Portugal Coast
-          }}
-        >
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-        </div>
+      {/* Light Scenic Banner */}
+      <div className="relative h-48 sm:h-64 md:h-80 w-full overflow-hidden bg-slate-100">
+         <img 
+           src="https://images.unsplash.com/photo-1544831633-87ce80267258?q=80&w=2000&auto=format&fit=crop" 
+           alt="Portugal Coast" 
+           className="w-full h-full object-cover saturate-50 opacity-40"
+         />
+         <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent" />
       </div>
 
-      <main className="container mx-auto px-4 relative -mt-12 md:-mt-20 z-10">
-        <div className="flex flex-col md:flex-row gap-8 items-start">
-          {/* Profile Sidebar/Card */}
+      <main className="container mx-auto px-4 sm:px-6 relative -mt-20 sm:-mt-24 z-10 flex-1">
+        <div className="flex flex-col md:flex-row gap-6 md:gap-12 items-start">
+          
+          {/* Profile Card */}
           <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="w-full md:w-80 space-y-6"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="w-full md:w-80 max-w-md mx-auto md:max-w-none md:mx-0"
           >
-            <Card className="border-none shadow-2xl bg-background/60 backdrop-blur-xl overflow-hidden rounded-[2rem]">
-              <CardContent className="p-8 pt-10">
+            <Card className="border-slate-100 shadow-2xl shadow-slate-200/60 rounded-3xl sm:rounded-[3rem] overflow-hidden bg-white/80 backdrop-blur-xl">
+              <CardContent className="p-6 sm:p-10">
                 <div className="flex flex-col items-center text-center">
-                  <div className="relative">
-                    <Avatar className="h-32 w-32 border-4 border-background shadow-xl ring-2 ring-primary/20">
+                  <div className="relative group">
+                    <Avatar className="h-32 w-32 border-4 border-white shadow-xl">
                       <AvatarImage src={profile.avatar_url || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-primary/5">
-                        <User className="h-16 w-16 text-primary/40" />
+                      <AvatarFallback className="bg-emerald-50 text-emerald-600">
+                        <User className="h-12 w-12" />
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute bottom-1 right-1 h-6 w-6 bg-green-500 border-4 border-background rounded-full shadow-lg" />
+                    <div className="absolute bottom-1 right-1 h-6 w-6 bg-emerald-500 border-4 border-white rounded-full shadow-lg" />
                   </div>
 
-                  <h1 className="mt-6 text-2xl font-bold tracking-tight">
-                    {profile.first_name} {profile.last_name}
+                  <h1 className="mt-6 text-2xl font-black text-slate-900 tracking-tight">
+                    {profile.username || "Explorateur"}
                   </h1>
-                  <p className="text-primary font-medium text-sm">@{profile.username || "voyageur"}</p>
+                  <div className="flex items-center gap-2 text-emerald-600 mt-2">
+                     <Star className="h-3.5 w-3.5 fill-current" />
+                     <span className="text-[10px] font-black uppercase tracking-widest">Membre Premium</span>
+                  </div>
                   
                   {profile.bio && (
-                    <p className="mt-4 text-muted-foreground text-sm leading-relaxed max-w-[240px]">
-                      {profile.bio}
+                    <p className="mt-6 text-slate-500 text-sm font-medium leading-relaxed italic">
+                      "{profile.bio}"
                     </p>
                   )}
 
-                  <div className="mt-6 flex flex-wrap gap-2 justify-center">
-                    <div className="px-3 py-1.5 bg-primary/5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  <div className="mt-8 flex flex-wrap gap-2 justify-center">
+                    <div className="px-4 py-1.5 bg-slate-50 rounded-full flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 border border-slate-100">
                       <MapPin className="h-3 w-3" />
                       Portugal
-                    </div>
-                    <div className="px-3 py-1.5 bg-muted rounded-full flex items-center gap-1.5 text-xs font-semibold">
-                      <Calendar className="h-3 w-3" />
-                      Depuis {format(new Date(profile.created_at || Date.now()), "yyyy")}
                     </div>
                   </div>
 
@@ -163,49 +145,42 @@ export default function CommunityProfile() {
                     {!isOwnProfile && (
                       <>
                         <Button 
-                          className="rounded-2xl h-11 font-bold shadow-lg shadow-primary/20"
+                          className="rounded-2xl h-12 font-black uppercase tracking-widest text-[10px] bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 transition-all"
                           onClick={() => toggleFollow.mutate({ userId: id || "", isFollowing: isFollowing || false })}
-                          variant={isFollowing ? "outline" : "default"}
                         >
                           {isFollowing ? "Suivi" : "Suivre"}
                         </Button>
                         <Button 
-                          variant="secondary"
-                          className="rounded-2xl h-11 font-bold bg-background shadow-sm border"
+                          variant="outline"
+                          className="rounded-2xl h-12 font-black uppercase tracking-widest text-[10px] border-slate-200 hover:bg-slate-50"
                           onClick={handleContact}
                           disabled={isContacting}
                         >
-                          <MessageCircle className="h-4 w-4 mr-2" />
-                          Chat
+                          Message
                         </Button>
                       </>
                     )}
                     {isOwnProfile && (
                       <Button 
                         variant="outline" 
-                        className="col-span-2 rounded-2xl h-11 font-bold"
+                        className="col-span-2 rounded-2xl h-12 font-black uppercase tracking-widest text-[10px] border-slate-200 hover:bg-slate-50"
                         onClick={() => navigate("/settings")}
                       >
-                        Modifier le profil
+                        Paramètres
                       </Button>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-10 pt-8 border-t border-muted/50 flex justify-around text-center">
+                <div className="mt-8 pt-8 sm:mt-12 sm:pt-10 border-t border-slate-100 flex justify-around text-center">
                   <div>
-                    <p className="text-xl font-bold text-foreground">{allPosts.length}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Posts</p>
+                    <p className="text-xl font-black text-slate-900">{allPosts.length}</p>
+                    <p className="text-[9px] uppercase tracking-[0.2em] text-slate-400 font-black">Posts</p>
                   </div>
-                  <div className="w-px h-8 bg-muted/50 self-center" />
+                  <div className="w-px h-8 bg-slate-100" />
                   <div>
-                    <p className="text-xl font-bold text-foreground">{followData?.followersCount || 0}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Abonnés</p>
-                  </div>
-                  <div className="w-px h-8 bg-muted/50 self-center" />
-                  <div>
-                    <p className="text-xl font-bold text-foreground">{followData?.followingCount || 0}</p>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Suivis</p>
+                    <p className="text-xl font-black text-slate-900">{followData?.followersCount || 0}</p>
+                    <p className="text-[9px] uppercase tracking-[0.2em] text-slate-400 font-black">Abonnés</p>
                   </div>
                 </div>
               </CardContent>
@@ -213,87 +188,62 @@ export default function CommunityProfile() {
           </motion.div>
 
           {/* Content Area */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="flex-1 w-full"
-          >
+          <div className="flex-1 w-full space-y-12">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <div className="bg-background/40 backdrop-blur-xl rounded-[2.5rem] border p-2 shadow-sm">
-                <TabsList className="grid w-full grid-cols-2 bg-transparent h-12">
-                  <TabsTrigger value="grid" className="rounded-2xl data-[state=active]:bg-background data-[state=active]:shadow-sm font-bold gap-2">
+              <div className="bg-slate-50 rounded-2xl sm:rounded-[2.5rem] border border-slate-100 p-1 sm:p-2 shadow-sm flex md:inline-flex w-full md:w-auto overflow-x-auto">
+                <TabsList className="bg-transparent h-11 sm:h-14 flex flex-1 md:flex-none gap-1 sm:gap-2 w-full">
+                  <TabsTrigger value="grid" className="flex-1 md:flex-initial rounded-xl sm:rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-xl px-3 sm:px-8 font-black uppercase tracking-widest text-[10px] gap-2">
                     <Grid3X3 className="h-4 w-4" />
-                    Grille
+                    Photos
                   </TabsTrigger>
-                  <TabsTrigger value="feed" className="rounded-2xl data-[state=active]:bg-background data-[state=active]:shadow-sm font-bold gap-2">
+                  <TabsTrigger value="feed" className="flex-1 md:flex-initial rounded-xl sm:rounded-2xl data-[state=active]:bg-white data-[state=active]:shadow-xl px-3 sm:px-8 font-black uppercase tracking-widest text-[10px] gap-2">
                     <List className="h-4 w-4" />
-                    Fil
+                    Articles
                   </TabsTrigger>
                 </TabsList>
               </div>
 
-              <AnimatePresence mode="wait">
-                <TabsContent value="grid" key="grid" className="mt-8">
-                  {allPhotos.length > 0 ? (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4"
-                    >
-                      {allPhotos.map((photo, idx) => (
-                        <motion.div
-                          key={idx}
-                          whileHover={{ scale: 0.98, translateY: -4 }}
-                          className="group relative aspect-square rounded-[2rem] overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all"
-                          onClick={() => navigate(`/community/posts/${photo.postId}`)}
-                        >
-                          <img 
-                            src={photo.url} 
-                            alt={photo.title || ""} 
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <Button variant="secondary" size="sm" className="rounded-full font-bold scale-90 group-hover:scale-100 transition-transform">
-                              Voir
-                            </Button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </motion.div>
-                  ) : (
-                    <div className="text-center py-24 bg-muted/20 rounded-[3rem] border-2 border-dashed border-muted">
-                      <p className="text-muted-foreground font-medium">Aucune photo partagée pour le moment</p>
-                    </div>
-                  )}
-                </TabsContent>
+              <div className="mt-8 sm:mt-12">
+                <AnimatePresence mode="wait">
+                  <TabsContent value="grid" key="grid" className="outline-none">
+                    {allPhotos.length > 0 ? (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+                        {allPhotos.map((photo, idx) => (
+                          <motion.div
+                            key={idx}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            whileHover={{ scale: 0.98, y: -5 }}
+                            className="aspect-square rounded-2xl sm:rounded-[2rem] overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all border border-white"
+                            onClick={() => navigate(`/community/posts/${photo.slug || photo.postId}`)}
+                          >
+                            <img src={photo.url} alt={photo.title || ""} className="w-full h-full object-cover" />
+                          </motion.div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-20 sm:py-32 bg-slate-50 rounded-3xl sm:rounded-[3rem] border-2 border-dashed border-slate-200 px-4">
+                        <p className="text-slate-400 font-black uppercase tracking-widest text-xs">Aucune transmission photo</p>
+                      </div>
+                    )}
+                  </TabsContent>
 
-                <TabsContent value="feed" key="feed" className="mt-8 space-y-6">
-                  {postsLoading ? (
-                    <div className="space-y-6">
-                      <Skeleton className="h-64 w-full rounded-3xl" />
-                      <Skeleton className="h-64 w-full rounded-3xl" />
-                    </div>
-                  ) : allPosts.length > 0 ? (
-                    allPosts.map((post) => (
-                      <PostCard key={post.id} post={post} />
-                    ))
-                  ) : (
-                    <div className="text-center py-24 bg-muted/20 rounded-[3rem] border-2 border-dashed border-muted">
-                      <p className="text-muted-foreground font-medium">Aucune publication pour le moment</p>
-                    </div>
-                  )}
-                </TabsContent>
-              </AnimatePresence>
+                  <TabsContent value="feed" key="feed" className="outline-none space-y-8">
+                    {allPosts.length > 0 ? (
+                      allPosts.map((post) => <PostCard key={post.id} post={post} />)
+                    ) : (
+                      <div className="text-center py-20 sm:py-32 bg-slate-50 rounded-3xl sm:rounded-[3rem] border-2 border-dashed border-slate-200 px-4">
+                        <p className="text-slate-400 font-black uppercase tracking-widest text-xs">Aucun article publié</p>
+                      </div>
+                    )}
+                  </TabsContent>
+                </AnimatePresence>
+              </div>
             </Tabs>
-          </motion.div>
+          </div>
         </div>
       </main>
-
-      <div className="mt-24">
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

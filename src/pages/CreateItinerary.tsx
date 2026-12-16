@@ -16,8 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Plus, X, Sparkles, MapPin, Clock, Tag, Map, Navigation, Euro } from "lucide-react";
-import MapItineraryCreator from "@/components/MapItineraryCreator";
-import LocationSearch from "@/components/LocationSearch";
+import bgImage from "@/assets/road-trip.jpg";
+import SEOHead from "@/components/SEOHead";
 
 const availableInterests = [
   { label: "Nature", icon: "🌿" },
@@ -31,14 +31,15 @@ const availableInterests = [
 ];
 
 const CreateItinerary = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, signInAnonymously } = useAuth();
+
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
   const { mutate: createItinerary, isPending } = useCreateItinerary();
 
-  const [useAI, setUseAI] = useState(searchParams.get("mode") === "ai");
   const [aiLoading, setAiLoading] = useState(false);
+  const [isGenerated, setIsGenerated] = useState(false);
   const [newTag, setNewTag] = useState("");
 
   const [formData, setFormData] = useState({
@@ -50,23 +51,93 @@ const CreateItinerary = () => {
     stops: [] as any[],
     total_distance_km: 0,
     total_driving_hours: 0,
+    seo_article: "",
     is_public: true,
   });
 
-  const [aiPreferences, setAiPreferences] = useState({
-    startLocation: "",
-    endLocation: "",
-    isRoundTrip: true,
-    duration: 7,
-    interests: [] as string[],
-    difficulty: "moderate",
-  });
+  const [magicPrompt, setMagicPrompt] = useState("");
 
   useEffect(() => {
-    if (!loading && !user) {
-      navigate("/auth");
+    const promptParam = searchParams.get("prompt");
+    if (promptParam) {
+      setMagicPrompt(promptParam);
+      parseIntentLive(promptParam);
     }
-  }, [user, loading, navigate]);
+  }, [searchParams]);
+
+  const [detectedIntent, setDetectedIntent] = useState({
+    duration: 7,
+    startLocation: "Départ flexible",
+    pace: "Équilibré",
+    interests: [] as string[],
+    style: "Roadtrip classique"
+  });
+
+  const parseIntentLive = (text: string) => {
+    const lowerText = text.toLowerCase();
+    
+    // Duration
+    const durationMatch = lowerText.match(/(\d+)\s*(jour|nuit|semaine|mois)/);
+    let duration = 7;
+    if (durationMatch) {
+       const val = parseInt(durationMatch[1]);
+       if (durationMatch[2] === "semaine") duration = val * 7;
+       else if (durationMatch[2] === "mois") duration = val * 30;
+       else duration = val;
+    } else if (lowerText.includes("weekend") || lowerText.includes("week-end")) {
+       duration = 3;
+    }
+
+    // Pace
+    let pace = "Équilibré";
+    if (lowerText.match(/\b(chill|lent|slow|détente|detente|tranquille|repos|zen)\b/)) pace = "Chill & Slow";
+    if (lowerText.match(/\b(rapide|intense|speed|express|sportif|découverte)\b/)) pace = "Intense";
+
+    // Interests & Style
+    const interests = [];
+    let style = "Roadtrip classique";
+    if (lowerText.match(/\b(surf|plages?|oc[eé]ans?|mers?|c[oô]tes?|littoral)\b/)) { interests.push("Océan & Plage"); style = "Roadtrip Côtier"; }
+    if (lowerText.match(/\b(montagnes?|alpes|pyr[eé]n[eé]es|rando|randonn[eé]e|sommets?|lacs?)\b/)) { interests.push("Montagne"); style = "Aventure Alpine"; }
+    if (lowerText.match(/\b(vins?|vignobles?|d[eé]gustations?|caves?)\b/)) interests.push("Vignobles");
+    if (lowerText.match(/\b(familles?|enfants?|kids)\b/)) interests.push("En Famille");
+    if (lowerText.match(/\b(sauvage|natures?|for[eê]ts?|bivouacs?)\b/)) { interests.push("Nature"); style = "Into the Wild"; }
+    if (lowerText.match(/\b(cultures?|patrimoines?|ch[aâ]teaux?|histoires?|villes?)\b/)) interests.push("Culture");
+
+    // Location (very basic heuristical matching)
+    let startLocation = "Départ flexible";
+    const locMatch = lowerText.match(/depuis\s+([a-zA-Zéèàôîïê\s\-]+)/) || lowerText.match(/au départ de\s+([a-zA-Zéèàôîïê\s\-]+)/) || lowerText.match(/vers\s+([a-zA-Zéèàôîïê\s\-]+)/);
+    if (locMatch && locMatch[1]) {
+       startLocation = locMatch[1].trim().split(/(\s|,|\.)/)[0];
+       startLocation = startLocation.charAt(0).toUpperCase() + startLocation.slice(1);
+    } else {
+       const enMatch = lowerText.match(/en\s+([a-z0-9éèàôîïê\s\-]+)/) || lowerText.match(/à\s+([a-z0-9éèàôîïê\s\-]+)/) || lowerText.match(/au\s+([a-z0-9éèàôîïê\s\-]+)/);
+       if (enMatch && enMatch[1]) {
+           let word = enMatch[1].trim().split(/(\s|,|\.)/)[0];
+           if (word.length > 2) {
+             startLocation = word.charAt(0).toUpperCase() + word.slice(1);
+           }
+       }
+    }
+
+    setDetectedIntent({ duration, startLocation, pace, interests, style });
+  };
+
+  const handlePromptChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+     setMagicPrompt(e.target.value);
+     if (isGenerated) setIsGenerated(false); // Reset generated timeline on new typing
+     parseIntentLive(e.target.value);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      (e.target as HTMLElement).blur();
+      generateWithAI();
+    }
+  };
+
+  /* Guests can create itineraries too */
+
 
   const toggleInterest = (interest: string) => {
     setAiPreferences(prev => ({
@@ -93,12 +164,13 @@ const CreateItinerary = () => {
   };
 
   const generateWithAI = async () => {
-    if (!aiPreferences.startLocation) {
+    if (!user || user.is_anonymous) {
       toast({
-        title: "Information manquante",
-        description: "Veuillez préciser un point de départ.",
+        title: "Inscription requise",
+        description: "Veuillez vous inscrire gratuitement pour utiliser l'IA générative et créer votre itinéraire.",
         variant: "destructive",
       });
+      navigate("/auth");
       return;
     }
 
@@ -107,15 +179,12 @@ const CreateItinerary = () => {
       const { data, error } = await supabase.functions.invoke("generate-itinerary", {
         body: {
           preferences: {
-            startLocation: aiPreferences.startLocation,
-            start_location: aiPreferences.startLocation,
-            endLocation: aiPreferences.endLocation,
-            end_location: aiPreferences.endLocation,
-            isRoundTrip: aiPreferences.isRoundTrip,
-            duration: aiPreferences.duration,
-            duration_days: aiPreferences.duration,
-            interests: aiPreferences.interests,
-            difficulty: aiPreferences.difficulty,
+            magic_prompt: magicPrompt,
+            duration_days: detectedIntent.duration,
+            start_location: detectedIntent.startLocation !== "Départ flexible" ? detectedIntent.startLocation : "Au choix (voir instruction du voyageur)",
+            interests: detectedIntent.interests,
+            pace: detectedIntent.pace,
+            difficulty: "moderate"
           },
         },
       });
@@ -138,24 +207,22 @@ const CreateItinerary = () => {
         ...formData,
         title: data.title || "",
         description: data.description || "",
-        duration_days: data.duration_days || aiPreferences.duration,
+        duration_days: data.duration_days || detectedIntent.duration,
         difficulty: data.difficulty || "moderate",
+        seo_article: data.seo_article || "",
         tags: data.tags || [],
         stops: data.stops || [],
         total_distance_km: data.total_distance_km || 0,
         total_driving_hours: data.total_driving_hours || 0,
       });
 
-      setUseAI(false);
-      toast({
-        title: "Itinéraire généré ! 🎉",
-        description: `${data.stops?.length || 0} étapes créées. Personnalisez ou lancez le GPS !`,
-      });
+      setIsGenerated(true);
+      
     } catch (error: any) {
       console.error("AI Error:", error);
       toast({
-        title: "Échec de génération",
-        description: error.message || "L'IA n'a pas pu générer l'itinéraire. Vérifiez votre connexion.",
+        title: "Oh non !",
+        description: error.message || "Impossible de parser une logique de voyage sur ce secteur. Soyez plus précis sur le pays.",
         variant: "destructive",
       });
     } finally {
@@ -166,6 +233,16 @@ const CreateItinerary = () => {
   const handleStartGPS = () => {
     if (formData.stops.length === 0) return;
     
+    if (!user || user.is_anonymous) {
+      toast({
+        title: "Inscription requise",
+        description: "Veuillez vous inscrire pour utiliser le guidage GPS.",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
+    
     // Encode waypoints as stops=lat,lon;lat,lon
     const stopsString = formData.stops.map(s => `${s.longitude},${s.latitude}`).join(";");
     navigate(`/navigator?stops=${stopsString}`);
@@ -175,8 +252,7 @@ const CreateItinerary = () => {
       description: "Votre itinéraire complet a été transmis au navigateur.",
     });
   };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.stops.length < 2) {
       toast({
@@ -186,208 +262,213 @@ const CreateItinerary = () => {
       });
       return;
     }
+
+    if (!user || user.is_anonymous) {
+      toast({
+        title: "Inscription requise",
+        description: "Veuillez vous inscrire pour sauvegarder cet itinéraire.",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
     createItinerary(formData);
   };
 
-  if (loading || !user) return null;
+
+
+  if (loading) return null;
+
 
   return (
-    <>
-      <Navbar />
-      <div className="min-vh-100 bg-gradient-to-br from-background via-background to-muted/20 pt-24 pb-12">
-        <div className="container mx-auto px-4">
-          {useAI ? (
-            <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4">
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <Sparkles className="h-8 w-8 text-primary" />
-                </div>
-                <h1 className="text-3xl font-bold">Générer avec l'IA</h1>
-                <p className="text-muted-foreground mt-2">Précisez vos envies, l'IA s'occupe de l'itinéraire européen</p>
+    <div className="relative min-h-screen bg-black text-white selection:bg-emerald-500/30 font-sans overflow-x-hidden">
+        <SEOHead title="Créer un itinéraire | Nomadly" description="Générez votre itinéraire de roadtrip idéal avec notre IA." noIndex={true} />
+        {/* Top Navbar */}
+        <div className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent pb-10">
+           <Navbar />
+        </div>
+        
+        {/* Cinematic Background */}
+        <div className="fixed inset-0 z-0 select-none pointer-events-none">
+          <img src={bgImage} alt="Journey background" className="w-full h-full object-cover opacity-50 scale-105 animate-[pulse_20s_infinite_alternate]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-slate-900/60 to-[#0f172a]/90 backdrop-blur-[2px]"></div>
+        </div>
+
+        {/* Main Interface Content */}
+        <div className="dark relative z-10 flex flex-col items-center justify-center min-h-screen w-full pt-32 pb-24 px-4 sm:px-6">
+          
+          {/* Header Title */}
+          {!isGenerated && (
+            <div className="text-center space-y-4 mb-12 animate-in fade-in slide-in-from-top-8 duration-700">
+              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                  <span className="text-xs font-bold tracking-widest text-emerald-100 uppercase">Noma IA 2.1</span>
               </div>
-
-              <Card className="border-primary/20 shadow-xl overflow-hidden backdrop-blur-sm bg-card/80">
-                <CardContent className="pt-6 space-y-6">
-                  <div className="space-y-4 p-4 bg-muted/30 rounded-xl">
-                    <div className="flex items-center justify-between">
-                      <Label className="font-semibold">Type d'itinéraire</Label>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-muted-foreground">{aiPreferences.isRoundTrip ? "A/R (Fafé → Fafé)" : "Trajet Linéaire"}</span>
-                        <Switch 
-                          checked={aiPreferences.isRoundTrip} 
-                          onCheckedChange={(v) => setAiPreferences({...aiPreferences, isRoundTrip: v})} 
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground uppercase tracking-wider">Point de départ</Label>
-                      <LocationSearch 
-                        value={aiPreferences.startLocation} 
-                        onChange={(v) => setAiPreferences({...aiPreferences, startLocation: v})}
-                        placeholder="Ex: Paris, France" 
-                      />
-                    </div>
-
-                    {!aiPreferences.isRoundTrip && (
-                      <div className="space-y-2">
-                        <Label className="text-xs text-muted-foreground uppercase tracking-wider">Point d'arrivée</Label>
-                        <LocationSearch 
-                          value={aiPreferences.endLocation} 
-                          onChange={(v) => setAiPreferences({...aiPreferences, endLocation: v})}
-                          placeholder="Ex: Lisbonne, Portugal" 
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-3 p-4 bg-muted/10 rounded-xl">
-                    <Label className="flex justify-between items-center">
-                      <span>Durée du voyage</span>
-                      <span className="text-primary font-bold">{aiPreferences.duration} jours</span>
-                    </Label>
-                    <Input 
-                      type="range" min="1" max="30" 
-                      value={aiPreferences.duration} 
-                      onChange={(e) => setAiPreferences({...aiPreferences, duration: parseInt(e.target.value)})}
-                      className="cursor-pointer"
-                    />
-                  </div>
-
-                  <div className="space-y-4">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Vos centres d'intérêt</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {availableInterests.map(i => (
-                        <Badge 
-                          key={i.label} 
-                          variant={aiPreferences.interests.includes(i.label) ? "default" : "outline"}
-                          className="cursor-pointer py-1.5 px-4 rounded-full transition-all hover:scale-105"
-                          onClick={() => toggleInterest(i.label)}
-                        >
-                          {i.icon} <span className="ml-1">{i.label}</span>
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 pt-4">
-                    <Button variant="ghost" className="flex-1" onClick={() => setUseAI(false)}>Mode Manuel 🛠️</Button>
-                    <Button className="flex-1 gap-2 bg-gradient-to-r from-primary to-primary/80" onClick={generateWithAI} disabled={aiLoading}>
-                      {aiLoading ? <Loader2 className="animate-spin h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-                      {aiLoading ? "Création..." : "Générer mon voyage"}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ) : (
-            <div className="max-w-7xl mx-auto space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-3xl font-bold tracking-tight">Nouvel itinéraire 🗺️</h1>
-                  <p className="text-muted-foreground">Créez manuellement votre parcours point par point</p>
-                </div>
-                <Button variant="outline" onClick={() => navigate("/itineraries")}>Annuler</Button>
-              </div>
-
-              <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card className="lg:col-span-2 h-[650px] overflow-hidden border-primary/20 shadow-lg relative group">
-                  <MapItineraryCreator 
-                    stops={formData.stops} 
-                    onStopsChange={handleMapStopsChange} 
-                  />
-                  <div className="absolute top-4 right-4 bg-background/90 p-2 rounded-lg border shadow-sm text-xs font-medium backdrop-blur">
-                    📌 Cliquez sur la carte pour ajouter une étape
-                  </div>
-                </Card>
-
-                <Card className="border-primary/20 flex flex-col h-[650px] shadow-lg">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-xl">Détails du parcours</CardTitle>
-                    <CardDescription>Décrivez votre aventure</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-1 overflow-y-auto space-y-5">
-                    <div className="space-y-2">
-                      <Label htmlFor="manual-title">Titre</Label>
-                      <Input id="manual-title" placeholder="La route sauvage..." value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="manual-desc">Description</Label>
-                      <Textarea id="manual-desc" className="min-h-[100px]" placeholder="Racontez votre prochain voyage..." value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} required />
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Durée (jours)</Label>
-                        <Input type="number" value={formData.duration_days} onChange={(e) => setFormData({...formData, duration_days: parseInt(e.target.value)})} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Difficulté</Label>
-                        <Select value={formData.difficulty} onValueChange={(v) => setFormData({...formData, difficulty: v})}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="easy">☕ Facile</SelectItem>
-                            <SelectItem value="moderate">🚶 Moyen</SelectItem>
-                            <SelectItem value="hard">⛰️ Difficile</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    
-                    <Separator className="my-2" />
-                    
-                    <div className="space-y-3">
-                      <Label className="flex items-center justify-between">
-                        <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> Étapes ({formData.stops.length})</span>
-                      </Label>
-                      <div className="space-y-2">
-                      {formData.stops.length === 0 ? (
-                        <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-xl border border-dashed text-xs">
-                          Aucune étape sur la carte
-                        </div>
-                      ) : (
-                        formData.stops.map((stop, i) => (
-                          <div key={i} className="p-3 bg-muted/50 rounded-xl relative border animate-in slide-in-from-right-2 duration-300">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="absolute top-2 right-2 h-6 w-6 rounded-full hover:bg-destructive hover:text-white transition-all shadow-sm"
-                              onClick={() => setFormData({...formData, stops: formData.stops.filter((_, idx) => idx !== i)})}
-                            >
-                              <X className="h-3 w-3" />
-                            </Button>
-                            <div className="font-bold text-[10px] text-primary uppercase mb-1">Étape {i + 1}</div>
-                            <div className="text-sm font-medium pr-6 truncate">{stop.place_name}</div>
-                          </div>
-                        ))
-                      )}
-                      </div>
-                    </div>
-                  </CardContent>
-                  <div className="p-6 border-t bg-muted/20 space-y-3">
-                    {formData.stops.length > 0 && (
-                      <Button 
-                        type="button"
-                        onClick={handleStartGPS}
-                        className="w-full py-6 text-lg font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl hover:shadow-emerald-500/20 transition-all duration-300 rounded-xl flex items-center justify-center gap-3 group"
-                      >
-                        <Navigation className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-                        C'est parti ! 🚐
-                      </Button>
-                    )}
-                    <Button type="submit" className="w-full gap-2 shadow-inner" size="lg" disabled={isPending}>
-                      {isPending ? <Loader2 className="animate-spin h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-                      Enregistrer mon itinéraire
-                    </Button>
-                  </div>
-                </Card>
-              </form>
+              <h1 className="text-5xl md:text-7xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/50">
+                Où souhaitez-vous aller ?
+              </h1>
+              <p className="text-xl text-white/50 font-medium max-w-2xl mx-auto">
+                Sélectionnez vos critères. Notre IA génère un voyage exclusif.
+              </p>
             </div>
           )}
+
+          {/* Floating Glass Console */}
+          <div className="w-full max-w-4xl p-1 rounded-[2.5rem] bg-gradient-to-b from-white/10 to-white/5 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+             <div className="bg-[#0f172a]/60 rounded-[2.4rem] p-6 sm:p-10 space-y-10">
+                
+                {/* Ligne 1: Magic Prompt Area */}
+                <div className="relative space-y-4">
+                   <Textarea 
+                      value={magicPrompt}
+                      onChange={handlePromptChange}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Ex: 10 jours en van de l'Espagne au Portugal, plutôt chill, avec max de surf et de montagne..."
+                      className={`w-full text-2xl leading-relaxed md:text-3xl font-medium bg-transparent border-0 ring-0 focus-visible:ring-0 resize-none text-white placeholder:text-white/20 p-2 md:p-6 transition-all duration-700 ${isGenerated ? 'min-h-[100px] text-white/50' : 'min-h-[160px]'}`}
+                      autoFocus
+                   />
+                </div>
+
+                {/* Live Intent Preview Panel (Real-time Interpretation) */}
+                {!isGenerated && (
+                  <div className="pt-8 border-t border-white/10 animate-in fade-in duration-500">
+                     <Label className="text-[11px] text-white/40 font-black uppercase tracking-[0.2em] mb-5 block flex items-center gap-2">
+                       <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                       Analyse en direct de vos intentions
+                     </Label>
+                     <div className="flex flex-wrap gap-3">
+                        <div className="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 backdrop-blur-md hover:bg-white/10 transition-colors">
+                           <span className="opacity-50 text-emerald-400"><Clock className="w-4 h-4" /></span>
+                           <span className="font-semibold text-white/90">{detectedIntent.duration} jours</span>
+                        </div>
+                        <div className="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 backdrop-blur-md hover:bg-white/10 transition-colors">
+                           <span className="opacity-50 text-emerald-400"><MapPin className="w-4 h-4" /></span>
+                           <span className="font-semibold text-white/90">{detectedIntent.startLocation}</span>
+                        </div>
+                        <div className="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 backdrop-blur-md hover:bg-white/10 transition-colors">
+                           <span className="opacity-50 text-emerald-400"><Sparkles className="w-4 h-4" /></span>
+                           <span className="font-semibold text-white/90">{detectedIntent.pace}</span>
+                        </div>
+                        <div className="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 backdrop-blur-md hover:bg-white/10 transition-colors">
+                           <span className="opacity-50 text-emerald-400"><Tag className="w-4 h-4" /></span>
+                           <span className="font-semibold text-white/90">{detectedIntent.style}</span>
+                        </div>
+                        {detectedIntent.interests.map(i => (
+                            <div key={i} className="px-5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3 backdrop-blur-md hover:bg-emerald-500/20 transition-colors">
+                               <span className="opacity-80 text-emerald-400 font-bold">+</span>
+                               <span className="font-semibold text-emerald-300">{i}</span>
+                            </div>
+                        ))}
+                     </div>
+                  </div>
+                )}
+
+                {/* Submit Actions */}
+                {!isGenerated && (
+                  <div className="flex flex-col-reverse sm:flex-row gap-4 pt-6 border-t border-white/10">
+                     <Button 
+                        variant="ghost"
+                        onClick={() => setUseAI(false)}
+                        className="sm:w-1/3 h-16 rounded-2xl font-bold text-white/50 hover:text-white hover:bg-white/10"
+                     >
+                       Faire sans l'IA (Manuel)
+                     </Button>
+                     <Button 
+                        onClick={generateWithAI} 
+                        disabled={aiLoading}
+                        className="sm:w-2/3 h-16 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xl shadow-[0_0_40px_-10px_rgba(16,185,129,0.8)] hover:shadow-[0_0_60px_-10px_rgba(16,185,129,1)] transition-all duration-500 hover:scale-[1.02]"
+                     >
+                       {aiLoading ? (
+                          <div className="flex items-center gap-3">
+                             <Loader2 className="animate-spin w-6 h-6" />
+                             <span className="animate-pulse">Matérialisation du voyage en cours...</span>
+                          </div>
+                       ) : (
+                          <div className="flex items-center gap-3">
+                             <Sparkles className="w-6 h-6 text-emerald-950" />
+                             <span className="tracking-tight text-emerald-950">CRÉER MON ITINÉRAIRE</span>
+                          </div>
+                       )}
+                     </Button>
+                  </div>
+                )}
+
+                {/* Generative Timeline AI Result */}
+                {isGenerated && (
+                  <div className="pt-8 border-t border-white/10 animate-in slide-in-from-bottom-8 duration-700">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
+                       <div>
+                          <div className="flex items-center gap-3 mb-4">
+                            <Sparkles className="text-emerald-400 w-6 h-6" />
+                            <h2 className="text-3xl font-black text-white px-0 ring-0">{formData.title}</h2>
+                          </div>
+                          <p className="text-emerald-100/70 text-lg leading-relaxed max-w-2xl">{formData.description}</p>
+                       </div>
+                       
+                       {/* Metrics Bar */}
+                       <div className="flex md:flex-col flex-wrap gap-3 w-full md:w-auto shrink-0">
+                          <div className="px-5 py-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 custom-backdrop-blur">
+                             <Clock className="w-5 h-5 text-emerald-400" />
+                             <span className="font-bold text-white">{formData.duration_days} jours</span>
+                          </div>
+                          <div className="px-5 py-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 custom-backdrop-blur">
+                             <MapPin className="w-5 h-5 text-emerald-400" />
+                             <span className="font-bold text-white">{formData.stops.length} étapes</span>
+                          </div>
+                          <div className="px-5 py-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3 custom-backdrop-blur">
+                             <Navigation className="w-5 h-5 text-emerald-400" />
+                             <span className="font-bold text-white">{Math.round(formData.total_distance_km)} km</span>
+                          </div>
+                       </div>
+                    </div>
+
+                    {/* Timeline Sequence */}
+                    <div className="space-y-6 relative before:absolute before:inset-0 before:ml-[1.4rem] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-[calc(100%-4rem)] before:w-1 before:bg-gradient-to-b before:from-emerald-500/50 before:via-emerald-500/20 before:to-transparent mt-12 mb-12">
+                      {formData.stops.map((stop, i) => (
+                        <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active animate-in fade-in slide-in-from-bottom-8" style={{ animationDelay: `${i * 150}ms`, animationFillMode: "both" }}>
+                          {/* Icon */}
+                          <div className="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0f172a] bg-emerald-500 text-slate-900 shadow shadow-emerald-500/50 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 font-black text-lg">
+                            {i + 1}
+                          </div>
+                          {/* Card */}
+                          <div className="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-white/5 hover:bg-white/10 transition-colors rounded-3xl p-6 md:p-8 border border-white/10 shadow-2xl backdrop-blur-md">
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 mb-4">
+                              <h3 className="font-black text-emerald-400 text-xl tracking-wide">{stop.place_name}</h3>
+                              <span className="text-white/60 text-xs font-bold px-3 py-1.5 bg-black/40 rounded-lg inline-flex max-w-fit">{stop.suggested_duration_hours}h sur place</span>
+                            </div>
+                            <p className="text-white/80 text-base leading-relaxed mb-6 font-medium">{stop.description}</p>
+                            {stop.activities && stop.activities.length > 0 && (
+                              <div className="space-y-3 bg-black/20 p-4 rounded-xl border border-white/5">
+                                {stop.activities.map((act: string, j: number) => (
+                                  <div key={j} className="flex items-start gap-3">
+                                    <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></div>
+                                    <span className="text-white/90 font-medium">{act}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Final Actions */}
+                    <div className="pt-12 flex flex-col sm:flex-row gap-4 border-t border-white/10">
+                      <Button onClick={() => setIsGenerated(false)} variant="ghost" className="sm:w-1/3 h-16 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold border border-white/10">
+                        Ajuster le prompt
+                      </Button>
+                      <Button onClick={(e) => handleSubmit(e as any)} disabled={isPending} className="sm:w-2/3 h-16 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-xl shadow-[0_0_40px_-10px_rgba(16,185,129,0.8)] hover:shadow-[0_0_60px_-10px_rgba(16,185,129,1)] transition-all duration-500 hover:scale-[1.02]">
+                        {isPending ? "Sauvegarde en cours..." : "⭐ ENREGISTRER LE VOYAGE"}
+                      </Button>
+                    </div>
+
+                  </div>
+                )}
+
+             </div>
+          </div>
         </div>
-      </div>
-      <Footer />
-    </>
+    </div>
   );
 };
 

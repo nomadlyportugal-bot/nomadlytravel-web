@@ -17,7 +17,7 @@ interface AmortizationResult {
   totalRevenueNeeded: number;
 }
 
-const MONTHLY_SUBSCRIPTION = 29; // €29/mois
+const MONTHLY_SUBSCRIPTION = 39; // €39/mois
 
 export function calculateRevenue({
   daysPerYear,

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Cookie, X, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Capacitor } from "@capacitor/core";
 
 export type CookiePreferences = {
   essential: boolean;
@@ -96,7 +97,7 @@ export const CookieConsent = () => {
     savePreferences(preferences);
   };
 
-  if (!isVisible) return null;
+  if (!isVisible || Capacitor.getPlatform() === 'ios') return null;
 
   return (
     <AnimatePresence>

@@ -1,14 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { getNavLinks } from "@/lib/navigation-utils";
 import { NavLinks } from "@/components/navbar/NavLinks";
 import { UserMenu } from "@/components/navbar/UserMenu";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
 
 const Navbar = () => {
   const { user } = useAuth();
@@ -17,9 +14,7 @@ const Navbar = () => {
   const isAdmin = userRole?.isAdmin || false;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
 
   const isHomepage = location.pathname === "/";
 
@@ -29,110 +24,66 @@ const Navbar = () => {
   );
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Real-time notification listener for owners
+  // Lock body scroll when mobile menu is open
   useEffect(() => {
-    if (!user?.id || !isOwner) return;
+    if (isMobileMenuOpen) {
+      document.body.classList.add('menu-open');
+    } else {
+      document.body.classList.remove('menu-open');
+    }
+    return () => document.body.classList.remove('menu-open');
+  }, [isMobileMenuOpen]);
 
-    const channel = supabase
-      .channel(`owner-notifications-${user.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          const notification = payload.new as {
-            type: string;
-            title: string;
-            content: string;
-            link: string;
-          };
-
-          if (notification.type === "new_booking") {
-            toast.success(notification.title, {
-              description: notification.content,
-              duration: 10000,
-              action: {
-                label: "Voir",
-                onClick: () => navigate(notification.link),
-              },
-            });
-
-            // Invalidate pending bookings count
-            queryClient.invalidateQueries({
-              queryKey: ["pending-owner-bookings-count", user.id],
-            });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, isOwner, navigate, queryClient]);
+  // Navbar is ALWAYS light-aware now
+  const textColorClass = isScrolled ? "text-slate-900" : (isHomepage ? "text-primary" : "text-slate-900");
+  const bgColorClass = isScrolled ? "bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm" : "bg-transparent";
+  const heightClass = isScrolled ? "h-12 md:h-14" : "h-16 md:h-20";
 
   return (
     <>
-      <header
-        className="sticky top-0 left-0 right-0 z-[101] bg-white border-b border-gray-200 h-11"
-      >
-        <nav className="container mx-auto px-4 h-full flex items-center justify-between">
-          <Link to="/" className="text-base font-bold text-[#16a34a] flex items-center tracking-tighter">
+      <header className={`fixed top-0 left-0 right-0 z-[101] transition-all duration-300 pt-[env(safe-area-inset-top,0px)] ${bgColorClass}`}>
+        <nav className={`container mx-auto px-6 flex items-center justify-between transition-all duration-300 ${heightClass}`}>
+          <Link to="/" className={`text-2xl font-black tracking-tighter transition-all hover:scale-105 active:scale-95 ${textColorClass}`}>
             Nomadly
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="hidden md:flex items-center gap-8">
-            <NavLinks links={navLinks} />
+          <ul className="hidden md:flex items-center gap-6 text-[10px] font-black uppercase tracking-widest transition-colors">
+            <NavLinks 
+              links={navLinks} 
+              isTransparent={!isScrolled && isHomepage} 
+            />
           </ul>
 
-          <div className="hidden md:flex items-center gap-2">
-            <UserMenu user={user} isOwner={isOwner} />
+          <div className="hidden md:flex items-center gap-4">
+            <UserMenu 
+              user={user} 
+              isOwner={isOwner} 
+            />
           </div>
 
-          {/* Mobile Menu Button - 44px minimum touch target */}
+          {/* Mobile Menu Button */}
           <button
-            className="md:hidden w-11 h-11 flex items-center justify-center text-gray-700"
+            className={`md:hidden w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isScrolled ? "text-slate-900 bg-slate-50" : (isHomepage ? "text-primary bg-primary/10" : "text-slate-900 bg-slate-100")}`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </nav>
       </header>
 
-      {/* Mobile Menu - Simple Overlay */}
+      {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-[100] bg-white overflow-y-auto"
-          style={{
-            paddingTop: '44px',
-            paddingBottom: 'env(safe-area-inset-bottom, 20px)',
-          }}
-        >
-          <ul className="px-4 py-4 space-y-4">
-            <NavLinks
-              links={navLinks}
-              isMobile
-              onLinkClick={() => setIsMobileMenuOpen(false)}
-            />
-            <li className="pt-4 border-t border-gray-100">
-              <UserMenu
-                user={user}
-                isOwner={isOwner}
-                isMobile
-                onActionClick={() => setIsMobileMenuOpen(false)}
-              />
+        <div className="md:hidden fixed inset-0 z-[100] bg-white animate-in fade-in duration-300 flex flex-col pt-[calc(5rem+env(safe-area-inset-top,0px))] px-6 overflow-y-auto">
+          <ul className="space-y-6">
+            <NavLinks links={navLinks} isMobile onLinkClick={() => setIsMobileMenuOpen(false)} />
+            <li className="pt-6 border-t border-slate-100">
+              <UserMenu user={user} isOwner={isOwner} isMobile onActionClick={() => setIsMobileMenuOpen(false)} />
             </li>
           </ul>
         </div>

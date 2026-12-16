@@ -13,6 +13,7 @@ interface SelectedOption {
   icon: string;
   isPaid: boolean;
   price: number;
+  pricingType?: "per_day" | "per_rental";
 }
 
 interface OptionSelectorProps {

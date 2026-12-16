@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Languages, Sparkles, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { SUPPORTED_LANGUAGES } from "@/i18n/config";
 
 interface Translation {
-  language: 'en' | 'pt' | 'es' | 'fr' | 'de' | 'nl' | 'it';
+  language: typeof SUPPORTED_LANGUAGES[number];
   name: string;
   description: string;
 }
@@ -22,13 +23,11 @@ interface TranslationsSectionProps {
   sourceDescription?: string;
 }
 
-const LANGUAGES = [
+const LANGUAGES_CONFIG = [
   { code: 'en' as const, label: 'English', flag: '🇬🇧' },
   { code: 'pt' as const, label: 'Português', flag: '🇵🇹' },
   { code: 'es' as const, label: 'Español', flag: '🇪🇸' },
-  { code: 'fr' as const, label: 'Français', flag: '🇫🇷' },
   { code: 'de' as const, label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'nl' as const, label: 'Nederlands', flag: '🇳🇱' },
   { code: 'it' as const, label: 'Italiano', flag: '🇮🇹' },
 ];
 
@@ -43,13 +42,15 @@ export const TranslationsSection = ({
   const { toast } = useToast();
 
   useEffect(() => {
-    // Initialize with empty translations for each language if not provided
-    const initializedTranslations = LANGUAGES.map(lang => {
+    // Initialize with empty translations for each supported language
+    // DO NOT call onChange here — it causes a re-render loop that auto-submits the form
+    const initializedTranslations = LANGUAGES_CONFIG.map(lang => {
       const existing = translations.find(t => t.language === lang.code);
       return existing || { language: lang.code, name: '', description: '' };
     });
     setLocalTranslations(initializedTranslations);
-  }, [translations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleChange = (language: Translation['language'], field: 'name' | 'description', value: string) => {
     const updated = localTranslations.map(t =>
@@ -75,7 +76,7 @@ export const TranslationsSection = ({
         body: {
           name: sourceName,
           description: sourceDescription,
-          target_languages: LANGUAGES.map(l => l.code)
+          target_languages: LANGUAGES_CONFIG.map(l => l.code)
         }
       });
 
@@ -98,15 +99,17 @@ export const TranslationsSection = ({
         onChange(updatedTranslations);
         toast({
           title: "Traduction terminée",
-          description: "Les champs ont été remplis par l'IA.",
+          description: "Les champs ont été remplis par l'IA Nomadly.",
         });
       }
     } catch (error: any) {
       console.error("AI Translation error:", error);
       toast({
         variant: "destructive",
-        title: "Erreur de traduction",
-        description: error.message || "Une erreur est survenue lors de la traduction par l'IA.",
+        title: "Désolé, une erreur est survenue",
+        description: error.message?.includes("Gemini") 
+          ? "L'IA Gemini rencontre un problème ou la clé API est mal configurée."
+          : "Généralement lié à une clé API ou une connexion instable. Réessayez dans un instant.",
       });
     } finally {
       setIsTranslating(false);
@@ -123,8 +126,8 @@ export const TranslationsSection = ({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <Languages className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold">Traductions AI</h3>
+          <Languages className="h-5 w-5 text-slate-900" />
+          <h3 className="text-lg font-bold">Traduction Automatique</h3>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -133,68 +136,70 @@ export const TranslationsSection = ({
             size="sm"
             onClick={handleAiTranslate}
             disabled={isTranslating}
-            className="gap-2 border-primary/20 hover:bg-primary/5"
+            className="h-10 px-4 rounded-xl border-slate-200 hover:border-slate-900 transition-all gap-2"
           >
             {isTranslating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles className="h-4 w-4 text-emerald-500" />
             )}
-            Traduction Automatique (IA)
+            Traduire via l'IA
           </Button>
           {filledCount > 0 && (
-            <Badge variant="secondary" className="text-xs">
+            <Badge className="bg-slate-900 text-white border-none rounded-full h-6">
               {filledCount}/3 langues
             </Badge>
           )}
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        Utilisez l'IA pour générer des traductions professionnelles en anglais, portugais et espagnol.
+      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+        Accélérez votre mise en ligne en traduisant votre annonce en un clic.
       </p>
 
-      <Accordion type="multiple" className="w-full">
-        {LANGUAGES.map((lang) => {
+      <Accordion type="multiple" className="w-full space-y-3">
+        {LANGUAGES_CONFIG.map((lang) => {
           const translation = getTranslation(lang.code);
           const isFilled = translation.name.trim().length > 0;
 
           return (
-            <AccordionItem key={lang.code} value={lang.code}>
-              <AccordionTrigger className="hover:no-underline">
+            <AccordionItem key={lang.code} value={lang.code} className="border border-slate-100 rounded-2xl px-4 overflow-hidden shadow-sm">
+              <AccordionTrigger className="hover:no-underline py-4">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">{lang.flag}</span>
-                  <span>{lang.label}</span>
+                  <span className="font-bold text-slate-900">{lang.label}</span>
                   {isFilled && (
-                    <Badge variant="secondary" className="ml-2 text-xs">
-                      Traduit
+                    <Badge variant="outline" className="ml-2 text-[9px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border-emerald-100">
+                      Vérifié
                     </Badge>
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-4">
+              <AccordionContent className="space-y-6 pt-2 pb-6">
                 <div className="space-y-2">
-                  <Label htmlFor={`name-${lang.code}`}>
-                    Titre de l'annonce
+                  <Label htmlFor={`name-${lang.code}`} className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    Titre
                   </Label>
                   <Input
                     id={`name-${lang.code}`}
                     placeholder={`Titre en ${lang.label}...`}
                     value={translation.name}
                     onChange={(e) => handleChange(lang.code, 'name', e.target.value)}
+                    className="h-12 rounded-xl border-slate-200 focus:border-slate-900"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor={`description-${lang.code}`}>
+                  <Label htmlFor={`description-${lang.code}`} className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Description
                   </Label>
                   <Textarea
                     id={`description-${lang.code}`}
-                    placeholder={`Description en ${lang.label}...`}
+                    placeholder={`Description détaillée en ${lang.label}...`}
                     value={translation.description}
                     onChange={(e) => handleChange(lang.code, 'description', e.target.value)}
-                    rows={4}
+                    rows={6}
+                    className="rounded-xl border-slate-200 focus:border-slate-900 resize-none leading-relaxed"
                   />
                 </div>
               </AccordionContent>

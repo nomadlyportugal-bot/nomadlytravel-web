@@ -1,4 +1,4 @@
--- Correction de la vue publique pour inclure l'owner_id
+-- Correction de la vue publique pour inclure l'owner_id et les champs de vente
 -- Manquant depuis la mise à jour Elite Host
 
 DROP VIEW IF EXISTS public.campervans_public;
@@ -27,7 +27,10 @@ CREATE VIEW public.campervans_public WITH (security_invoker = true) AS
     c.longitude, 
     c.uses_platform_insurance, 
     c.pass_insurance_cost_to_renter,
-    c.owner_id, -- LA COLONNE MANQUANTE
+    c.owner_id,
+    c.is_for_sale,
+    c.sale_price,
+    c.is_fleet,
     p.is_elite_host
   FROM public.campervans c
   JOIN public.profiles p ON c.owner_id = p.id

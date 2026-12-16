@@ -71,8 +71,8 @@ export async function uploadCampervanPhoto(
     throw new Error("Le fichier est vide");
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Le fichier est trop volumineux (max 5MB)");
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Le fichier est trop volumineux (max 15MB)");
   }
 
   // Generate unique filename
@@ -85,10 +85,11 @@ export async function uploadCampervanPhoto(
     .from(CAMPERVAN_BUCKET)
     .upload(filePath, file, {
       cacheControl: '3600',
-      upsert: false
+      upsert: true
     });
 
   if (error) {
+    console.error(`❌ Upload failed for ${file.name}:`, error.message);
     throw error;
   }
 
@@ -96,17 +97,6 @@ export async function uploadCampervanPhoto(
   const { data: { publicUrl } } = supabase.storage
     .from(CAMPERVAN_BUCKET)
     .getPublicUrl(filePath);
-
-  // Verify the uploaded file is accessible
-  try {
-    const response = await fetch(publicUrl, { method: 'HEAD' });
-    const contentLength = response.headers.get('content-length');
-    if (!response.ok || contentLength === '0') {
-      throw new Error("Le fichier uploadé n'est pas accessible");
-    }
-  } catch (error) {
-    console.error("Error verifying uploaded file:", error);
-  }
 
   return publicUrl;
 }
@@ -116,8 +106,25 @@ export async function uploadMultipleCampervanPhotos(
   userId: string,
   campervanId: string
 ): Promise<string[]> {
-  const uploadPromises = files.map(file => uploadCampervanPhoto(file, userId, campervanId));
-  return Promise.all(uploadPromises);
+  // Upload one by one to get clear errors and skip empty/invalid files
+  const urls: string[] = [];
+  for (const file of files) {
+    if (file.size === 0) {
+      console.warn(`⚠️ Skipping empty file: ${file.name}`);
+      continue;
+    }
+    try {
+      const url = await uploadCampervanPhoto(file, userId, campervanId);
+      urls.push(url);
+    } catch (err: any) {
+      console.error(`❌ Failed to upload ${file.name}: ${err.message}`);
+      // Continue with remaining files instead of failing everything
+    }
+  }
+  if (urls.length === 0 && files.length > 0) {
+    throw new Error("Aucune photo n'a pu être envoyée. Vérifiez la taille des fichiers (max 15MB) et votre connexion.");
+  }
+  return urls;
 }
 
 export async function deleteCampervanPhoto(photoUrl: string): Promise<void> {

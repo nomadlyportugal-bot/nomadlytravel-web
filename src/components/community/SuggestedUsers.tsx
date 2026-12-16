@@ -43,13 +43,13 @@ export const SuggestedUsers = () => {
       </CardHeader>
       <CardContent className="space-y-3">
         {users.map((user) => {
-          const displayName = user.first_name 
-            ? `${user.first_name} ${user.last_name || ''}`
-            : 'Nomade';
+          const displayName = user.username || 'Nomade';
+
 
           return (
             <div key={user.id} className="flex items-center gap-3">
-              <Link to={`/community/profile/${user.id}`} className="hover:opacity-80 transition-opacity">
+              <Link to={`/community/profile/${user.username || user.id}`} className="hover:opacity-80 transition-opacity">
+
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={user.avatar_url || undefined} />
                   <AvatarFallback className="bg-muted">
@@ -59,9 +59,10 @@ export const SuggestedUsers = () => {
               </Link>
               
               <div className="flex-1 min-w-0">
-                <Link to={`/community/profile/${user.id}`} className="hover:underline">
+                <Link to={`/community/profile/${user.username || user.id}`} className="hover:underline">
                   <p className="font-medium text-sm truncate">{displayName}</p>
                 </Link>
+
                 <p className="text-xs text-muted-foreground">
                   {user.posts_count} posts
                 </p>

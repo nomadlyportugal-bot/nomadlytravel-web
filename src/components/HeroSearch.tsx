@@ -2,44 +2,23 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LocationSearch from "@/components/LocationSearch";
-import { Search, Shield, Star, Clock, ArrowRight, CalendarIcon } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { Search, Shield, Star, Clock, CalendarIcon, Users, MapPin } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
+import { useIsMobile } from "@/hooks/use-mobile";
 import heroImage from "@/assets/hero-campervan.png";
 
 const HeroSearch = () => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const [location, setLocation] = useState("");
   const [travelers, setTravelers] = useState(2);
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const navigate = useNavigate();
-
-  // Fetch live stats for social proof
-  const { data: liveStats } = useQuery({
-    queryKey: ["live-stats"],
-    queryFn: async () => {
-      const { count: campervanCount } = await supabase
-        .from("campervans_public")
-        .select("*", { count: "exact", head: true });
-
-      const { count: bookingCount } = await supabase
-        .from("bookings")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "completed");
-
-      return {
-        campervans: campervanCount || 0,
-        completedTrips: bookingCount || 0,
-      };
-    },
-  });
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -54,161 +33,117 @@ const HeroSearch = () => {
     if (dateRange?.from && dateRange?.to) {
       return `${format(dateRange.from, "d MMM", { locale: fr })} - ${format(dateRange.to, "d MMM", { locale: fr })}`;
     }
-    if (dateRange?.from) {
-      return format(dateRange.from, "d MMM yyyy", { locale: fr });
-    }
+    if (dateRange?.from) return format(dateRange.from, "d MMM yyyy", { locale: fr });
     return null;
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pb-8">
-      {/* Background Image - Optimized for LCP */}
-      <div className="absolute inset-0">
+    <section className="relative min-h-[95vh] flex items-start md:items-center justify-center overflow-hidden pt-[calc(9rem+env(safe-area-inset-top,0px))] pb-16 md:py-24 bg-slate-900">
+      <div className="absolute inset-0 z-0">
         <img
           src={heroImage}
-          alt="Famille heureuse voyageant en camping-car sur la côte portugaise au coucher du soleil - Location van aménagé Nomadly"
-          className="w-full h-full object-cover"
+          alt="Nomadly Experience"
+          className="w-full h-full object-cover opacity-80"
           width={1920}
           height={1080}
-          decoding="sync"
-          fetchPriority="high"
         />
-        {/* Lighter overlay — let the stunning photo speak */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-slate-900" />
       </div>
 
-      {/* Content */}
-      <div className="container relative z-10 px-4">
-        <div className="max-w-5xl mx-auto text-center">
-          {/* Headline */}
-          <div className="mb-8 animate-slide-up">
-            <span className="inline-block px-4 py-2 mb-6 text-sm font-medium bg-white/15 text-white rounded-full border border-white/25 backdrop-blur-md">
-              ✨ {t("hero.badge")}
-            </span>
-            <h1 className="mb-4 text-2xl sm:text-5xl md:text-7xl font-bold leading-tight tracking-tighter text-white drop-shadow-lg">
-              {t("hero.title")}
-              <span className="block text-gradient drop-shadow-lg">{t("hero.titleHighlight")}</span>
+      <div className="container relative z-10 px-6">
+        <div className="max-w-5xl mx-auto text-center space-y-10">
+          {/* ✨ RESTORED SLOGAN - Authentic Identity */}
+          <div className="space-y-4">
+            <h1 className="text-4xl sm:text-5xl md:text-8xl font-black tracking-tighter text-white leading-[1.1] drop-shadow-lg">
+              {t("hero.title")}<br/>
+              <span className="text-white">{t("hero.titleHighlight")}</span>
             </h1>
-            <p className="text-lg md:text-2xl text-white/85 max-w-2xl mx-auto leading-relaxed drop-shadow-md">
-              {t("hero.subtitle")}
+            <p className="text-base md:text-xl text-white/90 font-bold max-w-xl mx-auto leading-normal uppercase tracking-[0.1em] px-4">
+                {t("hero.subtitle")}
             </p>
           </div>
 
-          {/* Search Bar - Premium Design with Dates */}
-          <div className="max-w-4xl mx-auto mb-8 animate-slide-up stagger-2">
-            <div className="glass-card p-4 md:p-6 rounded-2xl md:rounded-3xl">
-              <div className="flex flex-col md:flex-row gap-4">
-                {/* Location */}
-                <div className="flex-1">
-                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
-                    {t("hero.destination")}
-                  </label>
-                  <LocationSearch
-                    value={location}
-                    onChange={(value) => setLocation(value)}
-                    placeholder={t("hero.destinationPlaceholder")}
-                  />
-                </div>
+          {/* 🔍 Unified Search Capsule - High-Density Design */}
+          <div className="bg-white/95 backdrop-blur-2xl p-2 md:p-1.5 rounded-[2rem] md:rounded-full shadow-[0_30px_60px_rgba(0,0,0,0.4)] flex flex-col md:flex-row items-stretch md:items-center animate-in fade-in zoom-in-95 duration-700 overflow-hidden mx-auto max-w-[95%] sm:max-w-none">
+            
+            {/* 1. Destination */}
+            <div className="flex-[1.5] px-6 md:px-8 py-3 md:py-3 text-left hover:bg-slate-50 transition-colors rounded-[1.5rem] md:rounded-full cursor-pointer group border-b md:border-b-0 border-slate-100">
+              <div className="flex items-center gap-2 mb-0.5">
+                <MapPin className="w-3 h-3 text-slate-400 group-hover:text-slate-900 transition-colors" />
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-900 transition-colors">Destination</span>
+              </div>
+              <LocationSearch
+                value={location}
+                onChange={(value) => setLocation(value)}
+                placeholder="Où partez-vous ?"
+                isHero
+              />
+            </div>
 
-                {/* Dates */}
-                <div className="flex-1">
-                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
-                    {t("hero.dates", "Dates")}
-                  </label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full h-12 justify-start text-left font-normal"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {formatDateRange() || t("hero.selectDates", "Sélectionner les dates")}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="range"
-                        selected={dateRange}
-                        onSelect={setDateRange}
-                        numberOfMonths={2}
-                        disabled={{ before: new Date() }}
-                        locale={fr}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
+            <div className="hidden md:block w-[1px] h-10 bg-slate-100" />
 
-                {/* Travelers */}
-                <div className="w-full md:w-32">
-                  <label className="block text-xs font-medium text-muted-foreground mb-2 text-left">
-                    {t("hero.travelers")}
-                  </label>
-                  <Input
+            {/* 2. Dates */}
+            <div className="flex-1 px-6 md:px-8 py-3 md:py-3 text-left hover:bg-slate-50 transition-colors rounded-[1.5rem] md:rounded-full group border-b md:border-b-0 border-slate-100">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button className="w-full text-left bg-transparent border-none p-0 outline-none">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <CalendarIcon className="w-3 h-3 text-slate-400 group-hover:text-slate-900 transition-colors" />
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-900 transition-colors">Dates</span>
+                    </div>
+                    <div className="text-base md:text-lg font-bold text-slate-900 truncate">
+                        {formatDateRange() || "Sélectionner séjour"}
+                    </div>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 rounded-3xl border-none shadow-2xl" align="center">
+                  <Calendar mode="range" selected={dateRange} onSelect={setDateRange} numberOfMonths={isMobile ? 1 : 2} locale={fr} />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="hidden md:block w-[1px] h-10 bg-slate-100" />
+
+            {/* 3. Travelers */}
+            <div className="flex-1 px-6 md:px-8 py-3 md:py-3 text-left hover:bg-slate-50 transition-colors rounded-[1.5rem] md:rounded-full group mb-1 md:mb-0">
+              <div className="flex items-center gap-2 mb-0.5">
+                <Users className="w-3 h-3 text-slate-400 group-hover:text-slate-900 transition-colors" />
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-900 transition-colors">Voyageurs</span>
+              </div>
+              <div className="flex items-center">
+                <input
                     type="number"
                     min="1"
                     max="10"
                     value={travelers}
                     onChange={(e) => setTravelers(parseInt(e.target.value) || 2)}
-                    className="h-12 text-base font-medium"
-                  />
-                </div>
-
-                {/* Search Button */}
-                <div className="flex items-end">
-                  <Button
-                    size="lg"
-                    onClick={handleSearch}
-                    className="w-full md:w-auto h-12 px-8 text-base font-semibold hover-glow group"
-                  >
-                    <Search className="h-5 w-5 mr-2" />
-                    {t("common.search")}
-                    <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </div>
+                    className="w-full bg-transparent border-none text-slate-900 font-bold text-base md:text-lg focus:ring-0 p-0"
+                />
               </div>
             </div>
+
+            {/* 4. Search Button - High Impact Integrated */}
+            <Button
+              onClick={handleSearch}
+              className="h-12 md:h-16 px-8 md:px-10 rounded-2xl md:rounded-full bg-slate-900 hover:bg-slate-800 text-white font-black text-sm md:text-base transition-all hover:scale-[1.01] active:scale-95 shadow-xl mt-1 md:mt-0"
+            >
+              <Search className="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 stroke-[3]" />
+              Rechercher
+            </Button>
           </div>
 
-          {/* Live Stats - Social Proof */}
-          {liveStats && (liveStats.campervans > 0 || liveStats.completedTrips > 0) && (
-            <div className="flex flex-wrap justify-center gap-6 mb-8 animate-fade-in stagger-3">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-muted-foreground">
-                  <strong className="text-foreground">{liveStats.campervans}</strong> {t("hero.vehiclesAvailable")}
-                </span>
+          {/* Social Proof Strip - Discreet & Precise */}
+          <div className="flex flex-wrap justify-center gap-6 md:gap-10 pt-4 opacity-70">
+            {[
+              { icon: Shield, text: t("hero.insuranceIncluded") },
+              { icon: Star, text: t("hero.verifiedVehicles") },
+              { icon: Clock, text: t("hero.freeCancellation") }
+            ].map((item, i) => (
+              <div key={i} className="flex items-center gap-2 text-white">
+                <item.icon className="w-3 h-3" />
+                <span className="text-[9px] font-black uppercase tracking-[0.15em]">{item.text}</span>
               </div>
-              {liveStats.completedTrips > 0 && (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-muted-foreground">
-                    <strong className="text-foreground">{liveStats.completedTrips}</strong> {t("hero.tripsCompleted")}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Scroll indicator */}
-          <div className="mb-6 animate-bounce">
-            <div className="w-6 h-10 mx-auto rounded-full border-2 border-white/40 flex justify-center pt-2">
-              <div className="w-1 h-2 bg-white/60 rounded-full" />
-            </div>
-          </div>
-
-          {/* Trust Indicators - Compact */}
-          <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-fade-in stagger-4">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
-              <Shield className="h-4 w-4 text-white" />
-              <span className="text-sm font-medium text-white">{t("hero.insuranceIncluded")}</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
-              <Clock className="h-4 w-4 text-white" />
-              <span className="text-sm font-medium text-white">{t("hero.freeCancellation")}</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
-              <Star className="h-4 w-4 text-amber-400" />
-              <span className="text-sm font-medium text-white">{t("hero.verifiedVehicles")}</span>
-            </div>
+            ))}
           </div>
         </div>
       </div>

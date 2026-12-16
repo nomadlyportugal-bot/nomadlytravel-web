@@ -8,6 +8,7 @@ export interface Conversation {
   created_at: string;
   updated_at: string;
   last_message_at: string;
+  type: "booking" | "community";
   participants: {
     user_id: string;
     last_read_at: string;
@@ -48,7 +49,7 @@ export const useConversations = (userId: string | undefined) => {
       // Get conversation details
       const { data: convs, error: convsError } = await supabase
         .from("conversations")
-        .select("*")
+        .select("id, created_at, updated_at, last_message_at, type")
         .in("id", conversationIds)
         .order("last_message_at", { ascending: false });
 
@@ -118,6 +119,7 @@ export const useConversations = (userId: string | undefined) => {
 
         return {
           ...conv,
+          type: (conv.type as "booking" | "community") || "booking",
           participants,
           last_message: lastMessage,
           unread_count: unreadCount,
@@ -165,13 +167,13 @@ export const useConversations = (userId: string | undefined) => {
   }, [userId, queryClient]);
 
   const createConversation = useMutation({
-    mutationFn: async (participantIds: string[]) => {
+    mutationFn: async ({ participantIds, type = "booking" }: { participantIds: string[], type?: "booking" | "community" }) => {
       if (!userId) throw new Error("User ID is required");
-
-      // Create conversation
+ 
+      // Create conversation with type
       const { data: conversation, error: convError } = await supabase
         .from("conversations")
-        .insert({})
+        .insert({ type } as any)
         .select()
         .single();
 
@@ -229,7 +231,7 @@ export const useConversations = (userId: string | undefined) => {
     conversations,
     isLoading,
     createConversation: createConversation.mutate,
-    getOrCreateConversation: async (participantId: string) => {
+    getOrCreateConversation: async (participantId: string, type: "booking" | "community" = "booking") => {
       if (!userId) {
         toast({
           variant: "destructive",
@@ -250,24 +252,35 @@ export const useConversations = (userId: string | undefined) => {
 
       if (myParticipations && myParticipations.length > 0) {
         const myConvIds = myParticipations.map(p => p.conversation_id);
-
-        // Find if target is in any of these
-        const { data: sharedParticipations, error: sharedError } = await supabase
-          .from("conversation_participants")
-          .select("conversation_id")
-          .in("conversation_id", myConvIds)
-          .eq("user_id", participantId);
+ 
+        // Find if target is in any of these AND it matches the type
+        const { data: sharedConversations, error: sharedError } = await supabase
+          .from("conversations")
+          .select("id")
+          .in("id", myConvIds)
+          .eq("type" as any, type);
 
         if (sharedError) throw sharedError;
 
-        // If found, return the first one
-        if (sharedParticipations && sharedParticipations.length > 0) {
-          return sharedParticipations[0].conversation_id;
+        if (sharedConversations && sharedConversations.length > 0) {
+          const matchedConvIds = sharedConversations.map(c => c.id);
+          
+          const { data: targetParticipations, error: targetError } = await supabase
+            .from("conversation_participants")
+            .select("conversation_id")
+            .in("conversation_id", matchedConvIds)
+            .eq("user_id", participantId);
+
+          if (targetError) throw targetError;
+
+          if (targetParticipations && targetParticipations.length > 0) {
+            return targetParticipations[0].conversation_id;
+          }
         }
       }
-
+ 
       // 2. If not found, create new
-      const conversation = await createConversation.mutateAsync([participantId]);
+      const conversation = await createConversation.mutateAsync({ participantIds: [participantId], type });
       return conversation.id;
     },
     isCreating: createConversation.isPending,

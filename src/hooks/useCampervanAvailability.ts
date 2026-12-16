@@ -14,14 +14,29 @@ export const useCampervanBookings = (campervanId: string | undefined) => {
     queryFn: async () => {
       if (!campervanId) return [];
       
-      const { data, error } = await supabase
+      // Fetch actual bookings
+      const { data: bookings, error: bookingsError } = await supabase
         .from("bookings")
         .select("start_date, end_date, status")
         .eq("campervan_id", campervanId)
         .in("status", ["pending", "confirmed", "in_progress"]);
 
-      if (error) throw error;
-      return data || [];
+      if (bookingsError) throw bookingsError;
+
+      // Fetch manual availability blocks
+      const { data: blocks, error: blocksError } = await supabase
+        .from("campervan_availability")
+        .select("start_date, end_date")
+        .eq("campervan_id", campervanId)
+        .eq("is_available", false);
+
+      if (blocksError) throw blocksError;
+
+      // Combine both sources
+      return [
+        ...(bookings || []),
+        ...(blocks || []).map(b => ({ ...b, status: "blocked" }))
+      ];
     },
     enabled: !!campervanId,
   });
@@ -52,23 +67,39 @@ export const useAllCampervansBookings = (campervanIds: string[]) => {
     queryFn: async () => {
       if (campervanIds.length === 0) return {};
       
-      const { data, error } = await supabase
+      // Fetch bookings
+      const { data: bookings, error: bookingsError } = await supabase
         .from("bookings")
         .select("campervan_id, start_date, end_date, status")
         .in("campervan_id", campervanIds)
         .in("status", ["pending", "confirmed", "in_progress"]);
 
-      if (error) throw error;
+      if (bookingsError) throw bookingsError;
+
+      // Fetch manual blocks
+      const { data: blocks, error: blocksError } = await supabase
+        .from("campervan_availability")
+        .select("campervan_id, start_date, end_date")
+        .in("campervan_id", campervanIds)
+        .eq("is_available", false);
+
+      if (blocksError) throw blocksError;
       
       // Group by campervan_id
       const bookingsByVan: Record<string, { start_date: string; end_date: string }[]> = {};
-      for (const booking of data || []) {
-        if (!bookingsByVan[booking.campervan_id]) {
-          bookingsByVan[booking.campervan_id] = [];
+      
+      const allBlockedDates = [
+        ...(bookings || []),
+        ...(blocks || [])
+      ];
+
+      for (const item of allBlockedDates) {
+        if (!bookingsByVan[item.campervan_id]) {
+          bookingsByVan[item.campervan_id] = [];
         }
-        bookingsByVan[booking.campervan_id].push({
-          start_date: booking.start_date,
-          end_date: booking.end_date,
+        bookingsByVan[item.campervan_id].push({
+          start_date: item.start_date,
+          end_date: item.end_date,
         });
       }
       

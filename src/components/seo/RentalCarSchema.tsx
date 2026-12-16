@@ -30,7 +30,7 @@ const RentalCarSchema = ({
     "image": `${BASE_URL}/og-image.jpg`,
     "description": "Location de camping-car et van aménagé au Portugal. Location entre particuliers en Algarve, Lisbonne, Porto. Assurance incluse.",
     "telephone": "+351-XXX-XXX-XXX",
-    "email": "contact@nomadly.app",
+    "email": "nomadly.portugal@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Rua da Liberdade",

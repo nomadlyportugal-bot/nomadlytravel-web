@@ -96,7 +96,7 @@ serve(async (req) => {
     const paymentIntent = await stripe.paymentIntents.create({
       amount: totalAmountCents,
       currency: "eur",
-      capture_method: "manual", // Hold funds, capture after check-in
+      capture_method: "automatic", // [STABILISATION] Automatically capture funds for simplicity
       application_fee_amount: platformFeeCents,
       transfer_data: {
         destination: ownerPaymentSettings.stripe_account_id,

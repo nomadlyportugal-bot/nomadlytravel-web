@@ -34,9 +34,8 @@ export const CommunityProfileCard = () => {
     );
   }
 
-  const displayName = profile?.first_name 
-    ? `${profile.first_name} ${profile.last_name || ''}`
-    : 'Nomade';
+  const displayName = profile?.username || 'Nomade';
+
 
   return (
     <motion.div

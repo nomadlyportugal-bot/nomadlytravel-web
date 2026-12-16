@@ -2,12 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CAPACITOR_DEBUG</key>
+	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Nomadly</string>
+	<string>Nomadly</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,6 +24,12 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Nomadly a besoin d accès à votre caméra pour scanner votre véhicule avec la technologie LiDAR.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Nomadly utilise votre position pour afficher les camping-cars proches de vous.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nomadly a besoin d accéder à vos photos pour sauvegarder les scans 3D.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -47,12 +53,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>Nomadly a besoin d accès à votre caméra pour scanner votre véhicule avec la technologie LiDAR.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Nomadly a besoin d accéder à vos photos pour sauvegarder les scans 3D.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Nomadly utilise votre position pour afficher les camping-cars proches de vous.</string>
-
 </dict>
 </plist>

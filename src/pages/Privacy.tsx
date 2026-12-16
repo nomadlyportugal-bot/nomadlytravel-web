@@ -39,7 +39,7 @@ const Privacy = () => {
                 <Shield className="h-8 w-8 text-primary" />
                 <h1 className="text-4xl font-bold">Politique de Confidentialité</h1>
               </div>
-              <p className="text-muted-foreground">Dernière mise à jour : 27 novembre 2024</p>
+              <p className="text-muted-foreground">Dernière mise à jour : 5 avril 2026</p>
             </div>
 
             <div className="grid lg:grid-cols-4 gap-8">
@@ -62,9 +62,9 @@ const Privacy = () => {
                     utilise, stocke et protège vos données personnelles lorsque vous utilisez notre plateforme de location de camping-cars.
                   </p>
                   <p className="mt-4">
-                    <strong>Responsable de traitement :</strong> Nomadly<br />
-                    <strong>Adresse :</strong> Lisbonne, Portugal<br />
-                    <strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a>
+                    <strong>Responsable de traitement :</strong> Stephane Dordoigne<br />
+                    <strong>Adresse :</strong> Vale Covo - Boliqueime, Portugal<br />
+                    <strong>Email :</strong> <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a>
                   </p>
                 </LegalSection>
 
@@ -182,8 +182,8 @@ const Privacy = () => {
                   <p>Vous pouvez demander de limiter temporairement l'utilisation de vos données.</p>
                   
                   <p className="mt-4 font-semibold">
-                    Pour exercer vos droits, contactez-nous à{" "}
-                    <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a>
+                    Pour exercer vos droits, contactez-nous par email (réponse sous 48h) à{" "}
+                    <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a>
                   </p>
                 </LegalSection>
 
@@ -217,8 +217,8 @@ const Privacy = () => {
                     Pour toute question concernant vos données personnelles ou pour exercer vos droits :
                   </p>
                   <p className="mt-4">
-                    <strong>Email :</strong> <a href="mailto:support@nomadlytravel.com" className="text-primary underline">support@nomadlytravel.com</a><br />
-                    <strong>Adresse :</strong> Lisbonne, Portugal
+                    <strong>Email :</strong> <a href="mailto:nomadly.portugal@gmail.com" className="text-primary underline">nomadly.portugal@gmail.com</a><br />
+                    <strong>Adresse :</strong> Vale Covo - Boliqueime, Portugal
                   </p>
                   <p className="mt-4">
                     Si vous estimez que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de l'autorité de contrôle compétente :

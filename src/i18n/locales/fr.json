@@ -46,7 +46,6 @@
     "kidsQuest": "Les P'tits Nomades"
   },
   "hero": {
-    "badge": "La référence européenne du van aménagé",
     "title": "L'Aventure",
     "titleHighlight": "Commence Ici.",
     "subtitle": "Des véhicules d'exception, vérifiés et assurés, pour créer vos plus beaux souvenirs.",
@@ -107,7 +106,7 @@
   },
   "owner": {
     "title": "Devenir Propriétaire",
-    "subtitle": "Rentabilisez votre camping-car jusqu'à 15 000€/an",
+    "subtitle": "0% Commission. 100% Revenus. Gérez votre flotte avec Nomadly.",
     "calculateEarnings": "Calculer mes revenus",
     "addVehicle": "Ajouter mon véhicule",
     "fullInsurance": "Assurance tous risques incluse",
@@ -116,7 +115,7 @@
     "benefits": {
       "title": "Pourquoi nous rejoindre ?",
       "revenue": "Revenus attractifs",
-      "revenueDesc": "Gagnez jusqu'à 15 000€/an avec votre camping-car",
+      "revenueDesc": "Gardez 100% de vos gains grâce à notre modèle 0% commission",
       "insurance": "Protection totale",
       "insuranceDesc": "Assurance tous risques et assistance 24/7",
       "flexibility": "Flexibilité totale",
@@ -229,7 +228,7 @@
     "step1Title": "Explorez",
     "step1Desc": "Parcourez notre collection de véhicules vérifiés et trouvez celui qui correspond à votre aventure.",
     "step2Title": "Réservez",
-    "step2Desc": "Confirmez votre réservation en quelques clics avec paiement sécurisé et confirmation instantanée.",
+    "step2Desc": "Validez votre projet et réglez directement le propriétaire en toute sécurité.",
     "step3Title": "Partez",
     "step3Desc": "Récupérez les clés et partez créer vos plus beaux souvenirs sur les routes."
   },
@@ -272,7 +271,7 @@
   "pricing": {
     "title": "Boostez vos revenus avec Nomadly",
     "subtitle": "Une tarification simple et transparente pour les propriétaires.",
-    "launchOffer": "Offre de Lancement : 6 mois offerts (jusqu'en Juillet)",
+    "launchOffer": "Gagnez 100% de vos loyers",
     "modelTitle": "Abonnement par Véhicule",
     "price": "39€",
     "period": "par mois / véhicule",

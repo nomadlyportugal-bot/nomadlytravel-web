@@ -62,72 +62,80 @@ export const BookingActionCard = ({
   const getStatusBadge = () => {
     switch (booking.status) {
       case "pending":
-        return <Badge variant="secondary">En attente</Badge>;
+        return <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100 border-none px-3 py-1 font-bold">En attente</Badge>;
       case "confirmed":
-        return <Badge variant="default">Confirmée</Badge>;
+        return <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none px-3 py-1 font-bold">Confirmée</Badge>;
       case "active":
-        return <Badge className="bg-green-600">En cours</Badge>;
+        return <Badge className="bg-primary/10 text-primary hover:bg-primary/10 border-none px-3 py-1 font-bold animate-pulse">En cours</Badge>;
       case "completed":
-        return <Badge variant="outline">Terminée</Badge>;
+        return <Badge variant="outline" className="border-slate-200 text-slate-500 font-bold px-3 py-1">Terminée</Badge>;
       case "cancelled":
-        return <Badge variant="destructive">Annulée</Badge>;
+        return <Badge variant="destructive" className="font-bold px-3 py-1">Annulée</Badge>;
       default:
         return null;
     }
   };
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="overflow-hidden border-none shadow-md hover:shadow-lg transition-all rounded-2xl bg-white group">
+      <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
-          <CardTitle className="text-lg">{booking.campervan.name}</CardTitle>
+          <div>
+            <CardTitle className="text-xl font-bold tracking-tight">{booking.campervan.name}</CardTitle>
+            <p className="text-sm text-muted-foreground font-medium flex items-center gap-1 mt-0.5">
+              <MapPin className="h-3 w-3" /> {booking.campervan.location_city}
+            </p>
+          </div>
           {getStatusBadge()}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2 text-sm">
-          <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-muted-foreground" />
-            <span>
-              {booking.renter?.first_name || "Locataire"} {booking.renter?.last_name || "inconnu"}
-            </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white rounded-lg shadow-sm group-hover:bg-primary/5 transition-colors">
+              <User className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-700">
+                {booking.renter?.first_name || "Locataire"} {booking.renter?.last_name || "inconnu"}
+              </span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 leading-none">Locataire</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <span>
-              {format(startDate, "d MMM", { locale: fr })} -{" "}
-              {format(endDate, "d MMM yyyy", { locale: fr })} ({durationDays}{" "}
-              jours)
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-muted-foreground" />
-            <span>{booking.campervan.location_city}</span>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white rounded-lg shadow-sm group-hover:bg-primary/5 transition-colors">
+              <Calendar className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-700">
+                {format(startDate, "d MMM", { locale: fr })} - {format(endDate, "d MMM yyyy", { locale: fr })}
+              </span>
+              <span className="text-[10px] uppercase font-bold text-slate-400 leading-none">{durationDays} jours</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t">
-          <span className="font-semibold">{booking.total_price} €</span>
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Montant total régie</span>
+          <span className="text-2xl font-black text-emerald-600">{booking.total_price}€</span>
         </div>
 
-        {/* Actions */}
-        <div className="space-y-2">
+        <div className="space-y-3 mt-4 pt-4 border-t border-slate-100">
           {/* Contract Status */}
           {booking.status === "confirmed" && !hasContract && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant="outline" className="bg-yellow-50">
-                Contrat optionnel non généré
-              </Badge>
+            <div className="px-3 py-2 bg-amber-50 rounded-xl border border-amber-100 flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-amber-700 uppercase">Contrat optionnel non généré</span>
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {booking.status === "confirmed" && !hasContract && onGenerateContract && (
               <Button
                 size="sm"
                 variant="outline"
                 onClick={onGenerateContract}
-                className="flex-1"
+                className="col-span-2 h-11 rounded-xl border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 transition-all font-bold"
               >
                 <FileText className="h-4 w-4 mr-2" />
                 Générer contrat (optionnel)
@@ -139,10 +147,10 @@ export const BookingActionCard = ({
                 size="sm"
                 variant="outline"
                 onClick={onViewContract}
-                className="flex-1"
+                className="flex-1 h-11 rounded-xl hover:bg-primary/5 hover:text-primary transition-all font-bold"
               >
                 <FileText className="h-4 w-4 mr-2" />
-                Voir le contrat
+                Contrat
               </Button>
             )}
 
@@ -151,7 +159,7 @@ export const BookingActionCard = ({
               <Button
                 size="sm"
                 onClick={onCheckIn}
-                className="flex-1"
+                className="flex-1 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200 font-bold"
               >
                 <LogIn className="h-4 w-4 mr-2" />
                 Check-in
@@ -163,7 +171,7 @@ export const BookingActionCard = ({
               <Button
                 size="sm"
                 onClick={onCheckOut}
-                className="flex-1"
+                className="flex-1 h-11 rounded-xl bg-orange-600 hover:bg-orange-700 shadow-lg shadow-orange-200 font-bold"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 Check-out
@@ -175,18 +183,18 @@ export const BookingActionCard = ({
                 size="sm"
                 variant="secondary"
                 onClick={onViewDetails}
-                className="flex-1"
+                className="flex-1 h-11 rounded-xl font-bold"
               >
-                Voir détails
+                Détails
               </Button>
             )}
 
             {onCancelBooking && booking.status === "confirmed" && (
               <Button
                 size="sm"
-                variant="destructive"
+                variant="outline"
                 onClick={onCancelBooking}
-                className="flex-1"
+                className="flex-1 h-11 rounded-xl text-destructive border-transparent hover:bg-destructive/5 font-bold"
               >
                 Annuler
               </Button>

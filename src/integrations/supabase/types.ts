@@ -529,9 +529,12 @@ export type Database = {
           uses_platform_insurance: boolean | null
           pass_insurance_cost_to_renter: boolean | null
           video_url: string | null
+          slug: string | null
           virtual_tour_url: string | null
           year: number
+          external_booking_url: string | null
         }
+
         Insert: {
           brand: string
           capacity: number
@@ -562,9 +565,12 @@ export type Database = {
           uses_platform_insurance?: boolean | null
           pass_insurance_cost_to_renter?: boolean | null
           video_url?: string | null
+          slug?: string | null
           virtual_tour_url?: string | null
           year: number
+          external_booking_url?: string | null
         }
+
         Update: {
           brand?: string
           capacity?: number
@@ -595,9 +601,12 @@ export type Database = {
           uses_platform_insurance?: boolean | null
           pass_insurance_cost_to_renter?: boolean | null
           video_url?: string | null
+          slug?: string | null
           virtual_tour_url?: string | null
           year?: number
+          external_booking_url?: string | null
         }
+
         Relationships: []
       }
       check_ins: {
@@ -729,10 +738,12 @@ export type Database = {
           itinerary_id: string | null
           photos_urls: string[] | null
           post_type: Database["public"]["Enums"]["post_type"] | null
+          slug: string | null
           tags: string[] | null
           title: string | null
           updated_at: string | null
         }
+
         Insert: {
           author_id: string
           content: string
@@ -743,10 +754,12 @@ export type Database = {
           itinerary_id?: string | null
           photos_urls?: string[] | null
           post_type?: Database["public"]["Enums"]["post_type"] | null
+          slug?: string | null
           tags?: string[] | null
           title?: string | null
           updated_at?: string | null
         }
+
         Update: {
           author_id?: string
           content?: string
@@ -757,10 +770,12 @@ export type Database = {
           itinerary_id?: string | null
           photos_urls?: string[] | null
           post_type?: Database["public"]["Enums"]["post_type"] | null
+          slug?: string | null
           tags?: string[] | null
           title?: string | null
           updated_at?: string | null
         }
+
         Relationships: [
           {
             foreignKeyName: "community_posts_itinerary_id_fkey"
@@ -883,6 +898,7 @@ export type Database = {
           created_at: string
           id: string
           last_message_at: string | null
+          type: string | null
           updated_at: string
         }
         Insert: {
@@ -964,7 +980,12 @@ export type Database = {
           id: string
           image_url: string | null
           is_published: boolean | null
+          language: string
+          meta_description: string | null
+          meta_title: string | null
           read_time: string | null
+          slug: string
+          tags: string[] | null
           title: string
           updated_at: string | null
         }
@@ -977,7 +998,12 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_published?: boolean | null
+          language?: string
+          meta_description?: string | null
+          meta_title?: string | null
           read_time?: string | null
+          slug: string
+          tags?: string[] | null
           title: string
           updated_at?: string | null
         }
@@ -1085,11 +1111,13 @@ export type Database = {
           id: string
           is_featured: boolean | null
           is_public: boolean | null
+          slug: string | null
           tags: string[] | null
           title: string
           total_distance_km: number | null
           updated_at: string | null
         }
+
         Insert: {
           cover_photo_url?: string | null
           created_at?: string | null
@@ -1101,11 +1129,13 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_public?: boolean | null
+          slug?: string | null
           tags?: string[] | null
           title: string
           total_distance_km?: number | null
           updated_at?: string | null
         }
+
         Update: {
           cover_photo_url?: string | null
           created_at?: string | null
@@ -1117,11 +1147,13 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_public?: boolean | null
+          slug?: string | null
           tags?: string[] | null
           title?: string
           total_distance_km?: number | null
           updated_at?: string | null
         }
+
         Relationships: []
       }
       itinerary_stops: {

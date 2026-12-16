@@ -176,7 +176,7 @@ export const DataPrivacySection = ({ userId }: DataPrivacySectionProps) => {
 
           {/* Legal Contact */}
           <div className="text-xs text-muted-foreground space-y-1">
-            <p><strong>Délégué à la protection des données :</strong> dpo@nomadly.com</p>
+            <p><strong>Délégué à la protection des données :</strong> nomadly.portugal@gmail.com</p>
             <p><strong>Base légale :</strong> Contrat (Art. 6.1.b) et consentement (Art. 6.1.a) du RGPD</p>
             <p>
               <strong>Réclamation :</strong> Vous pouvez contacter la CNPD (Portugal) ou l'autorité de protection des données de votre pays.

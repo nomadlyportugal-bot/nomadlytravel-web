@@ -2,6 +2,7 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -9,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 
 const FAQ = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,7 +53,7 @@ const FAQ = () => {
       questions: [
         {
           q: "Comment réserver un camping-car sur Nomadly ?",
-          a: "Sélectionnez vos dates et destination, choisissez votre camping-car, ajoutez vos options (assurance, équipements), puis finalisez le paiement en ligne de manière sécurisée. Vous recevrez une confirmation immédiate par email avec tous les détails."
+          a: "Sélectionnez vos dates et destination, choisissez votre camping-car, ajoutez vos options (assurance, équipements), puis finalisez le paiement directement auprès du propriétaire via les méthodes sécurisées qu'il propose (Stripe, PayPal ou virement). Vous recevrez une confirmation immédiate."
         },
         {
           q: "Puis-je modifier ma réservation après confirmation ?",
@@ -77,11 +79,11 @@ const FAQ = () => {
       questions: [
         {
           q: "Quels moyens de paiement sont acceptés ?",
-          a: "Nous acceptons les cartes bancaires (Visa, Mastercard, American Express) et les virements bancaires. Le paiement est entièrement sécurisé via notre plateforme. PayPal peut être disponible selon les propriétaires."
+          a: "Nomadly facilite le paiement direct au propriétaire. Les moyens acceptés dépendent du loueur, mais incluent généralement les cartes bancaires (Visa, Mastercard), PayPal et parfois les virements ou le paiement en main propre au Check-in."
         },
         {
           q: "Quand suis-je débité pour ma réservation ?",
-          a: "Un acompte de 30% est débité immédiatement à la réservation. Le solde restant est prélevé automatiquement 7 jours avant votre départ. La caution est préautorisée (non débitée) au moment de la prise du véhicule."
+          a: "Contrairement aux plateformes classiques, Nomadly ne prélève pas votre argent. Vous payez directement le propriétaire selon ses conditions (paiement immédiat ou acompte). La caution est gérée directement avec le loueur lors de la prise du véhicule."
         },
         {
           q: "Comment fonctionne la caution ?",
@@ -137,7 +139,9 @@ const FAQ = () => {
         },
         {
           q: "Quelle est la commission prélevée par Nomadly ?",
-          a: "Notre commission est de 15% sur chaque location (hors assurances et options). Ce tarif inclut : gestion des paiements, assurance, assistance 24/7, support client, promotion de votre annonce, et génération automatique des contrats."
+          a: Capacitor.getPlatform() === 'ios'
+            ? "Nomadly est la seule plateforme à proposer **0% de commission** sur vos loyers. Sur l'application iPhone, vous pouvez gérer vos véhicules via l'abonnement Nomadly App Store à 39€/mois (sans engagement), vous permettant de conserver 100% de vos revenus locatifs."
+            : "Nomadly est la seule plateforme à proposer **0% de commission** sur vos loyers. Nous fonctionnons sur un modèle d'abonnement fixe de 39€/mois par véhicule (sans engagement), vous permettant de conserver 100% de vos revenus locatifs."
         },
         {
           q: "Comment se passe l'état des lieux avec le locataire ?",
@@ -201,6 +205,10 @@ const FAQ = () => {
       />
       <Navbar />
       <main className="min-h-screen bg-background">
+        {/* Visual Breadcrumbs */}
+        <div className="container mx-auto px-4 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-[calc(6rem+env(safe-area-inset-top,0px))]">
+          <Breadcrumbs className="py-3" />
+        </div>
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-muted/50 to-background py-16 md:py-24">
           <div className="container mx-auto px-4 text-center">
@@ -309,7 +317,7 @@ const FAQ = () => {
                 Vous n'avez pas trouvé la réponse ?
               </h2>
               <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                Notre équipe est là pour vous aider. Posez-nous votre question et nous vous répondrons dans les plus brefs délais.
+                Notre équipe est là pour vous aider. Posez-nous votre question par email et nous vous répondrons sous 48h maximum.
               </p>
               <Button size="lg" onClick={() => navigate("/contact")}>
                 Contactez-nous

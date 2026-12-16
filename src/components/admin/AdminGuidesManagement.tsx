@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, BookOpen, FileText, CheckCircle, X, Image, Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered, Quote, Link as LinkIcon, ImagePlus, Save, Cloud, CloudOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Calendar, ChevronLeft, Share2, Bookmark, User } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,8 @@ export const AdminGuidesManagement = () => {
   const deleteGuide = useDeleteGuide();
   const togglePublish = useToggleGuidePublish();
 
+  const [isUploading, setIsUploading] = useState(false);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedGuide, setSelectedGuide] = useState<Guide | null>(null);
@@ -48,12 +51,16 @@ export const AdminGuidesManagement = () => {
     read_time: "5 min",
     image_url: "",
     content: [],
+    language: "fr",
+    slug: "",
+    tags: [],
+    meta_title: "",
+    meta_description: "",
     is_published: false,
     display_order: 0,
   });
 
   const [contentText, setContentText] = useState("");
-  const [isUploading, setIsUploading] = useState(false);
   const [isUploadingContentImage, setIsUploadingContentImage] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [draftStatus, setDraftStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
@@ -105,23 +112,13 @@ export const AdminGuidesManagement = () => {
     }
   }, []);
 
-  // Auto-save effect - triggers on formData or contentText changes when dialog is open
+  // Auto-save effect
   useEffect(() => {
     if (!dialogOpen) return;
-
-    // Clear existing timeout
-    if (autoSaveTimeoutRef.current) {
-      clearTimeout(autoSaveTimeoutRef.current);
-    }
-
-    // Skip auto-save if form is empty
-    if (!formData.title && !formData.excerpt && !contentText) {
-      return;
-    }
+    if (autoSaveTimeoutRef.current) clearTimeout(autoSaveTimeoutRef.current);
+    if (!formData.title && !formData.excerpt && !contentText) return;
 
     setDraftStatus('unsaved');
-
-    // Set new timeout for auto-save
     autoSaveTimeoutRef.current = setTimeout(() => {
       setDraftStatus('saving');
       saveDraft({
@@ -132,196 +129,103 @@ export const AdminGuidesManagement = () => {
     }, AUTO_SAVE_DELAY);
 
     return () => {
-      if (autoSaveTimeoutRef.current) {
-        clearTimeout(autoSaveTimeoutRef.current);
-      }
+      if (autoSaveTimeoutRef.current) clearTimeout(autoSaveTimeoutRef.current);
     };
   }, [formData, contentText, dialogOpen, selectedGuide, saveDraft]);
 
-  // Check for existing draft when component mounts or dialog opens
+  // Check for existing draft
   useEffect(() => {
     if (dialogOpen && !selectedGuide) {
       const draft = loadDraft();
       if (draft && !draft.selectedGuideId) {
-        // Only restore draft for new guides, not when editing existing ones
         const savedDate = new Date(draft.savedAt);
         const timeDiff = Date.now() - savedDate.getTime();
-        const hoursDiff = timeDiff / (1000 * 60 * 60);
-
-        // Only restore drafts less than 24 hours old
-        if (hoursDiff < 24) {
-          toast.info(
-            "Brouillon récupéré",
-            {
-              description: `Sauvegardé ${format(savedDate, "le dd MMM à HH:mm", { locale: fr })}`,
-              action: {
-                label: "Effacer",
-                onClick: () => {
-                  clearDraft();
-                  resetForm();
-                },
-              },
-            }
-          );
+        if (timeDiff / (1000 * 60 * 60) < 24) {
+          toast.info("Brouillon récupéré");
           setFormData(draft.formData);
           setContentText(draft.contentText);
           setLastSavedAt(savedDate);
         }
       }
     }
-  }, [dialogOpen, selectedGuide, loadDraft, clearDraft]);
+  }, [dialogOpen, selectedGuide, loadDraft]);
+
+  const [uploadStatus, setUploadStatus] = useState<string>("");
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error("Veuillez sélectionner une image");
-      return;
-    }
+    setUploadStatus(`📁 Fichier sélectionné: ${file.name} (${(file.size / 1024).toFixed(0)} Ko)`);
 
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("L'image ne doit pas dépasser 5 Mo");
-      return;
-    }
-
+    // 1. Prévisualisation Base64 immédiate
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setLocalPreview(reader.result as string);
+      setUploadStatus(prev => prev + "\n✅ Aperçu local OK");
+    };
+    reader.readAsDataURL(file);
+    
     setIsUploading(true);
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `guide-images/${fileName}`;
+      
+      setUploadStatus(prev => prev + `\n⏳ Envoi vers Supabase (bucket: guides, path: ${filePath})...`);
+      
+      const { error: uploadError, data: uploadData } = await supabase.storage.from('guides').upload(filePath, file);
+      
+      if (uploadError) {
+        setUploadStatus(prev => prev + `\n❌ ERREUR UPLOAD: ${uploadError.message}`);
+        throw uploadError;
+      }
 
-      const { error: uploadError } = await supabase.storage
-        .from('guides')
-        .upload(filePath, file);
+      setUploadStatus(prev => prev + `\n✅ Fichier envoyé avec succès`);
 
-      if (uploadError) throw uploadError;
+      // 2. Obtenir l'URL publique
+      const { data: { publicUrl } } = supabase.storage.from('guides').getPublicUrl(filePath);
+      
+      setUploadStatus(prev => prev + `\n🔗 URL publique: ${publicUrl}`);
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('guides')
-        .getPublicUrl(filePath);
-
-      setFormData({ ...formData, image_url: publicUrl });
-      toast.success("Image téléchargée avec succès");
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast.error("Erreur lors du téléchargement de l'image");
+      // 3. Sauvegarder l'URL dans le formulaire
+      setFormData(prev => {
+        const updated = { ...prev, image_url: publicUrl };
+        setUploadStatus(s => s + `\n💾 formData.image_url = ${updated.image_url}`);
+        return updated;
+      });
+      
+      toast.success("Photo uploadée et prête !");
+    } catch (error: any) {
+      console.error("Erreur complète upload:", error);
+      setUploadStatus(prev => prev + `\n❌ ERREUR: ${error?.message || String(error)}`);
+      toast.error(`Échec: ${error?.message || "Erreur inconnue"}`);
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
-  const removeImage = () => {
-    setFormData({ ...formData, image_url: "" });
-  };
 
-  // Content image upload for Markdown
-  const handleContentImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error("Veuillez sélectionner une image");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("L'image ne doit pas dépasser 5 Mo");
-      return;
-    }
-
-    setIsUploadingContentImage(true);
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `guide-content-images/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('guides')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('guides')
-        .getPublicUrl(filePath);
-
-      // Insert image markdown at cursor position
-      insertAtCursor(`![${file.name}](${publicUrl})`);
-      toast.success("Image insérée avec succès");
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast.error("Erreur lors du téléchargement de l'image");
-    } finally {
-      setIsUploadingContentImage(false);
-      if (contentImageInputRef.current) {
-        contentImageInputRef.current.value = '';
-      }
-    }
-  };
-
-  // Insert text at cursor position in textarea
-  const insertAtCursor = (text: string) => {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      setContentText(contentText + text);
-      return;
-    }
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const newText = contentText.substring(0, start) + text + contentText.substring(end);
-    setContentText(newText);
-
-    // Set cursor position after inserted text
-    setTimeout(() => {
-      textarea.selectionStart = textarea.selectionEnd = start + text.length;
-      textarea.focus();
-    }, 0);
-  };
-
-  // Wrap selected text with markdown syntax
   const wrapSelection = (before: string, after: string = before) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
-
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selectedText = contentText.substring(start, end);
     const newText = contentText.substring(0, start) + before + selectedText + after + contentText.substring(end);
     setContentText(newText);
-
-    setTimeout(() => {
-      if (selectedText) {
-        textarea.selectionStart = start + before.length;
-        textarea.selectionEnd = end + before.length;
-      } else {
-        textarea.selectionStart = textarea.selectionEnd = start + before.length;
-      }
-      textarea.focus();
-    }, 0);
+    setTimeout(() => { textarea.focus(); }, 0);
   };
 
-  // Insert at start of current line
   const insertAtLineStart = (prefix: string) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
-
     const start = textarea.selectionStart;
     const textBefore = contentText.substring(0, start);
     const lineStart = textBefore.lastIndexOf('\n') + 1;
     const newText = contentText.substring(0, lineStart) + prefix + contentText.substring(lineStart);
     setContentText(newText);
-
-    setTimeout(() => {
-      textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
-      textarea.focus();
-    }, 0);
+    setTimeout(() => { textarea.focus(); }, 0);
   };
 
   const toolbarButtons = [
@@ -344,11 +248,17 @@ export const AdminGuidesManagement = () => {
       read_time: "5 min",
       image_url: "",
       content: [],
+      language: "fr",
+      slug: "",
+      tags: [],
+      meta_title: "",
+      meta_description: "",
       is_published: false,
       display_order: 0,
     });
     setContentText("");
     setSelectedGuide(null);
+    setLocalPreview(null);
   };
 
   const openCreateDialog = () => {
@@ -358,6 +268,7 @@ export const AdminGuidesManagement = () => {
 
   const openEditDialog = (guide: Guide) => {
     setSelectedGuide(guide);
+    setLocalPreview(null); // Reset preview for existing image
     setFormData({
       title: guide.title,
       excerpt: guide.excerpt,
@@ -365,19 +276,28 @@ export const AdminGuidesManagement = () => {
       read_time: guide.read_time,
       image_url: guide.image_url || "",
       content: guide.content,
+      language: guide.language || "fr",
+      slug: guide.slug || "",
+      tags: guide.tags || [],
+      meta_title: guide.meta_title || "",
+      meta_description: guide.meta_description || "",
       is_published: guide.is_published,
       display_order: guide.display_order,
     });
-    // Join content - if it's markdown it's likely a single element
     setContentText(guide.content.join("\n\n"));
     setDialogOpen(true);
   };
 
   const handleSubmit = async () => {
-    // Store markdown content as single element array to preserve formatting
-    const guideData = {
+    if (isUploading) {
+      toast.error("Veuillez attendre la fin du chargement de l'image");
+      return;
+    }
+
+    const guideData: GuideInsert = {
       ...formData,
       content: [contentText.trim()],
+      slug: formData.slug || formData.title.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '')
     };
 
     if (selectedGuide) {
@@ -386,9 +306,7 @@ export const AdminGuidesManagement = () => {
       await createGuide.mutateAsync(guideData);
     }
     
-    // Clear draft after successful save
     clearDraft();
-    
     setDialogOpen(false);
     resetForm();
   };
@@ -415,44 +333,17 @@ export const AdminGuidesManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{guides?.length || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Publiés</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{publishedCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Brouillons</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">{draftCount}</div>
-          </CardContent>
-        </Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Total</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{guides?.length || 0}</div></CardContent></Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Publiés</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold text-green-600">{guides?.filter(g => g.is_published).length || 0}</div></CardContent></Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Brouillons</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold text-orange-600">{guides?.filter(g => !g.is_published).length || 0}</div></CardContent></Card>
       </div>
 
-      {/* Actions */}
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-semibold">Liste des guides</h3>
-        <Button onClick={openCreateDialog}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nouveau guide
-        </Button>
+        <Button onClick={openCreateDialog}><Plus className="mr-2 h-4 w-4" />Nouveau guide</Button>
       </div>
 
-      {/* Table */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -467,402 +358,172 @@ export const AdminGuidesManagement = () => {
           <TableBody>
             {guides?.map((guide) => (
               <TableRow key={guide.id}>
-                <TableCell className="font-medium max-w-xs truncate">
-                  {guide.title}
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline">{guide.category}</Badge>
-                </TableCell>
+                <TableCell className="font-medium max-w-xs truncate">{guide.title}</TableCell>
+                <TableCell><Badge variant="outline">{guide.category}</Badge></TableCell>
                 <TableCell>
                   {guide.is_published ? (
-                    <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
-                      <CheckCircle className="mr-1 h-3 w-3" />
-                      Publié
-                    </Badge>
+                    <Badge className="bg-green-100 text-green-800 hover:bg-green-100"><CheckCircle className="mr-1 h-3 w-3" />Publié</Badge>
                   ) : (
-                    <Badge variant="secondary">
-                      <FileText className="mr-1 h-3 w-3" />
-                      Brouillon
-                    </Badge>
+                    <Badge variant="secondary"><FileText className="mr-1 h-3 w-3" />Brouillon</Badge>
                   )}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {format(new Date(guide.created_at), "dd MMM yyyy", { locale: fr })}
-                </TableCell>
+                <TableCell className="text-muted-foreground">{format(new Date(guide.created_at), "dd MMM yyyy", { locale: fr })}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleTogglePublish(guide)}
-                      title={guide.is_published ? "Dépublier" : "Publier"}
-                    >
-                      {guide.is_published ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => openEditDialog(guide)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        setGuideToDelete(guide);
-                        setDeleteDialogOpen(true);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleTogglePublish(guide)}>{guide.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
+                    <Button variant="ghost" size="icon" onClick={() => openEditDialog(guide)}><Pencil className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => { setGuideToDelete(guide); setDeleteDialogOpen(true); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                   </div>
                 </TableCell>
               </TableRow>
             ))}
-            {(!guides || guides.length === 0) && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  <BookOpen className="mx-auto h-8 w-8 mb-2 opacity-50" />
-                  Aucun guide pour le moment
-                </TableCell>
-              </TableRow>
-            )}
           </TableBody>
         </Table>
       </div>
 
-      {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => {
-        setDialogOpen(open);
-        if (!open && !selectedGuide) {
-          // Save draft when closing new guide dialog
-          if (formData.title || formData.excerpt || contentText) {
-            saveDraft({
-              formData,
-              contentText,
-              selectedGuideId: null,
-            });
-          }
-        }
-      }}>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <div className="flex items-center justify-between">
-              <DialogTitle>
-                {selectedGuide ? "Modifier le guide" : "Créer un nouveau guide"}
-              </DialogTitle>
+              <DialogTitle>{selectedGuide ? "Modifier le guide" : "Créer un nouveau guide"}</DialogTitle>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                {draftStatus === 'saving' && (
-                  <>
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    <span>Sauvegarde...</span>
-                  </>
-                )}
-                {draftStatus === 'saved' && lastSavedAt && (
-                  <>
-                    <Cloud className="h-3 w-3 text-green-500" />
-                    <span>Brouillon sauvegardé à {format(lastSavedAt, "HH:mm", { locale: fr })}</span>
-                  </>
-                )}
-                {draftStatus === 'unsaved' && (
-                  <>
-                    <CloudOff className="h-3 w-3 text-orange-500" />
-                    <span>Modifications non sauvegardées</span>
-                  </>
-                )}
+                {draftStatus === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /><span>Sauvegarde...</span></>}
+                {draftStatus === 'saved' && lastSavedAt && <><Cloud className="h-3 w-3 text-green-500" /><span>Sauvegardé à {format(lastSavedAt, "HH:mm")}</span></>}
               </div>
             </div>
           </DialogHeader>
           <div className="flex-1 overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
-              {/* Left column - Form */}
               <ScrollArea className="h-[calc(80vh-120px)] pr-4">
                 <div className="space-y-4 py-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">Titre *</Label>
-                    <Input
-                      id="title"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      placeholder="Titre du guide"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="excerpt">Résumé *</Label>
-                    <Textarea
-                      id="excerpt"
-                      value={formData.excerpt}
-                      onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                      placeholder="Court résumé du guide"
-                      rows={2}
-                    />
-                  </div>
+                  <div className="space-y-2"><Label htmlFor="title">Titre *</Label><Input id="title" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} /></div>
+                  <div className="space-y-2"><Label htmlFor="excerpt">Résumé *</Label><Textarea id="excerpt" value={formData.excerpt} onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })} rows={2} /></div>
                   <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2"><Label htmlFor="category">Catégorie *</Label><Input id="category" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} /></div>
+                    <div className="space-y-2"><Label htmlFor="read_time">Temps de lecture</Label><Input id="read_time" value={formData.read_time} onChange={(e) => setFormData({ ...formData, read_time: e.target.value })} /></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 border-t pt-4">
                     <div className="space-y-2">
-                      <Label htmlFor="category">Catégorie *</Label>
-                      <Input
-                        id="category"
-                        value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        placeholder="Ex: Conseils pratiques"
-                      />
+                      <Label htmlFor="language">Langue *</Label>
+                      <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={formData.language} onChange={(e) => setFormData({ ...formData, language: e.target.value })}>
+                        <option value="fr">Français</option><option value="en">English</option><option value="pt">Português</option>
+                      </select>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="read_time">Temps de lecture</Label>
-                      <Input
-                        id="read_time"
-                        value={formData.read_time}
-                        onChange={(e) => setFormData({ ...formData, read_time: e.target.value })}
-                        placeholder="Ex: 5 min"
-                      />
-                    </div>
+                    <div className="space-y-2"><Label htmlFor="slug">Slug SEO *</Label><Input id="slug" value={formData.slug} onChange={(e) => setFormData({ ...formData, slug: e.target.value })} /></div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Image du guide</Label>
-                    {formData.image_url ? (
-                      <div className="relative">
-                        <img
-                          src={formData.image_url}
-                          alt="Aperçu"
-                          className="w-full h-32 object-cover rounded-lg"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=400';
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2"
-                          onClick={removeImage}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div
-                        className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center cursor-pointer hover:border-primary/50 transition-colors"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleImageUpload}
-                        />
+                    <Label htmlFor="tags">Tags</Label>
+                    <Input id="tags" value={formData.tags?.join(", ")} onChange={(e) => setFormData({ ...formData, tags: e.target.value.split(",").map(t => t.trim()).filter(Boolean) })} />
+                  </div>
+                  <div className="space-y-2 bg-muted/20 p-3 rounded-lg border border-dashed">
+                    <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Optimisation Meta</Label>
+                    <div className="space-y-2 pt-2"><Label htmlFor="meta_title" className="text-xs">Meta Title</Label><Input id="meta_title" value={formData.meta_title || ""} onChange={(e) => setFormData({ ...formData, meta_title: e.target.value })} className="h-8 text-xs" /></div>
+                    <div className="space-y-2"><Label htmlFor="meta_description" className="text-xs">Meta Description</Label><Textarea id="meta_description" value={formData.meta_description || ""} onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })} rows={2} className="text-xs" /></div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Image principale</Label>
+                    <div className="relative group overflow-hidden rounded-xl border-2 border-dashed border-slate-200 aspect-video flex items-center justify-center bg-slate-50">
+                      {localPreview || formData.image_url ? (
+                        <>
+                          <img 
+                            src={localPreview || formData.image_url} 
+                            alt="Aperçu" 
+                            className={`w-full h-full object-cover transition-all duration-300 ${isUploading ? 'opacity-40 blur-[2px]' : ''}`}
+                          />
+                          {isUploading && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                            </div>
+                          )}
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, image_url: "" }));
+                              setLocalPreview(null);
+                            }}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <div className="text-center p-6">
+                          <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <ImagePlus className="h-6 w-6 text-slate-400" />
+                          </div>
+                          <p className="text-sm text-slate-500 font-medium tracking-tight">Cliquer pour ajouter une photo</p>
+                          <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-widest font-bold">JPG, PNG ou WEBP • Max 5Mo</p>
+                        </div>
+                      )}
+                      <input
+                        type="file"
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                        onChange={handleImageUpload}
+                        accept="image/*"
+                        disabled={isUploading}
+                      />
+                    </div>
+                    
+                    {(localPreview || formData.image_url) && (
+                      <div className={`mt-3 flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${isUploading ? 'bg-slate-50 border-slate-100 text-slate-400' : 'bg-emerald-50 border-emerald-100 text-emerald-700'}`}>
                         {isUploading ? (
-                          <div className="flex flex-col items-center gap-2">
-                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                            <span className="text-sm text-muted-foreground">Téléchargement...</span>
-                          </div>
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <div className="flex flex-col items-center gap-1">
-                            <Image className="h-6 w-6 text-muted-foreground" />
-                            <span className="text-sm text-muted-foreground">Télécharger une image</span>
-                          </div>
+                          <CheckCircle className="h-4 w-4" />
                         )}
+                        <span className="text-xs font-bold tracking-tight uppercase">
+                          {isUploading ? "Envoi vers le serveur..." : "Photo prête et sécurisée"}
+                        </span>
                       </div>
+                    )}
+                    {uploadStatus && (
+                      <pre className="mt-2 p-3 bg-slate-900 text-green-400 text-[11px] rounded-lg font-mono whitespace-pre-wrap max-h-40 overflow-auto border border-slate-700">
+                        {uploadStatus}
+                      </pre>
                     )}
                   </div>
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="content">Contenu (Markdown)</Label>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="lg:hidden"
-                        onClick={() => setShowPreview(!showPreview)}
-                      >
-                        <Eye className="h-4 w-4 mr-1" />
-                        {showPreview ? "Éditeur" : "Aperçu"}
-                      </Button>
+                    <div className="flex items-center gap-1 p-2 border rounded-t-lg bg-muted/30">
+                      {toolbarButtons.map((btn, idx) => (
+                        <Button key={idx} type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={btn.action}><btn.icon className="h-4 w-4" /></Button>
+                      ))}
                     </div>
-                    
-                    {/* Formatting Toolbar */}
-                    <TooltipProvider>
-                      <div className="flex flex-wrap items-center gap-1 p-2 border rounded-t-lg bg-muted/30">
-                        {toolbarButtons.map((btn, idx) => (
-                          <Tooltip key={idx}>
-                            <TooltipTrigger asChild>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                                onClick={btn.action}
-                              >
-                                <btn.icon className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="text-xs">
-                              {btn.label}
-                            </TooltipContent>
-                          </Tooltip>
-                        ))}
-                        
-                        <div className="w-px h-6 bg-border mx-1" />
-                        
-                        {/* Insert Image Button */}
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() => contentImageInputRef.current?.click()}
-                              disabled={isUploadingContentImage}
-                            >
-                              {isUploadingContentImage ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <ImagePlus className="h-4 w-4" />
-                              )}
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="text-xs">
-                            Insérer une image
-                          </TooltipContent>
-                        </Tooltip>
-                        <input
-                          ref={contentImageInputRef}
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleContentImageUpload}
-                        />
-                      </div>
-                    </TooltipProvider>
-                    
-                    <Textarea
-                      ref={textareaRef}
-                      id="content"
-                      value={contentText}
-                      onChange={(e) => setContentText(e.target.value)}
-                      placeholder="# Introduction
-
-Votre **texte en gras** et *en italique*.
-
-## Première section
-
-- Point 1
-- Point 2
-
-Contenu..."
-                      rows={16}
-                      className="font-mono text-sm rounded-t-none border-t-0"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="display_order">Ordre d'affichage</Label>
-                    <Input
-                      id="display_order"
-                      type="number"
-                      value={formData.display_order}
-                      onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })}
-                    />
+                    <Textarea ref={textareaRef} value={contentText} onChange={(e) => setContentText(e.target.value)} rows={12} className="font-mono text-sm rounded-t-none border-t-0" />
                   </div>
                 </div>
               </ScrollArea>
-
-              {/* Right column - Preview */}
               <div className="hidden lg:block border-l pl-4">
-                <div className="flex items-center justify-between mb-2">
-                  <Label className="text-sm font-medium">Aperçu en temps réel</Label>
-                  <Badge variant="outline" className="text-xs">Live</Badge>
-                </div>
                 <ScrollArea className="h-[calc(80vh-120px)] border rounded-lg p-4 bg-background">
-                  {contentText ? (
-                    <div className="prose prose-sm dark:prose-invert max-w-none">
-                      <ReactMarkdown
-                        components={{
-                          h1: ({ children }) => <h1 className="text-2xl font-bold mt-4 mb-2 text-foreground">{children}</h1>,
-                          h2: ({ children }) => <h2 className="text-xl font-semibold mt-3 mb-2 border-b pb-1 text-foreground">{children}</h2>,
-                          h3: ({ children }) => <h3 className="text-lg font-semibold mt-2 mb-1 text-foreground">{children}</h3>,
-                          p: ({ children }) => <p className="text-foreground/90 leading-relaxed mb-3">{children}</p>,
-                          ul: ({ children }) => <ul className="list-disc pl-5 mb-3 space-y-1">{children}</ul>,
-                          ol: ({ children }) => <ol className="list-decimal pl-5 mb-3 space-y-1">{children}</ol>,
-                          li: ({ children }) => <li className="text-foreground/90">{children}</li>,
-                          strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
-                          em: ({ children }) => <em className="italic">{children}</em>,
-                          a: ({ href, children }) => (
-                            <a href={href} className="text-primary hover:underline">
-                              {children}
-                            </a>
-                          ),
-                          blockquote: ({ children }) => (
-                            <blockquote className="border-l-4 border-primary pl-3 italic text-muted-foreground my-3">
-                              {children}
-                            </blockquote>
-                          ),
-                          img: ({ src, alt }) => (
-                            <img 
-                              src={src} 
-                              alt={alt || ''} 
-                              className="max-w-full h-auto rounded-lg my-4 shadow-md"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none';
-                              }}
-                            />
-                          ),
-                        }}
-                      >
-                        {contentText}
-                      </ReactMarkdown>
-                    </div>
-                  ) : (
-                    <div className="text-center text-muted-foreground py-8">
-                      <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">Commencez à écrire pour voir l'aperçu</p>
-                    </div>
-                  )}
+                  <div className="prose prose-sm dark:prose-invert max-w-none">
+                    <ReactMarkdown>{contentText}</ReactMarkdown>
+                  </div>
                 </ScrollArea>
               </div>
             </div>
           </div>
-          <DialogFooter className="mt-4">
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Annuler
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={!formData.title || !formData.excerpt || !formData.category || createGuide.isPending || updateGuide.isPending}
+          <DialogFooter className="mt-4 px-6 pb-6">
+            <Button variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl">Annuler</Button>
+            <Button 
+              onClick={handleSubmit} 
+              disabled={isUploading || !formData.title}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 rounded-xl shadow-lg shadow-emerald-200 transition-all active:scale-95"
             >
-              {(createGuide.isPending || updateGuide.isPending) && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              {isUploading ? (
+                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Synchronisation...</>
+              ) : (
+                selectedGuide ? "Mettre à jour l'article" : "Créer l'article"
               )}
-              {selectedGuide ? "Mettre à jour" : "Créer"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Supprimer ce guide ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est irréversible. Le guide "{guideToDelete?.title}" sera définitivement supprimé.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleteGuide.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Supprimer
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          <AlertDialogHeader><AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle><AlertDialogDescription>Cette action est irréversible.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">Supprimer</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

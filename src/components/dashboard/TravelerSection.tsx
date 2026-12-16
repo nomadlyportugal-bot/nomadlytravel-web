@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, MapPin, Clock, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, MapPin, Clock, FileText, User, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { InvoicesSection } from "@/components/invoices/InvoicesSection";
 
@@ -31,88 +33,83 @@ export const TravelerSection = ({ bookings, userId }: TravelerSectionProps) => {
   };
 
   return (
-    <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-      <TabsList className="grid w-full grid-cols-2 max-w-md">
-        <TabsTrigger value="bookings" className="flex items-center gap-2">
-          <Calendar className="h-4 w-4" />
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
+      <TabsList className="bg-slate-100/80 p-1 rounded-lg">
+        <TabsTrigger 
+          value="bookings" 
+          className="px-4 py-2 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all font-semibold text-sm"
+        >
+          <Calendar className="h-4 w-4 mr-2" />
           Réservations
         </TabsTrigger>
-        <TabsTrigger value="invoices" className="flex items-center gap-2">
-          <FileText className="h-4 w-4" />
+        <TabsTrigger 
+          value="invoices" 
+          className="px-4 py-2 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all font-semibold text-sm"
+        >
+          <FileText className="h-4 w-4 mr-2" />
           Factures
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="bookings" className="space-y-4">
+      <TabsContent value="bookings" className="space-y-6">
         {bookings.length === 0 ? (
-          <Card className="border-border/50 bg-gradient-to-br from-card to-muted/20">
-            <CardContent className="pt-8 pb-8 md:pt-12 md:pb-12 text-center">
-              <div className="max-w-md mx-auto space-y-4">
-                <div className="w-14 h-14 md:w-16 md:h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
-                  <Calendar className="h-6 w-6 md:h-8 md:w-8 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-lg md:text-xl font-semibold mb-2">Aucune réservation</h3>
-                  <p className="text-sm md:text-base text-muted-foreground">
-                    Commencez votre aventure en réservant votre premier camping-car
-                  </p>
-                </div>
-                <Button 
-                  onClick={() => navigate("/campervans")} 
-                  size="lg"
-                  className="mt-4 h-11 md:h-10"
-                >
-                  Découvrir les camping-cars
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            <div>
-              <h2 className="text-xl md:text-2xl font-bold mb-1 md:mb-2">Mes réservations</h2>
-              <p className="text-sm md:text-base text-muted-foreground">Gérez vos voyages en camping-car</p>
+          <div className="flex flex-col items-center justify-center py-20 bg-white rounded-xl border border-slate-100 shadow-sm">
+            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+              <Calendar className="h-8 w-8 text-slate-300" />
             </div>
-            
-            <div className="grid gap-3 md:gap-4 grid-cols-1 md:grid-cols-2">
+            <h3 className="text-xl font-bold text-slate-800">Aucun voyage pour le moment</h3>
+            <p className="text-slate-500 mt-1 max-w-xs text-center">
+              Vos réservations apparaîtront ici dès que vous aurez planifié votre prochaine aventure.
+            </p>
+            <Button 
+              onClick={() => navigate("/campervans")} 
+              className="mt-6 font-bold"
+            >
+              Explorer les camping-cars
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {bookings.map((booking) => (
                 <Card 
                   key={booking.id} 
-                  className="border-border/50 hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-card to-muted/20 cursor-pointer active:scale-[0.98]"
+                  className="bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden rounded-xl"
                   onClick={() => navigate(`/bookings/${booking.id}`)}
                 >
-                  <CardHeader className="pb-2 md:pb-4">
-                    <CardTitle className="text-base md:text-lg">{booking.campervans?.name || "Camping-car"}</CardTitle>
-                    <CardDescription className="flex items-center gap-1 text-xs md:text-sm">
-                      <MapPin className="h-3 w-3" />
-                      {booking.campervans?.location || "Portugal"}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs md:text-sm">
-                        <Calendar className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className="text-muted-foreground">
-                          Du {new Date(booking.start_date).toLocaleDateString('fr-FR')} au {new Date(booking.end_date).toLocaleDateString('fr-FR')}
-                        </span>
+                  <div className="p-5 flex flex-col h-full">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="font-bold text-slate-900 line-clamp-1">{booking.campervans?.name}</h3>
+                        <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                          <MapPin className="h-3 w-3" />
+                          {booking.campervans?.location || "Algarve, Portugal"}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-2 text-xs md:text-sm">
-                        <Clock className="h-4 w-4 text-primary flex-shrink-0" />
-                        <span className={`font-medium ${
-                          booking.status === 'confirmed' ? 'text-primary' :
-                          booking.status === 'pending' ? 'text-accent' :
-                          booking.status === 'cancelled' ? 'text-destructive' :
-                          'text-muted-foreground'
-                        }`}>
-                          {booking.status === 'confirmed' ? 'Confirmé' :
-                           booking.status === 'pending' ? 'En attente' :
-                           booking.status === 'cancelled' ? 'Annulé' :
-                           booking.status === 'completed' ? 'Terminé' :
-                           booking.status}
-                        </span>
+                      <Badge variant="outline" className={cn(
+                        "text-[10px] font-bold px-2 py-0 h-5",
+                        booking.status === 'confirmed' ? 'border-emerald-200 text-emerald-600 bg-emerald-50' :
+                        booking.status === 'pending' ? 'border-orange-200 text-orange-600 bg-orange-50' :
+                        'border-slate-200 text-slate-500 bg-slate-50'
+                      )}>
+                        {booking.status === 'confirmed' ? 'Confirmé' :
+                         booking.status === 'pending' ? 'Attente' :
+                         booking.status}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-2 mb-6">
+                      <div className="flex items-center gap-2 text-sm text-slate-600">
+                        <Calendar className="h-4 w-4 opacity-40" />
+                        <span>{new Date(booking.start_date).toLocaleDateString()} — {new Date(booking.end_date).toLocaleDateString()}</span>
                       </div>
                     </div>
-                  </CardContent>
+
+                    <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
+                      <span className="text-xs font-bold text-primary">Détails de réservation</span>
+                      <ChevronRight className="h-4 w-4 text-slate-300" />
+                    </div>
+                  </div>
                 </Card>
               ))}
             </div>

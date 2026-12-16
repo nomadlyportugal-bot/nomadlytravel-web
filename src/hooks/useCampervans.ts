@@ -5,9 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 // Les véhicules créés avant cette date restent visibles sans vérification
 const VERIFICATION_CUTOFF_DATE = "2025-12-24";
 
+import { isUuid } from "@/lib/slug-utils";
+
+
+
 export interface Campervan {
   id: string;
+  slug: string | null;
   name: string;
+
   brand: string;
   model: string;
   year: number;
@@ -39,6 +45,34 @@ export interface Campervan {
   stripe_subscription_id?: string | null;
   trial_ends_at?: string | null;
   subscription_ends_at?: string | null;
+  vehicle_type?: string | null;
+  weekly_discount?: number | null;
+  monthly_discount?: number | null;
+  kilometers_included?: number | null;
+  deposit_amount?: number | null;
+  cleaning_fee?: number | null;
+  transmission?: string | null;
+  fuel_type?: string | null;
+  length?: number | null;
+  height?: number | null;
+  weight?: string | null;
+  instant_booking_enabled?: boolean;
+  security_deposit_amount?: number;
+  security_deposit_methods?: string[];
+  insurance_deductible?: number;
+  insurance_coverage_limit?: number;
+  insurance_inclusions?: string[];
+  min_driver_age?: number;
+  max_driver_age?: number;
+  min_license_years?: number;
+  mileage_policy?: string;
+  mileage_unlimited_after_days?: number;
+  mileage_included_daily?: number;
+  mileage_extra_cost?: number;
+  travel_restrictions?: string;
+  cancellation_policy?: any;
+  bed_details?: any;
+  external_booking_url?: string | null;
 }
 
 export const useCampervans = () => {
@@ -66,8 +100,10 @@ export const useCampervan = (id: string) => {
       const { data: publicData, error: publicError } = await supabase
         .from("campervans_public")
         .select("*")
-        .eq("id", id)
+        .eq(isUuid(id) ? "id" : "slug", id)
+
         .maybeSingle();
+
 
       if (publicData) return publicData as Campervan;
 
@@ -77,9 +113,11 @@ export const useCampervan = (id: string) => {
         const { data: ownData, error: ownError } = await supabase
           .from("campervans")
           .select("*")
-          .eq("id", id)
+          .eq(isUuid(id) ? "id" : "slug", id)
+
           .eq("owner_id", user.id)
           .maybeSingle();
+
 
         if (ownData) return ownData as Campervan;
       }
