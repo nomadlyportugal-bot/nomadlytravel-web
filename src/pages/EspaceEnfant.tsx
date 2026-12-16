@@ -46,7 +46,7 @@ export default function EspaceEnfant() {
                 <button key={e.id} type="button" role="radio" aria-checked={explorateur === e.id} aria-label={e.label}
                   onClick={() => setExplorateur(e.id)}
                   className={`overflow-hidden rounded-[1.5rem] border-4 bg-[#efe0c8] transition ${explorateur === e.id ? 'border-[#c75b39] shadow-xl' : 'border-white opacity-80 hover:opacity-100'}`}>
-                  <img src={e.img} alt="" className="aspect-[3/4] w-full object-cover object-top" loading="lazy" />
+                  <img src={e.img} alt="" className="aspect-[3/5] w-full object-contain" loading="lazy" />
                   <span className="block bg-white px-2 py-2 text-center text-sm font-extrabold text-[#14231d]">
                     {explorateur === e.id ? '★ C’est le mien !' : 'Choisir'}
                   </span>
@@ -60,11 +60,12 @@ export default function EspaceEnfant() {
               <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : il prend le tien. Rien n'est enregistré, tout reste dans cette page.</span>
             </label>
           </div>
-          <div className="relative mx-auto w-full max-w-[360px]">
-            <div className="absolute inset-x-4 top-6 bottom-16 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
-            <img key={choisi.id} src={choisi.img} alt={choisi.label} className="relative z-10 mx-auto w-[62%] drop-shadow-2xl" />
-            <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="relative z-20 -mt-[26%] ml-auto w-[50%] rounded-[2rem] border-4 border-white shadow-xl" />
-            <p className="relative z-20 mt-3 text-center font-extrabold text-[#14231d]">
+          <div className="mx-auto w-full max-w-[420px]">
+            <div className="relative h-[440px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8]">
+              <img key={choisi.id} src={choisi.img} alt={`${choisi.label}, en pied`} className="absolute bottom-3 left-[8%] h-[calc(100%-24px)] w-auto max-w-[62%] object-contain drop-shadow-2xl" />
+              <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="absolute bottom-4 right-4 w-32 rounded-[1.5rem] border-4 border-white shadow-xl" />
+            </div>
+            <p className="mt-3 text-center font-extrabold text-[#14231d]">
               {nom ? `${nom} et Noma, prêts à préparer le voyage !` : 'Ton explorateur et Noma, prêts à préparer le voyage !'}
             </p>
           </div>
@@ -84,7 +85,7 @@ export default function EspaceEnfant() {
               </button>
             ))}
           </div>
-          <div className="mt-8 max-w-3xl"><MissionNoma key={universId} univers={UNIVERS[universId]} /></div>
+          <div className="mt-8 max-w-3xl"><MissionNoma key={universId} univers={UNIVERS[universId]} sansConfiguration /></div>
         </div>
       </section>
 

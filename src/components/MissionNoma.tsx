@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
 import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
 
-export default function MissionNoma({ univers }: { univers: Univers }) {
+export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
   const [etape, setEtape] = useState(0);
   const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
@@ -25,8 +25,8 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
         <span className="-mt-2 flex shrink-0 items-end"><img src={choisi.img} alt="Ton explorateur sans nom" className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-3 h-16 w-16" /></span>
       </div>
-      <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
-      <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
+      {!sansConfiguration && <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>}
+      {!sansConfiguration && <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
         <input
           value={prenomExplorateur}
           onChange={(e) => setPrenomExplorateur(e.target.value)}
@@ -35,7 +35,7 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
           className="mt-2 w-full rounded-2xl border border-[#e2d5bd] bg-white px-4 py-3 font-semibold text-[#14231d] outline-none focus:border-[#c75b39]"
         />
         <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Il n'a pas de nom : donne-lui le tien, ou invente le sien. Noma, le petit crabe, l'accompagne.</span>
-      </label>
+      </label>}
       <div className="mt-4 flex items-center gap-2" aria-live="polite">
         {Array.from({ length: total }).map((_, i) => (
           <Star key={i} className={i < trouves.length ? 'h-6 w-6 fill-[#e9b44c] text-[#e9b44c]' : 'h-6 w-6 text-[#dce8dd]'} />
