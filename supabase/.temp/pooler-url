@@ -1,1 +1,1 @@
-postgresql://postgres.wmhmqxevbkdzvujauonr@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
+Removed for security. Credentials must be rotated; use environment variables only.
