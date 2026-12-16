@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Users, Map, Award, Settings, ListChecks } from 'lucide-react';
-import { ChoixExplorateur, DuoExplorateurNoma, ExplorateurAvatar, NomaAvatar, type ExplorateurId } from '@/components/Brand';
+import { ChoixExplorateur, DuoExplorateurNoma, ExplorateurAvatar, NomaAvatar, useExplorateurPartage } from '@/components/Brand';
 
 /**
  * Comptes et admin adaptés à l'organisateur de voyage.
@@ -16,7 +16,7 @@ const champ = 'mt-2 w-full rounded-2xl border border-[#e2d5bd] bg-white px-4 py-
 
 function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
   const [envoye, setEnvoye] = useState(false);
-  const [explorateur, setExplorateur] = useState<ExplorateurId>('garcon-brun');
+  const { explorateur, setExplorateur, prenom, setPrenom } = useExplorateurPartage();
   return (
     <section className={`${section} grid items-center gap-12 lg:grid-cols-2`}>
       <div>
@@ -39,7 +39,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
             </label>
             <div className="mt-5"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
             <label className="mt-5 block font-bold">Prénom de l'explorateur de ton enfant
-              <input maxLength={30} className={champ} placeholder="À choisir par ton enfant" />
+              <input maxLength={30} value={prenom} onChange={(e) => setPrenom(e.target.value)} className={champ} placeholder="À choisir par ton enfant" />
               <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Noma, le petit crabe, l'accompagne.</span>
             </label>
           </>

@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
-import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, type ExplorateurId } from './Brand';
+import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
 
 export default function MissionNoma({ univers }: { univers: Univers }) {
   const [etape, setEtape] = useState(0);
-  const [prenomExplorateur, setPrenomExplorateur] = useState('');
-  const [explorateur, setExplorateur] = useState<ExplorateurId>('garcon-brun');
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const [trouves, setTrouves] = useState<string[]>([]);
   const total = univers.mission.length + 1;
@@ -30,7 +29,7 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
       <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
         <input
           value={prenomExplorateur}
-          onChange={(e) => setPrenomExplorateur(e.target.value.slice(0, 30))}
+          onChange={(e) => setPrenomExplorateur(e.target.value)}
           maxLength={30}
           placeholder="À toi de le nommer"
           className="mt-2 w-full rounded-2xl border border-[#e2d5bd] bg-white px-4 py-3 font-semibold text-[#14231d] outline-none focus:border-[#c75b39]"

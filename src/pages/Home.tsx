@@ -16,23 +16,24 @@ export default function Home() {
     <>
       {/* 1. Hero 2027 plein écran */}
       <section className="bg-[#f7f1e5] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-10">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-8">
           <div>
             <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Vélo · Van · Rando, en famille</p>
-            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.02] sm:text-5xl lg:text-6xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#3d4f45]">
+            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.05] sm:text-4xl lg:text-5xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
               Nomadly prépare ton voyage en famille : tu dis où vous allez, comment vous partez et avec qui.
               La liste se construit selon ta façon de voyager, se répartit entre vous, et chaque enfant prépare son sac avec Noma, le petit crabe compagnon, et son explorateur, qui porte le nom qu'il lui donne.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <a href="#preparer" className="rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-bold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">Préparer notre voyage</a>
-              <a href="#comment" className="rounded-full border-2 border-[#0e3a45] px-6 py-3.5 font-bold text-[#0e3a45] hover:bg-[#0e3a45] hover:text-[#f7f1e5]">Comment ça marche</a>
+              <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
+              <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
             <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
           </div>
           <div className="relative">
-            <DuoExplorateurNoma />
-            <div className="relative z-10 mx-auto mt-3 max-w-md rounded-3xl border border-[#e2d5bd] bg-white p-4 text-[#14231d] shadow-xl">
+            <DuoExplorateurNoma avecBouton />
+            <div className="relative z-10 mx-auto mt-3 hidden max-w-md rounded-3xl border border-[#e2d5bd] bg-white p-4 text-[#14231d] shadow-xl lg:block">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-2xl font-bold">Qui prend quoi ?</h2>
                 <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
@@ -80,6 +81,7 @@ export default function Home() {
               <li>Badges et niveaux d'explorateur d'un voyage à l'autre</li>
               <li>Ses choix arrivent dans la liste des parents, qui valident</li>
             </ul>
+            <Link to="/espace-enfant" className="mt-6 inline-block rounded-full bg-[#c75b39] px-6 py-3 font-extrabold text-[#f7f1e5] hover:bg-[#a84a2e]">Entrer dans l'espace enfant</Link>
           </article>
         </div>
       </section>

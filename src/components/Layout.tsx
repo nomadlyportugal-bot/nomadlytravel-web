@@ -1,24 +1,24 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bike, BusFront, Footprints, Map, Users, CircleUserRound, Home } from 'lucide-react';
+import { Bike, BusFront, Footprints, Map, Users, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
 import { Logo2027 } from './Brand';
 
 export function Logo() { return <Logo2027 />; }
 
-const NAV = [
-  ['/famille-velo', 'Vélo'],
-  ['/famille-van', 'Van'],
-  ['/famille-rando', 'Rando'],
-  ['/gps-itineraire', 'GPS'],
-  ['/tribu', 'Tribu'],
-  ['/prix', 'Prix'],
+const PREPARER = [
+  ['/famille-velo', Bike, 'Famille à vélo', 'Sacoches, casques et missions'],
+  ['/famille-van', BusFront, 'Famille en van', 'Couchages, repas et affaires de chacun'],
+  ['/famille-rando', Footprints, 'Famille en rando', 'Sacs équilibrés et goûters comptés'],
 ] as const;
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const [menuPreparer, setMenuPreparer] = useState(false);
+  const [menuMobile, setMenuMobile] = useState(false);
   useEffect(() => {
     const titres: Record<string, string> = {
       '/': 'Nomadly · Prépare, vis et garde tes voyages, en famille',
+      '/espace-enfant': 'Espace enfant · Nomadly',
       '/application': "L'application · Nomadly",
       '/gps-itineraire': 'GPS et itinéraire · Nomadly',
       '/tribu': 'La tribu des familles · Nomadly',
@@ -38,8 +38,9 @@ export default function Layout() {
     };
     document.title = titres[pathname] ?? 'Nomadly · Voyages en famille';
     window.scrollTo(0, 0);
+    setMenuPreparer(false);
+    setMenuMobile(false);
   }, [pathname]);
-  const dediee = pathname.startsWith('/famille-');
   const lien = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap text-[15px] font-bold ${isActive ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`;
   return (
@@ -47,11 +48,36 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-[#e2d5bd] bg-[#f7f1e5]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil"><Logo2027 /></Link>
-          {!dediee && (
-            <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
-              {NAV.map(([to, label]) => <NavLink key={to} to={to} className={lien}>{label}</NavLink>)}
-            </nav>
-          )}
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
+            <div className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => setMenuPreparer(false)}>
+              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => setMenuPreparer((v) => !v)}
+                className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
+                Préparer <ChevronDown className={`h-4 w-4 transition ${menuPreparer ? 'rotate-180' : ''}`} />
+              </button>
+              {menuPreparer && (
+                <div className="absolute left-1/2 top-full z-50 w-80 -translate-x-1/2 pt-3">
+                  <div className="rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl">
+                    <a href="/#preparer" className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+                      <ListChecks className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
+                      <span><strong className="block text-[#14231d]">Préparer notre voyage</strong><span className="text-sm text-[#5d6d63]">Où, comment, avec qui : la liste se répartit</span></span>
+                    </a>
+                    {PREPARER.map(([to, Icon, label, desc]) => (
+                      <Link key={to} to={to} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+                        <Icon className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
+                        <span><strong className="block text-[#14231d]">{label}</strong><span className="text-sm text-[#5d6d63]">{desc}</span></span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <NavLink to="/espace-enfant" className={({ isActive }) => `flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-extrabold ${isActive ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]'}`}>
+              <Star className="h-4 w-4 fill-current" /> Espace enfant
+            </NavLink>
+            <NavLink to="/gps-itineraire" className={lien}>GPS</NavLink>
+            <NavLink to="/tribu" className={lien}>Tribu</NavLink>
+            <NavLink to="/prix" className={lien}>Prix</NavLink>
+          </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link to="/connexion" className="hidden items-center gap-2 whitespace-nowrap font-bold text-[#174f3a] hover:text-[#c75b39] sm:flex">
               <CircleUserRound className="h-5 w-5" /> Compte
@@ -62,27 +88,41 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className="pb-24 lg:pb-0"><Outlet /></main>
-      {/* Navigation mobile pensée application */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl lg:hidden" aria-label="Navigation mobile">
-        {[
-          ['/', Home, 'Accueil'],
-          ['/famille-velo', Bike, 'Vélo'],
-          ['/gps-itineraire', Map, 'GPS'],
-          ['/tribu', Users, 'Tribu'],
-          ['/connexion', CircleUserRound, 'Compte'],
-        ].map(([to, Icon, label]) => {
-          const I = Icon as typeof Home;
-          const actif = to === '/' ? pathname === '/' : pathname.startsWith(to as string);
-          return (
-            <Link key={to as string} to={to as string} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${actif ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
-              <I className="h-5 w-5" />{label as string}
+      <main className="pb-28 lg:pb-0"><Outlet /></main>
+      {/* Navigation mobile pensée application : Préparer ouvre le sous-menu vélo, van, rando */}
+      {menuMobile && (
+        <div className="fixed inset-x-3 bottom-24 z-40 rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl lg:hidden" role="menu" aria-label="Préparer, sous-menu">
+          <a href="/#preparer" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">
+            <ListChecks className="h-6 w-6 text-[#174f3a]" /> Préparer notre voyage
+          </a>
+          {PREPARER.map(([to, Icon, label, desc]) => (
+            <Link key={to} to={to} className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+              <Icon className="h-6 w-6 shrink-0 text-[#174f3a]" />
+              <span><strong className="block text-[#14231d]">{label}</strong><span className="text-sm text-[#5d6d63]">{desc}</span></span>
             </Link>
-          );
-        })}
+          ))}
+          <Link to="/gps-itineraire" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Map className="h-6 w-6 text-[#174f3a]" /> GPS et itinéraire</Link>
+          <Link to="/tribu" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Users className="h-6 w-6 text-[#174f3a]" /> La tribu</Link>
+          <Link to="/prix" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
+        </div>
+      )}
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl lg:hidden" aria-label="Navigation mobile">
+        <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname === '/' ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+          <Home className="h-5 w-5" />Accueil
+        </Link>
+        <button type="button" aria-expanded={menuMobile} onClick={() => setMenuMobile((v) => !v)}
+          className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${menuMobile || pathname.startsWith('/famille-') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+          <ListChecks className="h-5 w-5" />Préparer
+        </button>
+        <Link to="/espace-enfant" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-extrabold ${pathname === '/espace-enfant' ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e]'}`}>
+          <Star className="h-5 w-5 fill-current" />Enfant
+        </Link>
+        <Link to="/connexion" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname.startsWith('/connexion') || pathname.startsWith('/inscription') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+          <CircleUserRound className="h-5 w-5" />Compte
+        </Link>
       </nav>
       <footer className="border-t border-[#e2d5bd] bg-[#efe0c8] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-32 pt-12 sm:px-6 md:grid-cols-4 lg:pb-12">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-12 sm:px-6 md:grid-cols-4 lg:pb-12">
           <div className="md:col-span-2">
             <Logo2027 />
             <p className="mt-4 max-w-sm text-[#5d6d63]">Prépare, vis et garde tes voyages, en famille. Chacun sait quoi prendre, même les enfants.</p>
@@ -97,6 +137,7 @@ export default function Layout() {
           </nav>
           <nav aria-label="Nomadly" className="flex flex-col gap-3">
             <p className="font-display text-lg font-bold">Nomadly</p>
+            <Link to="/espace-enfant" className="font-bold text-[#a84a2e] hover:text-[#c75b39]">⭐ Espace enfant</Link>
             <Link to="/application" className="hover:text-[#a84a2e]">L'application</Link>
             <Link to="/prix" className="hover:text-[#a84a2e]">Prix</Link>
             <Link to="/a-propos" className="hover:text-[#a84a2e]">À propos</Link>
