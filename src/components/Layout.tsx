@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Bike, BusFront, Footprints, Map, Users, CircleUserRound, Home } from 'lucide-react';
 import { Logo2027 } from './Brand';
@@ -15,6 +16,29 @@ const NAV = [
 
 export default function Layout() {
   const { pathname } = useLocation();
+  useEffect(() => {
+    const titres: Record<string, string> = {
+      '/': 'Nomadly · Prépare, vis et garde tes voyages, en famille',
+      '/application': "L'application · Nomadly",
+      '/gps-itineraire': 'GPS et itinéraire · Nomadly',
+      '/tribu': 'La tribu des familles · Nomadly',
+      '/prix': 'Prix · Nomadly',
+      '/a-propos': 'À propos · Nomadly',
+      '/contact': 'Contact · Nomadly',
+      '/famille-velo': 'Famille à vélo · Nomadly',
+      '/famille-van': 'Famille en van · Nomadly',
+      '/famille-rando': 'Famille en rando · Nomadly',
+      '/connexion': 'Connexion · Nomadly',
+      '/inscription': 'Inscription · Nomadly',
+      '/tableau-de-bord': 'Mon voyage · Nomadly',
+      '/admin': 'Admin · Nomadly',
+      '/mentions-legales': 'Mentions légales · Nomadly',
+      '/confidentialite': 'Confidentialité · Nomadly',
+      '/conditions': "Conditions d'utilisation · Nomadly",
+    };
+    document.title = titres[pathname] ?? 'Nomadly · Voyages en famille';
+    window.scrollTo(0, 0);
+  }, [pathname]);
   const dediee = pathname.startsWith('/famille-');
   const lien = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap text-[15px] font-bold ${isActive ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`;
@@ -49,7 +73,7 @@ export default function Layout() {
           ['/connexion', CircleUserRound, 'Compte'],
         ].map(([to, Icon, label]) => {
           const I = Icon as typeof Home;
-          const actif = pathname === to;
+          const actif = to === '/' ? pathname === '/' : pathname.startsWith(to as string);
           return (
             <Link key={to as string} to={to as string} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${actif ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
               <I className="h-5 w-5" />{label as string}
@@ -58,7 +82,7 @@ export default function Layout() {
         })}
       </nav>
       <footer className="border-t border-[#e2d5bd] bg-[#efe0c8] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-32 pt-12 sm:px-6 md:grid-cols-4 lg:pb-12">
           <div className="md:col-span-2">
             <Logo2027 />
             <p className="mt-4 max-w-sm text-[#5d6d63]">Prépare, vis et garde tes voyages, en famille. Chacun sait quoi prendre, même les enfants.</p>

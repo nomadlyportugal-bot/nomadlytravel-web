@@ -32,12 +32,12 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
 /** Le duo en vedette : le petit explorateur sans nom, et Noma, le crabe compagnon. */
 export function DuoExplorateurNoma({ className = 'w-full' }: { className?: string }) {
   return (
-    <div className={`relative mx-auto max-w-[560px] ${className}`} role="img" aria-label="Le petit explorateur sans nom, au chapeau beige, avec Noma, le petit crabe orange en peluche">
-      <div className="absolute inset-x-8 top-10 bottom-16 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
-      <div className="absolute right-6 top-4 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
-      <img src={explorateurHero} alt="" width={720} height={1266} className="relative z-10 mx-auto w-[62%] drop-shadow-2xl" loading="eager" />
-      <img src={nomaCompagnon} alt="" width={760} height={677} className="relative z-20 -mt-[34%] ml-auto w-[58%] rounded-[2rem] border-4 border-white shadow-xl" loading="eager" />
-      <p className="relative z-20 mt-4 text-center text-sm font-bold text-[#5d6d63]">Ton explorateur, sans nom, et Noma, le petit crabe, prêts à préparer le voyage.</p>
+    <div className={`relative mx-auto max-w-[440px] ${className}`} role="img" aria-label="Le petit explorateur sans nom, au chapeau beige, avec Noma, le petit crabe orange en peluche">
+      <div className="absolute inset-x-6 top-8 bottom-14 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
+      <div className="absolute right-2 top-2 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
+      <img src={explorateurHero} alt="" width={720} height={1266} className="relative z-10 mx-auto w-[54%] drop-shadow-2xl" loading="eager" />
+      <img src={nomaCompagnon} alt="" width={760} height={677} className="relative z-20 -mt-[30%] ml-auto w-[54%] rounded-[2rem] border-4 border-white shadow-xl" loading="eager" />
+      <p className="relative z-20 mt-3 text-center text-sm font-bold text-[#5d6d63]">Ton explorateur, sans nom, et Noma, le petit crabe, prêts à préparer le voyage.</p>
     </div>
   );
 }
