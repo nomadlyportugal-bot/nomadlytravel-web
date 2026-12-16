@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Nouvelle palette de couleurs inspirée de Campanda.fr */
+    --background: 0 0% 100%;      /* #FFFFFF - Fond blanc */
+    --foreground: 0 0% 20%;       /* #333333 - Texte principal */
+
+    --card: 0 0% 100%;            /* #FFFFFF - Fond blanc */
+    --card-foreground: 0 0% 20%;  /* #333333 - Texte principal */
+
+    --popover: 0 0% 100%;         /* #FFFFFF - Fond blanc */
+    --popover-foreground: 0 0% 20%; /* #333333 - Texte principal */
+
+    --primary: 157 69% 37%;       /* #1D9E6A - Vert Campanda principal */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF - Blanc sur vert */
+
+    --secondary: 28 100% 61%;     /* #FF8C38 - Orange pour accents */
+    --secondary-foreground: 0 0% 100%; /* #FFFFFF - Blanc sur orange */
+
+    --muted: 0 0% 96%;            /* #F5F5F5 - Gris clair */
+    --muted-foreground: 0 0% 45%; /* #666666 - Texte secondaire */
+
+    --accent: 157 69% 37%;        /* #1D9E6A - Vert Campanda principal */
+    --accent-foreground: 0 0% 100%; /* #FFFFFF - Blanc sur vert */
+
+    --destructive: 0 84% 60%;     /* #E74C3C - Rouge pour erreurs */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF - sur destructive */
+
+    --border: 0 0% 90%;           /* #E6E6E6 - Gris moyen */
+    --input: 0 0% 90%;            /* #E6E6E6 - Gris moyen pour inputs */
+    --ring: 157 69% 37%;          /* #1D9E6A - Vert Campanda */
+
+    --cta: 28 100% 61%;           /* #FF8C38 - Orange pour CTAs */
+    --cta-foreground: 0 0% 100%;  /* #FFFFFF - Blanc sur orange */
+
+    --radius: 0.5rem;             /* 8px border-radius comme Campanda */
+
+    /* Sidebar colors */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 20%;
+    --sidebar-primary: 157 69% 37%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 20%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 157 69% 37%;
+  }
+
+  .dark {
+    --background: 0 0% 10%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 15%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 157 69% 30%;       /* Version plus foncée du vert */
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 28 90% 55%;      /* Version plus foncée de l'orange */
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 25%;
+    --muted-foreground: 0 0% 70%;
+
+    --accent: 157 69% 30%;        /* Version plus foncée du vert */
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 25%;
+    --input: 0 0% 25%;
+    --ring: 157 69% 30%;          /* Version plus foncée du vert */
+    
+    --cta: 28 90% 55%;            /* Version plus foncée de l'orange */
+    --cta-foreground: 0 0% 98%;
+    
+    --sidebar-background: 0 0% 15%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 157 69% 30%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 0 0% 25%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 25%;
+    --sidebar-ring: 157 69% 30%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    font-family: "Open Sans", sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-bold tracking-tight text-foreground;
+    font-family: "Nunito", sans-serif;
+  }
+  
+  h1 {
+    @apply text-3xl md:text-4xl lg:text-5xl min-h-[24px];
+  }
+  
+  h2 {
+    @apply text-2xl md:text-3xl min-h-[24px];
+  }
+  
+  h3 {
+    @apply text-xl md:text-2xl min-h-[24px];
+  }
+  
+  h4 {
+    @apply text-lg md:text-xl min-h-[24px];
+  }
+  
+  p {
+    @apply leading-relaxed text-base text-foreground;
+  }
+  
+  /* Améliorer l'apparence des liens */
+  a:not(.no-underline) {
+    @apply relative inline-block text-primary hover:text-primary-dark transition-colors duration-300;
+  }
+  
+  a:not(.no-underline)::after {
+    @apply content-[''] absolute w-full scale-x-0 h-0.5 bottom-0 left-0 bg-primary origin-bottom-right transition-transform duration-300;
+  }
+  
+  a:not(.no-underline):hover::after {
+    @apply scale-x-100 origin-bottom-left;
+  }
+
+  /* Style des boutons principaux inspirés de Campanda */
+  .btn-campanda {
+    @apply bg-primary text-white rounded-lg px-6 py-3 font-medium hover:bg-primary-dark transition-colors duration-300 inline-flex items-center justify-center;
+  }
+  
+  .btn-campanda-outline {
+    @apply border-2 border-primary text-primary rounded-lg px-6 py-3 font-medium hover:bg-primary-light transition-colors duration-300 inline-flex items-center justify-center;
+  }
+}
+
+@layer utilities {
+  /* Animations personnalisées */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out forwards;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.5s ease-out forwards;
+  }
+  
+  /* Button hover animation - scale effect */
+  .button-hover {
+    @apply transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-white focus:ring-offset-2 focus:shadow-md;
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-300 hover:scale-105;
+  }
+  
+  .hover-scale-sm {
+    @apply transition-transform duration-300 hover:scale-102;
+  }
+  
+  /* Images et médias */
+  .img-hover-zoom {
+    @apply overflow-hidden;
+  }
+  
+  .img-hover-zoom img {
+    @apply transition-transform duration-500 hover:scale-110;
+  }
+  
+  /* Ombres et effets */
+  .shadow-subtle {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  
+  .shadow-hover {
+    @apply transition-shadow duration-300 hover:shadow-lg;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
