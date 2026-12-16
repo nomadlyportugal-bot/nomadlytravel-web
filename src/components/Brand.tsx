@@ -11,7 +11,8 @@
  * Règle couleur 70-25-5 : fond sable crème dominant, texte et secondaire
  * encre / vert profond, punchy terracotta et doré en accents seulement.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -24,6 +25,21 @@ export const EXPLORATEURS = [
   { id: 'garcon-noir', label: 'Explorateur cheveux bouclés courts', img: explorateurNoir },
 ] as const;
 export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
+
+/** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
+const etatPartage: { explorateur: ExplorateurId; prenom: string } = { explorateur: 'garcon-brun', prenom: '' };
+const abonnes = new Set<() => void>();
+function notifier() { abonnes.forEach((f) => f()); }
+export function useExplorateurPartage() {
+  const [, setTick] = useState(0);
+  useEffect(() => { const f = () => setTick((t) => t + 1); abonnes.add(f); return () => { abonnes.delete(f); }; }, []);
+  return {
+    explorateur: etatPartage.explorateur,
+    prenom: etatPartage.prenom,
+    setExplorateur: (id: ExplorateurId) => { etatPartage.explorateur = id; notifier(); },
+    setPrenom: (v: string) => { etatPartage.prenom = v.slice(0, 30); notifier(); },
+  };
+}
 
 export function ChoixExplorateur({ value, onChange, compact = false }: { value: ExplorateurId; onChange: (id: ExplorateurId) => void; compact?: boolean }) {
   return (
@@ -56,18 +72,34 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
   );
 }
 
-/** Le duo en vedette : le petit explorateur sans nom, et Noma, le crabe compagnon. */
-export function DuoExplorateurNoma({ className = 'w-full' }: { className?: string }) {
-  const [explorateur, setExplorateur] = useState<ExplorateurId>('garcon-brun');
-  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
+/** Le duo en vedette : animation des quatre explorateurs sans nom qui se relaient, avec Noma le crabe. Pas de sélection ici, l'enfant configure dans son espace. */
+export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }: { className?: string; avecBouton?: boolean }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % EXPLORATEURS.length), 2400);
+    return () => window.clearInterval(t);
+  }, []);
   return (
-    <div className={`relative mx-auto max-w-[440px] ${className}`}>
-      <div className="absolute inset-x-6 top-8 bottom-14 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
+    <div className={`relative mx-auto max-w-[420px] ${className}`}>
+      <div className="absolute inset-x-6 top-6 bottom-16 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
       <div className="absolute right-2 top-2 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
-      <img src={choisi.img} alt="Ton explorateur sans nom, au chapeau beige" width={720} height={1266} className="relative z-10 mx-auto w-[54%] drop-shadow-2xl" loading="eager" />
-      <img src={nomaCompagnon} alt="" width={760} height={677} className="relative z-20 -mt-[30%] ml-auto w-[54%] rounded-[2rem] border-4 border-white shadow-xl" loading="eager" />
-      <p className="relative z-20 mt-3 text-center text-sm font-bold text-[#5d6d63]">Ton explorateur, sans nom, et Noma, le petit crabe, prêts à préparer le voyage.</p>
-      <div className="relative z-20 mt-3 rounded-3xl border border-[#e2d5bd] bg-white/80 p-3"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
+      <div className="relative z-10 mx-auto aspect-[720/900] w-[62%]" role="img" aria-label="Les quatre explorateurs sans nom se relaient, fille ou garçon, avec Noma le petit crabe">
+        {EXPLORATEURS.map((e, i) => (
+          <img key={e.id} src={e.img} alt="" width={720} height={1266} loading="eager"
+            className={`absolute inset-0 h-full w-full object-cover object-top drop-shadow-2xl transition-all duration-700 ${i === index ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`} />
+        ))}
+      </div>
+      <img src={nomaCompagnon} alt="" width={760} height={677} className="relative z-20 -mt-[26%] ml-auto w-[50%] rounded-[2rem] border-4 border-white shadow-xl" loading="eager" />
+      <div className="relative z-20 mt-2 flex justify-center gap-1.5" aria-hidden="true">
+        {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-[#c75b39]' : 'w-2 bg-[#e2d5bd]'}`} />)}
+      </div>
+      <p className="relative z-20 mt-2 text-center text-sm font-bold text-[#5d6d63]">Quatre explorateurs sans nom, et Noma, le petit crabe. À ton enfant de choisir le sien.</p>
+      {avecBouton && (
+        <Link to="/espace-enfant" className="relative z-20 mx-auto mt-4 block w-fit rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">
+          🎒 Configurer mon explorateur
+        </Link>
+      )}
     </div>
   );
 }

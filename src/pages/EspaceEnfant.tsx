@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Star, Award, Map, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
+import MissionNoma from '@/components/MissionNoma';
+import { EXPLORATEURS, NomaAvatar, useExplorateurPartage, ASSETS } from '@/components/Brand';
+import { UNIVERS, type UniversId } from '@/data/content';
+
+/**
+ * Espace enfant dédié : gaming, configuration de l'explorateur par l'enfant
+ * lui-même, missions avec Noma le crabe. Séparé de l'espace parents.
+ * Démonstration locale : rien n'est envoyé ni enregistré.
+ */
+export default function EspaceEnfant() {
+  const { explorateur, setExplorateur, prenom, setPrenom } = useExplorateurPartage();
+  const [universId, setUniversId] = useState<UniversId>('velo');
+  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
+  const nom = prenom.trim();
+
+  return (
+    <div className="bg-[#f7f1e5]">
+      {/* En-tête espace enfant */}
+      <section className="border-b-2 border-dashed border-[#c75b39]/50 bg-[#fff3d6]">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <p className="inline-block rounded-full bg-[#e9b44c] px-4 py-1.5 text-sm font-extrabold uppercase tracking-[0.14em] text-[#14231d]">⭐ Espace enfant · Mode Noma</p>
+          <h1 className="mt-4 font-display text-4xl font-bold text-[#14231d] sm:text-5xl">
+            {nom ? `Salut ${nom}, on part avec Noma ?` : 'Ton espace, ton explorateur, tes missions.'}
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">
+            Ici, c'est l'enfant qui décide : il choisit son explorateur, fille ou garçon, lui donne son nom,
+            puis prépare le voyage avec Noma, le petit crabe compagnon. Missions, étoiles, patchs et niveaux à gagner.
+          </p>
+          <p className="mt-3 flex items-center gap-2 font-semibold text-[#174f3a]">
+            <ShieldCheck className="h-5 w-5" /> Les parents gardent la main : les choix arrivent dans leur liste, ils valident. Jamais visible par des inconnus.
+          </p>
+        </div>
+      </section>
+
+      {/* Étape 1 : configurer son explorateur */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">1. Configure ton explorateur</h2>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+          <div>
+            <p className="font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon :</p>
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4" role="radiogroup" aria-label="Choix de ton explorateur">
+              {EXPLORATEURS.map((e) => (
+                <button key={e.id} type="button" role="radio" aria-checked={explorateur === e.id} aria-label={e.label}
+                  onClick={() => setExplorateur(e.id)}
+                  className={`overflow-hidden rounded-[1.5rem] border-4 bg-[#efe0c8] transition ${explorateur === e.id ? 'border-[#c75b39] shadow-xl' : 'border-white opacity-80 hover:opacity-100'}`}>
+                  <img src={e.img} alt="" className="aspect-[3/4] w-full object-cover object-top" loading="lazy" />
+                  <span className="block bg-white px-2 py-2 text-center text-sm font-extrabold text-[#14231d]">
+                    {explorateur === e.id ? '★ C’est le mien !' : 'Choisir'}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <label className="mt-8 block font-extrabold text-[#14231d]">2. Donne-lui ton nom, ou invente le sien
+              <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={30}
+                placeholder="À toi de le nommer"
+                className="mt-2 w-full max-w-md rounded-2xl border-2 border-[#e2d5bd] bg-white px-5 py-4 text-lg font-bold text-[#14231d] outline-none focus:border-[#c75b39]" />
+              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : il prend le tien. Rien n'est enregistré, tout reste dans cette page.</span>
+            </label>
+          </div>
+          <div className="relative mx-auto w-full max-w-[360px]">
+            <div className="absolute inset-x-4 top-6 bottom-16 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
+            <img key={choisi.id} src={choisi.img} alt={choisi.label} className="relative z-10 mx-auto w-[62%] drop-shadow-2xl" />
+            <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="relative z-20 -mt-[26%] ml-auto w-[50%] rounded-[2rem] border-4 border-white shadow-xl" />
+            <p className="relative z-20 mt-3 text-center font-extrabold text-[#14231d]">
+              {nom ? `${nom} et Noma, prêts à préparer le voyage !` : 'Ton explorateur et Noma, prêts à préparer le voyage !'}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Étape 3 : missions */}
+      <section className="border-y border-[#e2d5bd] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">3. Pars en mission avec Noma</h2>
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Choisis comment vous partez, puis aide {nom || 'ton explorateur'} à remplir son sac. Un objet à la fois, une étoile par objet trouvé.</p>
+          <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label="Comment vous partez">
+            {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
+              <button key={id} type="button" role="tab" aria-selected={universId === id} onClick={() => setUniversId(id)}
+                className={`rounded-full px-6 py-3 font-extrabold ${universId === id ? 'bg-[#174f3a] text-[#f7f1e5]' : 'border-2 border-[#174f3a] text-[#174f3a] hover:bg-[#dce8dd]'}`}>
+                {UNIVERS[id].label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-8 max-w-3xl"><MissionNoma key={universId} univers={UNIVERS[universId]} /></div>
+        </div>
+      </section>
+
+      {/* Récompenses */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">Étoiles, patchs et niveaux</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {[
+            [Star, 'Des étoiles à chaque mission', 'Chaque objet trouvé gagne une étoile. Le sac se remplit sous les yeux de l’enfant.'],
+            [Award, 'Des patchs pour Noma', 'Étoile, cœur, palmier : les patchs de voyage de Noma se collectionnent d’un voyage à l’autre.'],
+            [Trophy, 'Des niveaux d’explorateur', 'De débutant à grand explorateur, en équipe familiale, jamais de classement entre enfants.'],
+          ].map(([Icon, titreCarte, texte]) => {
+            const I = Icon as typeof Star;
+            return (
+              <article key={titreCarte as string} className="rounded-3xl border border-[#e2d5bd] bg-white p-6">
+                <I className="h-9 w-9 text-[#c75b39]" />
+                <h3 className="mt-3 text-xl font-bold text-[#14231d]">{titreCarte as string}</h3>
+                <p className="mt-2 text-[#5d6d63]">{texte as string}</p>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-10 flex flex-wrap items-center gap-4 rounded-[2rem] border-2 border-[#0e3a45] bg-white p-7">
+          <NomaAvatar className="h-16 w-16" />
+          <div className="min-w-[240px] flex-1">
+            <p className="font-display text-2xl font-bold text-[#14231d]">Et les parents ?</p>
+            <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage reste dans l'espace parents : liste répartie, budget, rappels, GPS et tribu. Les choix de l'enfant y arrivent pour validation.</p>
+          </div>
+          <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer le voyage en famille</Link>
+          <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#c75b39]"><Map className="h-5 w-5" /> Voir le GPS</Link>
+        </div>
+        <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#5d6d63]"><Sparkles className="h-4 w-4 text-[#c75b39]" /> Noma n'est pas qu'une peluche, c'est aussi un jeu. Présentation détaillée plus tard, aucun prix annoncé.</p>
+      </section>
+    </div>
+  );
+}
