@@ -1,14 +1,14 @@
-/* Identité du site existant (main) : fond #fbfaf6, encre pétrole #12303a, CTA rouge #d63a2a, vert #2d6a4f, menthe, jaune alertes. Mix PDF : parcours et contenu, accents enfants seulement. */
-:root{--bg:#fbfaf6;--card:#fff;--ink:#12303a;--mut:#5b6f74;--accent:#d63a2a;--accent-d:#b02a1e;--soft:#f3f0e8;--line:#e7e2d6;--green:#2d6a4f;--mint:#e7f2ea;--mint2:#7fd6a8;--yellow:#fde68a;--radius:28px;--shadow:0 24px 60px -32px rgba(18,48,58,.35);--kid-orange:#f97316;--kid-soft:#ffedd5}
+/* Code couleur de l application Nomadly, releve sur les ecrans PDF : fond creme #faf9f5, peche #fae9d9, vert actions #2e6a4e, encre #1e2923, orange Noma #df792e, jaune #f2c04d, cartes blanches, selection vert pale #e3eee6. */
+:root{--bg:#faf9f5;--card:#fff;--ink:#1e2923;--mut:#5c6a61;--accent:#2e6a4e;--accent-d:#25573f;--soft:#fae9d9;--line:#e8ddd0;--green:#2e6a4e;--mint:#e3eee6;--mint2:#9fc7ae;--yellow:#f2c04d;--radius:28px;--shadow:0 24px 60px -32px rgba(30,41,35,.35);--kid-orange:#df792e;--kid-soft:#fae9d9}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{margin:0;overflow-x:hidden;font:17.5px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit}img{max-width:100%;height:auto}.wrap{max-width:1180px;margin:auto;padding:0 28px}
 h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
 h1{font-size:clamp(3rem,7vw,5.4rem);margin:.25em 0}h2{font-size:clamp(2.1rem,4.6vw,3.4rem);margin:.2em 0 .45em}h3{font-size:1.35rem;line-height:1.2;letter-spacing:-.015em;margin:.2em 0 .4em}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
-header.site{position:sticky;top:0;z-index:40;background:rgba(251,250,246,.92);backdrop-filter:blur(10px)}
+header.site{position:sticky;top:0;z-index:40;background:rgba(250,249,245,.92);backdrop-filter:blur(10px)}
 .nav{display:flex;align-items:center;gap:30px;min-height:72px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.4rem;letter-spacing:-.03em;text-decoration:none;margin-right:auto;color:var(--ink)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.4rem;letter-spacing:-.03em;text-decoration:none;margin-right:auto;color:var(--green)}
 .nav nav{display:flex;gap:30px;align-items:center;font-weight:600}
 .nav nav a{color:var(--mut);text-decoration:none;padding:10px 0}.nav nav a:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border:0;border-radius:99px;background:var(--accent);color:#fff;padding:16px 30px;font:700 1.05rem/1.2 inherit;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s}
@@ -21,12 +21,12 @@ header.site{position:sticky;top:0;z-index:40;background:rgba(251,250,246,.92);ba
 .hero-actions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:32px 0 16px}.note{color:var(--mut);font-size:.95rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
 .hero-art{position:relative;overflow:visible;padding:0;background:transparent;border:0;box-shadow:none}
-.hero-art::before{content:"";position:absolute;inset:8% -4% -6% 10%;background:#f6e3c8;border-radius:48px;transform:rotate(2deg)}
+.hero-art::before{content:"";position:absolute;inset:8% -4% -6% 10%;background:#fae9d9;border-radius:48px;transform:rotate(2deg)}
 .hero-art img{position:relative;width:100%;display:block;border-radius:28px;box-shadow:var(--shadow);background:#fff}
 .hero-art>div{position:relative;margin-top:18px}
 section{padding:84px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .step-num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;margin-bottom:10px}
-.pill{display:inline-block;background:var(--yellow);color:#664d03;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.82rem}
+.pill{display:inline-block;background:var(--yellow);color:#1e2923;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.82rem}
 .pill.green{background:var(--mint);color:var(--green)}
 label{display:block;font-weight:700;margin:12px 0 6px}
 input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:var(--ink)}
@@ -38,7 +38,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--mint2);border-co
 .avatars{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .avatar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 6px;font-weight:700}
 .avatar i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-weight:900}
-.avatar:nth-child(2) i{background:var(--green)}.avatar:nth-child(3) i{background:var(--kid-orange)}.avatar:nth-child(4) i{background:#eab308;color:#422006}
+.avatar:nth-child(2) i{background:var(--green)}.avatar:nth-child(3) i{background:var(--kid-orange)}.avatar:nth-child(4) i{background:#f2c04d;color:#1e2923}
 .item{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}.item.done .item-name{text-decoration:line-through;color:var(--mut)}
 .item-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}.item-controls select{padding:9px}
@@ -47,7 +47,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--mint2);border-co
 .progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .25s}
 .budget-row{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center}
 .budget-total{background:var(--ink);color:#fff;border-radius:20px;padding:20px;margin-top:16px}.budget-total strong{font-size:1.7rem}
-.warning{background:#fff3cd;border:1px solid var(--yellow);color:#664d03;border-radius:16px;padding:14px 16px}
+.warning{background:#fef5ec;border:1px solid var(--yellow);color:#1e2923;border-radius:16px;padding:14px 16px}
 .success{background:var(--mint);border:1px solid var(--mint2);color:var(--green);border-radius:16px;padding:14px 16px}
 details{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 22px;margin:12px 0}
 summary{font-weight:800;color:var(--ink);cursor:pointer}
@@ -55,7 +55,7 @@ footer{background:var(--soft);color:var(--ink);padding:44px 0;margin-top:30px;bo
 footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .footer-links{display:flex;gap:16px;flex-wrap:wrap}.footer-links a{color:var(--mut);text-decoration:none;font-weight:600}.footer-links a:hover{color:var(--ink)}
 .universe-card{text-decoration:none;color:inherit;display:block;transition:transform .15s}.universe-card:hover{transform:translateY(-2px)}
-.kid{background:linear-gradient(145deg,#fff,#fff7ed);border-color:#fed7aa}.stars{font-size:1.35rem;letter-spacing:2px;color:var(--kid-orange)}
+.kid{background:linear-gradient(145deg,#fff,#fef5ec);border-color:#f5dac5}.stars{font-size:1.35rem;letter-spacing:2px;color:var(--kid-orange)}
 .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .check-card{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px;font-weight:700;cursor:pointer}
 .check-card input{width:auto}
@@ -67,7 +67,7 @@ footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-betwee
 .pain-answer{background:var(--mint);border-color:var(--mint2)}
 .pain-answer p{color:var(--ink)}
 
-/* Refonte conversion : mêmes couleurs du site, nouveaux blocs */
+/* Refonte conversion : structure validee, code couleur application */
 .proof-strip{padding:28px 0;background:var(--soft);border-block:1px solid var(--line)}
 .proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .proof-grid div{display:flex;flex-direction:column}.proof-grid strong{font-size:1.15rem}.proof-grid span{color:var(--mut);font-size:.95rem}
@@ -84,8 +84,8 @@ footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-betwee
 .beta-card form .btn{width:100%;margin-top:16px}
 @media(max-width:899px){.proof-grid{grid-template-columns:1fr 1fr}.quiz-actions .btn{flex:1}}
 
-/* Mission Noma jouable : accent orange enfants seulement */
-.noma-mission{background:linear-gradient(145deg,#fff,#fff7ed);border:1px solid #fed7aa;border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+/* Mission Noma jouable : orange Noma de l application */
+.noma-mission{background:linear-gradient(145deg,#fff,#fef5ec);border:1px solid #f5dac5;border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
 .noma-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .noma-face{font-size:2.6rem;line-height:1}
 .noma-speech{font-size:1.25rem;font-weight:800;margin:14px 0 6px}
@@ -96,17 +96,17 @@ footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-betwee
 .noma-progress{height:16px;background:var(--kid-soft);border-radius:99px;overflow:hidden}
 .noma-progress i{display:block;height:100%;background:var(--kid-orange);border-radius:99px;transition:width .3s}
 .noma-items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;margin:10px 0}
-.noma-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #fed7aa;border-radius:99px;padding:8px 14px;font-weight:700;font-size:.98rem}
-.noma-stars{font-size:1.5rem;letter-spacing:3px;color:#e5ddd0;margin:6px 0}
+.noma-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #f5dac5;border-radius:99px;padding:8px 14px;font-weight:700;font-size:.98rem}
+.noma-stars{font-size:1.5rem;letter-spacing:3px;color:#e8ddd0;margin:6px 0}
 .noma-stars .on{color:var(--kid-orange)}
-.noma-object{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:18px 10px;background:#fff;border:1.5px dashed #fdba74;border-radius:20px;margin:14px 0}
+.noma-object{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:18px 10px;background:#fff;border:1.5px dashed #df792e;border-radius:20px;margin:14px 0}
 .noma-object .big{font-size:4rem;line-height:1.1}
 .noma-object strong{font-size:1.3rem}
 .noma-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 .noma-actions .btn{flex:1;min-height:60px;font-size:1.08rem}
-.noma-choice{flex:1;min-width:140px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:2.5px solid #fdba74;border-radius:20px;font:inherit;font-weight:800;font-size:1.05rem;color:var(--ink);cursor:pointer;padding:16px}
+.noma-choice{flex:1;min-width:140px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:2.5px solid #df792e;border-radius:20px;font:inherit;font-weight:800;font-size:1.05rem;color:var(--ink);cursor:pointer;padding:16px}
 .noma-choice .big{font-size:2.6rem;line-height:1.1}
-.noma-choice:hover,.noma-choice:focus-visible{border-color:var(--kid-orange);background:#fff7ed}
+.noma-choice:hover,.noma-choice:focus-visible{border-color:var(--kid-orange);background:#fef5ec}
 @media(max-width:640px){.noma-mission{padding:22px}.noma-actions{flex-direction:column}.noma-choice{min-width:0}}
 @media(prefers-reduced-motion:reduce){.noma-bag-icon,.noma-progress i,.btn,.universe-card{transition:none}html{scroll-behavior:auto}}
 .nav nav a.btn{color:#fff;white-space:nowrap}
@@ -116,3 +116,6 @@ footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-betwee
 .hero .quiz{margin-top:28px}
 @media(max-width:640px){.nav nav{gap:10px}.btn.small{padding:10px 16px;font-size:.92rem;min-height:44px}}
 @media(max-width:640px){.hero:has(.quiz){padding:32px 0 48px}.hero:has(.quiz) h1{font-size:2.15rem}.hero:has(.quiz) .lead{font-size:1.08rem}}
+
+.noma-actions .btn[data-found]{background:var(--kid-orange);color:var(--ink)}
+.noma-actions .btn[data-found]:hover{background:#c96a27;color:#fff}
