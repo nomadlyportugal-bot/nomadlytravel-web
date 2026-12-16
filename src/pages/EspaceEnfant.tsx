@@ -61,9 +61,13 @@ export default function EspaceEnfant() {
             </label>
           </div>
           <div className="mx-auto w-full max-w-[420px]">
-            <div className="relative h-[440px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8]">
-              <img key={choisi.id} src={choisi.img} alt={`${choisi.label}, en pied`} className="absolute bottom-3 left-[8%] h-[calc(100%-24px)] w-auto max-w-[62%] object-contain drop-shadow-2xl" />
-              <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="absolute bottom-4 right-4 w-32 rounded-[1.5rem] border-4 border-white shadow-xl" />
+            <div className="grid h-[440px] grid-cols-[minmax(0,1fr)_116px] gap-3 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-4">
+              <div className="relative min-w-0">
+                <img key={choisi.id} src={choisi.img} alt={`${choisi.label}, en pied`} className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
+              </div>
+              <div className="flex min-w-0 items-end pb-1">
+                <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+              </div>
             </div>
             <p className="mt-3 text-center font-extrabold text-[#14231d]">
               {nom ? `${nom} et Noma, prêts à préparer le voyage !` : 'Ton explorateur et Noma, prêts à préparer le voyage !'}

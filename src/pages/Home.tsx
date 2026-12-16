@@ -16,7 +16,7 @@ export default function Home() {
     <>
       {/* 1. Hero 2027 plein écran */}
       <section className="bg-[#f7f1e5] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-8 pt-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
+        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-32 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
             <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Vélo · Van · Rando, en famille</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>

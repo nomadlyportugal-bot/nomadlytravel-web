@@ -86,17 +86,21 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }:
   const actuel = EXPLORATEURS[index];
   return (
     <div className={`relative mx-auto max-w-[540px] ${className}`}>
-      <div className="relative h-[400px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8] sm:h-[460px]" role="img"
+      <div className="relative grid h-[400px] grid-cols-[minmax(0,1fr)_104px] gap-2 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-3 sm:h-[460px] sm:grid-cols-[minmax(0,1fr)_148px] sm:gap-3 sm:p-4" role="img"
         aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à côté">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
-        {EXPLORATEURS.map((e, i) => (
-          <img key={e.id} src={e.img} alt="" loading="eager"
-            className={`absolute bottom-3 left-[8%] h-[calc(100%-24px)] w-auto max-w-[62%] object-contain drop-shadow-2xl transition-all duration-700 ${i === index ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-6 opacity-0'}`} />
-        ))}
-        <img src={nomaCompagnon} alt="" width={760} height={677} loading="eager"
-          className="absolute bottom-4 right-4 z-20 w-28 rounded-[1.5rem] border-4 border-white shadow-xl sm:w-36" />
-        <div className="absolute bottom-4 left-4 z-20 flex gap-1.5" aria-hidden="true">
-          {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full transition-all duration-500 ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
+        {/* Colonne personnage : contain strict dans sa propre zone, aucun crop, jambes et chaussures toujours visibles. */}
+        <div className="relative min-w-0">
+          <img key={actuel.id} src={actuel.img} alt="" loading="eager"
+            className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
+          <div className="absolute bottom-1 left-1 z-20 flex gap-1.5" aria-hidden="true">
+            {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
+          </div>
+        </div>
+        {/* Colonne Noma séparée : jamais en médaillon par-dessus le corps. */}
+        <div className="flex min-w-0 items-end pb-1">
+          <img src={nomaCompagnon} alt="" width={760} height={677} loading="eager"
+            className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
         </div>
       </div>
       <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
