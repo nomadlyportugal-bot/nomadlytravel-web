@@ -19,3 +19,16 @@ db_schema.sql
 tmp_*.txt
 supabase/.temp/
 .DS_Store
+
+# Sécurité : jamais d'identifiants ni de dumps dans Git
+.env
+.env.*
+!.env.example
+deploy_sftp.py
+check_ovh.py
+explore_sftp.py
+fix_ovhconfig.py
+*_sftp.py
+*.sql.dump
+nomadly-database-export.sql
+tmp_b64.txt
