@@ -2,7 +2,7 @@
 "use strict";
 var MODES={
  velo:{label:"Vélo",items:[["Kit réparation vélo",1,"commun"],["Chambres à air",2,"commun"],["Pompe",1,"commun"],["Antivol vélo",1,"commun"],["Casque",0,"personne"],["Gourde",0,"personne"],["Sacoche ou sac de portage",0,"adulte"]]},
- van:{label:"Van ou camping-car",items:[["Papiers du véhicule",1,"commun"],["Câble électrique",1,"commun"],["Tuyau de remplissage d'eau",1,"commun"],["Produits pour les toilettes",1,"commun"],["Lampe torche",1,"commun"],["Draps et oreiller",0,"personne"],["Serviette",0,"personne"]]},
+ van:{label:"Van ou camping-car",items:[["Draps et oreiller",0,"personne"],["Pyjama",0,"personne"],["Serviette",0,"personne"],["Gourde",0,"personne"],["Jeux et livres des enfants",1,"commun"],["Sac pour le linge sale",1,"commun"],["Lampe torche",1,"commun"],["Papiers du véhicule",1,"commun"]]},
  pied:{label:"À pied",items:[["Carte ou trace hors ligne",1,"commun"],["Trousse de premiers soins",1,"commun"],["Chaussures de marche",0,"personne"],["Sac à dos",0,"personne"],["Gourde",0,"personne"],["Bâtons de marche",0,"adulte"]]},
  roadtrip:{label:"Road trip",items:[["Papiers du véhicule",1,"commun"],["Chargeurs de téléphone",1,"commun"],["Support téléphone",1,"commun"],["Sac isotherme",1,"commun"],["Gourde",0,"personne"],["Sac de voyage",0,"personne"]]}
 };
@@ -92,7 +92,7 @@ function initQuiz(root){
    body="<h3>Avec qui ?</h3>"+
    '<div class="form-grid"><div><label for="q-adults">Adultes</label><input id="q-adults" type="number" min="1" max="12" value="'+s.adults+'"></div>'+
    '<div><label for="q-kids">Enfants</label><input id="q-kids" type="number" min="0" max="12" value="'+s.kids+'"></div></div>'+
-   '<label for="q-names">Prénoms des adultes, séparés par une virgule, si tu veux</label><input id="q-names" placeholder="Ex. Alex, Sam" value="'+esc((s.names||[]).join(", "))+'">'+
+   '<label for="q-names">Prénoms des adultes, séparés par une virgule, si tu veux</label><input id="q-names" placeholder="Ex. Papa, Maman" value="'+esc((s.names||[]).join(", "))+'">'+
    '<p class="note">Les enfants prépareront leur sac avec Noma. Personne d\'autre ne les voit.</p>';
   }
   root.innerHTML=head+body+
@@ -162,7 +162,7 @@ function initMission(root){
   '<div><label for="m-couchage">Couchage</label><select id="m-couchage">'+["Camping","Bivouac","Hôtel ou gîte","Chez l'habitant"].map(function(v){return '<option'+(s.couchage===v?" selected":"")+">"+v+"</option>"}).join("")+"</select></div>"+
   '<div><label for="m-adults">Adultes</label><input id="m-adults" type="number" min="1" max="12" value="'+s.adults+'"></div>'+
   '<div><label for="m-kids">Enfants</label><input id="m-kids" type="number" min="0" max="12" value="'+s.kids+'"></div>'+
-  '<div><label for="m-names">Prénoms des adultes, séparés par une virgule</label><input id="m-names" placeholder="Ex. Alex, Sam" value="'+esc((s.names||[]).join(", "))+'"></div>'+
+  '<div><label for="m-names">Prénoms des adultes, séparés par une virgule</label><input id="m-names" placeholder="Ex. Papa, Maman" value="'+esc((s.names||[]).join(", "))+'"></div>'+
   '<div><label for="m-laundry">Lessive en route</label><select id="m-laundry">'+["oui","parfois","non"].map(function(v){return '<option value="'+v+'"'+(s.laundry===v?" selected":"")+">"+(v==="oui"?"Oui":v==="parfois"?"Parfois":"Non")+"</option>"}).join("")+"</select></div>"+
   "</div>"+
   '<p class="note">Chaque changement régénère la liste depuis tes choix, sans doublon. Les quantités par personne sont multipliées par le nombre de voyageurs.</p>'+
