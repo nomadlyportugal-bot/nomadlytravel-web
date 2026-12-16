@@ -23,7 +23,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
         <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
           <div>
             <h2 className="text-3xl font-extrabold">Ton enfant prépare son sac avec Noma</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Mission courte, objets adaptés au {u.label.toLowerCase()}, étoiles gagnées, choix à la fin. Ses choix arrivent dans ta liste, tu valides, personne d'autre ne le voit.</p>
+            <p className="mt-4 text-lg text-[#5d6d63]">Noma, c'est le petit crabe compagnon. Le petit explorateur, lui, n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Mission courte, objets adaptés au {u.label.toLowerCase()}, étoiles et patchs gagnés, choix à la fin. Ses choix arrivent dans ta liste, tu valides, personne d'autre ne le voit.</p>
           </div>
           <MissionNoma univers={u} />
         </div>
@@ -41,10 +41,10 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
 
 export function Application() {
   const blocs: [string, string, string[]][] = [
-    ['Avant le voyage', 'Disponible dans le prototype', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions Noma : les enfants remplissent leur sac et gagnent des étoiles']],
+    ['Avant le voyage', 'Disponible dans le prototype', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions avec Noma le crabe : les enfants nomment leur explorateur, remplissent leur sac et gagnent des étoiles']],
     ['Pendant le voyage', 'En partie V2', ['Dépenses comparées au budget prévu', 'GPS et itinéraire : étapes sur carte, consultables hors ligne (V2)', 'Coffre-fort documents chiffré sur le téléphone (V2)', 'SOS hors ligne, appel 112 et position aux proches (V2, à encadrer avec soin)']],
     ['Fin du voyage', 'V2', ['Carnet de voyage de la famille (V2)', 'Album photo imprimé (V2)', 'Préparer le deuxième voyage à partir du premier']],
-    ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités en famille autour de l\u2019itinéraire (V3)', 'Le crabe compagnon de Noma, peluche et jeu, présenté en détail plus tard, aucun prix annoncé']],
+    ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités en famille autour de l\u2019itinéraire (V3)', 'Noma, le crabe compagnon, peluche et jeu, présenté en détail plus tard, aucun prix annoncé']],
   ];
   return (
     <section className={section}>
@@ -101,7 +101,7 @@ export function GpsItineraire() {
       </div>
       <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Teste d’abord la préparation</h2>
-        <p className="mt-3 text-lg text-[#5d6d63]">Le GPS arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et Noma.</p>
+        <p className="mt-3 text-lg text-[#5d6d63]">Le GPS arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma, le petit crabe.</p>
         <div className="mt-6"><BetaForm compact /></div>
       </div>
     </section>
@@ -140,7 +140,7 @@ export function Prix() {
           <ul className="mt-5 space-y-2 text-[#5d6d63]">
             <li>· Voyage, liste générée et répartie</li>
             <li>· Budget et rappels</li>
-            <li>· Missions Noma pour les enfants</li>
+            <li>· Missions avec Noma pour les enfants</li>
             <li>· Aucune donnée du voyage dans le lien copié</li>
           </ul>
         </article>
@@ -164,7 +164,7 @@ export function APropos() {
       <h1 className={titre}>À propos</h1>
       <div className="mt-6 max-w-3xl space-y-4 text-lg text-[#5d6d63]">
         <p>Nomadly aide les familles et petits groupes en itinérance douce, vélo, van ou camping-car, randonnée, à préparer leur voyage ensemble, le vivre, puis en garder la mémoire.</p>
-        <p>La promesse tient en une question : qui prend quoi ? Personne n'oublie rien, personne ne porte deux fois la même chose, et les enfants participent grâce à Noma.</p>
+        <p>La promesse tient en une question : qui prend quoi ? Personne n'oublie rien, personne ne porte deux fois la même chose, et les enfants participent grâce à Noma, le petit crabe compagnon, et à un explorateur que chaque enfant nomme lui-même.</p>
         <p>[Présentation des fondateurs à compléter : noms, parcours, photo. Le collègue associé de Franck n'est pas encore nommé publiquement.]</p>
       </div>
       <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">

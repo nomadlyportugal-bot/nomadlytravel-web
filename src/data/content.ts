@@ -17,7 +17,7 @@ export const UNIVERS: Record<UniversId, Univers> = {
     id: 'velo',
     label: 'Vélo',
     titre: 'Préparer un voyage à vélo en famille',
-    promesse: 'Sacoches réparties, casques comptés, enfants qui préparent leur sac avec Noma.',
+    promesse: 'Sacoches réparties, casques comptés, enfants qui préparent leur sac avec Noma, le petit crabe.',
     commun: ['Tente ou abri commun', 'Trousse de secours', 'Kit de réparation vélo', 'Pompe', 'Chargeurs et batterie externe'],
     parPersonne: ['Gourde', 'Casque', 'Tenue de rechange', 'Serviette'],
     enfants: ['Doudou ou objet rassurant', 'Carnet de jeux', 'Lampe frontale'],
@@ -67,6 +67,10 @@ export const UNIVERS: Record<UniversId, Univers> = {
 };
 
 export const FAQ = [
+  {
+    q: 'Qui est Noma ?',
+    r: 'Noma, c\u2019est le petit crabe compagnon, en peluche, qui accompagne les enfants dans leurs missions. Le petit explorateur, lui, n\u2019a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom. Ton explorateur porte ton nom.',
+  },
   {
     q: 'C\u2019est gratuit ?',
     r: 'Le cœur de la préparation reste gratuit : créer un voyage, générer la liste, la répartir et préparer avec les enfants. Une offre premium famille est envisagée plus tard pour du confort en plus, jamais pour débloquer la préparation.',

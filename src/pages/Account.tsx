@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Users, Map, Award, Settings, ListChecks } from 'lucide-react';
-import { NomaDuo, NomaAvatar, CrabeAvatar } from '@/components/Brand';
+import { DuoExplorateurNoma, ExplorateurAvatar, NomaAvatar } from '@/components/Brand';
 
 /**
  * Comptes et admin adaptés à l'organisateur de voyage.
@@ -25,16 +25,22 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
           Le compte sert à retrouver tes voyages, inviter les autres voyageurs et garder les missions des enfants
           dans le cercle familial. Les enfants ne sont jamais visibles par des inconnus.
         </p>
-        <div className="mt-8 flex items-center gap-3"><NomaAvatar className="h-16 w-16" /><CrabeAvatar className="h-16 w-16" /><p className="font-semibold text-[#5d6d63]">Noma et son crabe compagnon gardent le cercle familial.</p></div><NomaDuo className="mt-6 max-w-[440px]" />
+        <div className="mt-8 flex items-center gap-3"><ExplorateurAvatar className="h-16 w-16" /><NomaAvatar className="h-16 w-16" /><p className="font-semibold text-[#5d6d63]">Ton explorateur, que ton enfant nomme lui-même, et Noma, le petit crabe, gardent le cercle familial.</p></div><DuoExplorateurNoma className="mt-6 max-w-[440px]" />
       </div>
       <form
         className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm"
         onSubmit={(e) => { e.preventDefault(); setEnvoye(true); }}
       >
         {mode === 'inscription' && (
-          <label className="block font-bold">Prénom
-            <input required maxLength={60} autoComplete="given-name" className={champ} placeholder="Ton prénom" />
-          </label>
+          <>
+            <label className="block font-bold">Prénom
+              <input required maxLength={60} autoComplete="given-name" className={champ} placeholder="Ton prénom" />
+            </label>
+            <label className="mt-5 block font-bold">Prénom de l'explorateur de ton enfant
+              <input maxLength={30} className={champ} placeholder="À choisir par ton enfant" />
+              <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Noma, le petit crabe, l'accompagne.</span>
+            </label>
+          </>
         )}
         <label className="mt-5 block font-bold">E-mail
           <input required type="email" maxLength={120} autoComplete="email" className={champ} placeholder="toi@exemple.fr" />
@@ -114,7 +120,7 @@ export function Admin() {
         {[
           [Users, 'Utilisateurs et rôles', 'Parents, invités, enfants en mode Noma, administrateurs.'],
           [Map, 'Itinéraires et tribu', 'Étapes, suggestions et signalements, adultes seulement.'],
-          [Settings, 'Réglages', 'Univers de voyage, listes types, missions Noma et bêta.'],
+          [Settings, 'Réglages', 'Univers de voyage, listes types, missions avec Noma et bêta.'],
         ].map(([Icon, a, b]) => {
           const I = Icon as typeof Users;
           return (

@@ -26,7 +26,7 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
     u.commun.forEach((objet, i) => out.push({ objet, qui: `Parent ${(i % Math.max(1, adultes)) + 1}`, quantite: 1 }));
     u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs }));
     out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues });
-    if (enfants > 0) u.enfants.forEach((objet) => out.push({ objet, qui: 'Enfant, mission Noma', quantite: enfants }));
+    if (enfants > 0) u.enfants.forEach((objet) => out.push({ objet, qui: 'Enfant, mission avec Noma', quantite: enfants }));
     return out;
   }, [universId, adultes, enfants, voyageurs, duree, lessive]);
 

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
-import { NomaSolo, CrabeAvatar } from './Brand';
+import { ExplorateurSolo, NomaAvatar } from './Brand';
 
 export default function MissionNoma({ univers }: { univers: Univers }) {
   const [etape, setEtape] = useState(0);
+  const [prenomExplorateur, setPrenomExplorateur] = useState('');
   const [trouves, setTrouves] = useState<string[]>([]);
   const total = univers.mission.length + 1;
   const fini = etape >= total;
@@ -18,12 +19,22 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
   const rejouer = () => { setEtape(0); setTrouves([]); };
 
   return (
-    <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission Noma, démonstration">
+    <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
-        <span className="-mt-2 flex shrink-0 items-end"><NomaSolo className="h-28 w-auto" /><CrabeAvatar className="-ml-3 h-14 w-14" /></span>
+        <span className="-mt-2 flex shrink-0 items-end"><ExplorateurSolo className="h-28 w-auto" /><NomaAvatar className="-ml-3 h-16 w-16" /></span>
       </div>
-      <div className="mt-3 flex items-center gap-2" aria-live="polite">
+      <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
+        <input
+          value={prenomExplorateur}
+          onChange={(e) => setPrenomExplorateur(e.target.value.slice(0, 30))}
+          maxLength={30}
+          placeholder="À toi de le nommer"
+          className="mt-2 w-full rounded-2xl border border-[#e2d5bd] bg-white px-4 py-3 font-semibold text-[#14231d] outline-none focus:border-[#c75b39]"
+        />
+        <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Il n'a pas de nom : donne-lui le tien, ou invente le sien. Noma, le petit crabe, l'accompagne.</span>
+      </label>
+      <div className="mt-4 flex items-center gap-2" aria-live="polite">
         {Array.from({ length: total }).map((_, i) => (
           <Star key={i} className={i < trouves.length ? 'h-6 w-6 fill-[#e9b44c] text-[#e9b44c]' : 'h-6 w-6 text-[#dce8dd]'} />
         ))}
@@ -35,11 +46,11 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
           <div className="absolute inset-x-2 top-2 h-3 rounded-full bg-[#c75b39]" />
         </div>
         <div className="flex-1">
-          <p className="font-bold text-[#14231d]">Le sac de Noma se remplit</p>
+          <p className="font-bold text-[#14231d]">{prenomExplorateur.trim() ? `Le sac de ${prenomExplorateur.trim()} se remplit` : "Le sac de ton explorateur se remplit"}</p>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
             <div className="h-full bg-[#c75b39] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé fait monter le niveau d'explorateur.</p>
+          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé gagne une étoile, des patchs pour Noma, et fait monter le niveau d'explorateur.</p>
         </div>
       </div>
       {trouves.length > 0 && (
@@ -51,7 +62,7 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
       )}
       {!fini && !choixEtape && (
         <div className="mt-6 text-center">
-          <p className="text-lg font-semibold text-[#14231d]">Noma te demande : aide-moi à remplir ton sac.</p>
+          <p className="text-lg font-semibold text-[#14231d]">Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
           <p className="mt-4 text-6xl" aria-hidden="true">{univers.mission[etape].icone}</p>
           <p className="mt-2 text-xl font-bold text-[#14231d]">{univers.mission[etape].objet}</p>
           <Button onClick={() => avancer(univers.mission[etape].objet)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
@@ -71,14 +82,14 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
       )}
       {fini && (
         <div className="mt-6 text-center">
-          <p className="text-2xl font-bold text-[#174f3a]">Sac plein, {total} étoiles gagnées.</p>
+          <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {total} étoiles gagnées avec Noma.</p>
           <p className="mt-3 text-[#14231d]">Dans l'application, les choix de ton enfant arrivent dans ta liste. Tu valides, personne d'autre ne le voit.</p>
           <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
             <RotateCcw className="mr-2 h-4 w-4" /> Rejouer
           </Button>
         </div>
       )}
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Démonstration du mode enfants, distincte de la liste de ta famille. Rien n'est enregistré, aucun prénom demandé.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Démonstration du mode enfants, distincte de la liste de ta famille. Le prénom choisi pour l'explorateur reste dans cette page, rien n'est enregistré.</p>
     </div>
   );
 }
