@@ -1,0 +1,209 @@
+import { NomaFamily } from '@/components/Brand';
+import { Link } from 'react-router-dom';
+import BetaForm from '@/components/BetaForm';
+import Quiz from '@/components/Quiz';
+import MissionNoma from '@/components/MissionNoma';
+import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
+import { UNIVERS, type UniversId } from '@/data/content';
+
+const section = 'mx-auto max-w-6xl px-4 py-14';
+const titre = 'text-4xl font-extrabold leading-tight';
+
+export function FamilleUnivers({ id }: { id: UniversId }) {
+  const u = UNIVERS[id];
+  return (
+    <>
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <p className="inline-block rounded-full bg-[#efe0c8] px-4 py-1 font-bold">Famille · {u.label}</p>
+        <h1 className={`${titre} mt-5 max-w-3xl`}>{u.titre}</h1>
+        <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">{u.promesse} Réponds à trois questions, ta liste répartie apparaît avant toute inscription.</p>
+        <div className="mt-8"><Quiz universInitial={id} /></div>
+      </section>
+      <section className="bg-white border-y border-[#e2d5bd]">
+        <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
+          <div>
+            <h2 className="text-3xl font-extrabold">Ton enfant prépare son sac avec Noma</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">Noma, c'est le petit crabe compagnon. Le petit explorateur, lui, n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Mission courte, objets adaptés au {u.label.toLowerCase()}, étoiles et patchs gagnés, choix à la fin. Ses choix arrivent dans ta liste, tu valides, personne d'autre ne le voit.</p>
+          </div>
+          <MissionNoma univers={u} />
+        </div>
+      </section>
+      <section id="beta" className={section}>
+        <div className="rounded-3xl bg-[#efe0c8] p-8">
+          <h2 className="text-3xl font-extrabold">Teste avec ton vrai voyage</h2>
+          <p className="mt-3 text-lg text-[#5d6d63]">Bêta gratuite, un seul champ.</p>
+          <div className="mt-6"><BetaForm compact /></div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Application() {
+  const blocs: [string, string, string[]][] = [
+    ['Avant le voyage', 'Disponible dans le prototype', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions avec Noma le crabe : les enfants nomment leur explorateur, remplissent leur sac et gagnent des étoiles']],
+    ['Pendant le voyage', 'En partie V2', ['Dépenses comparées au budget prévu', 'GPS et itinéraire : étapes sur carte, consultables hors ligne (V2)', 'Coffre-fort documents chiffré sur le téléphone (V2)', 'SOS hors ligne, appel 112 et position aux proches (V2, à encadrer avec soin)']],
+    ['Fin du voyage', 'V2', ['Carnet de voyage de la famille (V2)', 'Album photo imprimé (V2)', 'Préparer le deuxième voyage à partir du premier']],
+    ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités en famille autour de l\u2019itinéraire (V3)', 'Noma, le crabe compagnon, peluche et jeu, présenté en détail plus tard, aucun prix annoncé']],
+  ];
+  return (
+    <section className={section}>
+      <h1 className={titre}>L'application Nomadly</h1>
+      <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">
+        Prépare, vis et garde tes voyages, en famille. Une première version iOS a été validée par l'App Store
+        le 14 décembre 2026 et elle est en cours de refonte. Chaque fonction ci-dessous est étiquetée par version,
+        rien n'est promis avant d'exister.
+      </p>
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
+        {blocs.map(([t, badge, items]) => (
+          <article key={t} className="rounded-3xl bg-white border border-[#e2d5bd] p-7">
+            <span className="rounded-full bg-[#dce8dd] px-3 py-1 text-sm font-bold text-[#174f3a]">{badge}</span>
+            <h2 className="mt-3 text-2xl font-extrabold">{t}</h2>
+            <ul className="mt-4 space-y-2 text-[#5d6d63]">
+              {items.map((i) => <li key={i}>· {i}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <FutureLinks />
+      <div className="mt-10"><GpsDemo compact /></div>
+      <div className="mt-10"><TribuDemo compact /></div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Rejoins la bêta familles</h2>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function GpsItineraire() {
+  return (
+    <section className={section}>
+      <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold">Prévu en V2, pas encore disponible</span>
+      <h1 className={`${titre} mt-5`}>GPS et itinéraire en famille</h1>
+      <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">
+        La préparation vient d’abord. Ensuite, en V2, le voyage pourra continuer sur une carte :
+        étapes choisies par les adultes, pause famille, étape du soir et arrivée, avec un itinéraire
+        consultable hors ligne quand le réseau disparaît.
+      </p>
+      <div className="mt-10"><GpsDemo /></div>
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {[
+          ['Étapes sur carte', 'Chaque étape du voyage devient visible pour les adultes qui organisent.'],
+          ['Hors ligne', 'L’itinéraire prévu reste consultable sans réseau, comme le demande le voyage itinérant.'],
+          ['Enfants protégés', 'Aucune position publique des enfants, aucune demande de position réelle dans cette démonstration.'],
+        ].map(([a, b]) => (
+          <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6">
+            <h2 className="text-xl font-extrabold">{a}</h2>
+            <p className="mt-2 text-[#5d6d63]">{b}</p>
+          </article>
+        ))}
+      </div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Teste d’abord la préparation</h2>
+        <p className="mt-3 text-lg text-[#5d6d63]">Le GPS arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma, le petit crabe.</p>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function Tribu() {
+  return (
+    <section className={section}>
+      <span className="rounded-full bg-[#c75b39] px-3 py-1 text-sm font-extrabold text-white">Prévu en V3, pas encore disponible</span>
+      <h1 className={`${titre} mt-5`}>La tribu des familles voyageuses</h1>
+      <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">
+        Plus tard, les adultes pourront rencontrer d’autres familles sur le même itinéraire,
+        partager des conseils et gagner des badges d’explorateur. Les enfants restent hors de la tribu :
+        jamais visibles, jamais contactables.
+      </p>
+      <div className="mt-10"><TribuDemo /></div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Commence par préparer ton voyage</h2>
+        <p className="mt-3 text-lg text-[#5d6d63]">La tribu arrive en V3. La bêta familles teste d’abord la préparation, là où tout commence.</p>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function Prix() {
+  return (
+    <section className={section}>
+      <h1 className={titre}>Prix</h1>
+      <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">Règle simple : tout ce qui sert à préparer reste gratuit et vraiment utile. Le payant ajoutera du confort, il ne bloquera jamais la préparation.</p>
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <article className="rounded-3xl border-2 border-[#174f3a] bg-white p-8">
+          <h2 className="text-2xl font-extrabold">Gratuit</h2>
+          <p className="mt-2 text-5xl font-extrabold">0 €</p>
+          <ul className="mt-5 space-y-2 text-[#5d6d63]">
+            <li>· Voyage, liste générée et répartie</li>
+            <li>· Budget et rappels</li>
+            <li>· Missions avec Noma pour les enfants</li>
+            <li>· Aucune donnée du voyage dans le lien copié</li>
+          </ul>
+        </article>
+        <article className="rounded-3xl bg-white border border-[#e2d5bd] p-8">
+          <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Hypothèse à tester, rien à payer aujourd'hui</span>
+          <h2 className="mt-3 text-2xl font-extrabold">Premium famille</h2>
+          <p className="mt-2 text-[#5d6d63]">Prix envisagé : 2,99 € par mois ou 19,99 € par an. Confort envisagé : modèles avancés, statistiques, exports, album et souvenirs en V2. À confirmer avec les familles de la bêta.</p>
+        </article>
+      </div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Commence gratuitement</h2>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function APropos() {
+  return (
+    <section className={section}>
+      <h1 className={titre}>À propos</h1>
+      <div className="mt-6 max-w-3xl space-y-4 text-lg text-[#5d6d63]">
+        <p>Nomadly aide les familles et petits groupes en itinérance douce, vélo, van ou camping-car, randonnée, à préparer leur voyage ensemble, le vivre, puis en garder la mémoire.</p>
+        <p>La promesse tient en une question : qui prend quoi ? Personne n'oublie rien, personne ne porte deux fois la même chose, et les enfants participent grâce à Noma, le petit crabe compagnon, et à un explorateur que chaque enfant nomme lui-même.</p>
+        <p>[Présentation des fondateurs à compléter : noms, parcours, photo. Le collègue associé de Franck n'est pas encore nommé publiquement.]</p>
+      </div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Rejoins la bêta familles</h2>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function Contact() {
+  return (
+    <section className={section}>
+      <h1 className={titre}>Contact</h1>
+      <p className="mt-4 text-lg text-[#5d6d63]">Une question, une famille qui veut tester, un retour de voyage ? Écris-nous : <a className="font-bold text-[#174f3a]" href="mailto:nomadly.portugal@gmail.com">nomadly.portugal@gmail.com</a></p>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Ou rejoins la bêta</h2>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function Legal({ titrePage, children }: { titrePage: string; children: React.ReactNode }) {
+  return (
+    <section className={section}>
+      <h1 className={titre}>{titrePage}</h1>
+      <div className="mt-6 max-w-3xl space-y-4 text-[#5d6d63]">{children}</div>
+    </section>
+  );
+}
+
+export function NotFound() {
+  return (
+    <section className={`${section} text-center`}>
+      <NomaFamily className="mx-auto w-full max-w-[380px]" />
+      <h1 className={`${titre} mt-6`}>Cette page n'existe pas</h1>
+      <p className="mt-4 text-lg text-[#5d6d63]">Le chemin continue par ici, en famille.</p>
+      <Link to="/" className="mt-6 inline-block rounded-2xl bg-[#174f3a] px-8 py-4 font-bold text-white">Retour à l'accueil</Link>
+    </section>
+  );
+}

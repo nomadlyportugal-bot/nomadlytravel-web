@@ -1,0 +1,62 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, GpsItineraire, Tribu, NotFound } from './pages/Pages';
+import { Connexion, Inscription, TableauDeBord, Admin } from './pages/Account';
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="application" element={<Application />} />
+        <Route path="gps-itineraire" element={<GpsItineraire />} />
+        <Route path="tribu" element={<Tribu />} />
+        <Route path="prix" element={<Prix />} />
+        <Route path="a-propos" element={<APropos />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="famille-velo" element={<FamilleUnivers id="velo" />} />
+        <Route path="famille-van" element={<FamilleUnivers id="van" />} />
+        <Route path="famille-rando" element={<FamilleUnivers id="rando" />} />
+        <Route path="mentions-legales" element={
+          <Legal titrePage="Mentions légales">
+            <p>[Raison sociale à compléter]</p>
+            <p>[Adresse à compléter]</p>
+            <p>[Numéro d'immatriculation à compléter]</p>
+            <p>Contact : nomadly.portugal@gmail.com</p>
+            <p>[Hébergeur à compléter selon le déploiement choisi]</p>
+            <p>[Dépôt de marque : à compléter quand le dépôt européen sera fait]</p>
+          </Legal>
+        } />
+        <Route path="confidentialite" element={
+          <Legal titrePage="Confidentialité">
+            <p>Le prototype du site fonctionne sans compte et sans stockage local : tes choix restent dans la page ouverte et disparaissent au rechargement. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
+            <p>Les enfants ne sont jamais visibles par des inconnus : leurs choix arrivent dans la liste des parents, qui valident.</p>
+            <p>[Responsable du traitement des e-mails de la bêta à compléter]</p>
+            <p>[Durée de conservation des e-mails de la bêta à compléter]</p>
+          </Legal>
+        } />
+        <Route path="conditions" element={
+          <Legal titrePage="Conditions d'utilisation">
+            <p>Version prototype, gratuite, fournie pour tester la préparation de voyage en famille.</p>
+            <p>[Conditions complètes à rédiger au lancement commercial, avec l'offre premium si elle est confirmée.]</p>
+          </Legal>
+        } />
+        {/* Anciennes routes de l'ancien produit : redirigées vers l'organisateur de voyage */}
+        <Route path="vans/*" element={<Navigate to="/famille-van" replace />} />
+        <Route path="itineraries/*" element={<Navigate to="/gps-itineraire" replace />} />
+        <Route path="connexion" element={<Connexion />} />
+        <Route path="inscription" element={<Inscription />} />
+        <Route path="tableau-de-bord" element={<TableauDeBord />} />
+        <Route path="admin" element={<Admin />} />
+        <Route path="dashboard" element={<Navigate to="/tableau-de-bord" replace />} />
+        <Route path="my-dashboard" element={<Navigate to="/tableau-de-bord" replace />} />
+        <Route path="admin/*" element={<Navigate to="/admin" replace />} />
+        <Route path="login" element={<Navigate to="/connexion" replace />} />
+        <Route path="register" element={<Navigate to="/inscription" replace />} />
+        <Route path="about" element={<Navigate to="/a-propos" replace />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}

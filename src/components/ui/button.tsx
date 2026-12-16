@@ -1,47 +1,72 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/lib/utils";
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:shadow-md disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-md",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border-2 border-primary/30 bg-background text-foreground hover:bg-primary/5 hover:border-primary",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent/50 hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-nomadly-primary text-white hover:bg-nomadly-primary-dark shadow-sm",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border-2 border-nomadly-primary bg-transparent text-nomadly-primary hover:bg-nomadly-primary-light",
+        secondary:
+          "bg-nomadly-secondary text-white hover:bg-nomadly-secondary-dark",
+        ghost: "hover:bg-muted hover:text-nomadly-primary",
+        link: "text-nomadly-primary underline-offset-4 hover:underline hover:text-nomadly-primary-dark",
+        cta: "bg-nomadly-secondary text-white hover:bg-nomadly-secondary-dark shadow-md transform hover:-translate-y-0.5 active:translate-y-0 transition-transform",
+        accent: "bg-nomadly-primary text-white hover:bg-nomadly-primary-dark", 
+        muted: "bg-muted text-muted-foreground hover:bg-muted/80",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-12 rounded-lg px-8 text-base",
+        default: "h-11 px-6 py-2.5",
+        sm: "h-9 rounded-md px-3 py-2",
+        lg: "h-12 rounded-md px-8 py-3 text-base",
+        xl: "h-14 rounded-md px-10 py-3.5 text-base",
         icon: "h-10 w-10",
       },
+      rounded: {
+        default: "rounded-lg",
+        full: "rounded-full",
+      },
+      animation: {
+        none: "",
+        bounce: "active:scale-95 transition-transform",
+        glow: "animate-glow",
+      }
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      rounded: "default",
+      animation: "bounce",
     },
-  },
-);
+  }
+)
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+  asChild?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, type = "button", ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} type={type} {...props} />;
-  },
-);
-Button.displayName = "Button";
+  ({ className, variant, size, rounded, animation, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    return (
+      <Comp
+        className={cn(buttonVariants({ variant, size, rounded, animation, className }))}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Button.displayName = "Button"
 
-export { Button, buttonVariants };
+export { Button, buttonVariants }

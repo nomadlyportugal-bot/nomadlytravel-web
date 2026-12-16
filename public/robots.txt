@@ -1,18 +1,3 @@
-# Nomadly Robots.txt - Optimisé SEO
 User-agent: *
 Allow: /
-
-# Directories
-Disallow: /admin/
-Disallow: /auth/
-Disallow: /dashboard/
-Disallow: /settings/
-Disallow: /checkout/
-Disallow: /payment-success
-Disallow: /payment-cancelled
-
-# Host
-Host: https://nomadlytravel.com
-
-# Sitemap
 Sitemap: https://nomadlytravel.com/sitemap.xml
