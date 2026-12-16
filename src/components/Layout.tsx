@@ -48,7 +48,7 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-[#e2d5bd] bg-[#f7f1e5]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil"><Logo2027 /></Link>
-          <nav className="order-3 hidden w-full items-center justify-center gap-5 pb-1 md:flex xl:order-none xl:w-auto xl:gap-7 xl:pb-0" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-7" aria-label="Navigation principale">
             <div className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => setMenuPreparer(false)}>
               <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => setMenuPreparer((v) => !v)}
                 className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
@@ -74,15 +74,15 @@ export default function Layout() {
             <NavLink to="/espace-enfant" className={({ isActive }) => `flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-extrabold ${isActive ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]'}`}>
               <Star className="h-4 w-4 fill-current" /> Espace enfant
             </NavLink>
-            <NavLink to="/gps-itineraire" className={lien}>GPS</NavLink>
-            <NavLink to="/tribu" className={lien}>Tribu</NavLink>
-            <NavLink to="/prix" className={lien}>Prix</NavLink>
+            <NavLink to="/gps-itineraire" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>GPS</NavLink>
+            <NavLink to="/tribu" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>Tribu</NavLink>
+            <NavLink to="/prix" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>Prix</NavLink>
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link to="/connexion" className="hidden items-center gap-2 whitespace-nowrap font-bold text-[#174f3a] hover:text-[#c75b39] sm:flex">
-              <CircleUserRound className="h-5 w-5" /> Compte
+              <CircleUserRound className="h-5 w-5" /> <span className="hidden xl:inline">Compte</span>
             </Link>
-            <a href="/#preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-4 py-3 text-sm font-bold text-[#f7f1e5] shadow-sm hover:bg-[#0f3d2c] sm:px-6">
+            <a href="/#preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-3 py-3 text-sm font-bold text-[#f7f1e5] shadow-sm hover:bg-[#0f3d2c] lg:px-6">
               Préparer notre voyage
             </a>
           </div>
