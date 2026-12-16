@@ -44,7 +44,7 @@ export function Application() {
     ['Avant le voyage', 'Disponible dans le prototype', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions Noma : les enfants remplissent leur sac et gagnent des étoiles']],
     ['Pendant le voyage', 'En partie V2', ['Dépenses comparées au budget prévu', 'GPS et itinéraire : étapes sur carte, consultables hors ligne (V2)', 'Coffre-fort documents chiffré sur le téléphone (V2)', 'SOS hors ligne, appel 112 et position aux proches (V2, à encadrer avec soin)']],
     ['Fin du voyage', 'V2', ['Carnet de voyage de la famille (V2)', 'Album photo imprimé (V2)', 'Préparer le deuxième voyage à partir du premier']],
-    ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités en famille autour de l\u2019itinéraire (V3)', 'Peluche Noma reliée aux missions (plus tard, prix à décider)']],
+    ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités en famille autour de l\u2019itinéraire (V3)', 'Le crabe compagnon de Noma, peluche et jeu, présenté en détail plus tard, aucun prix annoncé']],
   ];
   return (
     <section className={section}>

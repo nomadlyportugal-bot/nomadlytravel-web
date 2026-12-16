@@ -4,7 +4,7 @@ import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
 import BetaForm from '@/components/BetaForm';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
-import { NomaFamily } from '@/components/Brand';
+import { NomaDuo, ASSETS } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -31,7 +31,7 @@ export default function Home() {
             <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
           </div>
           <div className="relative">
-            <NomaFamily className="mx-auto w-full max-w-[560px] drop-shadow-2xl" />
+            <NomaDuo />
             <div className="relative z-10 mx-auto -mt-3 max-w-md rounded-3xl border border-[#e2d5bd] bg-white p-5 text-[#14231d] shadow-xl">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-2xl font-bold">Qui prend quoi ?</h2>
@@ -73,10 +73,10 @@ export default function Home() {
           <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Mode Noma · enfants</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Noma organise le voyage avec ses parents.</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Noma est une petite fille voyageuse. Dans son mode, préparer le sac devient un jeu : missions, étoiles, niveaux d'exploratrice et sac qui se remplit.</p>
+            <p className="mt-4 text-lg text-[#5d6d63]">Noma est un petit explorateur, toujours avec son crabe compagnon. Dans son mode, préparer le sac devient un jeu : missions, étoiles, niveaux d'explorateur et sac qui se remplit.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Une mission, un objet à la fois, une étoile gagnée</li>
-              <li>Badges et niveaux d'exploratrice d'un voyage à l'autre</li>
+              <li>Badges et niveaux d'explorateur d'un voyage à l'autre</li>
               <li>Ses choix arrivent dans la liste des parents, qui valident</li>
             </ul>
           </article>
@@ -151,7 +151,7 @@ export default function Home() {
           <div>
             <h2 className={titre}>Les enfants préparent avec Noma, pas à côté.</h2>
             <p className="mt-4 text-lg text-[#5d6d63]">
-              Noma, petite fille voyageuse, organise le voyage avec ses parents. Une mission courte, un objet à la fois, le sac qui se remplit, une étoile par objet trouvé, des niveaux d'exploratrice à gagner,
+              Noma, petit explorateur, organise le voyage avec ses parents, son crabe compagnon jamais loin. Une mission courte, un objet à la fois, le sac qui se remplit, une étoile par objet trouvé, des niveaux d'explorateur à gagner,
               et un vrai choix à la fin. Leurs choix arrivent dans ta liste, tu valides.
             </p>
             <ul className="mt-5 space-y-3 font-semibold">
@@ -160,7 +160,32 @@ export default function Home() {
               <li className="flex gap-2"><Users className="text-[#174f3a]" /> Objectif d'équipe, jamais de classement entre enfants</li>
             </ul>
           </div>
-          <div><NomaFamily className="mx-auto mb-6 w-full max-w-[420px]" /><MissionNoma univers={UNIVERS.velo} /></div>
+          <div><MissionNoma univers={UNIVERS.velo} /></div>
+        </div>
+      </section>
+
+      {/* Le crabe compagnon, présenté visuellement, jeu peluche détaillé plus tard */}
+      <section id="compagnon" className="bg-[#f7f1e5]">
+        <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
+          <div className="grid grid-cols-2 gap-4">
+            <img src={ASSETS.crabeCompagnon} alt="Le crabe compagnon de Noma, peluche orange à carapace matelassée et patchs de voyage" width={760} height={677} loading="lazy" className="col-span-2 w-full rounded-[2rem] border-4 border-white shadow-lg" />
+            <img src={ASSETS.patchsDetail} alt="Patchs de voyage du crabe compagnon, étoile, cœur et palmier" width={520} height={566} loading="lazy" className="w-full rounded-[1.5rem] border-4 border-white shadow" />
+            <img src={ASSETS.pelucheBoite} alt="Le crabe compagnon dans sa boîte Nomadly Travel" width={760} height={760} loading="lazy" className="w-full rounded-[1.5rem] border-4 border-white shadow" />
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Le compagnon de Noma</p>
+            <h2 className={`${titre} mt-3`}>Un petit crabe qui voyage partout avec lui.</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">
+              Carapace matelassée aux couleurs pastel, patchs de voyage, carte roulée sur le dos,
+              petit appareil photo : le crabe compagnon fait partie de l'univers de Noma, côté enfant.
+              Ce n'est pas qu'une peluche, c'est aussi un jeu. On vous le présentera en détail plus tard,
+              quand tout sera prêt. Aucun prix, aucune vente annoncée pour le moment.
+            </p>
+            <ul className="mt-5 space-y-3 font-semibold">
+              <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Le duo Noma et son crabe, dans les missions enfants</li>
+              <li className="flex gap-2"><ShieldCheck className="text-[#174f3a]" /> Côté parents, l'organisateur reste sérieux et clair</li>
+            </ul>
+          </div>
         </div>
       </section>
 

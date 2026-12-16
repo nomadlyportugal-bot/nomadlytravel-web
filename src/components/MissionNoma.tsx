@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
-import { NomaSolo } from './Brand';
+import { NomaSolo, CrabeAvatar } from './Brand';
 
 export default function MissionNoma({ univers }: { univers: Univers }) {
   const [etape, setEtape] = useState(0);
@@ -21,7 +21,7 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission Noma, démonstration">
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
-        <NomaSolo className="-mt-2 h-28 w-20 shrink-0" />
+        <span className="-mt-2 flex shrink-0 items-end"><NomaSolo className="h-28 w-auto" /><CrabeAvatar className="-ml-3 h-14 w-14" /></span>
       </div>
       <div className="mt-3 flex items-center gap-2" aria-live="polite">
         {Array.from({ length: total }).map((_, i) => (
@@ -39,7 +39,7 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
             <div className="h-full bg-[#c75b39] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé fait monter le niveau d'exploratrice.</p>
+          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé fait monter le niveau d'explorateur.</p>
         </div>
       </div>
       {trouves.length > 0 && (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Users, Map, Award, Settings, ListChecks } from 'lucide-react';
-import { NomaFamily } from '@/components/Brand';
+import { NomaDuo, NomaAvatar, CrabeAvatar } from '@/components/Brand';
 
 /**
  * Comptes et admin adaptés à l'organisateur de voyage.
@@ -25,7 +25,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
           Le compte sert à retrouver tes voyages, inviter les autres voyageurs et garder les missions des enfants
           dans le cercle familial. Les enfants ne sont jamais visibles par des inconnus.
         </p>
-        <NomaFamily className="mt-8 w-full max-w-[440px]" />
+        <div className="mt-8 flex items-center gap-3"><NomaAvatar className="h-16 w-16" /><CrabeAvatar className="h-16 w-16" /><p className="font-semibold text-[#5d6d63]">Noma et son crabe compagnon gardent le cercle familial.</p></div><NomaDuo className="mt-6 max-w-[440px]" />
       </div>
       <form
         className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm"
