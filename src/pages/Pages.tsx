@@ -4,6 +4,7 @@ import BetaForm from '@/components/BetaForm';
 import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
+import { CarnetDemo, ItineraireDemo } from '@/components/V2Lot';
 import { UNIVERS, type UniversId } from '@/data/content';
 
 const section = 'mx-auto max-w-6xl px-4 py-14';
@@ -87,6 +88,7 @@ export function GpsItineraire() {
         consultable hors ligne quand le réseau disparaît.
       </p>
       <div className="mt-10"><GpsDemo /></div>
+      <div className="mt-10"><ItineraireDemo /></div>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
           ['Étapes sur carte', 'Chaque étape du voyage devient visible pour les adultes qui organisent.'],
@@ -102,6 +104,33 @@ export function GpsItineraire() {
       <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Teste d’abord la préparation</h2>
         <p className="mt-3 text-lg text-[#5d6d63]">Le GPS arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma, le petit crabe.</p>
+        <div className="mt-6"><BetaForm compact /></div>
+      </div>
+    </section>
+  );
+}
+
+export function CarnetVoyage() {
+  return (
+    <section className={section}>
+      <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold">V2 · Lot 1, démonstration fonctionnelle</span>
+      <h1 className={`${titre} mt-5`}>Le carnet de voyage de la famille</h1>
+      <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">
+        Préparer, c'est le début. Pendant le voyage, le carnet garde ce qui compte : un titre, quelques mots,
+        une humeur, et les défis de Noma, le petit crabe, pour que les enfants racontent aussi. En V2, chaque
+        étape terminée de l'itinéraire pourra ouvrir sa page de carnet.
+      </p>
+      <div className="mt-10"><CarnetDemo /></div>
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {[['Pendant le voyage', 'Un souvenir par jour suffit, même court. Le carnet ne demande pas un roman.'],
+          ['Les enfants racontent', 'Défis de Noma, dessins et mots à eux, validés par les parents, jamais visibles par des inconnus.'],
+          ['Album plus tard', "L'album photo imprimé viendra après le carnet, quand les familles auront de quoi le remplir. Aucun prix annoncé."]].map(([a,b]) => (
+          <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6"><h2 className="text-xl font-extrabold">{a}</h2><p className="mt-2 text-[#5d6d63]">{b}</p></article>
+        ))}
+      </div>
+      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Commence par préparer ton voyage</h2>
+        <p className="mt-3 text-lg text-[#5d6d63]">Le carnet arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma.</p>
         <div className="mt-6"><BetaForm compact /></div>
       </div>
     </section>

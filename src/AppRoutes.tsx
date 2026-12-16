@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import EspaceEnfant from './pages/EspaceEnfant';
-import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, GpsItineraire, Tribu, NotFound } from './pages/Pages';
+import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, GpsItineraire, CarnetVoyage, Tribu, NotFound } from './pages/Pages';
 import { Connexion, Inscription, TableauDeBord, Admin } from './pages/Account';
 
 export default function AppRoutes() {
@@ -13,6 +13,7 @@ export default function AppRoutes() {
         <Route path="espace-enfant" element={<EspaceEnfant />} />
         <Route path="application" element={<Application />} />
         <Route path="gps-itineraire" element={<GpsItineraire />} />
+        <Route path="carnet-voyage" element={<CarnetVoyage />} />
         <Route path="tribu" element={<Tribu />} />
         <Route path="prix" element={<Prix />} />
         <Route path="a-propos" element={<APropos />} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bike, BusFront, Footprints, Map, Users, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
+import { Bike, BookOpen, BusFront, Footprints, Map, Users, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
 import { Logo2027 } from './Brand';
 
 export function Logo() { return <Logo2027 />; }
@@ -21,6 +21,7 @@ export default function Layout() {
       '/espace-enfant': 'Espace enfant · Nomadly',
       '/application': "L'application · Nomadly",
       '/gps-itineraire': 'GPS et itinéraire · Nomadly',
+      '/carnet-voyage': 'Carnet de voyage · Nomadly',
       '/tribu': 'La tribu des familles · Nomadly',
       '/prix': 'Prix · Nomadly',
       '/a-propos': 'À propos · Nomadly',
@@ -102,6 +103,7 @@ export default function Layout() {
             </Link>
           ))}
           <Link to="/gps-itineraire" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Map className="h-6 w-6 text-[#174f3a]" /> GPS et itinéraire</Link>
+          <Link to="/carnet-voyage" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><BookOpen className="h-6 w-6 text-[#174f3a]" /> Carnet de voyage</Link>
           <Link to="/tribu" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Users className="h-6 w-6 text-[#174f3a]" /> La tribu</Link>
           <Link to="/prix" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
         </div>
@@ -133,6 +135,7 @@ export default function Layout() {
             <Link to="/famille-van" className="flex items-center gap-2 hover:text-[#a84a2e]"><BusFront className="h-4 w-4" /> Famille en van</Link>
             <Link to="/famille-rando" className="flex items-center gap-2 hover:text-[#a84a2e]"><Footprints className="h-4 w-4" /> Famille en rando</Link>
             <Link to="/gps-itineraire" className="hover:text-[#a84a2e]">GPS et itinéraire · V2</Link>
+            <Link to="/carnet-voyage" className="hover:text-[#a84a2e]">Carnet de voyage · V2</Link>
             <Link to="/tribu" className="hover:text-[#a84a2e]">La tribu · V3</Link>
           </nav>
           <nav aria-label="Nomadly" className="flex flex-col gap-3">

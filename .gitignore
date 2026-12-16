@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets et deploiement, jamais dans le depot
+.env
+.env.*
+!.env.example
+deploy_sftp.py
+check_ovh.py
+explore_sftp.py
+fix_ovhconfig.py
+*.pem
+*.key
