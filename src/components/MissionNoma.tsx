@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
-import { ExplorateurSolo, NomaAvatar } from './Brand';
+import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, type ExplorateurId } from './Brand';
 
 export default function MissionNoma({ univers }: { univers: Univers }) {
   const [etape, setEtape] = useState(0);
   const [prenomExplorateur, setPrenomExplorateur] = useState('');
+  const [explorateur, setExplorateur] = useState<ExplorateurId>('garcon-brun');
+  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const [trouves, setTrouves] = useState<string[]>([]);
   const total = univers.mission.length + 1;
   const fini = etape >= total;
@@ -22,8 +24,9 @@ export default function MissionNoma({ univers }: { univers: Univers }) {
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
-        <span className="-mt-2 flex shrink-0 items-end"><ExplorateurSolo className="h-28 w-auto" /><NomaAvatar className="-ml-3 h-16 w-16" /></span>
+        <span className="-mt-2 flex shrink-0 items-end"><img src={choisi.img} alt="Ton explorateur sans nom" className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-3 h-16 w-16" /></span>
       </div>
+      <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
       <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
         <input
           value={prenomExplorateur}
