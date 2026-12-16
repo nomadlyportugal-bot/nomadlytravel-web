@@ -211,6 +211,68 @@ function initMission(root){
  render();
 }
 
+/* ---------- Mission Noma jouable, démonstration du mode enfants ---------- */
+var NOMA_MISSIONS={
+ famille:{bag:"ton sac",items:[["🥤","Ta gourde"],["🧢","Ta casquette"],["🔦","Ta lampe"],["🧥","Ton pull chaud"],["🪥","Ta brosse à dents"]],choice:[["📖","Un livre"],["🃏","Un jeu de cartes"]]},
+ velo:{bag:"ta sacoche",items:[["🥤","Ta gourde"],["⛑️","Ton casque"],["🧢","Ta casquette"],["🔦","Ta lampe"],["🧥","Ton pull chaud"]],choice:[["📖","Un livre"],["🃏","Un jeu de cartes"]]},
+ van:{bag:"ton sac",items:[["🥤","Ta gourde"],["👕","Ton pyjama"],["🔦","Ta lampe"],["🧢","Ta casquette"],["🧸","Ton doudou"]],choice:[["📖","Un livre"],["🎨","Tes crayons"]]},
+ pied:{bag:"ton sac à dos",items:[["🥤","Ta gourde"],["🧢","Ta casquette"],["🔦","Ta lampe"],["🧥","Ton pull chaud"],["🍎","Ton goûter"]],choice:[["📖","Un livre"],["🔭","Tes jumelles"]]}
+};
+function initNoma(root){
+ var mode=NOMA_MISSIONS[root.dataset.noma]?root.dataset.noma:"famille";
+ var m=NOMA_MISSIONS[mode];
+ var total=m.items.length+1;
+ var ctaHref=root.dataset.cta||"#beta",ctaLabel=root.dataset.ctaLabel||"Rejoindre la bêta gratuite";
+ var step=0,found=[];
+ function stars(){
+  var out="";for(var i=0;i<total;i++)out+='<span class="'+(i<found.length?"on":"")+'">★</span>';
+  return out;
+ }
+ function shell(inner){
+  var pct=Math.round(found.length/total*100);
+  root.innerHTML=
+  '<div class="noma-head"><span class="noma-face" aria-hidden="true">🦊</span><div><span class="pill">Démonstration</span><h3>Mission Noma</h3></div></div>'+
+  '<div class="noma-bag"><span class="noma-bag-icon" data-bag aria-hidden="true">🎒</span>'+
+  '<div style="flex:1"><div class="noma-progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Sac rempli"><i style="width:'+pct+'%"></i></div>'+
+  '<p class="note" aria-live="polite">'+found.length+" sur "+total+" objets dans "+m.bag+".</p></div></div>"+
+  '<p class="noma-stars" aria-label="'+found.length+" étoile"+(found.length>1?"s":"")+' gagnée'+(found.length>1?"s":"")+'">'+stars()+"</p>"+
+  '<div class="noma-items">'+found.map(function(f){return '<span class="noma-chip">'+f[0]+" "+esc(f[1])+"</span>"}).join("")+"</div>"+
+  inner+
+  '<p class="note">Démonstration du mode enfants, distincte de ta liste de famille ci-dessus. Rien n\'est enregistré, aucun prénom demandé.</p>';
+ }
+ function render(){
+  if(step<m.items.length){
+   var it=m.items[step];
+   shell('<p class="noma-speech">'+(step===0?"Salut ! Aide-moi à remplir "+m.bag+".":"Bravo, une étoile ! On continue.")+"</p>"+
+   '<p>Tu peux trouver cet objet ?</p>'+
+   '<div class="noma-object"><span class="big" aria-hidden="true">'+it[0]+"</span><strong>"+esc(it[1])+"</strong></div>"+
+   '<div class="noma-actions"><button type="button" class="btn" data-found>Je l\'ai trouvé !</button></div>');
+   root.querySelector("[data-found]").addEventListener("click",function(){found.push(it);step++;render(true)});
+  }else if(step===m.items.length){
+   shell('<p class="noma-speech">Presque fini !</p><p>Choisis un objet plaisir à emporter. C\'est toi qui décides.</p>'+
+   '<div class="noma-actions">'+m.choice.map(function(c,i){
+    return '<button type="button" class="noma-choice" data-choice="'+i+'"><span class="big" aria-hidden="true">'+c[0]+"</span>"+esc(c[1])+"</button>";
+   }).join("")+"</div>");
+   root.querySelectorAll("[data-choice]").forEach(function(b){
+    b.addEventListener("click",function(){found.push(m.choice[Number(b.dataset.choice)]);step++;render(true)});
+   });
+  }else{
+   shell('<p class="noma-speech">Mission réussie ! '+m.bag.charAt(0).toUpperCase()+m.bag.slice(1)+' est plein, '+total+" étoiles gagnées.</p>"+
+   '<p>Dans l\'application, les choix de ton enfant arrivent dans ta liste. Tu valides, personne d\'autre ne le voit.</p>'+
+   '<div class="noma-actions"><a class="btn" href="'+esc(ctaHref)+'">'+esc(ctaLabel)+'</a>'+
+   '<button type="button" class="btn ghost" data-replay>Rejouer la mission</button></div>');
+   root.querySelector("[data-replay]").addEventListener("click",function(){step=0;found=[];render()});
+  }
+  if(arguments[0]){
+   var bag=root.querySelector("[data-bag]");
+   if(bag&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){bag.classList.add("bump");setTimeout(function(){bag.classList.remove("bump")},260)}
+   var next=root.querySelector("[data-found],[data-choice],.noma-actions .btn");
+   if(next)next.focus({preventScroll:true});
+  }
+ }
+ render();
+}
+
 /* ---------- Bêta, un seul champ ---------- */
 function initBeta(){
  document.querySelectorAll(".beta-form").forEach(function(form){
@@ -243,6 +305,7 @@ function initBeta(){
 document.addEventListener("DOMContentLoaded",function(){
  document.querySelectorAll("[data-quiz]").forEach(initQuiz);
  var m=document.getElementById("mission-app");if(m)initMission(m);
+ document.querySelectorAll("[data-noma]").forEach(initNoma);
  initBeta();
 });
 })();

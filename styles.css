@@ -83,3 +83,36 @@ footer a{color:var(--ink)}.footer-grid{display:flex;justify-content:space-betwee
 .budget-out{font-size:1.4rem;font-weight:800;margin:8px 0}
 .beta-card form .btn{width:100%;margin-top:16px}
 @media(max-width:899px){.proof-grid{grid-template-columns:1fr 1fr}.quiz-actions .btn{flex:1}}
+
+/* Mission Noma jouable : accent orange enfants seulement */
+.noma-mission{background:linear-gradient(145deg,#fff,#fff7ed);border:1px solid #fed7aa;border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+.noma-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.noma-face{font-size:2.6rem;line-height:1}
+.noma-speech{font-size:1.25rem;font-weight:800;margin:14px 0 6px}
+.noma-bag{display:flex;align-items:center;gap:16px;margin:18px 0}
+.noma-bag-icon{font-size:3.2rem;line-height:1;transition:transform .25s}
+.noma-bag-icon.bump{transform:scale(1.18) rotate(-4deg)}
+.noma-bag .progress{flex:1}
+.noma-progress{height:16px;background:var(--kid-soft);border-radius:99px;overflow:hidden}
+.noma-progress i{display:block;height:100%;background:var(--kid-orange);border-radius:99px;transition:width .3s}
+.noma-items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;margin:10px 0}
+.noma-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #fed7aa;border-radius:99px;padding:8px 14px;font-weight:700;font-size:.98rem}
+.noma-stars{font-size:1.5rem;letter-spacing:3px;color:#e5ddd0;margin:6px 0}
+.noma-stars .on{color:var(--kid-orange)}
+.noma-object{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:18px 10px;background:#fff;border:1.5px dashed #fdba74;border-radius:20px;margin:14px 0}
+.noma-object .big{font-size:4rem;line-height:1.1}
+.noma-object strong{font-size:1.3rem}
+.noma-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.noma-actions .btn{flex:1;min-height:60px;font-size:1.08rem}
+.noma-choice{flex:1;min-width:140px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:2.5px solid #fdba74;border-radius:20px;font:inherit;font-weight:800;font-size:1.05rem;color:var(--ink);cursor:pointer;padding:16px}
+.noma-choice .big{font-size:2.6rem;line-height:1.1}
+.noma-choice:hover,.noma-choice:focus-visible{border-color:var(--kid-orange);background:#fff7ed}
+@media(max-width:640px){.noma-mission{padding:22px}.noma-actions{flex-direction:column}.noma-choice{min-width:0}}
+@media(prefers-reduced-motion:reduce){.noma-bag-icon,.noma-progress i,.btn,.universe-card{transition:none}html{scroll-behavior:auto}}
+.nav nav a.btn{color:#fff;white-space:nowrap}
+.nav nav a.btn:hover{color:#fff}
+.hero:has(.quiz){padding:40px 0 64px}
+.hero:has(.quiz) h1{font-size:clamp(2.3rem,4.6vw,3.6rem);max-width:16em}
+.hero .quiz{margin-top:28px}
+@media(max-width:640px){.nav nav{gap:10px}.btn.small{padding:10px 16px;font-size:.92rem;min-height:44px}}
+@media(max-width:640px){.hero:has(.quiz){padding:32px 0 48px}.hero:has(.quiz) h1{font-size:2.15rem}.hero:has(.quiz) .lead{font-size:1.08rem}}
