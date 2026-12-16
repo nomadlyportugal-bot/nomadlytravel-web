@@ -46,9 +46,9 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-[#f7f1e5] text-[#14231d]">
       <header className="sticky top-0 z-40 border-b border-[#e2d5bd] bg-[#f7f1e5]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil"><Logo2027 /></Link>
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
+          <nav className="order-3 hidden w-full items-center justify-center gap-5 pb-1 md:flex xl:order-none xl:w-auto xl:gap-7 xl:pb-0" aria-label="Navigation principale">
             <div className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => setMenuPreparer(false)}>
               <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => setMenuPreparer((v) => !v)}
                 className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
@@ -88,10 +88,10 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className="pb-28 lg:pb-0"><Outlet /></main>
+      <main className="pb-28 md:pb-0"><Outlet /></main>
       {/* Navigation mobile pensée application : Préparer ouvre le sous-menu vélo, van, rando */}
       {menuMobile && (
-        <div className="fixed inset-x-3 bottom-24 z-40 rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl lg:hidden" role="menu" aria-label="Préparer, sous-menu">
+        <div className="fixed inset-x-3 bottom-24 z-40 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl md:hidden" role="menu" aria-label="Préparer, sous-menu">
           <a href="/#preparer" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">
             <ListChecks className="h-6 w-6 text-[#174f3a]" /> Préparer notre voyage
           </a>
@@ -106,7 +106,7 @@ export default function Layout() {
           <Link to="/prix" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
         </div>
       )}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl lg:hidden" aria-label="Navigation mobile">
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl md:hidden" aria-label="Navigation mobile">
         <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname === '/' ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
           <Home className="h-5 w-5" />Accueil
         </Link>
@@ -122,7 +122,7 @@ export default function Layout() {
         </Link>
       </nav>
       <footer className="border-t border-[#e2d5bd] bg-[#efe0c8] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-12 sm:px-6 md:grid-cols-4 lg:pb-12">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-12 sm:px-6 md:grid-cols-4 md:pb-12">
           <div className="md:col-span-2">
             <Logo2027 />
             <p className="mt-4 max-w-sm text-[#5d6d63]">Prépare, vis et garde tes voyages, en famille. Chacun sait quoi prendre, même les enfants.</p>

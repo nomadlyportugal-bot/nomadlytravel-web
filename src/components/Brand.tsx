@@ -50,7 +50,7 @@ export function ChoixExplorateur({ value, onChange, compact = false }: { value: 
           <button key={e.id} type="button" role="radio" aria-checked={value === e.id} aria-label={e.label} title={e.label}
             onClick={() => onChange(e.id)}
             className={`${compact ? 'h-16 w-14' : 'h-20 w-16'} overflow-hidden rounded-2xl border-[3px] bg-[#efe0c8] transition ${value === e.id ? 'border-[#c75b39] shadow-lg' : 'border-white opacity-80 hover:opacity-100'}`}>
-            <img src={e.img} alt="" className="h-full w-full object-cover object-top" loading="lazy" />
+            <img src={e.img} alt="" className="h-full w-full object-contain" loading="lazy" />
           </button>
         ))}
       </div>
@@ -72,31 +72,38 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
   );
 }
 
-/** Le duo en vedette : animation des quatre explorateurs sans nom qui se relaient, avec Noma le crabe. Pas de sélection ici, l'enfant configure dans son espace. */
+/** Le duo en vedette : les quatre explorateurs ENTIERS, jambes et chaussures
+ * visibles, se relaient en fondu toutes les 2 secondes, Noma le crabe à côté
+ * sans recouvrir le personnage. Pas de sélection ici : l'enfant configure
+ * dans son espace dédié. Cadrage contain strict, jamais de crop. */
 export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }: { className?: string; avecBouton?: boolean }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setInterval(() => setIndex((i) => (i + 1) % EXPLORATEURS.length), 2400);
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % EXPLORATEURS.length), 2000);
     return () => window.clearInterval(t);
   }, []);
+  const actuel = EXPLORATEURS[index];
   return (
-    <div className={`relative mx-auto max-w-[420px] ${className}`}>
-      <div className="absolute inset-x-6 top-6 bottom-16 rounded-[3rem] bg-[#efe0c8]" aria-hidden="true" />
-      <div className="absolute right-2 top-2 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
-      <div className="relative z-10 mx-auto aspect-[720/900] w-[62%]" role="img" aria-label="Les quatre explorateurs sans nom se relaient, fille ou garçon, avec Noma le petit crabe">
+    <div className={`relative mx-auto max-w-[540px] ${className}`}>
+      <div className="relative h-[400px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8] sm:h-[460px]" role="img"
+        aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à côté">
+        <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
         {EXPLORATEURS.map((e, i) => (
-          <img key={e.id} src={e.img} alt="" width={720} height={1266} loading="eager"
-            className={`absolute inset-0 h-full w-full object-cover object-top drop-shadow-2xl transition-all duration-700 ${i === index ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`} />
+          <img key={e.id} src={e.img} alt="" loading="eager"
+            className={`absolute bottom-3 left-[8%] h-[calc(100%-24px)] w-auto max-w-[62%] object-contain drop-shadow-2xl transition-all duration-700 ${i === index ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-6 opacity-0'}`} />
         ))}
+        <img src={nomaCompagnon} alt="" width={760} height={677} loading="eager"
+          className="absolute bottom-4 right-4 z-20 w-28 rounded-[1.5rem] border-4 border-white shadow-xl sm:w-36" />
+        <div className="absolute bottom-4 left-4 z-20 flex gap-1.5" aria-hidden="true">
+          {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full transition-all duration-500 ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
+        </div>
       </div>
-      <img src={nomaCompagnon} alt="" width={760} height={677} className="relative z-20 -mt-[26%] ml-auto w-[50%] rounded-[2rem] border-4 border-white shadow-xl" loading="eager" />
-      <div className="relative z-20 mt-2 flex justify-center gap-1.5" aria-hidden="true">
-        {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-[#c75b39]' : 'w-2 bg-[#e2d5bd]'}`} />)}
-      </div>
-      <p className="relative z-20 mt-2 text-center text-sm font-bold text-[#5d6d63]">Quatre explorateurs sans nom, et Noma, le petit crabe. À ton enfant de choisir le sien.</p>
+      <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
+        {actuel.label}, sans nom, en pied avec Noma le petit crabe. Les quatre explorateurs défilent : à ton enfant de choisir le sien.
+      </p>
       {avecBouton && (
-        <Link to="/espace-enfant" className="relative z-20 mx-auto mt-4 block w-fit rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">
+        <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">
           🎒 Configurer mon explorateur
         </Link>
       )}

@@ -16,10 +16,10 @@ export default function Home() {
     <>
       {/* 1. Hero 2027 plein écran */}
       <section className="bg-[#f7f1e5] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-8">
+        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-8 pt-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
             <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Vélo · Van · Rando, en famille</p>
-            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.05] sm:text-4xl lg:text-5xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
               Nomadly prépare ton voyage en famille : tu dis où vous allez, comment vous partez et avec qui.
               La liste se construit selon ta façon de voyager, se répartit entre vous, et chaque enfant prépare son sac avec Noma, le petit crabe compagnon, et son explorateur, qui porte le nom qu'il lui donne.
@@ -33,26 +33,16 @@ export default function Home() {
           </div>
           <div className="relative">
             <DuoExplorateurNoma avecBouton />
-            <div className="relative z-10 mx-auto mt-3 hidden max-w-md rounded-3xl border border-[#e2d5bd] bg-white p-4 text-[#14231d] shadow-xl lg:block">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-2xl font-bold">Qui prend quoi ?</h2>
-                <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
-              </div>
-              <ul className="mt-4 space-y-2.5">
-                {[
-                  ['Tente ou abri commun', 'Parent 1'],
-                  ['Trousse de secours', 'Parent 2'],
-                  ['Gourde', 'Chaque voyageur'],
-                  ['Mission avec Noma : remplir son sac', 'Enfant'],
-                ].map(([objet, qui]) => (
-                  <li key={objet} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5">
-                    <span>{objet}</span>
-                    <span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold">{qui}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-sm text-[#5d6d63]">Rappels : 3 semaines avant, 3 jours avant, la veille.</p>
-            </div>
+          </div>
+        </div>
+        <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border border-[#e2d5bd] bg-white px-6 py-4 shadow-sm">
+            <h2 className="font-display text-xl font-bold">Qui prend quoi ?</h2>
+            <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
+            {[['Tente ou abri commun','Parent 1'],['Trousse de secours','Parent 2'],['Gourde','Chaque voyageur'],['Mission avec Noma','Enfant']].map(([objet,qui])=>(
+              <span key={objet} className="flex items-center gap-2 text-sm"><span>{objet}</span><span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 font-semibold">{qui}</span></span>
+            ))}
+            <span className="text-sm text-[#5d6d63]">Rappels : 3 semaines avant, 3 jours avant, la veille.</span>
           </div>
         </div>
       </section>
