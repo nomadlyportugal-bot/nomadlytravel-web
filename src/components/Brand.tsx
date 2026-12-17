@@ -99,7 +99,7 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }:
         </div>
         {/* Colonne Noma séparée : jamais en médaillon par-dessus le corps. */}
         <div className="flex min-w-0 items-end pb-1">
-          <img src={nomaCompagnon} alt="" width={760} height={677} loading="eager"
+          <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
             className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
         </div>
       </div>
@@ -134,5 +134,5 @@ export function ExplorateurAvatar({ className = 'h-14 w-14', prenom = '' }: { cl
 
 /** Avatar de Noma, le petit crabe compagnon. */
 export function NomaAvatar({ className = 'h-16 w-20' }: { className?: string }) {
-  return <img src={nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces et sa carapace à patchs" width={760} height={677} className={`${className} box-border rounded-[1.25rem] border-2 border-white bg-[#efe0c8] object-contain p-2 shadow`} loading="lazy" />;
+  return <img src={nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces et sa carapace à patchs" width={760} height={760} className={`${className} box-border rounded-[1.25rem] border-2 border-white bg-[#efe0c8] object-contain p-2 shadow`} loading="lazy" />;
 }
