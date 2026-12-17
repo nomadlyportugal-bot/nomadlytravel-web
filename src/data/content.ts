@@ -77,7 +77,7 @@ export const FAQ = [
   },
   {
     q: 'Faut-il créer un compte ?',
-    r: 'Non. Le site est en démonstration : les écrans de compte ne créent pas de vrai compte, aucun identifiant n\u2019est envoyé ni enregistré. Tes choix sont gardés dans cet onglet seulement, le temps de la session. Le lien copié ne contient ni destination, ni budget, ni choix.',
+    r: 'Non, tu peux préparer ton voyage sans compte. Si tu en crées un, il est réel et garde ton profil privé. Pour l\u2019instant, le voyage préparé, sa liste et son budget restent dans cet onglet, le temps de la session. Le lien copié ne contient ni destination, ni budget, ni choix.',
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',
