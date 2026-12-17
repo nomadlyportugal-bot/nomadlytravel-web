@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe } from '@/data/liste';
 import { useExplorateurPartage } from '@/components/Brand';
+import BudgetPostes from '@/components/BudgetPostes';
 
 type Ligne = LigneListe;
 
@@ -26,7 +27,6 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const [universId, setUniversIdState] = useState<UniversId>(restaurerSession ? universParents : universInitial);
   const [adultes, setAdultesState] = useState(assistant.adultes);
   const [enfants, setEnfantsState] = useState(assistant.enfants);
-  const [budget, setBudgetState] = useState(assistant.budget);
   const [partage, setPartage] = useState(false);
   const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
 
@@ -43,7 +43,6 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
   const setAdultes = (v: number) => { setAdultesState(v); setAssistant({ adultes: v }); };
   const setEnfants = (v: number) => { setEnfantsState(v); setAssistant({ enfants: v }); };
-  const setBudget = (v: string) => { setBudgetState(v); setAssistant({ budget: v }); };
   useEffect(() => { setUniversParents(universId); }, []); // mode de la page = mode parents de session
 
   const voyageurs = adultes + enfants;
@@ -68,7 +67,6 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     }
   };
   const prets = lignes.filter(estCochee).length;
-  const budgetNum = parseFloat(budget.replace(',', '.')) || 0;
 
   const choix = (actif: boolean) =>
     `min-h-[56px] rounded-2xl border-2 px-5 font-semibold transition ${actif ? 'border-[#174f3a] bg-[#dce8dd] text-[#174f3a]' : 'border-[#e2d5bd] bg-white text-[#14231d] hover:border-[#174f3a]'}`;
@@ -193,12 +191,8 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               </div>
             </div>
           )}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="budget" className="font-semibold text-[#14231d]">Budget prévu du voyage (€)</label>
-              <Input id="budget" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Ton budget" className="mt-2 min-h-[52px] rounded-2xl text-base" />
-              {budgetNum > 0 && <p className="mt-2 font-semibold text-[#174f3a]">{(budgetNum / voyageurs).toFixed(0)} € par voyageur</p>}
-            </div>
+          <BudgetPostes voyageurs={voyageurs} />
+          <div className="mt-5">
             <div className="flex flex-col justify-end gap-2">
               <Button
                 onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); } catch { /* aperçu */ } setPartage(true); }}

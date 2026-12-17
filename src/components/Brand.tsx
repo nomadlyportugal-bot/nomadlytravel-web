@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
+import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -35,6 +36,7 @@ export type AssistantParents = {
   depart: string; retour: string;
   adultes: number; enfants: number; budget: string; coches: string[];
   attributions: Record<string, string>;
+  budgetPostes: BudgetPostes; depenses: Depense[];
 };
 type EtatPartage = {
   explorateur: ExplorateurId; prenom: string;
@@ -54,7 +56,7 @@ const etatPartage: EtatPartage = {
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
   objetsFaits: { velo: [], van: [], rando: [] },
-  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {} },
+  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -80,6 +82,18 @@ try {
         enfants: Number.isInteger(a.enfants) ? Math.min(10, Math.max(0, a.enfants)) : 2,
         budget: typeof a.budget === 'string' ? a.budget.slice(0, 20) : '',
         coches: Array.isArray(a.coches) ? a.coches.filter((o) => typeof o === 'string').slice(0, 100) : [],
+        budgetPostes: Object.fromEntries(POSTES.map((p) => [p.id,
+          typeof a.budgetPostes?.[p.id] === 'string' ? a.budgetPostes[p.id].slice(0, 12) : ''])) as BudgetPostes,
+        depenses: Array.isArray(a.depenses) ? a.depenses
+          .filter((d): d is Depense => !!d && POSTES.some((p) => p.id === (d as Depense).poste)
+            && Number.isFinite((d as Depense).montant) && (d as Depense).montant > 0)
+          .slice(0, 50)
+          .map((d, i) => ({
+            id: typeof d.id === 'string' ? d.id.slice(0, 30) : `depense-${i}`,
+            poste: d.poste as PosteId,
+            libelle: typeof d.libelle === 'string' ? d.libelle.slice(0, 40) : 'Dépense',
+            montant: Math.min(999999, Math.round(d.montant * 100) / 100),
+          })) : [],
       };
     }
     (Object.keys(UNIVERS) as UniversId[]).forEach((id) => {
