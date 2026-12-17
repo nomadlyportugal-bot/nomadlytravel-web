@@ -10,9 +10,9 @@ import BudgetPostes from '@/components/BudgetPostes';
 type Ligne = LigneListe;
 
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
-  // Règle produit : les parents règlent ici ce que l'enfant doit prendre,
-  // l'enfant voit juste le résultat en mission dans sa partie.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom } = useExplorateurPartage();
+  // Règle produit : objets imposés réglés ici par les parents, objets
+  // plaisir proposés par l'enfant en mission, validés ou refusés ici.
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant } = useExplorateurPartage();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
   // démarre sur le mode de la page sans écraser la session avant interaction.
@@ -167,13 +167,29 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           {enfants > 0 && (
             <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
               <h4 className="font-bold text-[#14231d]">Choisissez les missions de vos enfants</h4>
-              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Cocher ici marque l'objet trouvé dans sa mission, et inversement. Tout est gardé dans cet onglet seulement, rien n'est envoyé.</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">Les objets imposés, c'est vous qui les décidez. Votre enfant peut aussi proposer des objets plaisir en mission avec Noma : à vous de valider, et l'objet entre dans la liste et sa mission. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Cocher ici marque l'objet trouvé dans sa mission, et inversement.</p>
+              {propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').length > 0 && (
+                <div className="mt-3 rounded-2xl bg-white p-4">
+                  <p className="font-extrabold text-[#14231d]">Propositions de votre enfant, à valider</p>
+                  <ul className="mt-2 space-y-2">
+                    {propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').map((pr) => (
+                      <li key={pr.id} className="flex flex-wrap items-center gap-2">
+                        <span className="flex-1 font-semibold text-[#14231d]">{pr.objet}</span>
+                        <button type="button" onClick={() => deciderPropositionEnfant(pr.id, true)}
+                          className="min-h-[48px] rounded-full bg-[#174f3a] px-5 font-bold text-white hover:bg-[#0f3d2c]">Valider</button>
+                        <button type="button" onClick={() => deciderPropositionEnfant(pr.id, false)}
+                          className="min-h-[48px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] hover:bg-[#fff3d6]">Refuser</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <ul className="mt-3 flex flex-wrap gap-2">
                 {objetsMission.map((objet) => (
                   <li key={objet} className="flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold text-[#14231d]">
                     {objet}{(objetsFaits[universId] ?? []).includes(objet) ? ' ✓ trouvé' : ''}
                     <button type="button" aria-label={`Retirer ${objet} de la mission de l'enfant`} disabled={objetsMission.length <= 1}
-                      onClick={() => setObjetsEnfant(universId, objetsMission.filter((o) => o !== objet))}
+                      onClick={() => setObjetsEnfant(universId, objetsEnfant[universId].filter((o) => o !== objet))}
                       className="flex h-8 w-8 items-center justify-center rounded-full text-[#a84a2e] hover:bg-[#f7f1e5] disabled:opacity-30">
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -184,11 +200,12 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                 <Input value={nouvelObjetEnfant} onChange={(e) => setNouvelObjetEnfant(e.target.value)} maxLength={40}
                   placeholder="Ajouter un objet pour l'enfant" aria-label="Ajouter un objet pour l'enfant" className="min-h-[48px] rounded-2xl bg-white text-base" />
                 <Button type="button" disabled={!nouvelObjetEnfant.trim() || objetsMission.length >= 12}
-                  onClick={() => { const v = nouvelObjetEnfant.trim(); if (v && !objetsMission.includes(v)) setObjetsEnfant(universId, [...objetsMission, v]); setNouvelObjetEnfant(''); }}
+                  onClick={() => { const v = nouvelObjetEnfant.trim(); if (v && !objetsEnfant[universId].includes(v)) setObjetsEnfant(universId, [...objetsEnfant[universId], v]); setNouvelObjetEnfant(''); }}
                   className="min-h-[48px] shrink-0 rounded-2xl bg-[#c75b39] font-bold text-white hover:bg-[#a84a2e]">
                   <Plus className="mr-1 h-4 w-4" /> Ajouter
                 </Button>
               </div>
+              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">Remarque : liste gardée dans cet onglet, rien n'est envoyé.</p>
             </div>
           )}
           <BudgetPostes voyageurs={voyageurs} />

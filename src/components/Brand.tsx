@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
+import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -29,8 +30,9 @@ export const EXPLORATEURS = [
 export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
 
 /** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
-// Règle produit : ce que doit prendre l'enfant, ce sont les parents qui le
-// règlent dans leur partie. L'enfant voit juste le résultat en mission.
+// Règle produit (décision Franck 17 déc. 2026, débrief Bruno) : l'enfant
+// propose des objets plaisir en mission, les parents valident ou refusent
+// dans leur partie. Les objets imposés par les parents ne changent pas.
 export type AssistantParents = {
   etape: number; destination: string; duree: number; lessive: 'oui' | 'non';
   depart: string; retour: string;
@@ -43,6 +45,7 @@ type EtatPartage = {
   universParents: UniversId;
   objetsEnfant: Record<UniversId, string[]>;
   objetsFaits: Record<UniversId, string[]>;
+  propositions: Proposition[];
   assistant: AssistantParents;
 };
 const CLE_SESSION = 'nomadly-session-v1';
@@ -56,6 +59,7 @@ const etatPartage: EtatPartage = {
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
   objetsFaits: { velo: [], van: [], rando: [] },
+  propositions: [],
   assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
@@ -96,6 +100,7 @@ try {
           })) : [],
       };
     }
+    etatPartage.propositions = propositionsValides(lu.propositions);
     (Object.keys(UNIVERS) as UniversId[]).forEach((id) => {
       const objets = lu.objetsEnfant?.[id];
       if (Array.isArray(objets) && objets.length) etatPartage.objetsEnfant[id] = objets.filter((o) => typeof o === 'string').slice(0, 12);
@@ -128,6 +133,19 @@ export function useExplorateurPartage() {
     },
     setObjetsFaits: (univers: UniversId, faits: string[]) => {
       etatPartage.objetsFaits = { ...etatPartage.objetsFaits, [univers]: faits };
+      notifier();
+    },
+    propositions: etatPartage.propositions,
+    proposerObjetEnfant: (univers: UniversId, objet: string) => {
+      etatPartage.propositions = proposerObjet(etatPartage.propositions, etatPartage.objetsEnfant[univers], univers, objet);
+      notifier();
+    },
+    deciderPropositionEnfant: (id: string, valide: boolean) => {
+      const prop = etatPartage.propositions.find((x) => x.id === id);
+      if (!prop) return;
+      const r = deciderProposition(etatPartage.propositions, etatPartage.objetsEnfant[prop.univers], id, valide);
+      etatPartage.propositions = r.propositions;
+      etatPartage.objetsEnfant = { ...etatPartage.objetsEnfant, [prop.univers]: r.objetsMission };
       notifier();
     },
     setObjetsEnfant: (univers: UniversId, objets: string[]) => {
