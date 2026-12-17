@@ -51,7 +51,9 @@
 /* Noma animé en code léger sur l'accueil : flottement doux, bascule
    profondeur au survol/toucher, étoiles sobres, ombre qui respire.
    Transforms et opacity seulement, aucun ralentissement mobile. */
-.noma-scene { position: relative; width: 100%; padding: 0.5rem 0.25rem 0.9rem; perspective: 600px; }
+/* Pas de position ici : le placement absolu aux pieds vient des classes
+   utilitaires, un position:relative l'écraserait et remonterait Noma. */
+.noma-scene { padding: 0.5rem 0.25rem 0.9rem; perspective: 600px; }
 .noma-bascule { transform: rotateX(var(--noma-rx, 0deg)) rotateY(var(--noma-ry, 0deg)); transition: transform 0.35s ease-out; will-change: transform; }
 .noma-flotte { animation: noma-flotte 3.6s ease-in-out infinite; will-change: transform; }
 .noma-ombre {
