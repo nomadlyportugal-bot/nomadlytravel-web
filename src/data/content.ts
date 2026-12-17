@@ -9,7 +9,6 @@ export interface Univers {
   parPersonne: string[];
   enfants: string[];
   mission: { objet: string; icone: string }[];
-  choixPlaisir: [string, string];
 }
 
 export const UNIVERS: Record<UniversId, Univers> = {
@@ -28,7 +27,6 @@ export const UNIVERS: Record<UniversId, Univers> = {
       { objet: 'Ta lampe frontale', icone: '🔦' },
       { objet: 'Ton pull chaud', icone: '🧶' },
     ],
-    choixPlaisir: ['Ton carnet de jeux', 'Ton doudou'],
   },
   van: {
     id: 'van',
@@ -45,7 +43,6 @@ export const UNIVERS: Record<UniversId, Univers> = {
       { objet: 'Ta brosse à dents', icone: '🪥' },
       { objet: 'Ton livre du soir', icone: '📖' },
     ],
-    choixPlaisir: ['Ton jeu préféré', 'Tes jumelles'],
   },
   rando: {
     id: 'rando',
@@ -62,7 +59,6 @@ export const UNIVERS: Record<UniversId, Univers> = {
       { objet: 'Tes jumelles', icone: '🔭' },
       { objet: 'Ton pull chaud', icone: '🧶' },
     ],
-    choixPlaisir: ['Ta loupe', 'Ton carnet de nature'],
   },
 };
 
@@ -70,6 +66,10 @@ export const FAQ = [
   {
     q: 'Qui est Noma ?',
     r: 'Noma, c\u2019est le petit crabe compagnon, en peluche, qui accompagne les enfants dans leurs missions. Le petit explorateur, lui, n\u2019a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom. Ton explorateur porte ton nom.',
+  },
+  {
+    q: 'Qui décide des affaires de l\u2019enfant ?',
+    r: 'Les parents, dans leur partie : ils règlent la liste de ce que l\u2019enfant doit prendre. L\u2019enfant voit le résultat dans sa partie, en mission jeu avec Noma, il coche ce qu\u2019il trouve et gagne étoiles et patchs, sans changer la liste.',
   },
   {
     q: 'C\u2019est gratuit ?',
@@ -81,7 +81,7 @@ export const FAQ = [
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',
-    r: 'Non. Les choix de ton enfant arrivent dans ta liste, tu valides, personne d\u2019autre ne le voit. Pas de discussion avec des inconnus, pas de position publique.',
+    r: 'Non. Ce que ton enfant doit prendre, c\u2019est toi qui le règles dans ta partie parents. Il voit juste le résultat en mission avec Noma, personne d\u2019autre ne le voit. Pas de discussion avec des inconnus, pas de position publique.',
   },
   {
     q: 'Quels voyages sont concernés ?',

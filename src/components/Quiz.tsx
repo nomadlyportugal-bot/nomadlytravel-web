@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Check, Share2 } from 'lucide-react';
+import { Check, Share2, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
+import { useExplorateurPartage } from '@/components/Brand';
 
 interface Ligne { objet: string; qui: string; quantite: number }
 
@@ -17,6 +18,11 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
   const [coches, setCoches] = useState<Set<number>>(new Set());
   const [budget, setBudget] = useState('');
   const [partage, setPartage] = useState(false);
+  const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
+  // Règle produit : les parents règlent ici ce que l'enfant doit prendre,
+  // l'enfant voit juste le résultat en mission dans sa partie.
+  const { objetsEnfant, setObjetsEnfant } = useExplorateurPartage();
+  const objetsMission = objetsEnfant[universId];
 
   const voyageurs = adultes + enfants;
   const lignes: Ligne[] = useMemo(() => {
@@ -26,7 +32,7 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
     u.commun.forEach((objet, i) => out.push({ objet, qui: `Parent ${(i % Math.max(1, adultes)) + 1}`, quantite: 1 }));
     u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs }));
     out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues });
-    if (enfants > 0) u.enfants.forEach((objet) => out.push({ objet, qui: 'Enfant, mission avec Noma', quantite: enfants }));
+    if (enfants > 0) u.enfants.forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants }));
     return out;
   }, [universId, adultes, enfants, voyageurs, duree, lessive]);
 
@@ -118,6 +124,34 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
               </li>
             ))}
           </ul>
+
+          {enfants > 0 && (
+            <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
+              <h4 className="font-bold text-[#14231d]">Les affaires de l'enfant, réglées par les parents</h4>
+              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste.</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {objetsMission.map((objet) => (
+                  <li key={objet} className="flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold text-[#14231d]">
+                    {objet}
+                    <button type="button" aria-label={`Retirer ${objet} de la mission de l'enfant`} disabled={objetsMission.length <= 1}
+                      onClick={() => setObjetsEnfant(universId, objetsMission.filter((o) => o !== objet))}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-[#a84a2e] hover:bg-[#f7f1e5] disabled:opacity-30">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex gap-2">
+                <Input value={nouvelObjetEnfant} onChange={(e) => setNouvelObjetEnfant(e.target.value)} maxLength={40}
+                  placeholder="Ajouter un objet pour l'enfant" aria-label="Ajouter un objet pour l'enfant" className="min-h-[48px] rounded-2xl bg-white text-base" />
+                <Button type="button" disabled={!nouvelObjetEnfant.trim() || objetsMission.length >= 12}
+                  onClick={() => { const v = nouvelObjetEnfant.trim(); if (v && !objetsMission.includes(v)) setObjetsEnfant(universId, [...objetsMission, v]); setNouvelObjetEnfant(''); }}
+                  className="min-h-[48px] shrink-0 rounded-2xl bg-[#c75b39] font-bold text-white hover:bg-[#a84a2e]">
+                  <Plus className="mr-1 h-4 w-4" /> Ajouter
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="budget" className="font-semibold text-[#14231d]">Budget prévu du voyage (€)</label>

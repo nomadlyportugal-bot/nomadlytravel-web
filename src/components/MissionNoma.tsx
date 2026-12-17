@@ -6,12 +6,15 @@ import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } fro
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
   const [etape, setEtape] = useState(0);
-  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } = useExplorateurPartage();
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const [trouves, setTrouves] = useState<string[]>([]);
-  const total = univers.mission.length + 1;
+  // Les objets viennent des parents : l'enfant voit le résultat, il ne
+  // configure pas sa liste, il coche ce qu'il trouve.
+  const objets = objetsEnfant[univers.id]?.length ? objetsEnfant[univers.id] : univers.mission.map((m) => m.objet);
+  const iconeDe = (objet: string) => univers.mission.find((m) => m.objet === objet)?.icone ?? '🎒';
+  const total = objets.length;
   const fini = etape >= total;
-  const choixEtape = etape === univers.mission.length;
 
   const avancer = (objet: string) => {
     setTrouves((t) => [...t, objet]);
@@ -36,7 +39,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
         />
         <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Il n'a pas de nom : donne-lui le tien, ou invente le sien. Noma, le petit crabe, l'accompagne.</span>
       </label>}
-      <div className="mt-4 flex items-center gap-2" aria-live="polite">
+      <div className="mt-4 flex flex-wrap items-center gap-2" aria-live="polite">
         {Array.from({ length: total }).map((_, i) => (
           <Star key={i} className={i < trouves.length ? 'h-6 w-6 fill-[#e9b44c] text-[#e9b44c]' : 'h-6 w-6 text-[#dce8dd]'} />
         ))}
@@ -62,36 +65,26 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           ))}
         </ul>
       )}
-      {!fini && !choixEtape && (
+      {!fini && (
         <div className="mt-6 text-center">
-          <p className="text-lg font-semibold text-[#14231d]">Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
-          <p className="mt-4 text-6xl" aria-hidden="true">{univers.mission[etape].icone}</p>
-          <p className="mt-2 text-xl font-bold text-[#14231d]">{univers.mission[etape].objet}</p>
-          <Button onClick={() => avancer(univers.mission[etape].objet)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
+          <p className="text-lg font-semibold text-[#14231d]">Tes parents ont préparé ta mission. Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
+          <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objets[etape])}</p>
+          <p className="mt-2 text-xl font-bold text-[#14231d]">{objets[etape]}</p>
+          <Button onClick={() => avancer(objets[etape])} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
             Je l'ai trouvé !
           </Button>
-        </div>
-      )}
-      {!fini && choixEtape && (
-        <div className="mt-6 text-center">
-          <p className="text-lg font-semibold text-[#14231d]">Dernier choix, c'est toi qui décides :</p>
-          <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
-            {univers.choixPlaisir.map((c) => (
-              <Button key={c} onClick={() => avancer(c)} className="min-h-[60px] rounded-2xl bg-[#c75b39] px-6 text-base font-bold text-[#14231d] hover:bg-[#a84a2e]">{c}</Button>
-            ))}
-          </div>
         </div>
       )}
       {fini && (
         <div className="mt-6 text-center">
           <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {total} étoiles gagnées avec Noma.</p>
-          <p className="mt-3 text-[#14231d]">Dans l'application, les choix de ton enfant arrivent dans ta liste. Tu valides, personne d'autre ne le voit.</p>
+          <p className="mt-3 text-[#14231d]">Tes parents voient ton sac plein dans leur partie. Personne d'autre ne le voit.</p>
           <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
             <RotateCcw className="mr-2 h-4 w-4" /> Rejouer
           </Button>
         </div>
       )}
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Démonstration du mode enfants, distincte de la liste de ta famille. Le prénom choisi pour l'explorateur reste dans cette page, rien n'est enregistré.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Mission préparée par les parents dans leur partie : ici, l'enfant voit le résultat, il coche ce qu'il trouve, sans changer la liste. Rien n'est enregistré.</p>
     </div>
   );
 }

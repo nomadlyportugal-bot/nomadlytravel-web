@@ -32,7 +32,7 @@ export default function Home() {
             <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
           </div>
           <div className="relative">
-            <DuoExplorateurNoma avecBouton />
+            <DuoExplorateurNoma avecBouton nomaAnime />
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
@@ -59,6 +59,7 @@ export default function Home() {
               <li>Qui prend quoi, sans doublon ni oubli</li>
               <li>Budget prévu, dépensé, coût par voyageur</li>
               <li>Documents, sécurité et validation des parents</li>
+              <li>Tu règles les affaires de ton enfant dans ta liste</li>
             </ul>
           </article>
           <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
@@ -69,7 +70,7 @@ export default function Home() {
               <li>Ton explorateur porte ton nom</li>
               <li>Une mission, un objet à la fois, une étoile gagnée</li>
               <li>Badges et niveaux d'explorateur d'un voyage à l'autre</li>
-              <li>Ses choix arrivent dans la liste des parents, qui valident</li>
+              <li>Les parents règlent ses affaires, il voit le résultat en mission</li>
             </ul>
             <Link to="/espace-enfant" className="mt-6 inline-block rounded-full bg-[#c75b39] px-6 py-3 font-extrabold text-[#f7f1e5] hover:bg-[#a84a2e]">Entrer dans l'espace enfant</Link>
           </article>
@@ -144,8 +145,7 @@ export default function Home() {
           <div>
             <h2 className={titre}>Les enfants préparent avec Noma, pas à côté.</h2>
             <p className="mt-4 text-lg text-[#5d6d63]">
-              Ton enfant nomme son explorateur, ou lui donne son propre prénom, puis prépare le voyage avec Noma, le petit crabe compagnon. Une mission courte, un objet à la fois, le sac qui se remplit, une étoile par objet trouvé, des patchs et des niveaux d'explorateur à gagner,
-              et un vrai choix à la fin. Leurs choix arrivent dans ta liste, tu valides.
+              Ton enfant nomme son explorateur, ou lui donne son propre prénom. Ce qu'il doit prendre, c'est toi qui le règles dans ta partie parents : il voit le résultat en mission avec Noma, le petit crabe compagnon. Une mission courte, un objet à la fois, il coche ce qu'il trouve, le sac se remplit, une étoile par objet, des patchs et des niveaux d'explorateur à gagner.
             </p>
             <ul className="mt-5 space-y-3 font-semibold">
               <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Missions adaptées au vélo, au van et à la rando</li>

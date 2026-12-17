@@ -14,9 +14,19 @@ const PREPARER = [
 export default function Layout() {
   const { pathname } = useLocation();
   const [menuPreparer, setMenuPreparer] = useState(false);
-  const [menuEpingle, setMenuEpingle] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const panneauMobileRef = useRef<HTMLDivElement>(null);
+  const navMobileRef = useRef<HTMLElement>(null);
+  const pointeurDansMenu = useRef(false);
+  // Après une fermeture explicite (clic, Échap, scroll) curseur encore sur le
+  // menu, le survol/focus ne doit pas le rouvrir tant que le curseur n'est
+  // pas ressorti : c'était la cause du menu impossible à fermer.
+  const rouvrirBloque = useRef(false);
   const [menuMobile, setMenuMobile] = useState(false);
+  const fermerPreparer = () => {
+    setMenuPreparer(false);
+    if (pointeurDansMenu.current) rouvrirBloque.current = true;
+  };
   useEffect(() => {
     const titres: Record<string, string> = {
       '/': 'Nomadly · Prépare, vis et garde tes voyages, en famille',
@@ -42,17 +52,40 @@ export default function Layout() {
     document.title = titres[pathname] ?? 'Nomadly · Voyages en famille';
     window.scrollTo(0, 0);
     setMenuPreparer(false);
-    setMenuEpingle(false);
     setMenuMobile(false);
+    pointeurDansMenu.current = false;
+    rouvrirBloque.current = false;
   }, [pathname]);
+  // Fermeture universelle des deux menus Préparer : clic extérieur, Échap,
+  // défilement de la page et redimensionnement ferment toujours, à toute largeur.
   useEffect(() => {
-    if (!menuPreparer) return;
-    const clicDehors = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) { setMenuPreparer(false); setMenuEpingle(false); } };
-    const echap = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuPreparer(false); setMenuEpingle(false); } };
-    document.addEventListener('mousedown', clicDehors);
+    const fermerTout = () => {
+      setMenuPreparer(false);
+      setMenuMobile(false);
+      if (pointeurDansMenu.current) rouvrirBloque.current = true;
+    };
+    const clicDehors = (e: PointerEvent) => {
+      const cible = e.target as Node;
+      if (menuRef.current && !menuRef.current.contains(cible)) setMenuPreparer(false);
+      if (!panneauMobileRef.current?.contains(cible) && !navMobileRef.current?.contains(cible)) setMenuMobile(false);
+    };
+    const echap = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      fermerTout();
+      if (document.activeElement instanceof HTMLElement && menuRef.current?.contains(document.activeElement)) document.activeElement.blur();
+    };
+    const defilement = (e: Event) => { if (e.target === document) fermerTout(); };
+    document.addEventListener('pointerdown', clicDehors);
     document.addEventListener('keydown', echap);
-    return () => { document.removeEventListener('mousedown', clicDehors); document.removeEventListener('keydown', echap); };
-  }, [menuPreparer]);
+    window.addEventListener('scroll', defilement, { passive: true });
+    window.addEventListener('resize', fermerTout);
+    return () => {
+      document.removeEventListener('pointerdown', clicDehors);
+      document.removeEventListener('keydown', echap);
+      window.removeEventListener('scroll', defilement);
+      window.removeEventListener('resize', fermerTout);
+    };
+  }, []);
   const lien = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap text-[15px] font-bold ${isActive ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`;
   return (
@@ -61,20 +94,24 @@ export default function Layout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil"><Logo2027 /></Link>
           <nav className="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-7" aria-label="Navigation principale">
-            <div ref={menuRef} className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => { if (!menuEpingle) setMenuPreparer(false); }} onFocus={() => setMenuPreparer(true)}>
-              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (menuEpingle) { setMenuEpingle(false); setMenuPreparer(false); } else { setMenuEpingle(true); setMenuPreparer(true); } }}
+            <div ref={menuRef} className="relative"
+              onMouseEnter={() => { pointeurDansMenu.current = true; if (!rouvrirBloque.current) setMenuPreparer(true); }}
+              onMouseLeave={() => { pointeurDansMenu.current = false; rouvrirBloque.current = false; setMenuPreparer(false); }}
+              onFocus={() => { if (!rouvrirBloque.current) setMenuPreparer(true); }}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenuPreparer(false); }}>
+              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (menuPreparer) fermerPreparer(); else { rouvrirBloque.current = false; setMenuPreparer(true); } }}
                 className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
                 Préparer <ChevronDown className={`h-4 w-4 transition ${menuPreparer ? 'rotate-180' : ''}`} />
               </button>
               {menuPreparer && (
-                <div className="absolute left-1/2 top-full z-50 w-80 -translate-x-1/2 pt-3">
+                <div className="absolute left-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-3">
                   <div className="rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl">
-                    <a href="/#preparer" className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+                    <a href="/#preparer" onClick={fermerPreparer} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
                       <ListChecks className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
                       <span><strong className="block text-[#14231d]">Préparer notre voyage</strong><span className="text-sm text-[#5d6d63]">Où, comment, avec qui : la liste se répartit</span></span>
                     </a>
                     {PREPARER.map(([to, Icon, label, desc]) => (
-                      <Link key={to} to={to} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+                      <Link key={to} to={to} onClick={fermerPreparer} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
                         <Icon className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
                         <span><strong className="block text-[#14231d]">{label}</strong><span className="text-sm text-[#5d6d63]">{desc}</span></span>
                       </Link>
@@ -103,34 +140,34 @@ export default function Layout() {
       <main className="pb-28 md:pb-0"><Outlet /></main>
       {/* Navigation mobile pensée application : Préparer ouvre le sous-menu vélo, van, rando */}
       {menuMobile && (
-        <div className="fixed inset-x-3 bottom-24 z-40 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl md:hidden" role="menu" aria-label="Préparer, sous-menu">
+        <div ref={panneauMobileRef} className="fixed inset-x-3 bottom-24 z-40 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl md:hidden" role="menu" aria-label="Préparer, sous-menu">
           <a href="/#preparer" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">
             <ListChecks className="h-6 w-6 text-[#174f3a]" /> Préparer notre voyage
           </a>
           {PREPARER.map(([to, Icon, label, desc]) => (
-            <Link key={to} to={to} className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+            <Link key={to} to={to} onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
               <Icon className="h-6 w-6 shrink-0 text-[#174f3a]" />
               <span><strong className="block text-[#14231d]">{label}</strong><span className="text-sm text-[#5d6d63]">{desc}</span></span>
             </Link>
           ))}
-          <Link to="/gps-itineraire" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Map className="h-6 w-6 text-[#174f3a]" /> GPS et itinéraire</Link>
-          <Link to="/carnet-voyage" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><BookOpen className="h-6 w-6 text-[#174f3a]" /> Carnet de voyage</Link>
-          <Link to="/tribu" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Users className="h-6 w-6 text-[#174f3a]" /> La tribu</Link>
-          <Link to="/prix" className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
+          <Link to="/gps-itineraire" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Map className="h-6 w-6 text-[#174f3a]" /> GPS et itinéraire</Link>
+          <Link to="/carnet-voyage" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><BookOpen className="h-6 w-6 text-[#174f3a]" /> Carnet de voyage</Link>
+          <Link to="/tribu" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Users className="h-6 w-6 text-[#174f3a]" /> La tribu</Link>
+          <Link to="/prix" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
         </div>
       )}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl md:hidden" aria-label="Navigation mobile">
-        <Link to="/" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname === '/' ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+      <nav ref={navMobileRef} className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-3xl border border-[#e2d5bd] bg-[#fffdf8] px-2 py-2 text-[#14231d] shadow-xl md:hidden" aria-label="Navigation mobile">
+        <Link to="/" onClick={() => setMenuMobile(false)} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname === '/' ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
           <Home className="h-5 w-5" />Accueil
         </Link>
-        <button type="button" aria-expanded={menuMobile} onClick={() => setMenuMobile((v) => !v)}
+        <button type="button" aria-expanded={menuMobile} aria-haspopup="true" onClick={() => setMenuMobile((v) => !v)}
           className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${menuMobile || pathname.startsWith('/famille-') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
           <ListChecks className="h-5 w-5" />Préparer
         </button>
-        <Link to="/espace-enfant" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-extrabold ${pathname === '/espace-enfant' ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e]'}`}>
+        <Link to="/espace-enfant" onClick={() => setMenuMobile(false)} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-extrabold ${pathname === '/espace-enfant' ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e]'}`}>
           <Star className="h-5 w-5 fill-current" />Enfant
         </Link>
-        <Link to="/connexion" className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname.startsWith('/connexion') || pathname.startsWith('/inscription') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+        <Link to="/connexion" onClick={() => setMenuMobile(false)} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${pathname.startsWith('/connexion') || pathname.startsWith('/inscription') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
           <CircleUserRound className="h-5 w-5" />Compte
         </Link>
       </nav>
