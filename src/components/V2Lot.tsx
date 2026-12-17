@@ -131,7 +131,7 @@ export function CarnetDemo() {
             <Plus className="h-5 w-5" /> Ajouter au carnet
           </button>
           <div className="mt-6 flex items-start gap-4 rounded-3xl bg-[#fff3d6] p-5">
-            <NomaAvatar className="h-16 w-16 shrink-0" />
+            <NomaAvatar className="h-20 w-24 shrink-0" />
             <div>
               <p className="font-extrabold text-[#14231d]">Le défi de Noma, le petit crabe</p>
               <p className="mt-1 text-[#5d6d63]" aria-live="polite">{DEFIS[defi]}</p>

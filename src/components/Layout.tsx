@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Bike, BookOpen, BusFront, Footprints, Map, Users, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
 import { Logo2027 } from './Brand';
@@ -14,6 +14,8 @@ const PREPARER = [
 export default function Layout() {
   const { pathname } = useLocation();
   const [menuPreparer, setMenuPreparer] = useState(false);
+  const [menuEpingle, setMenuEpingle] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [menuMobile, setMenuMobile] = useState(false);
   useEffect(() => {
     const titres: Record<string, string> = {
@@ -40,8 +42,17 @@ export default function Layout() {
     document.title = titres[pathname] ?? 'Nomadly · Voyages en famille';
     window.scrollTo(0, 0);
     setMenuPreparer(false);
+    setMenuEpingle(false);
     setMenuMobile(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!menuPreparer) return;
+    const clicDehors = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) { setMenuPreparer(false); setMenuEpingle(false); } };
+    const echap = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuPreparer(false); setMenuEpingle(false); } };
+    document.addEventListener('mousedown', clicDehors);
+    document.addEventListener('keydown', echap);
+    return () => { document.removeEventListener('mousedown', clicDehors); document.removeEventListener('keydown', echap); };
+  }, [menuPreparer]);
   const lien = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap text-[15px] font-bold ${isActive ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`;
   return (
@@ -50,8 +61,8 @@ export default function Layout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil"><Logo2027 /></Link>
           <nav className="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-7" aria-label="Navigation principale">
-            <div className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => setMenuPreparer(false)}>
-              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => setMenuPreparer((v) => !v)}
+            <div ref={menuRef} className="relative" onMouseEnter={() => setMenuPreparer(true)} onMouseLeave={() => { if (!menuEpingle) setMenuPreparer(false); }} onFocus={() => setMenuPreparer(true)}>
+              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (menuEpingle) { setMenuEpingle(false); setMenuPreparer(false); } else { setMenuEpingle(true); setMenuPreparer(true); } }}
                 className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
                 Préparer <ChevronDown className={`h-4 w-4 transition ${menuPreparer ? 'rotate-180' : ''}`} />
               </button>

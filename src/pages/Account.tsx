@@ -26,7 +26,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
           Le compte sert à retrouver tes voyages, inviter les autres voyageurs et garder les missions des enfants
           dans le cercle familial. Les enfants ne sont jamais visibles par des inconnus.
         </p>
-        <div className="mt-8 flex items-center gap-3"><ExplorateurAvatar className="h-16 w-16" /><NomaAvatar className="h-16 w-16" /><p className="font-semibold text-[#5d6d63]">Ton explorateur, que ton enfant nomme lui-même, et Noma, le petit crabe, gardent le cercle familial.</p></div><DuoExplorateurNoma className="mt-6 max-w-[440px]" />
+        <div className="mt-8 flex items-center gap-3"><ExplorateurAvatar className="h-16 w-16" prenom={prenom} /><NomaAvatar className="h-16 w-20" /><p className="font-semibold text-[#5d6d63]">Ton explorateur, que ton enfant nomme lui-même, et Noma, le petit crabe, gardent le cercle familial.</p></div><DuoExplorateurNoma className="mt-6 max-w-[440px]" />
       </div>
       <form
         className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm"
