@@ -13,6 +13,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { UNIVERS, type UniversId } from '@/data/content';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -27,7 +28,17 @@ export const EXPLORATEURS = [
 export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
 
 /** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
-const etatPartage: { explorateur: ExplorateurId; prenom: string } = { explorateur: 'garcon-brun', prenom: '' };
+// Règle produit : ce que doit prendre l'enfant, ce sont les parents qui le
+// règlent dans leur partie. L'enfant voit juste le résultat en mission.
+const etatPartage: { explorateur: ExplorateurId; prenom: string; objetsEnfant: Record<UniversId, string[]> } = {
+  explorateur: 'garcon-brun',
+  prenom: '',
+  objetsEnfant: {
+    velo: UNIVERS.velo.mission.map((m) => m.objet),
+    van: UNIVERS.van.mission.map((m) => m.objet),
+    rando: UNIVERS.rando.mission.map((m) => m.objet),
+  },
+};
 const abonnes = new Set<() => void>();
 function notifier() { abonnes.forEach((f) => f()); }
 export function useExplorateurPartage() {
@@ -38,6 +49,11 @@ export function useExplorateurPartage() {
     prenom: etatPartage.prenom,
     setExplorateur: (id: ExplorateurId) => { etatPartage.explorateur = id; notifier(); },
     setPrenom: (v: string) => { etatPartage.prenom = v.slice(0, 30); notifier(); },
+    objetsEnfant: etatPartage.objetsEnfant,
+    setObjetsEnfant: (univers: UniversId, objets: string[]) => {
+      etatPartage.objetsEnfant = { ...etatPartage.objetsEnfant, [univers]: objets.slice(0, 12) };
+      notifier();
+    },
   };
 }
 
@@ -101,7 +117,7 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
   const actuel = EXPLORATEURS[index];
   return (
     <div className={`relative mx-auto max-w-[540px] ${className}`}>
-      <div className="relative grid h-[400px] grid-cols-[minmax(0,1fr)_104px] gap-2 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-3 sm:h-[460px] sm:grid-cols-[minmax(0,1fr)_148px] sm:gap-3 sm:p-4" role="img"
+      <div className="relative grid h-[400px] grid-cols-[minmax(0,1fr)_124px] gap-0 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-3 sm:h-[460px] sm:grid-cols-[minmax(0,1fr)_172px] sm:p-4" role="img"
         aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à côté">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
         {/* Colonne personnage : contain strict dans sa propre zone, aucun crop, jambes et chaussures toujours visibles. */}
@@ -112,10 +128,11 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
             {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
           </div>
         </div>
-        {/* Colonne Noma séparée : jamais en médaillon par-dessus le corps.
-            Sur l'accueil, Noma version site animé en code léger : flottement,
-            bascule profondeur, étoiles sobres, ombre qui respire. */}
-        <div className="flex min-w-0 items-end pb-1">
+        {/* Noma compagnon dans la même scène, près des pieds de l'explorateur,
+            sans case ni cadre : le fond sable de l'image se fond dans le panneau.
+            Sur l'accueil, animé en code léger : flottement, bascule profondeur,
+            étoiles sobres, ombre qui respire. */}
+        <div className="relative z-20 -ml-7 flex min-w-0 items-end pb-0 sm:-ml-12">
           {nomaAnime ? (
             <div ref={sceneNomaRef} className="noma-scene" onPointerMove={basculerNoma} onPointerLeave={recentrerNoma} onPointerUp={recentrerNoma}>
               <span className="noma-etoile" style={{ top: '2%', left: '6%' }} aria-hidden="true">✦</span>
@@ -123,13 +140,13 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
               <span className="noma-etoile" style={{ bottom: '22%', left: '0%', animationDelay: '2.3s' }} aria-hidden="true">✦</span>
               <div className="noma-bascule">
                 <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
-                  className="noma-flotte w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+                  className="noma-flotte w-full object-contain" />
               </div>
               <span className="noma-ombre" aria-hidden="true" />
             </div>
           ) : (
             <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
-              className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+              className="w-full object-contain" />
           )}
         </div>
       </div>

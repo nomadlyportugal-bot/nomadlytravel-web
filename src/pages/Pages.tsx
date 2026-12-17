@@ -24,7 +24,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
         <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
           <div>
             <h2 className="text-3xl font-extrabold">Ton enfant prépare son sac avec Noma</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Noma, c'est le petit crabe compagnon. Le petit explorateur, lui, n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Mission courte, objets adaptés au {u.label.toLowerCase()}, étoiles et patchs gagnés, choix à la fin. Ses choix arrivent dans ta liste, tu valides, personne d'autre ne le voit.</p>
+            <p className="mt-4 text-lg text-[#5d6d63]">Noma, c'est le petit crabe compagnon. Le petit explorateur, lui, n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Mission courte, objets réglés par les parents dans leur partie et adaptés au {u.label.toLowerCase()} : l'enfant voit le résultat, coche ce qu'il trouve, étoiles et patchs gagnés, personne d'autre ne le voit.</p>
           </div>
           <MissionNoma univers={u} />
         </div>
