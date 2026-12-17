@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { UniversId } from '@/data/content';
-import { ASSETS } from './Brand';
+import { ASSETS, useExplorateurPartage, type ExplorateurId } from './Brand';
 
 /**
  * Scène 3D de l'espace enfant, reprise du code Mission Sac de Franck
@@ -10,7 +10,16 @@ import { ASSETS } from './Brand';
  * Aucun GLB lourd chargé : visitorboy/visitorgirl font 19-20 Mo, noma.glb
  * 1,67 Mo, trop lourds pour le web mobile. Fallback image si WebGL absent.
  */
+// Le personnage 3D suit le choix de l'enfant : peau, cheveux et tenue
+// reprennent les couleurs de l'explorateur choisi, en léger procédural.
+const STYLES: Record<ExplorateurId, { peau: string; cheveux: string; tenue: string; chapeau: string; boules?: boolean; queue?: boolean }> = {
+  'garcon-brun': { peau: '#f2c19b', cheveux: '#5a3a22', tenue: '#7a8455', chapeau: '#d9c39a' },
+  'fille-brune': { peau: '#c98d64', cheveux: '#3a2417', tenue: '#c75b39', chapeau: '#d9c39a', boules: true },
+  'fille-blonde': { peau: '#f6cfae', cheveux: '#e8c96a', tenue: '#1f6f94', chapeau: '#d9c39a', queue: true },
+  'garcon-noir': { peau: '#8a5638', cheveux: '#1c1410', tenue: '#7a8455', chapeau: '#d9c39a' },
+};
 export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
+  const { explorateur } = useExplorateurPartage();
   const hostRef = useRef<HTMLDivElement>(null);
   const [pret, setPret] = useState(false);
   const [echec, setEchec] = useState(false);
@@ -203,9 +212,10 @@ export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
           g.position.set(x, 0.12, z);
           g.rotation.y = Math.atan2(-x, -z);
           scene.add(g);
+          const style = i === 0 ? STYLES[explorateur] : null;
           const colors = ['#2d6a4f', '#1f6f94', '#c75b39', '#e8a23d'];
-          const cloth = smooth(colors[i % colors.length], 0.68);
-          const skin = smooth(i % 2 ? '#c98d64' : '#f2c19b', 0.65);
+          const cloth = smooth(style ? style.tenue : colors[i % colors.length], 0.68);
+          const skin = smooth(style ? style.peau : (i % 2 ? '#c98d64' : '#f2c19b'), 0.65);
           [-0.17, 0.17].forEach((lx) => {
             tube(g, [lx, 0.08, 0], [lx, 0.82, 0], 0.11, smooth('#263f4a', 0.7));
             roundedBox(g, 0.24, 0.13, 0.42, 0.05, smooth('#f4f7f6', 0.6), lx, 0.07, 0.1);
@@ -214,9 +224,18 @@ export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
           tube(g, [-0.38, 1.55, 0], [-0.62, 0.92, 0.08], 0.1, cloth);
           tube(g, [0.38, 1.55, 0], [0.62, 0.92, 0.08], 0.1, cloth);
           mesh(new T.SphereGeometry(0.34, 20, 16), skin, 0, 2.02, 0, g);
-          const cap = mesh(new T.SphereGeometry(0.36, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), cloth, 0, 2.08, 0, g);
+          if (style) {
+            const hair = smooth(style.cheveux, 0.8);
+            const chevelure = mesh(new T.SphereGeometry(0.355, 20, 12, 0, Math.PI * 2, 0, Math.PI / 1.7), hair, 0, 2.06, -0.03, g);
+            chevelure.scale.y = 0.85;
+            if (style.boules) [-0.34, 0.34].forEach((bx) => mesh(new T.SphereGeometry(0.15, 14, 12), hair, bx, 2.32, 0, g));
+            if (style.queue) tube(g, [0, 2.3, -0.3], [0.08, 1.72, -0.48], 0.09, hair);
+          }
+          const capMat = style ? smooth(style.chapeau, 0.72) : cloth;
+          const cap = mesh(new T.SphereGeometry(0.38, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), capMat, 0, 2.14, 0, g);
           cap.scale.y = 0.72;
-          roundedBox(g, 0.48, 0.07, 0.34, 0.03, cloth, 0, 2.12, 0.38);
+          const bord = mesh(new T.CylinderGeometry(0.52, 0.52, 0.045, 24), capMat, 0, 2.14, 0, g);
+          bord.scale.z = 0.92;
           roundedBox(g, 0.58, 0.78, 0.3, 0.13, smooth(i % 2 ? '#e8a23d' : '#f2a65a', 0.68), 0, 1.28, -0.38);
           return g;
         }
@@ -297,7 +316,7 @@ export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
       }
     })();
     return () => { annule = true; nettoyer(); };
-  }, [univers]);
+  }, [univers, explorateur]);
 
   if (echec) {
     return (

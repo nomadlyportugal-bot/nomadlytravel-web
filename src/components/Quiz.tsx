@@ -12,7 +12,8 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
   const [destination, setDestination] = useState('');
   const [duree, setDuree] = useState(7);
   const [lessive, setLessive] = useState<'oui' | 'non'>('oui');
-  const [universId, setUniversId] = useState<UniversId>(universInitial);
+  const [universId, setUniversIdState] = useState<UniversId>(universInitial);
+  const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
   const [adultes, setAdultes] = useState(2);
   const [enfants, setEnfants] = useState(2);
   const [coches, setCoches] = useState<Set<number>>(new Set());
@@ -21,7 +22,7 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
   const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
   // Règle produit : les parents règlent ici ce que l'enfant doit prendre,
   // l'enfant voit juste le résultat en mission dans sa partie.
-  const { objetsEnfant, setObjetsEnfant } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, universParents, setUniversParents } = useExplorateurPartage();
   const objetsMission = objetsEnfant[universId];
 
   const voyageurs = adultes + enfants;
@@ -32,9 +33,9 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
     u.commun.forEach((objet, i) => out.push({ objet, qui: `Parent ${(i % Math.max(1, adultes)) + 1}`, quantite: 1 }));
     u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs }));
     out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues });
-    if (enfants > 0) u.enfants.forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants }));
+    if (enfants > 0) objetsEnfant[universId].forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants }));
     return out;
-  }, [universId, adultes, enfants, voyageurs, duree, lessive]);
+  }, [universId, adultes, enfants, voyageurs, duree, lessive, objetsEnfant]);
 
   const basculer = (i: number) => setCoches((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const budgetNum = parseFloat(budget.replace(',', '.')) || 0;
@@ -128,11 +129,11 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
           {enfants > 0 && (
             <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
               <h4 className="font-bold text-[#14231d]">Les affaires de l'enfant, réglées par les parents</h4>
-              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste.</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Liste gardée dans cet onglet, rien n'est envoyé.</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {objetsMission.map((objet) => (
                   <li key={objet} className="flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold text-[#14231d]">
-                    {objet}
+                    {objet}{(objetsFaits[universId] ?? []).includes(objet) ? ' ✓ trouvé' : ''}
                     <button type="button" aria-label={`Retirer ${objet} de la mission de l'enfant`} disabled={objetsMission.length <= 1}
                       onClick={() => setObjetsEnfant(universId, objetsMission.filter((o) => o !== objet))}
                       className="flex h-8 w-8 items-center justify-center rounded-full text-[#a84a2e] hover:bg-[#f7f1e5] disabled:opacity-30">

@@ -30,17 +30,47 @@ export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
 /** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
 // Règle produit : ce que doit prendre l'enfant, ce sont les parents qui le
 // règlent dans leur partie. L'enfant voit juste le résultat en mission.
-const etatPartage: { explorateur: ExplorateurId; prenom: string; objetsEnfant: Record<UniversId, string[]> } = {
+type EtatPartage = {
+  explorateur: ExplorateurId; prenom: string;
+  universParents: UniversId;
+  objetsEnfant: Record<UniversId, string[]>;
+  objetsFaits: Record<UniversId, string[]>;
+};
+const CLE_SESSION = 'nomadly-session-v1';
+const etatPartage: EtatPartage = {
   explorateur: 'garcon-brun',
   prenom: '',
+  universParents: 'velo',
   objetsEnfant: {
     velo: UNIVERS.velo.mission.map((m) => m.objet),
     van: UNIVERS.van.mission.map((m) => m.objet),
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
+  objetsFaits: { velo: [], van: [], rando: [] },
 };
+// Persistance de session assumée : liste réglée par les parents, choix et
+// prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
+// (sessionStorage), rien n'est envoyé ni enregistré sur un serveur.
+try {
+  const brut = sessionStorage.getItem(CLE_SESSION);
+  if (brut) {
+    const lu = JSON.parse(brut) as Partial<EtatPartage>;
+    if (lu.explorateur && EXPLORATEURS.some((e) => e.id === lu.explorateur)) etatPartage.explorateur = lu.explorateur;
+    if (typeof lu.prenom === 'string') etatPartage.prenom = lu.prenom.slice(0, 30);
+    if (lu.universParents && lu.universParents in UNIVERS) etatPartage.universParents = lu.universParents;
+    (Object.keys(UNIVERS) as UniversId[]).forEach((id) => {
+      const objets = lu.objetsEnfant?.[id];
+      if (Array.isArray(objets) && objets.length) etatPartage.objetsEnfant[id] = objets.filter((o) => typeof o === 'string').slice(0, 12);
+      const faits = lu.objetsFaits?.[id];
+      if (Array.isArray(faits)) etatPartage.objetsFaits[id] = faits.filter((o) => typeof o === 'string');
+    });
+  }
+} catch { /* session indisponible : état en mémoire seulement */ }
 const abonnes = new Set<() => void>();
-function notifier() { abonnes.forEach((f) => f()); }
+function notifier() {
+  try { sessionStorage.setItem(CLE_SESSION, JSON.stringify(etatPartage)); } catch { /* ignore */ }
+  abonnes.forEach((f) => f());
+}
 export function useExplorateurPartage() {
   const [, setTick] = useState(0);
   useEffect(() => { const f = () => setTick((t) => t + 1); abonnes.add(f); return () => { abonnes.delete(f); }; }, []);
@@ -50,8 +80,17 @@ export function useExplorateurPartage() {
     setExplorateur: (id: ExplorateurId) => { etatPartage.explorateur = id; notifier(); },
     setPrenom: (v: string) => { etatPartage.prenom = v.slice(0, 30); notifier(); },
     objetsEnfant: etatPartage.objetsEnfant,
+    universParents: etatPartage.universParents,
+    setUniversParents: (univers: UniversId) => { etatPartage.universParents = univers; notifier(); },
+    objetsFaits: etatPartage.objetsFaits,
+    setObjetsFaits: (univers: UniversId, faits: string[]) => {
+      etatPartage.objetsFaits = { ...etatPartage.objetsFaits, [univers]: faits };
+      notifier();
+    },
     setObjetsEnfant: (univers: UniversId, objets: string[]) => {
       etatPartage.objetsEnfant = { ...etatPartage.objetsEnfant, [univers]: objets.slice(0, 12) };
+      // Source unique : un objet retiré par les parents sort aussi des trouvés.
+      etatPartage.objetsFaits = { ...etatPartage.objetsFaits, [univers]: etatPartage.objetsFaits[univers].filter((o) => objets.includes(o)) };
       notifier();
     },
   };
@@ -117,38 +156,34 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
   const actuel = EXPLORATEURS[index];
   return (
     <div className={`relative mx-auto max-w-[540px] ${className}`}>
-      <div className="relative grid h-[400px] grid-cols-[minmax(0,1fr)_124px] gap-0 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-3 sm:h-[460px] sm:grid-cols-[minmax(0,1fr)_172px] sm:p-4" role="img"
-        aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à côté">
+      <div className="relative h-[400px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8] sm:h-[460px]" role="img"
+        aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à leurs pieds">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
-        {/* Colonne personnage : contain strict dans sa propre zone, aucun crop, jambes et chaussures toujours visibles. */}
-        <div className="relative min-w-0">
-          <img key={actuel.id} src={actuel.img} alt="" loading="eager"
-            className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
-          <div className="absolute bottom-1 left-1 z-20 flex gap-1.5" aria-hidden="true">
-            {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
-          </div>
+        {/* Une seule scène, un seul sol : l'explorateur entier en pied, Noma
+            détouré transparent aux pieds, légèrement devant à côté des
+            chaussures. Aucune case, aucun fond rectangulaire, aucune couture. */}
+        <div aria-hidden="true" className="absolute bottom-[3%] left-[8%] right-[6%] h-8 rounded-[50%] bg-[#14231d]/15 blur-md" />
+        <img key={actuel.id} src={actuel.img} alt="" loading="eager"
+          className="absolute bottom-0 left-[7%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl sm:left-[15%]" />
+        <div className="absolute bottom-2 left-3 z-20 flex gap-1.5" aria-hidden="true">
+          {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
         </div>
-        {/* Noma compagnon dans la même scène, près des pieds de l'explorateur,
-            sans case ni cadre : le fond sable de l'image se fond dans le panneau.
-            Sur l'accueil, animé en code léger : flottement, bascule profondeur,
-            étoiles sobres, ombre qui respire. */}
-        <div className="relative z-20 -ml-7 flex min-w-0 items-end pb-0 sm:-ml-12">
-          {nomaAnime ? (
-            <div ref={sceneNomaRef} className="noma-scene" onPointerMove={basculerNoma} onPointerLeave={recentrerNoma} onPointerUp={recentrerNoma}>
-              <span className="noma-etoile" style={{ top: '2%', left: '6%' }} aria-hidden="true">✦</span>
-              <span className="noma-etoile" style={{ top: '14%', right: '4%', animationDelay: '1.2s' }} aria-hidden="true">✦</span>
-              <span className="noma-etoile" style={{ bottom: '22%', left: '0%', animationDelay: '2.3s' }} aria-hidden="true">✦</span>
-              <div className="noma-bascule">
-                <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
-                  className="noma-flotte w-full object-contain" />
-              </div>
-              <span className="noma-ombre" aria-hidden="true" />
+        {nomaAnime ? (
+          <div ref={sceneNomaRef} className="noma-scene absolute bottom-[1%] right-[5%] z-20 w-[42%] max-w-[210px]"
+            onPointerMove={basculerNoma} onPointerLeave={recentrerNoma} onPointerUp={recentrerNoma}>
+            <span className="noma-etoile" style={{ top: '2%', left: '6%' }} aria-hidden="true">✦</span>
+            <span className="noma-etoile" style={{ top: '14%', right: '4%', animationDelay: '1.2s' }} aria-hidden="true">✦</span>
+            <span className="noma-etoile" style={{ bottom: '22%', left: '0%', animationDelay: '2.3s' }} aria-hidden="true">✦</span>
+            <div className="noma-bascule">
+              <img src={nomaCompagnon} alt="" width={640} height={638} loading="eager"
+                className="noma-flotte w-full object-contain" />
             </div>
-          ) : (
-            <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
-              className="w-full object-contain" />
-          )}
-        </div>
+            <span className="noma-ombre" aria-hidden="true" />
+          </div>
+        ) : (
+          <img src={nomaCompagnon} alt="" width={640} height={638} loading="eager"
+            className="absolute bottom-[1%] right-[5%] z-20 w-[42%] max-w-[210px] object-contain" />
+        )}
       </div>
       <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
         {actuel.label}, sans nom, en pied avec Noma le petit crabe. Les quatre explorateurs défilent : à ton enfant de choisir le sien.
@@ -181,5 +216,5 @@ export function ExplorateurAvatar({ className = 'h-14 w-14', prenom = '' }: { cl
 
 /** Avatar de Noma, le petit crabe compagnon. */
 export function NomaAvatar({ className = 'h-16 w-20' }: { className?: string }) {
-  return <img src={nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces et sa carapace à patchs" width={760} height={760} className={`${className} box-border rounded-[1.25rem] border-2 border-white bg-[#efe0c8] object-contain p-2 shadow`} loading="lazy" />;
+  return <img src={nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces et sa carapace à patchs" width={640} height={638} className={`${className} object-contain p-1`} loading="lazy" />;
 }

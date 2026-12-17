@@ -99,7 +99,7 @@ export default function Layout() {
               onMouseLeave={() => { pointeurDansMenu.current = false; rouvrirBloque.current = false; setMenuPreparer(false); }}
               onFocus={() => { if (!rouvrirBloque.current) setMenuPreparer(true); }}
               onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenuPreparer(false); }}>
-              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (menuPreparer) fermerPreparer(); else { rouvrirBloque.current = false; setMenuPreparer(true); } }}
+              <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (!menuPreparer) { rouvrirBloque.current = false; setMenuPreparer(true); } /* déjà ouvert au survol : le clic ne referme pas par surprise, fermeture au départ du curseur, Échap ou clic extérieur */ }}
                 className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
                 Préparer <ChevronDown className={`h-4 w-4 transition ${menuPreparer ? 'rotate-180' : ''}`} />
               </button>
