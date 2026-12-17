@@ -4,7 +4,7 @@ import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
 import BetaForm from '@/components/BetaForm';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
-import { DuoExplorateurNoma, ASSETS } from '@/components/Brand';
+import { DuoExplorateurNoma, ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -12,24 +12,25 @@ const section = 'mx-auto max-w-6xl px-4 py-14';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
 
 export default function Home() {
+  const { universParents } = useExplorateurPartage();
   return (
     <>
       {/* 1. Hero 2027 plein écran */}
       <section className="bg-[#f7f1e5] text-[#14231d]">
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-32 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
-            <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Vélo · Van · Rando, en famille</p>
+            <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Seul · À plusieurs · En famille — vélo, van, rando</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
-              Nomadly prépare ton voyage en famille : tu dis où vous allez, comment vous partez et avec qui.
-              La liste se construit selon ta façon de voyager, se répartit entre vous, et chaque enfant prépare son sac avec Noma, le petit crabe compagnon, et son explorateur, qui porte le nom qu'il lui donne.
+              Nomadly prépare ton voyage, seul, à plusieurs, entre amis ou en famille : tu dis où tu vas, comment tu pars et avec qui.
+              La liste se construit selon ta façon de voyager et se répartit entre les voyageurs. En mode famille, chaque enfant prépare son sac avec Noma, le petit crabe compagnon, et son explorateur, qui porte le nom qu'il lui donne.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a href="#preparer" className="rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-bold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">Préparer notre voyage</a>
+              <a href="#preparer" className="rounded-full bg-[#c75b39] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#a84a2e] motion-reduce:transition-none motion-reduce:hover:scale-100">Préparer notre voyage</a>
               <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
               <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
-            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
+            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cet onglet, rien n’est envoyé.</p>
           </div>
           <div className="relative">
             <DuoExplorateurNoma avecBouton nomaAnime />
@@ -42,7 +43,7 @@ export default function Home() {
             {[['Tente ou abri commun','Parent 1'],['Trousse de secours','Parent 2'],['Gourde','Chaque voyageur'],['Mission avec Noma','Enfant']].map(([objet,qui])=>(
               <span key={objet} className="flex items-center gap-2 text-sm"><span>{objet}</span><span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 font-semibold">{qui}</span></span>
             ))}
-            <span className="text-sm text-[#5d6d63]">Rappels : 3 semaines avant, 3 jours avant, la veille.</span>
+            <span className="flex items-center gap-2 text-sm font-semibold text-[#174f3a]"><span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#174f3a] font-extrabold text-white">+</span> Rappels au bon moment : J-21 réserver le train pour les vélos, J-3 passeports et révision, la veille charger les lampes et remplir les gourdes.</span>
           </div>
         </div>
       </section>
@@ -52,28 +53,48 @@ export default function Home() {
       <section className="bg-[#f7f1e5]">
         <div className="mx-auto grid max-w-7xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-2">
           <article className="rounded-[2rem] border-2 border-[#0e3a45] bg-white p-8 text-[#14231d]">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0e3a45]">Mode parents</p>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">L'organisateur de voyage, sérieux et clair.</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Checklist répartie, budget partagé, rappels, GPS et tribu. Vous gardez la main sur tout, sans penser à tout tout seuls.</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0e3a45]">Pour tous les voyageurs</p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">L'organisateur de voyage complet, et pour TOUS !</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, GPS et tribu. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Qui prend quoi, sans doublon ni oubli</li>
-              <li>Budget prévu, dépensé, coût par voyageur</li>
-              <li>Documents, sécurité et validation des parents</li>
-              <li>Tu règles les affaires de ton enfant dans ta liste</li>
+              <li>Budget prévu et coût par voyageur dans la démo, suivi des dépenses comparé au prévu en préparation</li>
+              <li>Checklists personnalisables pour chacun, même pour le chien ou le chat</li>
+              <li>En famille : ton enfant propose des objets en mission, tu valides avant que ça entre dans la liste</li>
             </ul>
           </article>
           <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Mode Noma · enfants</p>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Ton explorateur prépare le voyage avec Noma.</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Le petit explorateur n'a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom. Avec Noma, le petit crabe compagnon, préparer le sac devient un jeu : missions, étoiles, patchs, niveaux d'explorateur et sac qui se remplit.</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Mode famille · Noma</p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Prépare le voyage avec NOMA</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">Nomme ton explorateur et démarre les missions avec ton compagnon NOMA, le petit crabe. Le petit explorateur n'a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
-              <li>Ton explorateur porte ton nom</li>
-              <li>Une mission, un objet à la fois, une étoile gagnée</li>
-              <li>Badges et niveaux d'explorateur d'un voyage à l'autre</li>
-              <li>Les parents règlent ses affaires, il voit le résultat en mission</li>
+              <li>Nomme ton explorateur</li>
+              <li>Réussis les missions et gagne des étoiles</li>
+              <li>Fais évoluer ton niveau d'explorateur et gagne des badges !</li>
+              <li>Tes parents sont heureux de découvrir le résultat de tes missions !</li>
             </ul>
             <Link to="/espace-enfant" className="mt-6 inline-block rounded-full bg-[#c75b39] px-6 py-3 font-extrabold text-[#f7f1e5] hover:bg-[#a84a2e]">Entrer dans l'espace enfant</Link>
           </article>
+        </div>
+      </section>
+
+      {/* Trois entrées : seul, à plusieurs, en famille */}
+      <section className="bg-[#f7f1e5]">
+        <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+          <h2 className={titre}>Tu voyages comment ?</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              ['Je voyage seul', 'Ta liste selon ton mode de voyage et la météo, ton budget, tes rappels. Rien d\u2019oublié, rien en double dans ton sac.'],
+              ['À plusieurs, entre amis', 'Qui prend quoi, réparti entre vous, budget partagé et coût par voyageur. Fini les doublons et la personne qui pense à tout.'],
+              ['En famille', 'Le mode dédié avec Noma : ton enfant nomme son explorateur, propose des objets en mission, tu valides. Étoiles, badges et sac qui se remplit.'],
+            ].map(([a, b]) => (
+              <article key={a} className="rounded-3xl border border-[#e2d5bd] bg-white p-6">
+                <h3 className="text-xl font-bold">{a}</h3>
+                <p className="mt-2 text-[#5d6d63]">{b}</p>
+                <a href="#preparer" className="mt-4 inline-block font-bold text-[#174f3a] underline underline-offset-4 hover:text-[#c75b39]">Préparer ce voyage</a>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -82,9 +103,9 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ['Gratuit', 'le prototype, sans compte'],
-            ['Sans envoi', 'tes choix restent dans la page'],
+            ['Sans envoi', 'tes choix restent dans cet onglet'],
             ['Enfants protégés', 'jamais visibles, aucun contact inconnu'],
-            ['En famille', 'chacun voit sa part dans la liste'],
+            ['Pour tous', 'seul, à plusieurs ou en famille, chacun voit sa part'],
           ].map(([a, b]) => (
             <p key={a}><strong className="block text-lg">{a}</strong><span className="text-[#5d6d63]">{b}</span></p>
           ))}
@@ -93,12 +114,12 @@ export default function Home() {
 
       {/* 3. Problème */}
       <section className={section}>
-        <h2 className={titre}>Préparer un voyage en famille, c'est souvent une seule personne qui pense à tout.</h2>
+        <h2 className={titre}>Préparer un voyage, c'est souvent une seule personne qui pense à tout.</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {[
-            ['Les oublis', 'La trousse, les gourdes des enfants, le chargeur : on s\u2019en aperçoit sur la route.'],
+            ['Les oublis', 'La trousse, les gourdes, le chargeur : on s\u2019en aperçoit sur la route.'],
             ['Les doublons', 'Deux tentes, trois lampes, et personne n\u2019a pris l\u2019essentiel.'],
-            ['Les enfants spectateurs', 'Ils regardent les parents tout préparer, puis cherchent leurs affaires dans le sac des autres.'],
+            ['Ceux qui ne préparent rien', 'Ils découvrent la liste au moment de partir, puis cherchent leurs affaires dans le sac des autres. En famille, les enfants préparent avec Noma.'],
           ].map(([a, b]) => (
             <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6">
               <h3 className="text-xl font-bold">{a}</h3>
@@ -121,12 +142,12 @@ export default function Home() {
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Pendant</p>
               <h3 className="mt-1 text-xl font-bold">Le voyage se vit ensemble</h3>
-              <p className="mt-2 text-[#5d6d63]">Dépenses suivies par rapport au prévu, missions des enfants en route. Le GPS avec étapes sur carte et hors ligne arrive en V2, la tribu des familles en V3, étiquetés comme tels.</p>
+              <p className="mt-2 text-[#5d6d63]">Budget suivi par rapport au prévu, missions des enfants en route en mode famille. Le GPS avec étapes sur carte et hors ligne arrive en V2, la tribu des voyageurs en V3, étiquetés comme tels.</p>
             </article>
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Après</p>
               <h3 className="mt-1 text-xl font-bold">Garder la mémoire</h3>
-              <p className="mt-2 text-[#5d6d63]">Carnet de voyage et album imprimé sont prévus en V2. Le deuxième voyage repart de ce que la famille a appris.</p>
+              <p className="mt-2 text-[#5d6d63]">Carnet de voyage et album imprimé sont prévus en V2. Le deuxième voyage repart de tes listes et de tes habitudes.</p>
             </article>
           </div>
         </div>
@@ -135,8 +156,8 @@ export default function Home() {
       {/* 5. Quiz */}
       <section id="preparer" className={section}>
         <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
-        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, rien n'est envoyé.</p>
-        <div className="mt-8"><Quiz /></div>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, tout reste dans cet onglet, rien n'est envoyé.</p>
+        <div className="mt-8"><Quiz restaurerSession /></div>
       </section>
 
       {/* 6. Enfants Noma */}
@@ -145,7 +166,7 @@ export default function Home() {
           <div>
             <h2 className={titre}>Les enfants préparent avec Noma, pas à côté.</h2>
             <p className="mt-4 text-lg text-[#5d6d63]">
-              Ton enfant nomme son explorateur, ou lui donne son propre prénom. Ce qu'il doit prendre, c'est toi qui le règles dans ta partie parents : il voit le résultat en mission avec Noma, le petit crabe compagnon. Une mission courte, un objet à la fois, il coche ce qu'il trouve, le sac se remplit, une étoile par objet, des patchs et des niveaux d'explorateur à gagner.
+              Ton enfant nomme son explorateur, ou lui donne son propre prénom. Il propose des objets en mission avec Noma, le petit crabe compagnon, et tu valides dans ta partie avant que ça entre dans la liste. Une mission courte, un objet à la fois, il coche ce qu'il trouve, le sac se remplit, une étoile par objet, des patchs et des niveaux d'explorateur à gagner.
             </p>
             <ul className="mt-5 space-y-3 font-semibold">
               <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Missions adaptées au vélo, au van et à la rando</li>
@@ -153,7 +174,7 @@ export default function Home() {
               <li className="flex gap-2"><Users className="text-[#174f3a]" /> Objectif d'équipe, jamais de classement entre enfants</li>
             </ul>
           </div>
-          <div><MissionNoma univers={UNIVERS.velo} /></div>
+          <div><MissionNoma univers={UNIVERS[universParents]} /></div>
         </div>
       </section>
 
@@ -176,7 +197,7 @@ export default function Home() {
             </p>
             <ul className="mt-5 space-y-3 font-semibold">
               <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Le duo ton explorateur et Noma, dans les missions enfants</li>
-              <li className="flex gap-2"><ShieldCheck className="text-[#174f3a]" /> Côté parents, l'organisateur reste sérieux et clair</li>
+              <li className="flex gap-2"><ShieldCheck className="text-[#174f3a]" /> Côté adultes, l'organisateur reste sérieux et clair, pour tous les voyageurs</li>
             </ul>
           </div>
         </div>
@@ -184,12 +205,12 @@ export default function Home() {
 
       {/* 7. Bénéfices + univers */}
       <section className={section}>
-        <h2 className={titre}>Ce que ça change pour ta famille</h2>
+        <h2 className={titre}>Ce que ça change pour ton voyage</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             [Users, 'Réparti entre vous', 'Chaque objet a un responsable, fini les doublons.'],
-            [Wallet, 'Budget clair', 'Prévu, dépensé, coût par voyageur.'],
-            [BellRing, 'Rappels au bon moment', '3 semaines avant, 3 jours avant, la veille.'],
+            [Wallet, 'Budget clair', 'Prévu et coût par voyageur, suivi des dépenses en préparation.'],
+            [BellRing, 'Rappels au bon moment', 'J-21 train et vélos, J-3 passeports, la veille les gourdes.'],
             [Smartphone, 'Sans compte', 'Le prototype marche tout de suite, sur ton appareil.'],
           ].map(([Icon, a, b]) => {
             const I = Icon as typeof Users;
@@ -204,15 +225,15 @@ export default function Home() {
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[
-            [Bike, 'Famille à vélo', '/famille-velo'],
-            [BusFront, 'Famille en van', '/famille-van'],
-            [Footprints, 'Famille en rando', '/famille-rando'],
+            [Bike, 'À vélo', '/famille-velo'],
+            [BusFront, 'En van', '/famille-van'],
+            [Footprints, 'En rando', '/famille-rando'],
           ].map(([Icon, label, href]) => {
             const I = Icon as typeof Bike;
             return (
               <Link key={href as string} to={href as string} className="rounded-3xl bg-[#dce8dd] p-6 font-bold text-[#174f3a] hover:bg-[#c9dccb]">
                 <I className="mb-3 h-9 w-9" /> {label as string}
-                <span className="block text-sm font-semibold text-[#14231d]">Quiz de préparation et mission avec Noma</span>
+                <span className="block text-sm font-semibold text-[#14231d]">Quiz de préparation, mission Noma en mode famille</span>
               </Link>
             );
           })}
@@ -227,7 +248,7 @@ export default function Home() {
           <h2 className={`${titre} mt-2`}>Le GPS en V2, la tribu en V3</h2>
           <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">
             La préparation reste le cœur. Ensuite, l’itinéraire pourra vivre sur une carte hors ligne,
-            puis les adultes pourront rencontrer d’autres familles sur le même chemin, en sécurité.
+            puis les adultes pourront rencontrer d’autres voyageurs sur le même chemin, en sécurité.
           </p>
           <FutureLinks />
           <div className="mt-10"><GpsDemo compact /></div>
@@ -251,9 +272,9 @@ export default function Home() {
               </ul>
             </article>
             <article className="rounded-3xl bg-[#f7f1e5] border border-[#e2d5bd] p-7">
-              <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Hypothèse à tester</span>
-              <h3 className="mt-3 text-xl font-bold">Premium famille</h3>
-              <p className="mt-2 text-[#5d6d63]">Un prix envisagé autour de 2,99 € par mois ou 19,99 € par an, pour du confort en plus. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
+              <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Pas encore testée</span>
+              <h3 className="mt-3 text-xl font-bold">Offre premium à venir</h3>
+              <p className="mt-2 text-[#5d6d63]">Pas encore de prix annoncé : l'offre sera testée avec les voyageurs de la bêta. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
               <Link to="/prix" className="mt-4 inline-block font-bold text-[#174f3a]">Voir le détail des prix</Link>
             </article>
           </div>
@@ -262,7 +283,7 @@ export default function Home() {
 
       {/* 9. FAQ + bêta */}
       <section id="faq" className={section}>
-        <h2 className={titre}>Questions des parents</h2>
+        <h2 className={titre}>Questions fréquentes</h2>
         <Accordion type="single" collapsible className="mt-6 rounded-3xl bg-white border border-[#e2d5bd] px-6">
           {FAQ.map((f, i) => (
             <AccordionItem key={f.q} value={`q${i}`}>
@@ -272,7 +293,7 @@ export default function Home() {
           ))}
         </Accordion>
         <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
-          <h2 className="text-3xl font-extrabold">Rejoins la bêta familles</h2>
+          <h2 className="text-3xl font-extrabold">Rejoins la bêta voyageurs</h2>
           <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Un e-mail, rien d'autre. Tu testes la préparation avec ton vrai voyage et tu nous dis ce qui bloque.</p>
           <div className="mt-6"><BetaForm compact /></div>
         </div>

@@ -19,14 +19,14 @@ const etapes = [
   {
     id: 'depart',
     titre: 'Départ',
-    texte: 'Le point de départ de la famille, avec la liste et les rappels déjà prêts.',
+    texte: 'Le point de départ du voyage, avec la liste et les rappels déjà prêts.',
     x: 62,
     y: 238,
     icone: Flag,
   },
   {
     id: 'pause',
-    titre: 'Pause famille',
+    titre: 'Pause',
     texte: 'Une pause prévue pour manger, boire et laisser les enfants souffler.',
     x: 188,
     y: 158,
@@ -35,7 +35,7 @@ const etapes = [
   {
     id: 'nuit',
     titre: 'Étape du soir',
-    texte: 'Le lieu de nuit choisi par les adultes, visible dans le voyage de la famille.',
+    texte: 'Le lieu de nuit choisi par les adultes, visible dans le voyage du groupe.',
     x: 318,
     y: 196,
     icone: Tent,
@@ -85,7 +85,7 @@ export function GpsDemo({ compact = false }: { compact?: boolean }) {
             ))}
           </svg>
           <div className="absolute left-4 top-4 rounded-2xl bg-white/95 px-4 py-3 shadow-sm">
-            <p className="flex items-center gap-2 font-extrabold text-[#14231d]"><Navigation className="h-5 w-5 text-[#174f3a]" /> Itinéraire de la famille</p>
+            <p className="flex items-center gap-2 font-extrabold text-[#14231d]"><Navigation className="h-5 w-5 text-[#174f3a]" /> Itinéraire du voyage</p>
             <p className="mt-1 text-sm text-[#5d6d63]">Exemple générique, aucune position réelle demandée.</p>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function GpsDemo({ compact = false }: { compact?: boolean }) {
           <p className="text-sm font-extrabold uppercase tracking-wide text-[#c75b39]">GPS et étapes · V2</p>
           <h3 className="mt-2 text-2xl font-extrabold text-[#14231d]">Le voyage continue sur la carte</h3>
           <p className="mt-3 text-[#5d6d63]">
-            En V2, les étapes choisies par les adultes pourront suivre la famille sur une carte,
+            En V2, les étapes choisies pourront suivre les voyageurs sur une carte,
             même sans réseau. La préparation reste le cœur disponible d’abord.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-2" aria-label="Choisir une étape de démonstration">
@@ -118,7 +118,7 @@ export function GpsDemo({ compact = false }: { compact?: boolean }) {
             <ul className="mt-5 space-y-2 font-semibold text-[#14231d]">
               <li>· Étapes du voyage sur carte</li>
               <li>· Itinéraire consultable hors ligne</li>
-              <li>· Activités famille autour des étapes</li>
+              <li>· Activités autour des étapes</li>
               <li>· Aucune position publique des enfants</li>
             </ul>
           )}
@@ -129,10 +129,10 @@ export function GpsDemo({ compact = false }: { compact?: boolean }) {
 }
 
 const badges = [
-  ['Premier départ', 'Première liste terminée en famille'],
+  ['Premier départ', 'Première liste terminée'],
   ['Explorateur vélo', 'Voyage à vélo préparé ensemble'],
   ['Nuit dehors', 'Première étape avec couchage extérieur'],
-  ['Famille organisée', 'Chacun a pris sa part'],
+  ['Groupe organisé', 'Chacun a pris sa part'],
 ];
 
 export function TribuDemo({ compact = false }: { compact?: boolean }) {
@@ -152,9 +152,9 @@ export function TribuDemo({ compact = false }: { compact?: boolean }) {
 
       <div className="p-6">
         <p className="text-sm font-extrabold uppercase tracking-wide text-[#c75b39]">La tribu · V3</p>
-        <h3 className="mt-2 text-2xl font-extrabold text-[#14231d]">D’autres familles sur le même chemin</h3>
+        <h3 className="mt-2 text-2xl font-extrabold text-[#14231d]">D’autres voyageurs sur le même chemin</h3>
         <p className="mt-3 text-[#5d6d63]">
-          Plus tard, les adultes pourront repérer d’autres familles sur le même itinéraire,
+          Plus tard, les adultes pourront repérer d’autres voyageurs sur le même itinéraire,
           échanger des conseils et gagner des badges d’explorateur. Ce n’est pas encore disponible.
         </p>
 
@@ -195,7 +195,7 @@ export function TribuDemo({ compact = false }: { compact?: boolean }) {
                   id="suggestion-tribu"
                   value={suggestion}
                   onChange={(event) => { setSuggestion(event.target.value); setAjoutee(false); }}
-                  placeholder="Un conseil utile pour une autre famille…" maxLength={280}
+                  placeholder="Un conseil utile pour un autre voyageur…" maxLength={280}
                   className="mt-2 min-h-[88px] w-full rounded-2xl border border-[#e2d5bd] p-3 text-base outline-none focus:border-[#174f3a]"
                 />
                 <Button type="submit" className="mt-3 min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c]">Prévisualiser</Button>
@@ -227,7 +227,7 @@ export function FutureLinks() {
         <span className="mt-1 block text-sm font-semibold text-[#14231d]">Étapes sur carte et hors ligne, prévu en V2</span>
       </Link>
       <Link to="/tribu" className="rounded-3xl bg-[#efe0c8] p-6 font-bold text-[#14231d] hover:bg-[#f5ddc4]">
-        <Sparkles className="mb-3 h-9 w-9 text-[#c75b39]" /> La tribu des familles
+        <Sparkles className="mb-3 h-9 w-9 text-[#c75b39]" /> La tribu des voyageurs
         <span className="mt-1 block text-sm font-semibold text-[#5d6d63]">Rencontres entre adultes et badges, prévu en V3</span>
       </Link>
     </div>

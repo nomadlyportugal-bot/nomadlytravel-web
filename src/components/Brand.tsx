@@ -150,7 +150,7 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
         Nomadly<span className="text-[#e07b2a]">.</span>
       </span>
       <span className={`mt-0.5 hidden text-[11px] font-bold uppercase tracking-[0.22em] sm:block ${clair ? 'text-[#efe0c8]' : 'text-[#5d6d63]'}`}>
-        Voyages en famille
+        Voyages pour tous
       </span>
     </span>
   );
