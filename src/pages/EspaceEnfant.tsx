@@ -63,7 +63,7 @@ export default function EspaceEnfant() {
           <div className="mx-auto w-full max-w-[420px]">
             <div className="grid h-[440px] grid-cols-[minmax(0,1fr)_116px] gap-3 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-4">
               <div className="relative min-w-0">
-                <img key={choisi.id} src={choisi.img} alt={`${choisi.label}, en pied`} className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
+                <img key={choisi.id} src={choisi.img} alt={nom ? `${nom}, ${choisi.label.toLowerCase()}, en pied` : `${choisi.label} sans nom, en pied`} className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
               </div>
               <div className="flex min-w-0 items-end pb-1">
                 <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
@@ -113,7 +113,7 @@ export default function EspaceEnfant() {
           })}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-4 rounded-[2rem] border-2 border-[#0e3a45] bg-white p-7">
-          <NomaAvatar className="h-16 w-16" />
+          <NomaAvatar className="h-20 w-24 shrink-0" />
           <div className="min-w-[240px] flex-1">
             <p className="font-display text-2xl font-bold text-[#14231d]">Et les parents ?</p>
             <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage reste dans l'espace parents : liste répartie, budget, rappels, GPS et tribu. Les choix de l'enfant y arrivent pour validation.</p>

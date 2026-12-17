@@ -121,16 +121,18 @@ export function NomaFamily({ className = 'w-full' }: { className?: string }) {
 }
 
 /** Le petit explorateur sans nom, petit format pour la mission enfants. */
-export function ExplorateurSolo({ className = 'h-28 w-auto' }: { className?: string }) {
-  return <img src={explorateurMission} alt="Le petit explorateur sans nom, au chapeau beige" width={420} height={739} className={`${className} object-contain`} loading="lazy" />;
+export function ExplorateurSolo({ className = 'h-28 w-auto', prenom = '' }: { className?: string; prenom?: string }) {
+  const nom = prenom.trim();
+  return <img src={explorateurMission} alt={nom ? `${nom}, ton explorateur, au chapeau beige` : 'Le petit explorateur sans nom, au chapeau beige'} width={420} height={739} className={`${className} object-contain`} loading="lazy" />;
 }
 
 /** Avatar visage du petit explorateur sans nom, pour profils et écrans compte. */
-export function ExplorateurAvatar({ className = 'h-14 w-14' }: { className?: string }) {
-  return <img src={explorateurAvatar} alt="Visage du petit explorateur sans nom" width={360} height={360} className={`${className} rounded-full border-2 border-white object-cover shadow`} loading="lazy" />;
+export function ExplorateurAvatar({ className = 'h-14 w-14', prenom = '' }: { className?: string; prenom?: string }) {
+  const nom = prenom.trim();
+  return <img src={explorateurAvatar} alt={nom ? `Visage de ${nom}, ton explorateur` : 'Visage du petit explorateur sans nom'} width={360} height={360} className={`${className} rounded-full border-2 border-white object-cover shadow`} loading="lazy" />;
 }
 
 /** Avatar de Noma, le petit crabe compagnon. */
-export function NomaAvatar({ className = 'h-14 w-14' }: { className?: string }) {
-  return <img src={nomaAvatar} alt="Noma, le petit crabe compagnon" width={360} height={290} className={`${className} rounded-full border-2 border-white object-cover shadow`} loading="lazy" />;
+export function NomaAvatar({ className = 'h-16 w-20' }: { className?: string }) {
+  return <img src={nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces et sa carapace à patchs" width={760} height={677} className={`${className} rounded-[1.25rem] border-2 border-white bg-[#efe0c8] object-contain shadow`} loading="lazy" />;
 }

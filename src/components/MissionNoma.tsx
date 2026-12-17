@@ -23,7 +23,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
-        <span className="-mt-2 flex shrink-0 items-end"><img src={choisi.img} alt="Ton explorateur sans nom" className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-3 h-16 w-16" /></span>
+        <span className="-mt-2 flex shrink-0 items-end"><img src={choisi.img} alt={prenomExplorateur.trim() ? `${prenomExplorateur.trim()}, ton explorateur, en pied` : "Ton explorateur sans nom, en pied"} className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-2 h-20 w-24" /></span>
       </div>
       {!sansConfiguration && <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>}
       {!sansConfiguration && <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur
