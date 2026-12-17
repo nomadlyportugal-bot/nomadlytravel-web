@@ -165,8 +165,8 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty('--noma-ry', `${(x * 14).toFixed(1)}deg`);
-    el.style.setProperty('--noma-rx', `${(-y * 10).toFixed(1)}deg`);
+    el.style.setProperty('--noma-ry', `${(x * 5).toFixed(1)}deg`);
+    el.style.setProperty('--noma-rx', `${(-y * 3).toFixed(1)}deg`);
   };
   const recentrerNoma = () => {
     sceneNomaRef.current?.style.setProperty('--noma-ry', '0deg');
@@ -184,8 +184,8 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
         aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à leurs pieds">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
         {/* Une seule scène, un seul sol : l'explorateur entier en pied, Noma
-            détouré transparent aux pieds, légèrement devant à côté des
-            chaussures. Aucune case, aucun fond rectangulaire, aucune couture. */}
+            petit, posé au sol à côté des chaussures, hauteur du genou au
+            maximum, sans chevaucher la jambe. Aucune case, aucun fond. */}
         <div aria-hidden="true" className="absolute bottom-[3%] left-[8%] right-[6%] h-8 rounded-[50%] bg-[#14231d]/15 blur-md" />
         <img key={actuel.id} src={actuel.img} alt="" loading="eager"
           className="absolute bottom-0 left-[7%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl sm:left-[15%]" />
@@ -193,14 +193,14 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
           {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
         </div>
         {nomaAnime ? (
-          <div ref={sceneNomaRef} className="noma-scene absolute bottom-[1%] right-[5%] z-20 w-[42%] max-w-[210px]"
+          <div ref={sceneNomaRef} className="noma-scene absolute bottom-0 right-[4%] z-20 w-[26%] max-w-[132px]"
             onPointerMove={basculerNoma} onPointerLeave={recentrerNoma} onPointerUp={recentrerNoma}>
             <span className="noma-etoile" style={{ top: '2%', left: '6%' }} aria-hidden="true">✦</span>
             <span className="noma-etoile" style={{ top: '14%', right: '4%', animationDelay: '1.2s' }} aria-hidden="true">✦</span>
             <span className="noma-etoile" style={{ bottom: '22%', left: '0%', animationDelay: '2.3s' }} aria-hidden="true">✦</span>
             <div className="noma-bascule">
               <img src={nomaCompagnon} alt="" width={640} height={638} loading="eager"
-                className="noma-flotte w-full object-contain" />
+                className="w-full object-contain" />
             </div>
             <span className="noma-ombre" aria-hidden="true" />
           </div>
