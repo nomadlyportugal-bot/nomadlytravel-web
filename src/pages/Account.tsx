@@ -1,26 +1,35 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ShieldCheck, Users, ListChecks, Wallet, Sparkles, Compass } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ShieldCheck, Users, ListChecks, Wallet, Sparkles, Compass, LogOut, Download, Trash2 } from 'lucide-react';
 import { ChoixExplorateur, useExplorateurPartage } from '@/components/Brand';
+import { useCompte, VERSION_CONDITIONS } from '@/lib/auth';
+import {
+  changerEmail,
+  changerMotDePasse,
+  connecter,
+  demanderReinitialisation,
+  ErreurCompte,
+  lireAcceptations,
+  lireSession,
+  lireProfil,
+  majProfil,
+  masquerEmail,
+  sessionDepuisUrl,
+  supprimerCompte,
+  type ProfilCompte,
+} from '@/lib/supabase';
 
 /**
- * Compte en démonstration honnête, pour tous les voyageurs :
- * seul, à plusieurs ou en famille. Aucun identifiant n'est envoyé
- * ni enregistré, il n'y a pas encore de vrai système de compte.
+ * Compte réel Nomadly, lot A : inscription, confirmation, connexion,
+ * session persistante, oubli et réinitialisation, profil privé, export,
+ * suppression via fonction serveur. La liste, le budget et les
+ * propositions restent dans l'onglet jusqu'au lot B, dit honnêtement.
  */
 
 const section = 'mx-auto max-w-6xl px-4 py-14 sm:px-6';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
 const champ = 'mt-2 w-full rounded-2xl border border-[#e2d5bd] bg-white px-4 py-3.5 text-[#14231d] outline-none focus:border-[#c75b39]';
-
-function BandeauDemo() {
-  return (
-    <p className="rounded-2xl bg-[#efe0c8] p-4 font-semibold text-[#14231d]" role="note">
-      Démonstration : le compte n'est pas encore réel. Aucun identifiant n'est envoyé ni enregistré,
-      rien ne part vers un serveur. Tu peux préparer ton voyage tout de suite, sans compte.
-    </p>
-  );
-}
+const bouton = 'w-full rounded-full bg-[#174f3a] px-6 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#0f3d2c] disabled:opacity-60';
 
 function LiensLegaux() {
   return (
@@ -28,24 +37,106 @@ function LiensLegaux() {
       <Link to="/conditions" className="font-bold text-[#c75b39]">Conditions d'utilisation</Link>
       {' · '}
       <Link to="/confidentialite" className="font-bold text-[#c75b39]">Confidentialité</Link>
-      {' · '}
-      <Link to="/#beta" className="font-bold text-[#c75b39]">Rejoindre la bêta</Link>
     </p>
   );
 }
 
+function Message({ texte, erreur = false }: { texte: string; erreur?: boolean }) {
+  return (
+    <p
+      className={`mt-5 rounded-2xl p-4 font-semibold ${erreur ? 'bg-[#f6ddd2] text-[#7a2d18]' : 'bg-[#dce8dd] text-[#14231d]'}`}
+      role={erreur ? 'alert' : 'status'}
+    >
+      {texte}
+    </p>
+  );
+}
+
+function PasBranche() {
+  return (
+    <p className="rounded-2xl bg-[#efe0c8] p-4 font-semibold text-[#14231d]" role="note">
+      Le compte n'est pas encore branché sur le serveur. Tu peux préparer ton voyage tout de suite,
+      sans compte, il reste dans cet onglet.
+    </p>
+  );
+}
+
+function validerEmail(email: string): string | null {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return "Cette adresse e-mail n'a pas l'air valide.";
+  return null;
+}
+
 function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
-  const [envoye, setEnvoye] = useState(false);
+  const { configure, session, chargement, inscrireCompte, connecterCompte } = useCompte();
+  const naviguer = useNavigate();
+  const [params] = useSearchParams();
+  const [prenom, setPrenom] = useState('');
+  const [email, setEmail] = useState('');
+  const [motDePasse, setMotDePasse] = useState('');
+  const [conditions, setConditions] = useState(false);
   const [modeFamille, setModeFamille] = useState(false);
-  const { explorateur, setExplorateur, prenom, setPrenom } = useExplorateurPartage();
+  const [oubli, setOubli] = useState(false);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [info, setInfo] = useState(
+    params.get('confirme') ? 'Adresse confirmée. Connecte-toi pour retrouver ton compte.' : '',
+  );
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } =
+    useExplorateurPartage();
+
+  useEffect(() => {
+    if (!chargement && session) naviguer('/tableau-de-bord', { replace: true });
+  }, [chargement, session, naviguer]);
+
+  async function soumettre(e: FormEvent) {
+    e.preventDefault();
+    setErreur('');
+    setInfo('');
+    const souciEmail = validerEmail(email);
+    if (souciEmail) { setErreur(souciEmail); return; }
+    if (oubli) {
+      setEnCours(true);
+      try {
+        await demanderReinitialisation(email.trim());
+        setInfo("Si un compte existe avec cette adresse, un e-mail de réinitialisation vient de partir. Vérifie aussi les indésirables.");
+      } catch (err) {
+        setErreur(err instanceof ErreurCompte ? err.message : 'Demande impossible pour le moment.');
+      } finally { setEnCours(false); }
+      return;
+    }
+    if (motDePasse.length < 8) { setErreur('Mot de passe : 8 caractères minimum.'); return; }
+    if (mode === 'inscription') {
+      if (!prenom.trim()) { setErreur('Ton prénom nous aide à personnaliser ton compte.'); return; }
+      if (!conditions) { setErreur("Coche l'acceptation des conditions pour créer ton compte."); return; }
+    }
+    setEnCours(true);
+    try {
+      if (mode === 'inscription') {
+        const { confirmationRequise } = await inscrireCompte(email.trim(), motDePasse, prenom.trim(), modeFamille);
+        setMotDePasse('');
+        if (confirmationRequise) {
+          setInfo("Compte créé. Ouvre l'e-mail de confirmation envoyé à ton adresse, puis connecte-toi ici.");
+        } else {
+          naviguer('/tableau-de-bord', { replace: true });
+        }
+      } else {
+        await connecterCompte(email.trim(), motDePasse);
+        setMotDePasse('');
+        naviguer('/tableau-de-bord', { replace: true });
+      }
+    } catch (err) {
+      setErreur(err instanceof ErreurCompte ? err.message : 'Quelque chose a coincé. Réessaie.');
+    } finally { setEnCours(false); }
+  }
+
   return (
     <section className={`${section} grid items-center gap-12 lg:grid-cols-2`}>
       <div>
         <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
         <h1 className={`${titre} mt-3`}>{mode === 'connexion' ? 'Bon retour sur le chemin.' : 'Crée ton compte voyageur.'}</h1>
         <p className="mt-5 max-w-lg text-lg text-[#5d6d63]">
-          Seul, à plusieurs ou en famille, le compte servira à retrouver tes voyages, tes listes
-          Qui prend quoi et ton budget, et à inviter les autres voyageurs.
+          Seul, à plusieurs ou en famille, ton compte garde ton profil voyageur et te reconnaît
+          d'une visite à l'autre.
         </p>
         <p className="mt-4 max-w-lg text-lg text-[#5d6d63]">
           En mode famille, ton enfant propose des objets dans ses missions avec Noma, le petit crabe,
@@ -53,26 +144,21 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         </p>
         <p className="mt-4 flex max-w-lg items-start gap-2 font-semibold text-[#5d6d63]">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#174f3a]" />
-          Pour l'instant, tout reste dans cet onglet : aucun compte réel, aucune donnée envoyée.
+          Ton profil est privé : toi seul le lis et le modifies. Le voyage que tu prépares reste
+          pour l'instant dans cet onglet, sa sauvegarde sur ton compte arrive ensuite.
         </p>
       </div>
-      <form
-        className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm"
-        onSubmit={(e) => { e.preventDefault(); setEnvoye(true); }}
-      >
-        <BandeauDemo />
-        {mode === 'inscription' && (
+      <form className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm" onSubmit={soumettre} noValidate>
+        {!configure && <PasBranche />}
+        {mode === 'inscription' && !oubli && (
           <>
             <label className="mt-6 block font-bold">Prénom
-              <input required maxLength={60} autoComplete="given-name" className={champ} placeholder="Ton prénom" />
+              <input required maxLength={60} autoComplete="given-name" className={champ} placeholder="Ton prénom"
+                value={prenom} onChange={(e) => setPrenom(e.target.value)} />
             </label>
             <label className="mt-5 flex items-start gap-3 font-semibold text-[#5d6d63]">
-              <input
-                type="checkbox"
-                checked={modeFamille}
-                onChange={(e) => setModeFamille(e.target.checked)}
-                className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]"
-              />
+              <input type="checkbox" checked={modeFamille} onChange={(e) => setModeFamille(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
               <span>
                 Je voyage en famille : ajouter l'explorateur de mon enfant.
                 <span className="block text-sm font-normal">Optionnel, tu peux aussi le faire plus tard, ou voyager sans enfant.</span>
@@ -82,7 +168,8 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
               <>
                 <div className="mt-5"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
                 <label className="mt-5 block font-bold">Prénom de l'explorateur de ton enfant
-                  <input maxLength={30} value={prenom} onChange={(e) => setPrenom(e.target.value)} className={champ} placeholder="À choisir par ton enfant" />
+                  <input maxLength={30} value={prenomExplorateur} onChange={(e) => setPrenomExplorateur(e.target.value)}
+                    className={champ} placeholder="À choisir par ton enfant" />
                   <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Noma, le petit crabe, l'accompagne.</span>
                 </label>
               </>
@@ -90,26 +177,51 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
           </>
         )}
         <label className="mt-5 block font-bold">E-mail
-          <input required type="email" maxLength={120} autoComplete="email" className={champ} placeholder="toi@exemple.fr" />
+          <input required type="email" maxLength={120} autoComplete="email" className={champ} placeholder="toi@exemple.fr"
+            value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="mt-5 block font-bold">Mot de passe
-          <input required type="password" minLength={8} maxLength={80} autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'} className={champ} placeholder="8 caractères minimum" />
-        </label>
-        {mode === 'connexion' && (
+        {!oubli && (
+          <label className="mt-5 block font-bold">Mot de passe
+            <input required type="password" minLength={8} maxLength={80}
+              autoComplete={mode === 'connexion' ? 'current-password' : 'new-password'}
+              className={champ} placeholder="8 caractères minimum"
+              value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
+          </label>
+        )}
+        {mode === 'inscription' && !oubli && (
+          <label className="mt-5 flex items-start gap-3 font-semibold text-[#5d6d63]">
+            <input type="checkbox" checked={conditions} onChange={(e) => setConditions(e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+            <span>
+              J'accepte les{' '}
+              <Link to="/conditions" className="font-bold text-[#c75b39]">conditions d'utilisation</Link>
+              {' '}(version {VERSION_CONDITIONS}) et la{' '}
+              <Link to="/confidentialite" className="font-bold text-[#c75b39]">confidentialité</Link>.
+            </span>
+          </label>
+        )}
+        {mode === 'connexion' && !oubli && (
+          <p className="mt-3 text-sm">
+            <button type="button" className="font-bold text-[#c75b39]"
+              onClick={() => { setOubli(true); setErreur(''); setInfo(''); }}>
+              Mot de passe oublié ?
+            </button>
+          </p>
+        )}
+        {oubli && (
           <p className="mt-3 text-sm text-[#5d6d63]">
-            Mot de passe oublié ? La récupération arrivera avec le vrai compte. En démonstration,
-            aucun identifiant n'est enregistré, il n'y a donc rien à récupérer.
+            Indique ton adresse, on t'envoie un lien pour choisir un nouveau mot de passe.{' '}
+            <button type="button" className="font-bold text-[#c75b39]"
+              onClick={() => { setOubli(false); setErreur(''); setInfo(''); }}>
+              Revenir à la connexion
+            </button>
           </p>
         )}
-        <button type="submit" className="mt-7 w-full rounded-full bg-[#174f3a] px-6 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">
-          {mode === 'connexion' ? 'Se connecter' : 'Créer ton compte'}
+        <button type="submit" disabled={!configure || enCours} className={`mt-7 ${bouton}`}>
+          {enCours ? 'Un instant…' : oubli ? 'Envoyer le lien' : mode === 'connexion' ? 'Se connecter' : 'Créer ton compte'}
         </button>
-        {envoye && (
-          <p className="mt-5 rounded-2xl bg-[#efe0c8] p-4 font-semibold" role="status">
-            Démonstration : aucun identifiant n'a été envoyé ni enregistré. Prépare ton voyage
-            depuis l'accueil, il reste dans cet onglet.
-          </p>
-        )}
+        {info && <Message texte={info} />}
+        {erreur && <Message texte={erreur} erreur />}
         <p className="mt-6 text-center text-[#5d6d63]">
           {mode === 'connexion'
             ? <>Pas encore de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer ton compte</Link></>
@@ -124,29 +236,184 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
 export function Connexion() { return <FormulaireCompte mode="connexion" />; }
 export function Inscription() { return <FormulaireCompte mode="inscription" />; }
 
+export function ReinitialiserMotDePasse() {
+  const { configure, adopterSession } = useCompte();
+  const naviguer = useNavigate();
+  const [pret, setPret] = useState(false);
+  const [motDePasse, setMotDePasse] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    const recue = sessionDepuisUrl();
+    if (!recue) {
+      setErreur("Ce lien n'est plus valable ou a déjà servi. Demande un nouveau lien depuis la page connexion.");
+      return;
+    }
+    adopterSession(recue.session)
+      .then(() => {
+        window.history.replaceState(null, '', window.location.pathname);
+        setPret(true);
+      })
+      .catch(() => setErreur("Ce lien n'est plus valable. Demande un nouveau lien depuis la page connexion."));
+  }, [adopterSession]);
+
+  async function soumettre(e: FormEvent) {
+    e.preventDefault();
+    setErreur('');
+    if (motDePasse.length < 8) { setErreur('Mot de passe : 8 caractères minimum.'); return; }
+    if (motDePasse !== confirmation) { setErreur('Les deux mots de passe ne correspondent pas.'); return; }
+    setEnCours(true);
+    try {
+      const session = lireSession();
+      if (!session) throw new ErreurCompte('Session introuvable. Demande un nouveau lien.');
+      await changerMotDePasse(session, motDePasse);
+      setMotDePasse('');
+      setConfirmation('');
+      setInfo('Mot de passe changé. Tu es connecté, direction ton compte.');
+      window.setTimeout(() => naviguer('/tableau-de-bord', { replace: true }), 900);
+    } catch (err) {
+      setErreur(err instanceof ErreurCompte ? err.message : 'Changement impossible pour le moment.');
+    } finally { setEnCours(false); }
+  }
+
+  return (
+    <section className={`${section} max-w-2xl`}>
+      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+      <h1 className={`${titre} mt-3`}>Nouveau mot de passe.</h1>
+      <form className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm" onSubmit={soumettre} noValidate>
+        {!configure && <PasBranche />}
+        <label className="mt-5 block font-bold">Nouveau mot de passe
+          <input required type="password" minLength={8} maxLength={80} autoComplete="new-password"
+            className={champ} placeholder="8 caractères minimum" disabled={!pret}
+            value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} />
+        </label>
+        <label className="mt-5 block font-bold">Encore une fois
+          <input required type="password" minLength={8} maxLength={80} autoComplete="new-password"
+            className={champ} placeholder="Le même, pour vérifier" disabled={!pret}
+            value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
+        </label>
+        <button type="submit" disabled={!configure || !pret || enCours} className={`mt-7 ${bouton}`}>
+          {enCours ? 'Un instant…' : 'Changer mon mot de passe'}
+        </button>
+        {info && <Message texte={info} />}
+        {erreur && <Message texte={erreur} erreur />}
+        <p className="mt-6 text-center text-[#5d6d63]">
+          <Link to="/connexion" className="font-bold text-[#c75b39]">Revenir à la connexion</Link>
+        </p>
+        <LiensLegaux />
+      </form>
+    </section>
+  );
+}
+
 export function TableauDeBord() {
+  const { configure, chargement, session, deconnecterCompte, oublierSessionLocale } = useCompte();
+  const naviguer = useNavigate();
+  const [profil, setProfil] = useState<ProfilCompte | null>(null);
+  const [nom, setNom] = useState('');
+  const [nomFamille, setNomFamille] = useState('');
+  const [ville, setVille] = useState('');
+  const [pays, setPays] = useState('');
+  const [nouvelEmail, setNouvelEmail] = useState('');
+  const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
+  const [confirmeSuppression, setConfirmeSuppression] = useState(false);
+  const [enCours, setEnCours] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    if (!session) return;
+    let annule = false;
+    lireProfil(session)
+      .then((p) => {
+        if (annule) return;
+        setProfil(p);
+        setNom(p?.first_name ?? String(session.user.user_metadata?.first_name ?? session.user.user_metadata?.full_name ?? ''));
+        setNomFamille(p?.last_name ?? '');
+        setVille(p?.city ?? '');
+        setPays(p?.country ?? '');
+      })
+      .catch(() => { if (!annule) setErreur('Profil illisible pour le moment. Ta connexion, elle, est bien active.'); });
+    return () => { annule = true; };
+  }, [session]);
+
+  if (chargement) {
+    return (
+      <section className={section}>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <h1 className={`${titre} mt-3`}>On vérifie ta session…</h1>
+      </section>
+    );
+  }
+
+  if (!session) {
+    return (
+      <section className={`${section} max-w-2xl`}>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <h1 className={`${titre} mt-3`}>Connecte-toi pour voir ton compte.</h1>
+        <div className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
+          {!configure && <PasBranche />}
+          <p className="mt-4 text-lg text-[#5d6d63]">
+            Cette page est réservée aux voyageurs connectés. Ton voyage en préparation reste
+            accessible sans compte, dans cet onglet.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/connexion" className="rounded-full bg-[#174f3a] px-7 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Se connecter</Link>
+            <Link to="/inscription" className="rounded-full border border-[#174f3a] px-7 py-3.5 font-bold text-[#174f3a] hover:bg-[#dce8dd]">Créer ton compte</Link>
+            <Link to="/#preparer" className="rounded-full px-7 py-3.5 font-bold text-[#c75b39]">Préparer un voyage</Link>
+          </div>
+        </div>
+        <LiensLegaux />
+      </section>
+    );
+  }
+
   const cartes = [
     [Compass, 'Préparer un voyage', 'Seul, à plusieurs ou en famille : destination, dates et qui prend quoi.', '/#preparer'],
-    [ListChecks, 'Ta liste', 'La liste Qui prend quoi de ton voyage en cours, dans cet onglet.', '/#preparer'],
+    [ListChecks, 'Ta liste', "La liste Qui prend quoi de ton voyage en cours, dans cet onglet pour l'instant.", '/#preparer'],
     [Wallet, 'Ton budget', 'Budget par postes, prévu et dépensé, coût par voyageur.', '/#preparer'],
     [Sparkles, 'Propositions à valider', 'En mode famille, ton enfant propose, tu valides avant que ça entre dans la liste.', '/#preparer'],
     [Users, 'Espace enfant', 'Les missions avec Noma, seulement si tu voyages en famille.', '/espace-enfant'],
   ] as const;
+
+  async function action(cle: string, fn: () => Promise<void>) {
+    setErreur('');
+    setInfo('');
+    setEnCours(cle);
+    try { await fn(); }
+    catch (err) { setErreur(err instanceof ErreurCompte ? err.message : 'Action impossible pour le moment.'); }
+    finally { setEnCours(''); }
+  }
+
   return (
     <section className={section}>
-      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
-      <h1 className={`${titre} mt-3`}>Tes voyages, au même endroit.</h1>
-      <div className="mt-6 max-w-2xl"><BandeauDemo /></div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+          <h1 className={`${titre} mt-3`}>Bonjour{nom ? ` ${nom}` : ''}.</h1>
+          <p className="mt-3 font-semibold text-[#5d6d63]">Connecté avec {masquerEmail(session.user.email)}</p>
+        </div>
+        <button type="button" className="flex items-center gap-2 rounded-full border border-[#174f3a] px-6 py-3 font-bold text-[#174f3a] hover:bg-[#dce8dd]"
+          onClick={() => void deconnecterCompte().then(() => naviguer('/connexion'))}>
+          <LogOut className="h-5 w-5" /> Se déconnecter
+        </button>
+      </div>
+
       <div className="mt-10 rounded-[2rem] border border-dashed border-[#e2d5bd] bg-white p-8 text-center">
-        <h2 className="font-display text-2xl font-bold">Aucun voyage enregistré pour l'instant</h2>
+        <h2 className="font-display text-2xl font-bold">Aucun voyage sauvegardé sur ton compte pour l'instant</h2>
         <p className="mx-auto mt-2 max-w-xl text-[#5d6d63]">
-          C'est normal en démonstration : ton voyage en cours reste dans cet onglet, rien n'est envoyé.
-          Quand le vrai compte arrivera, tes voyages se retrouveront ici.
+          Ton compte est réel et ton profil est gardé. Le voyage que tu prépares reste encore dans
+          cet onglet : sa sauvegarde sur ton compte, retrouvée sur tes autres appareils, est la
+          prochaine étape.
         </p>
         <Link to="/#preparer" className="mt-6 inline-block rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#a84a2e]">
           Préparer un voyage
         </Link>
       </div>
+
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {cartes.map(([Icon, a, b, lien]) => (
           <Link key={a} to={lien} className="rounded-[1.75rem] border border-[#e2d5bd] bg-white p-6 transition hover:border-[#c75b39]">
@@ -156,10 +423,118 @@ export function TableauDeBord() {
           </Link>
         ))}
       </div>
-      <p className="mt-10 max-w-2xl text-sm text-[#5d6d63]">
-        Suppression de compte : elle arrivera avec le vrai compte. En démonstration, il n'y a aucun
-        compte ni aucune donnée enregistrée à supprimer, fermer l'onglet suffit.
-      </p>
+
+      {info && <Message texte={info} />}
+      {erreur && <Message texte={erreur} erreur />}
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <form className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7"
+          onSubmit={(e) => { e.preventDefault(); void action('profil', async () => {
+            const maj = await majProfil(session, {
+              first_name: nom.trim() || null,
+              last_name: nomFamille.trim() || null,
+              city: ville.trim() || null,
+              country: pays.trim() || null,
+            });
+            setProfil(maj ?? profil);
+            setInfo('Profil enregistré. Il reste privé, visible par toi seul.');
+          }); }}>
+          <h2 className="font-display text-2xl font-bold">Ton profil privé</h2>
+          <label className="mt-5 block font-bold">Prénom
+            <input maxLength={60} autoComplete="given-name" className={champ} value={nom} onChange={(e) => setNom(e.target.value)} />
+          </label>
+          <label className="mt-5 block font-bold">Nom
+            <input maxLength={60} autoComplete="family-name" className={champ} placeholder="Ton nom"
+              value={nomFamille} onChange={(e) => setNomFamille(e.target.value)} />
+          </label>
+          <label className="mt-5 block font-bold">Ville
+            <input maxLength={80} autoComplete="address-level2" className={champ} placeholder="Ta ville"
+              value={ville} onChange={(e) => setVille(e.target.value)} />
+          </label>
+          <label className="mt-5 block font-bold">Pays
+            <input maxLength={80} autoComplete="country-name" className={champ} placeholder="Ton pays"
+              value={pays} onChange={(e) => setPays(e.target.value)} />
+          </label>
+          <button type="submit" disabled={enCours === 'profil'} className={`mt-6 ${bouton}`}>
+            {enCours === 'profil' ? 'Un instant…' : 'Enregistrer mon profil'}
+          </button>
+        </form>
+
+        <div className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7">
+          <h2 className="font-display text-2xl font-bold">Tes données, ton choix</h2>
+          <form className="mt-5" onSubmit={(e) => { e.preventDefault(); void action('email', async () => {
+            const souci = validerEmail(nouvelEmail);
+            if (souci) throw new ErreurCompte(souci);
+            await changerEmail(session, nouvelEmail.trim());
+            setNouvelEmail('');
+            setInfo("Demande envoyée. Confirme depuis la nouvelle adresse, et l'ancienne sera aussi informée.");
+          }); }}>
+            <label className="block font-bold">Changer d'adresse e-mail
+              <input type="email" maxLength={120} autoComplete="email" className={champ} placeholder="nouvelle@exemple.fr"
+                value={nouvelEmail} onChange={(e) => setNouvelEmail(e.target.value)} />
+            </label>
+            <button type="submit" disabled={enCours === 'email'} className={`mt-4 ${bouton}`}>
+              {enCours === 'email' ? 'Un instant…' : "Demander le changement d'adresse"}
+            </button>
+          </form>
+
+          <button type="button" disabled={enCours === 'export'}
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-[#174f3a] px-6 py-4 font-bold text-[#174f3a] hover:bg-[#dce8dd] disabled:opacity-60"
+            onClick={() => void action('export', async () => {
+              const acceptations = await lireAcceptations(session);
+              const donnees = {
+                exporte_le: new Date().toISOString(),
+                compte: {
+                  id: session.user.id,
+                  email: session.user.email ?? null,
+                  cree_le: session.user.created_at ?? null,
+                },
+                profil,
+                conditions_acceptees: acceptations,
+                note: "Export du compte seulement. Les voyages préparés dans l'onglet ne sont pas encore sauvegardés sur le compte.",
+              };
+              const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
+              const lien = document.createElement('a');
+              lien.href = URL.createObjectURL(blob);
+              lien.download = 'nomadly-mes-donnees.json';
+              lien.click();
+              URL.revokeObjectURL(lien.href);
+              setInfo('Export téléchargé : compte, profil et conditions acceptées.');
+            })}>
+            <Download className="h-5 w-5" /> Télécharger mes données
+          </button>
+
+          <div className="mt-8 rounded-2xl bg-[#f6ddd2] p-5">
+            <h3 className="font-display text-xl font-bold text-[#7a2d18]">Supprimer ton compte</h3>
+            <p className="mt-2 text-sm font-semibold text-[#7a2d18]">
+              Définitif : compte et profil disparaissent. Redonne ton mot de passe pour confirmer
+              que c'est bien toi.
+            </p>
+            <label className="mt-4 block font-bold text-[#7a2d18]">Ton mot de passe
+              <input type="password" maxLength={80} autoComplete="current-password" className={champ}
+                value={motDePasseSuppression} onChange={(e) => setMotDePasseSuppression(e.target.value)} />
+            </label>
+            <label className="mt-4 flex items-start gap-3 font-semibold text-[#7a2d18]">
+              <input type="checkbox" checked={confirmeSuppression}
+                onChange={(e) => setConfirmeSuppression(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-[#a84a2e]" />
+              <span>Je comprends, je veux supprimer mon compte pour de bon.</span>
+            </label>
+            <button type="button" disabled={enCours === 'suppression' || !confirmeSuppression || !motDePasseSuppression}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#a84a2e] px-6 py-4 font-bold text-white hover:bg-[#7a2d18] disabled:opacity-50"
+              onClick={() => void action('suppression', async () => {
+                if (!session.user.email) throw new ErreurCompte('Adresse du compte introuvable.');
+                await connecter(session.user.email, motDePasseSuppression);
+                setMotDePasseSuppression('');
+                await supprimerCompte(session);
+                oublierSessionLocale();
+                naviguer('/connexion', { replace: true });
+              })}>
+              <Trash2 className="h-5 w-5" /> Supprimer mon compte
+            </button>
+          </div>
+        </div>
+      </div>
       <LiensLegaux />
     </section>
   );

@@ -44,6 +44,7 @@ export default function Layout() {
       '/connexion': 'Connexion · Nomadly',
       '/inscription': 'Inscription · Nomadly',
       '/tableau-de-bord': 'Tes voyages · Nomadly',
+      '/reinitialiser-mot-de-passe': 'Nouveau mot de passe · Nomadly',
       '/mentions-legales': 'Mentions légales · Nomadly',
       '/confidentialite': 'Confidentialité · Nomadly',
       '/conditions': "Conditions d'utilisation · Nomadly",
