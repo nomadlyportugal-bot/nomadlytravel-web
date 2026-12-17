@@ -88,7 +88,7 @@ export function GpsItineraire() {
         consultable hors ligne quand le réseau disparaît.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-5 rounded-3xl border border-[#e2d5bd] bg-white p-5">
-        <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces, sa carapace à patchs et son appareil photo" width={760} height={677} loading="lazy" className="h-28 w-32 rounded-[1.5rem] border-4 border-white object-contain shadow" />
+        <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon, entier avec ses pinces, sa carapace à patchs et son appareil photo" width={760} height={760} loading="lazy" className="h-28 w-32 rounded-[1.5rem] border-4 border-white object-contain shadow" />
         <p className="min-w-[240px] flex-1 text-lg text-[#5d6d63]"><strong className="text-[#14231d]">Noma, le petit crabe, suit le voyage.</strong> À chaque étape terminée, une étoile pour l'enfant dans son espace, pendant que les parents gardent la carte et la position.</p>
       </div>
       <div className="mt-10"><GpsDemo /></div>
