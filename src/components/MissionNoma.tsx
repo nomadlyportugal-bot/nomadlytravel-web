@@ -6,21 +6,24 @@ import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } fro
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
   const [etape, setEtape] = useState(0);
-  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant } = useExplorateurPartage();
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
-  const [trouves, setTrouves] = useState<string[]>([]);
   // Les objets viennent des parents : l'enfant voit le résultat, il ne
   // configure pas sa liste, il coche ce qu'il trouve.
   const objets = objetsEnfant[univers.id]?.length ? objetsEnfant[univers.id] : univers.mission.map((m) => m.objet);
+  // Source unique : les objets trouvés vivent dans l'état partagé, le
+  // compteur des parents se met à jour quand l'enfant coche sa mission.
+  const trouves = (objetsFaits[univers.id] ?? []).filter((o) => objets.includes(o));
   const iconeDe = (objet: string) => univers.mission.find((m) => m.objet === objet)?.icone ?? '🎒';
   const total = objets.length;
-  const fini = etape >= total;
+  const etapeAffichee = Math.max(etape, Math.min(trouves.length, total));
+  const fini = etapeAffichee >= total;
 
   const avancer = (objet: string) => {
-    setTrouves((t) => [...t, objet]);
+    if (!trouves.includes(objet)) setObjetsFaits(univers.id, [...trouves, objet]);
     setEtape((e) => e + 1);
   };
-  const rejouer = () => { setEtape(0); setTrouves([]); };
+  const rejouer = () => { setEtape(0); setObjetsFaits(univers.id, []); };
 
   return (
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
@@ -68,9 +71,9 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       {!fini && (
         <div className="mt-6 text-center">
           <p className="text-lg font-semibold text-[#14231d]">Tes parents ont préparé ta mission. Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
-          <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objets[etape])}</p>
-          <p className="mt-2 text-xl font-bold text-[#14231d]">{objets[etape]}</p>
-          <Button onClick={() => avancer(objets[etape])} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
+          <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objets[etapeAffichee])}</p>
+          <p className="mt-2 text-xl font-bold text-[#14231d]">{objets[etapeAffichee]}</p>
+          <Button onClick={() => avancer(objets[etapeAffichee])} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
             Je l'ai trouvé !
           </Button>
         </div>
@@ -84,7 +87,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           </Button>
         </div>
       )}
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Mission préparée par les parents dans leur partie : ici, l'enfant voit le résultat, il coche ce qu'il trouve, sans changer la liste. Rien n'est enregistré.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Mission préparée par les parents dans leur partie : ici, l'enfant voit le résultat, il coche ce qu'il trouve, sans changer la liste. Gardé dans cet onglet seulement, rien n'est envoyé.</p>
     </div>
   );
 }

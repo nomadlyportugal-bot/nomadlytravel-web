@@ -161,7 +161,7 @@ export default function Home() {
       <section id="noma" className="bg-[#f7f1e5]">
         <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
           <div className="grid grid-cols-2 gap-4">
-            <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon, peluche orange à carapace matelassée et patchs de voyage" width={725} height={784} loading="lazy" className="col-span-2 w-full object-contain" />
+            <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon, peluche orange à carapace matelassée et patchs de voyage" width={640} height={638} loading="lazy" className="col-span-2 w-full object-contain" />
             <img src={ASSETS.patchsDetail} alt="Patchs de voyage de Noma, étoile, cœur et palmier" width={520} height={566} loading="lazy" className="w-full rounded-[1.5rem] border-4 border-white shadow" />
             <img src={ASSETS.pelucheBoite} alt="Noma, le petit crabe, dans sa boîte Nomadly Travel" width={760} height={760} loading="lazy" className="w-full rounded-[1.5rem] border-4 border-white shadow" />
           </div>

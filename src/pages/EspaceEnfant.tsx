@@ -12,7 +12,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
  * Démonstration locale : rien n'est envoyé ni enregistré.
  */
 export default function EspaceEnfant() {
-  const { explorateur, setExplorateur, prenom, setPrenom } = useExplorateurPartage();
+  const { explorateur, setExplorateur, prenom, setPrenom, universParents } = useExplorateurPartage();
   const [universId, setUniversId] = useState<UniversId>('velo');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const nom = prenom.trim();
@@ -53,21 +53,18 @@ export default function EspaceEnfant() {
                 </button>
               ))}
             </div>
-            <label className="mt-8 block font-extrabold text-[#14231d]">2. Donne-lui ton nom, ou invente le sien
+            <label className="mt-8 block min-w-0 font-extrabold text-[#14231d]"><span className="block">2. Donne-lui ton nom, ou invente le sien</span>
               <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={30}
                 placeholder="À toi de le nommer"
                 className="mt-2 w-full max-w-md rounded-2xl border-2 border-[#e2d5bd] bg-white px-5 py-4 text-lg font-bold text-[#14231d] outline-none focus:border-[#c75b39]" />
-              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : il prend le tien. Rien n'est enregistré, tout reste dans cette page.</span>
+              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : il prend le tien. Gardé dans cet onglet seulement, rien n'est envoyé.</span>
             </label>
           </div>
           <div className="mx-auto w-full max-w-[420px]">
-            <div className="grid h-[440px] grid-cols-[minmax(0,1fr)_140px] gap-0 overflow-hidden rounded-[2.5rem] bg-[#efe0c8] p-4">
-              <div className="relative min-w-0">
-                <img key={choisi.id} src={choisi.img} alt={nom ? `${nom}, ${choisi.label.toLowerCase()}, en pied` : `${choisi.label} sans nom, en pied`} className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-2xl" />
-              </div>
-              <div className="relative z-20 -ml-8 flex min-w-0 items-end pb-0">
-                <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="w-full object-contain" />
-              </div>
+            <div className="relative h-[440px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8]">
+              <div aria-hidden="true" className="absolute bottom-[3%] left-[8%] right-[6%] h-8 rounded-[50%] bg-[#14231d]/15 blur-md" />
+              <img key={choisi.id} src={choisi.img} alt={nom ? `${nom}, ${choisi.label.toLowerCase()}, en pied` : `${choisi.label} sans nom, en pied`} className="absolute bottom-0 left-[12%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl" />
+              <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="absolute bottom-[1%] right-[4%] z-20 w-[42%] max-w-[190px] object-contain" />
             </div>
             <p className="mt-3 text-center font-extrabold text-[#14231d]">
               {nom ? `${nom} et Noma, prêts à préparer le voyage !` : 'Ton explorateur et Noma, prêts à préparer le voyage !'}
@@ -80,8 +77,8 @@ export default function EspaceEnfant() {
       <section className="border-y border-[#e2d5bd] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">3. Découvre ta mission, préparée par tes parents</h2>
-          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Tes parents ont préparé la liste de ce que tu dois prendre. Aide {nom || 'ton explorateur'} à remplir son sac : un objet à la fois, tu coches ce que tu trouves, une étoile par objet. La liste ne se change pas ici.</p>
-          <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label="Comment vous partez">
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Tes parents ont préparé la liste de ce que tu dois prendre, en {UNIVERS[universParents].label.toLowerCase()}. Aide {nom || 'ton explorateur'} à remplir son sac : un objet à la fois, tu coches ce que tu trouves, une étoile par objet. La liste ne se change pas ici. Les boutons ci-dessous changent juste ton véhicule en 3D, pas ta mission.</p>
+          <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label="Ton véhicule en 3D">
             {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
               <button key={id} type="button" role="tab" aria-selected={universId === id} onClick={() => setUniversId(id)}
                 className={`rounded-full px-6 py-3 font-extrabold ${universId === id ? 'bg-[#174f3a] text-[#f7f1e5]' : 'border-2 border-[#174f3a] text-[#174f3a] hover:bg-[#dce8dd]'}`}>
@@ -90,7 +87,7 @@ export default function EspaceEnfant() {
             ))}
           </div>
           <div className="mt-8 max-w-3xl"><SceneEnfant3D key={universId} univers={universId} /></div>
-          <div className="mt-8 max-w-3xl"><MissionNoma key={universId} univers={UNIVERS[universId]} sansConfiguration /></div>
+          <div className="mt-8 max-w-3xl"><MissionNoma key={universParents} univers={UNIVERS[universParents]} sansConfiguration /></div>
         </div>
       </section>
 
