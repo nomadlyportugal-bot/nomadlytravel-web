@@ -1,14 +1,17 @@
-import { Star, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Star, RotateCcw, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
 import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
 import { filtrerMissionMeteo, saisonHabituelle } from '@/data/liste';
+import { IDEES_PLAISIR } from '@/data/propositions';
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
-  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant } = useExplorateurPartage();
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant, propositions, proposerObjetEnfant } = useExplorateurPartage();
+  const [idee, setIdee] = useState('');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
-  // Les objets viennent des parents : l'enfant voit le résultat, il ne
-  // configure pas sa liste, il coche ce qu'il trouve.
+  // Objets imposés par les parents, plus les objets plaisir proposés par
+  // l'enfant et validés par les parents. L'enfant coche ce qu'il trouve.
   const objetsBruts = objetsEnfant[univers.id]?.length ? objetsEnfant[univers.id] : univers.mission.map((m) => m.objet);
   const objets = filtrerMissionMeteo(objetsBruts, saisonHabituelle(assistant.destination, assistant.depart || new Date().toISOString().slice(0, 10)).saison);
   // Source unique : les objets trouvés vivent dans l'état partagé, le
@@ -89,7 +92,40 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           </Button>
         </div>
       )}
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">L'enfant propose des objets en mission, les parents valident dans leur partie. Gardé dans cet onglet seulement, rien n'est envoyé.</p>
+      <div className="mt-6 rounded-3xl bg-white p-5">
+        <p className="font-extrabold text-[#14231d]">Propose un objet à tes parents 🎒</p>
+        <p className="mt-1 text-sm text-[#5d6d63]">Un objet plaisir que tu aimerais emporter. Tes parents valident dans leur partie, et il entre dans ta mission.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {IDEES_PLAISIR.filter((i) => !objetsBruts.some((o) => o.toLowerCase() === i.toLowerCase())).map((i) => (
+            <button key={i} type="button" onClick={() => proposerObjetEnfant(univers.id, i)}
+              className="min-h-[48px] rounded-full border-2 border-[#c75b39] px-4 font-bold text-[#a84a2e] hover:bg-[#fff3d6]">
+              <Plus className="mr-1 inline h-4 w-4" />{i}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <input value={idee} onChange={(e) => setIdee(e.target.value)} maxLength={40}
+            placeholder="Ou écris ton idée" aria-label="Propose un objet à tes parents"
+            className="min-h-[52px] min-w-0 flex-1 rounded-2xl border border-[#e2d5bd] bg-white px-4 font-semibold text-[#14231d] outline-none focus:border-[#c75b39]" />
+          <Button type="button" disabled={!idee.trim()}
+            onClick={() => { proposerObjetEnfant(univers.id, idee); setIdee(''); }}
+            className="min-h-[52px] shrink-0 rounded-2xl bg-[#c75b39] font-bold text-white hover:bg-[#a84a2e]">
+            Proposer
+          </Button>
+        </div>
+        {propositions.filter((pr) => pr.univers === univers.id).length > 0 && (
+          <ul className="mt-4 space-y-2" aria-live="polite">
+            {propositions.filter((pr) => pr.univers === univers.id).map((pr) => (
+              <li key={pr.id} className="rounded-2xl bg-[#f7f1e5] px-4 py-3 font-semibold text-[#14231d]">
+                {pr.objet} — {pr.statut === 'attente' && '⏳ en attente de tes parents'}
+                {pr.statut === 'validee' && '⭐ validé par tes parents, il est dans ta mission !'}
+                {pr.statut === 'refusee' && '💛 pas cette fois, Noma garde ton idée pour un autre voyage.'}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Remarque : liste gardée dans cet onglet, rien n'est envoyé.</p>
     </div>
   );
 }
