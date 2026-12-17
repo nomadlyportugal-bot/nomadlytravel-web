@@ -32,7 +32,7 @@ export default function Home() {
             <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
           </div>
           <div className="relative">
-            <DuoExplorateurNoma avecBouton />
+            <DuoExplorateurNoma avecBouton nomaAnime />
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">

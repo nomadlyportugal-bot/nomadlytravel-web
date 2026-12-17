@@ -11,7 +11,7 @@
  * Règle couleur 70-25-5 : fond sable crème dominant, texte et secondaire
  * encre / vert profond, punchy terracotta et doré en accents seulement.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
@@ -76,8 +76,23 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
  * visibles, se relaient en fondu toutes les 2 secondes, Noma le crabe à côté
  * sans recouvrir le personnage. Pas de sélection ici : l'enfant configure
  * dans son espace dédié. Cadrage contain strict, jamais de crop. */
-export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }: { className?: string; avecBouton?: boolean }) {
+export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, nomaAnime = false }: { className?: string; avecBouton?: boolean; nomaAnime?: boolean }) {
   const [index, setIndex] = useState(0);
+  const sceneNomaRef = useRef<HTMLDivElement>(null);
+  // Bascule profondeur légère au survol ou au toucher, variables CSS seulement.
+  const basculerNoma = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = sceneNomaRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--noma-ry', `${(x * 14).toFixed(1)}deg`);
+    el.style.setProperty('--noma-rx', `${(-y * 10).toFixed(1)}deg`);
+  };
+  const recentrerNoma = () => {
+    sceneNomaRef.current?.style.setProperty('--noma-ry', '0deg');
+    sceneNomaRef.current?.style.setProperty('--noma-rx', '0deg');
+  };
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = window.setInterval(() => setIndex((i) => (i + 1) % EXPLORATEURS.length), 2000);
@@ -97,10 +112,25 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false }:
             {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
           </div>
         </div>
-        {/* Colonne Noma séparée : jamais en médaillon par-dessus le corps. */}
+        {/* Colonne Noma séparée : jamais en médaillon par-dessus le corps.
+            Sur l'accueil, Noma version site animé en code léger : flottement,
+            bascule profondeur, étoiles sobres, ombre qui respire. */}
         <div className="flex min-w-0 items-end pb-1">
-          <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
-            className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+          {nomaAnime ? (
+            <div ref={sceneNomaRef} className="noma-scene" onPointerMove={basculerNoma} onPointerLeave={recentrerNoma} onPointerUp={recentrerNoma}>
+              <span className="noma-etoile" style={{ top: '2%', left: '6%' }} aria-hidden="true">✦</span>
+              <span className="noma-etoile" style={{ top: '14%', right: '4%', animationDelay: '1.2s' }} aria-hidden="true">✦</span>
+              <span className="noma-etoile" style={{ bottom: '22%', left: '0%', animationDelay: '2.3s' }} aria-hidden="true">✦</span>
+              <div className="noma-bascule">
+                <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
+                  className="noma-flotte w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+              </div>
+              <span className="noma-ombre" aria-hidden="true" />
+            </div>
+          ) : (
+            <img src={nomaCompagnon} alt="" width={760} height={760} loading="eager"
+              className="w-full rounded-[1.5rem] border-4 border-white object-contain shadow-xl" />
+          )}
         </div>
       </div>
       <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
