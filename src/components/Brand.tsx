@@ -30,11 +30,18 @@ export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
 /** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
 // Règle produit : ce que doit prendre l'enfant, ce sont les parents qui le
 // règlent dans leur partie. L'enfant voit juste le résultat en mission.
+export type AssistantParents = {
+  etape: number; destination: string; duree: number; lessive: 'oui' | 'non';
+  depart: string; retour: string;
+  adultes: number; enfants: number; budget: string; coches: string[];
+  attributions: Record<string, string>;
+};
 type EtatPartage = {
   explorateur: ExplorateurId; prenom: string;
   universParents: UniversId;
   objetsEnfant: Record<UniversId, string[]>;
   objetsFaits: Record<UniversId, string[]>;
+  assistant: AssistantParents;
 };
 const CLE_SESSION = 'nomadly-session-v1';
 const etatPartage: EtatPartage = {
@@ -47,6 +54,7 @@ const etatPartage: EtatPartage = {
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
   objetsFaits: { velo: [], van: [], rando: [] },
+  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {} },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -58,6 +66,22 @@ try {
     if (lu.explorateur && EXPLORATEURS.some((e) => e.id === lu.explorateur)) etatPartage.explorateur = lu.explorateur;
     if (typeof lu.prenom === 'string') etatPartage.prenom = lu.prenom.slice(0, 30);
     if (lu.universParents && lu.universParents in UNIVERS) etatPartage.universParents = lu.universParents;
+    if (lu.assistant && typeof lu.assistant === 'object') {
+      const a = lu.assistant;
+      etatPartage.assistant = {
+        etape: Number.isInteger(a.etape) ? Math.min(3, Math.max(0, a.etape)) : 0,
+        destination: typeof a.destination === 'string' ? a.destination.slice(0, 80) : '',
+        duree: Number.isFinite(a.duree) ? Math.min(30, Math.max(2, a.duree)) : 7,
+        lessive: a.lessive === 'non' ? 'non' : 'oui',
+        depart: typeof a.depart === 'string' ? a.depart.slice(0, 10) : '',
+        retour: typeof a.retour === 'string' ? a.retour.slice(0, 10) : '',
+        attributions: a.attributions && typeof a.attributions === 'object' ? Object.fromEntries(Object.entries(a.attributions).filter(([, v]) => typeof v === 'string').slice(0, 50)) : {},
+        adultes: Number.isInteger(a.adultes) ? Math.min(10, Math.max(1, a.adultes)) : 2,
+        enfants: Number.isInteger(a.enfants) ? Math.min(10, Math.max(0, a.enfants)) : 2,
+        budget: typeof a.budget === 'string' ? a.budget.slice(0, 20) : '',
+        coches: Array.isArray(a.coches) ? a.coches.filter((o) => typeof o === 'string').slice(0, 100) : [],
+      };
+    }
     (Object.keys(UNIVERS) as UniversId[]).forEach((id) => {
       const objets = lu.objetsEnfant?.[id];
       if (Array.isArray(objets) && objets.length) etatPartage.objetsEnfant[id] = objets.filter((o) => typeof o === 'string').slice(0, 12);
@@ -83,6 +107,11 @@ export function useExplorateurPartage() {
     universParents: etatPartage.universParents,
     setUniversParents: (univers: UniversId) => { etatPartage.universParents = univers; notifier(); },
     objetsFaits: etatPartage.objetsFaits,
+    assistant: etatPartage.assistant,
+    setAssistant: (partiel: Partial<AssistantParents>) => {
+      etatPartage.assistant = { ...etatPartage.assistant, ...partiel };
+      notifier();
+    },
     setObjetsFaits: (univers: UniversId, faits: string[]) => {
       etatPartage.objetsFaits = { ...etatPartage.objetsFaits, [univers]: faits };
       notifier();
