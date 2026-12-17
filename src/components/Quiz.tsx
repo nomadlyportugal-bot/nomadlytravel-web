@@ -168,7 +168,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
 
           {enfants > 0 && (
             <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
-              <h4 className="font-bold text-[#14231d]">Les affaires de l'enfant, réglées par les parents</h4>
+              <h4 className="font-bold text-[#14231d]">Choisissez les missions de vos enfants</h4>
               <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Cocher ici marque l'objet trouvé dans sa mission, et inversement. Tout est gardé dans cet onglet seulement, rien n'est envoyé.</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {objetsMission.map((objet) => (

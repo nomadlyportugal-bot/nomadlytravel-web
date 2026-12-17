@@ -34,14 +34,14 @@ export default function AppRoutes() {
         <Route path="confidentialite" element={
           <Legal titrePage="Confidentialité">
             <p>Le prototype du site fonctionne sans compte : tes choix sont gardés dans cet onglet seulement, le temps de la session, et rien n'est envoyé à un serveur. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
-            <p>Les enfants ne sont jamais visibles par des inconnus : ce qu'ils doivent prendre est réglé par les parents dans leur partie, ils voient juste le résultat en mission.</p>
+            <p>Les enfants ne sont jamais visibles par des inconnus : ils proposent des objets en mission et les parents valident avant que ça entre dans la liste.</p>
             <p>[Responsable du traitement des e-mails de la bêta à compléter]</p>
             <p>[Durée de conservation des e-mails de la bêta à compléter]</p>
           </Legal>
         } />
         <Route path="conditions" element={
           <Legal titrePage="Conditions d'utilisation">
-            <p>Version prototype, gratuite, fournie pour tester la préparation de voyage en famille.</p>
+            <p>Version prototype, gratuite, fournie pour tester la préparation de voyage, seul, à plusieurs ou en famille.</p>
             <p>[Conditions complètes à rédiger au lancement commercial, avec l'offre premium si elle est confirmée.]</p>
           </Legal>
         } />

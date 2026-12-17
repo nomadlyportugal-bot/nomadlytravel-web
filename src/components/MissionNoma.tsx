@@ -72,7 +72,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       )}
       {!fini && (
         <div className="mt-6 text-center">
-          <p className="text-lg font-semibold text-[#14231d]">Tes parents ont préparé ta mission. Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
+          <p className="text-lg font-semibold text-[#14231d]">Prépare le voyage avec NOMA, le petit crabe. Il te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
           <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objetActuel!)}</p>
           <p className="mt-2 text-xl font-bold text-[#14231d]">{objetActuel}</p>
           <Button onClick={() => avancer(objetActuel!)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
@@ -83,13 +83,13 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       {fini && (
         <div className="mt-6 text-center">
           <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {total} étoiles gagnées avec Noma.</p>
-          <p className="mt-3 text-[#14231d]">Tes parents voient ton sac plein dans leur partie. Personne d'autre ne le voit.</p>
+          <p className="mt-3 text-[#14231d]">Tes parents sont heureux de découvrir le résultat de tes missions ! Personne d'autre ne le voit.</p>
           <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
             <RotateCcw className="mr-2 h-4 w-4" /> Rejouer
           </Button>
         </div>
       )}
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Mission préparée par les parents dans leur partie : ici, l'enfant voit le résultat, il coche ce qu'il trouve, sans changer la liste. Gardé dans cet onglet seulement, rien n'est envoyé.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">L'enfant propose des objets en mission, les parents valident dans leur partie. Gardé dans cet onglet seulement, rien n'est envoyé.</p>
     </div>
   );
 }

@@ -6,9 +6,9 @@ import { Logo2027 } from './Brand';
 export function Logo() { return <Logo2027 />; }
 
 const PREPARER = [
-  ['/famille-velo', Bike, 'Famille à vélo', 'Sacoches, casques et missions'],
-  ['/famille-van', BusFront, 'Famille en van', 'Couchages, repas et affaires de chacun'],
-  ['/famille-rando', Footprints, 'Famille en rando', 'Sacs équilibrés et goûters comptés'],
+  ['/famille-velo', Bike, 'À vélo', 'Sacoches, casques et répartition'],
+  ['/famille-van', BusFront, 'En van', 'Couchages, repas et affaires de chacun'],
+  ['/famille-rando', Footprints, 'En rando', 'Sacs équilibrés et affaires de chacun'],
 ] as const;
 
 export default function Layout() {
@@ -29,18 +29,18 @@ export default function Layout() {
   };
   useEffect(() => {
     const titres: Record<string, string> = {
-      '/': 'Nomadly · Prépare, vis et garde tes voyages, en famille',
+      '/': 'Nomadly · Prépare, vis et garde tes voyages',
       '/espace-enfant': 'Espace enfant · Nomadly',
       '/application': "L'application · Nomadly",
       '/gps-itineraire': 'GPS et itinéraire · Nomadly',
       '/carnet-voyage': 'Carnet de voyage · Nomadly',
-      '/tribu': 'La tribu des familles · Nomadly',
+      '/tribu': 'La tribu des voyageurs · Nomadly',
       '/prix': 'Prix · Nomadly',
       '/a-propos': 'À propos · Nomadly',
       '/contact': 'Contact · Nomadly',
-      '/famille-velo': 'Famille à vélo · Nomadly',
-      '/famille-van': 'Famille en van · Nomadly',
-      '/famille-rando': 'Famille en rando · Nomadly',
+      '/famille-velo': 'Préparer un voyage à vélo · Nomadly',
+      '/famille-van': 'Préparer un voyage en van · Nomadly',
+      '/famille-rando': 'Préparer une randonnée · Nomadly',
       '/connexion': 'Connexion · Nomadly',
       '/inscription': 'Inscription · Nomadly',
       '/tableau-de-bord': 'Mon voyage · Nomadly',
@@ -49,7 +49,7 @@ export default function Layout() {
       '/confidentialite': 'Confidentialité · Nomadly',
       '/conditions': "Conditions d'utilisation · Nomadly",
     };
-    document.title = titres[pathname] ?? 'Nomadly · Voyages en famille';
+    document.title = titres[pathname] ?? 'Nomadly · Voyages pour tous';
     window.scrollTo(0, 0);
     setMenuPreparer(false);
     setMenuMobile(false);
@@ -175,13 +175,13 @@ export default function Layout() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-12 sm:px-6 md:grid-cols-4 md:pb-12">
           <div className="md:col-span-2">
             <Logo2027 />
-            <p className="mt-4 max-w-sm text-[#5d6d63]">Prépare, vis et garde tes voyages, en famille. Chacun sait quoi prendre, même les enfants.</p>
+            <p className="mt-4 max-w-sm text-[#5d6d63]">Prépare, vis et garde tes voyages, seul, à plusieurs ou en famille. Chacun sait quoi prendre, même les enfants.</p>
           </div>
           <nav aria-label="Voyager" className="flex flex-col gap-3">
             <p className="font-display text-lg font-bold">Voyager</p>
-            <Link to="/famille-velo" className="flex items-center gap-2 hover:text-[#a84a2e]"><Bike className="h-4 w-4" /> Famille à vélo</Link>
-            <Link to="/famille-van" className="flex items-center gap-2 hover:text-[#a84a2e]"><BusFront className="h-4 w-4" /> Famille en van</Link>
-            <Link to="/famille-rando" className="flex items-center gap-2 hover:text-[#a84a2e]"><Footprints className="h-4 w-4" /> Famille en rando</Link>
+            <Link to="/famille-velo" className="flex items-center gap-2 hover:text-[#a84a2e]"><Bike className="h-4 w-4" /> À vélo</Link>
+            <Link to="/famille-van" className="flex items-center gap-2 hover:text-[#a84a2e]"><BusFront className="h-4 w-4" /> En van</Link>
+            <Link to="/famille-rando" className="flex items-center gap-2 hover:text-[#a84a2e]"><Footprints className="h-4 w-4" /> En rando</Link>
             <Link to="/gps-itineraire" className="hover:text-[#a84a2e]">GPS et itinéraire · V2</Link>
             <Link to="/carnet-voyage" className="hover:text-[#a84a2e]">Carnet de voyage · V2</Link>
             <Link to="/tribu" className="hover:text-[#a84a2e]">La tribu · V3</Link>

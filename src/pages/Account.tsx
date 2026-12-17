@@ -20,8 +20,8 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
   return (
     <section className={`${section} grid items-center gap-12 lg:grid-cols-2`}>
       <div>
-        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Compte famille</p>
-        <h1 className={`${titre} mt-3`}>{mode === 'connexion' ? 'Bon retour sur le chemin.' : 'Crée le compte de ta famille.'}</h1>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <h1 className={`${titre} mt-3`}>{mode === 'connexion' ? 'Bon retour sur le chemin.' : 'Crée ton compte voyageur.'}</h1>
         <p className="mt-5 max-w-lg text-lg text-[#5d6d63]">
           Le compte sert à retrouver tes voyages, inviter les autres voyageurs et garder les missions des enfants
           dans le cercle familial. Les enfants ne sont jamais visibles par des inconnus.
@@ -61,7 +61,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         )}
         <p className="mt-6 text-center text-[#5d6d63]">
           {mode === 'connexion'
-            ? <>Pas encore de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer le compte famille</Link></>
+            ? <>Pas encore de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer ton compte</Link></>
             : <>Déjà un compte ? <Link to="/connexion" className="font-bold text-[#c75b39]">Se connecter</Link></>}
         </p>
         <p className="mt-4 flex items-start gap-2 text-sm text-[#5d6d63]">
@@ -79,7 +79,7 @@ export function Inscription() { return <FormulaireCompte mode="inscription" />; 
 export function TableauDeBord() {
   return (
     <section className={section}>
-      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Tableau de bord famille</p>
+      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Tableau de bord voyage</p>
       <h1 className={`${titre} mt-3`}>Tes voyages, au même endroit.</h1>
       <p className="mt-5 max-w-2xl text-lg text-[#5d6d63]">
         Démonstration de l'espace compte adapté à l'organisateur de voyage. Aucune donnée réelle n'est affichée ici.
@@ -87,9 +87,9 @@ export function TableauDeBord() {
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {[
           [ListChecks, 'Préparation', 'Listes Qui prend quoi, budget et rappels de chaque voyage.'],
-          [Users, 'Voyageurs', 'Parents, invités par lien et enfants en mode Noma.'],
+          [Users, 'Voyageurs', 'Voyageurs, invités par lien et enfants en mode Noma.'],
           [Map, 'GPS et itinéraires', 'Étapes sur carte et hors ligne, prévu en V2.'],
-          [Award, 'Badges', 'Badges d’explorateur de la famille et de la tribu, prévu en V3.'],
+          [Award, 'Badges', 'Badges d’explorateur et de la tribu, prévu en V3.'],
         ].map(([Icon, a, b]) => {
           const I = Icon as typeof Users;
           return (
@@ -115,12 +115,12 @@ export function Admin() {
       <h1 className={`${titre} mt-3`}>Piloter Nomadly, sans la location.</h1>
       <p className="mt-5 max-w-2xl text-lg text-[#5d6d63]">
         Admin adapté à l'organisateur de voyage : l'ancien pilotage des annonces de vans a disparu,
-        remplacé par les voyages des familles, la tribu et les réglages du produit.
+        remplacé par les voyages, la tribu et les réglages du produit.
         Démonstration, aucune donnée réelle, aucun accès ouvert.
       </p>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
-          [Users, 'Utilisateurs et rôles', 'Parents, invités, enfants en mode Noma, administrateurs.'],
+          [Users, 'Utilisateurs et rôles', 'Voyageurs, invités, enfants en mode Noma, administrateurs.'],
           [Map, 'Itinéraires et tribu', 'Étapes, suggestions et signalements, adultes seulement.'],
           [Settings, 'Réglages', 'Univers de voyage, listes types, missions avec Noma et bêta.'],
         ].map(([Icon, a, b]) => {

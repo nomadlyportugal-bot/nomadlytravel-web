@@ -15,7 +15,7 @@ export const UNIVERS: Record<UniversId, Univers> = {
   velo: {
     id: 'velo',
     label: 'Vélo',
-    titre: 'Préparer un voyage à vélo en famille',
+    titre: 'Préparer un voyage à vélo',
     promesse: 'Sacoches réparties, casques comptés, enfants qui préparent leur sac avec Noma, le petit crabe.',
     commun: ['Tente ou abri commun', 'Trousse de secours', 'Kit de réparation vélo', 'Pompe', 'Chargeurs et batterie externe'],
     parPersonne: ['Gourde', 'Casque', 'Tenue de rechange', 'Serviette'],
@@ -31,8 +31,8 @@ export const UNIVERS: Record<UniversId, Univers> = {
   van: {
     id: 'van',
     label: 'Van ou camping-car',
-    titre: 'Préparer un voyage en van en famille',
-    promesse: 'Les affaires de chacun, les couchages des enfants, les repas : la famille d\u2019abord, le véhicule après.',
+    titre: 'Préparer un voyage en van',
+    promesse: 'Les affaires de chacun, les couchages, les repas : les voyageurs d\u2019abord, le véhicule après. En famille, les enfants ont leurs missions avec Noma.',
     commun: ['Draps et couvertures', 'Sac de linge sale', 'Jeux des enfants', 'Trousse de secours', 'Papiers du véhicule'],
     parPersonne: ['Pyjama', 'Serviette', 'Gourde', 'Tenue de rechange'],
     enfants: ['Doudou ou objet rassurant', 'Livre du soir', 'Lampe de nuit'],
@@ -47,7 +47,7 @@ export const UNIVERS: Record<UniversId, Univers> = {
   rando: {
     id: 'rando',
     label: 'Randonnée',
-    titre: 'Préparer une randonnée en famille',
+    titre: 'Préparer une randonnée',
     promesse: 'Sacs équilibrés, goûters comptés, chaque enfant responsable de son petit sac.',
     commun: ['Tente ou abri commun', 'Trousse de secours', 'Réchaud et popote', 'Carte ou itinéraire hors ligne'],
     parPersonne: ['Gourde', 'Chaussures de marche', 'Veste de pluie', 'Tenue de rechange'],
@@ -69,11 +69,11 @@ export const FAQ = [
   },
   {
     q: 'Qui décide des affaires de l\u2019enfant ?',
-    r: 'Les parents, dans leur partie : ils règlent la liste de ce que l\u2019enfant doit prendre. L\u2019enfant voit le résultat dans sa partie, en mission jeu avec Noma, il coche ce qu\u2019il trouve et gagne étoiles et patchs, sans changer la liste.',
+    r: 'L\u2019enfant propose des objets dans ses missions avec Noma, et les parents valident dans leur partie avant que ça entre dans la liste. Les objets imposés, casque ou gourde, restent réglés par les parents.',
   },
   {
     q: 'C\u2019est gratuit ?',
-    r: 'Le cœur de la préparation reste gratuit : créer un voyage, générer la liste, la répartir et préparer avec les enfants. Une offre premium famille est envisagée plus tard pour du confort en plus, jamais pour débloquer la préparation.',
+    r: 'Le cœur de la préparation reste gratuit : créer un voyage, générer la liste, la répartir et préparer avec les enfants. Une offre premium est envisagée plus tard pour du confort en plus, jamais pour débloquer la préparation.',
   },
   {
     q: 'Faut-il créer un compte ?',
@@ -81,11 +81,11 @@ export const FAQ = [
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',
-    r: 'Non. Ce que ton enfant doit prendre, c\u2019est toi qui le règles dans ta partie parents. Il voit juste le résultat en mission avec Noma, personne d\u2019autre ne le voit. Pas de discussion avec des inconnus, pas de position publique.',
+    r: 'Non. Ton enfant propose des objets en mission avec Noma, tu valides dans ta partie avant que ça entre dans la liste. Personne d\u2019autre ne le voit. Pas de discussion avec des inconnus, pas de position publique.',
   },
   {
     q: 'Quels voyages sont concernés ?',
-    r: 'D\u2019abord les familles en itinérance douce : vélo, van ou camping-car, randonnée et road trip. Avion, bateau et kayak sont en liste d\u2019attente.',
+    r: 'Tous les voyageurs en itinérance douce, seul, à plusieurs ou en famille : vélo, van ou camping-car, randonnée et road trip. La famille a son mode dédié avec Noma. Avion, bateau et kayak sont en liste d\u2019attente.',
   },
   {
     q: 'L\u2019application existe déjà ?',

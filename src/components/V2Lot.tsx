@@ -4,7 +4,7 @@ import { BookOpen, Check, MapPin, Plus, Sparkles, Star, Trash2, WifiOff } from '
 import { NomaAvatar } from './Brand';
 
 type Etape = { id: number; nom: string; type: string; faite: boolean };
-const TYPES = ['Départ', 'Pause famille', 'Étape du soir', 'Arrivée', 'Activité famille'];
+const TYPES = ['Départ', 'Pause', 'Étape du soir', 'Arrivée', 'Activité'];
 
 export function ItineraireDemo() {
   const [etapes, setEtapes] = useState<Etape[]>([]);
@@ -145,7 +145,7 @@ export function CarnetDemo() {
           {souvenirs.length === 0 ? (
             <div className="mt-4 rounded-3xl border-2 border-dashed border-[#e2d5bd] bg-white/70 p-6 text-[#5d6d63]">
               <BookOpen className="mb-2 h-8 w-8 text-[#174f3a]" />
-              Le carnet est vide. Ajoute ton premier souvenir à gauche : en V2, chaque étape terminée de l'itinéraire pourra proposer une page à remplir en famille.
+              Le carnet est vide. Ajoute ton premier souvenir à gauche : en V2, chaque étape terminée de l'itinéraire pourra proposer une page à remplir ensemble.
             </div>
           ) : (
             <ul className="mt-4 space-y-3">

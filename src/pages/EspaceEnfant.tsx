@@ -27,10 +27,10 @@ export default function EspaceEnfant() {
             {nom ? `Salut ${nom}, on part avec Noma ?` : 'Ton espace, ton explorateur, tes missions.'}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">
-            Ici, l'enfant choisit son explorateur, fille ou garçon, et lui donne son nom. Ce qu'il doit prendre, ce sont ses parents qui le règlent dans leur partie : il voit juste le résultat, en mission jeu avec Noma, le petit crabe compagnon. Étoiles, patchs et niveaux à gagner.
+            Ici, l'enfant choisit son explorateur, fille ou garçon, et lui donne son nom. Il propose des objets en mission jeu avec Noma, le petit crabe compagnon, et ses parents valident dans leur partie. Étoiles, patchs et niveaux à gagner.
           </p>
           <p className="mt-3 flex items-center gap-2 font-semibold text-[#174f3a]">
-            <ShieldCheck className="h-5 w-5" /> Les parents gardent la main : ils règlent les affaires de l'enfant dans leur partie. Jamais visible par des inconnus.
+            <ShieldCheck className="h-5 w-5" /> Les parents gardent la main : l'enfant propose, ils valident. Jamais visible par des inconnus.
           </p>
         </div>
       </section>
@@ -76,8 +76,8 @@ export default function EspaceEnfant() {
       {/* Étape 3 : missions */}
       <section className="border-y border-[#e2d5bd] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">3. Découvre ta mission, préparée par tes parents</h2>
-          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Tes parents ont préparé la liste de ce que tu dois prendre, en {UNIVERS[universParents].label.toLowerCase()}. Aide {nom || 'ton explorateur'} à remplir son sac : un objet à la fois, tu coches ce que tu trouves, une étoile par objet. La liste ne se change pas ici. Les boutons ci-dessous changent juste ton véhicule en 3D, pas ta mission.</p>
+          <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">3. Prépare le voyage avec NOMA</h2>
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Nomme ton explorateur et démarre les missions avec ton compagnon NOMA, en {UNIVERS[universParents].label.toLowerCase()}. Aide {nom || 'ton explorateur'} à remplir son sac : un objet à la fois, tu coches ce que tu trouves, une étoile par objet. Tes parents valident tes propositions. Les boutons ci-dessous changent juste ton véhicule en 3D, pas ta mission.</p>
           <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label="Ton véhicule en 3D">
             {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
               <button key={id} type="button" role="tab" aria-selected={universId === id} onClick={() => setUniversId(id)}
@@ -114,9 +114,9 @@ export default function EspaceEnfant() {
           <NomaAvatar className="h-20 w-24 shrink-0" />
           <div className="min-w-[240px] flex-1">
             <p className="font-display text-2xl font-bold text-[#14231d]">Et les parents ?</p>
-            <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage reste dans l'espace parents : liste répartie, budget, rappels, GPS et tribu. C'est là que les parents règlent ce que l'enfant doit prendre, l'enfant voit le résultat ici, en mission.</p>
+            <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage complet, pour tous, reste côté adultes : liste répartie, budget, rappels, GPS et tribu. C'est là que les parents valident les objets proposés par l'enfant en mission.</p>
           </div>
-          <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer le voyage en famille</Link>
+          <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer notre voyage</Link>
           <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#c75b39]"><Map className="h-5 w-5" /> Voir le GPS</Link>
         </div>
         <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#5d6d63]"><Sparkles className="h-4 w-4 text-[#c75b39]" /> Noma n'est pas qu'une peluche, c'est aussi un jeu. Présentation détaillée plus tard, aucun prix annoncé.</p>
