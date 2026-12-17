@@ -58,7 +58,7 @@ export default function Home() {
             <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, GPS et tribu. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Qui prend quoi, sans doublon ni oubli</li>
-              <li>Budget prévu et coût par voyageur dans la démo, suivi des dépenses comparé au prévu en préparation</li>
+              <li>Budget par postes dans la démo : prévu, dépenses ajoutées, reste et coût par voyageur, comparés poste par poste</li>
               <li>Checklists personnalisables pour chacun, même pour le chien ou le chat</li>
               <li>En famille : ton enfant propose des objets en mission, tu valides avant que ça entre dans la liste</li>
             </ul>
@@ -209,7 +209,7 @@ export default function Home() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             [Users, 'Réparti entre vous', 'Chaque objet a un responsable, fini les doublons.'],
-            [Wallet, 'Budget clair', 'Prévu et coût par voyageur, suivi des dépenses en préparation.'],
+            [Wallet, 'Budget clair', 'Prévu par postes, dépenses, reste et coût par voyageur, comparés en direct.'],
             [BellRing, 'Rappels au bon moment', 'J-21 train et vélos, J-3 passeports, la veille les gourdes.'],
             [Smartphone, 'Sans compte', 'Le prototype marche tout de suite, sur ton appareil.'],
           ].map(([Icon, a, b]) => {
