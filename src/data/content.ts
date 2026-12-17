@@ -77,7 +77,7 @@ export const FAQ = [
   },
   {
     q: 'Faut-il créer un compte ?',
-    r: 'Le prototype du site fonctionne sans compte : tes choix sont gardés dans cet onglet seulement, le temps de la session, et rien n\u2019est envoyé à un serveur. Le lien copié ne contient ni destination, ni budget, ni choix.',
+    r: 'Non. Le site est en démonstration : les écrans de compte ne créent pas de vrai compte, aucun identifiant n\u2019est envoyé ni enregistré. Tes choix sont gardés dans cet onglet seulement, le temps de la session. Le lien copié ne contient ni destination, ni budget, ni choix.',
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',
