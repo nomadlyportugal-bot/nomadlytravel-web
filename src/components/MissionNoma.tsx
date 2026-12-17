@@ -2,13 +2,15 @@ import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
 import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
+import { filtrerMissionMeteo, saisonHabituelle } from '@/data/liste';
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
-  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits } = useExplorateurPartage();
+  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   // Les objets viennent des parents : l'enfant voit le résultat, il ne
   // configure pas sa liste, il coche ce qu'il trouve.
-  const objets = objetsEnfant[univers.id]?.length ? objetsEnfant[univers.id] : univers.mission.map((m) => m.objet);
+  const objetsBruts = objetsEnfant[univers.id]?.length ? objetsEnfant[univers.id] : univers.mission.map((m) => m.objet);
+  const objets = filtrerMissionMeteo(objetsBruts, saisonHabituelle(assistant.destination, assistant.depart || new Date().toISOString().slice(0, 10)).saison);
   // Source unique : les objets trouvés vivent dans l'état partagé, le
   // compteur des parents se met à jour quand l'enfant coche sa mission.
   const trouves = (objetsFaits[univers.id] ?? []).filter((o) => objets.includes(o));

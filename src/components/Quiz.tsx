@@ -3,37 +3,43 @@ import { Check, Share2, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
+import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe } from '@/data/liste';
 import { useExplorateurPartage } from '@/components/Brand';
 
-interface Ligne { objet: string; qui: string; quantite: number; cle: string; enfant: boolean }
+type Ligne = LigneListe;
 
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : les parents règlent ici ce que l'enfant doit prendre,
   // l'enfant voit juste le résultat en mission dans sa partie.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom } = useExplorateurPartage();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
   // démarre sur le mode de la page sans écraser la session avant interaction.
   const restaurerRef = useRef(restaurerSession || universParents === universInitial);
   const restaurer = restaurerRef.current;
-  const [etape, setEtapeState] = useState(restaurer ? assistant.etape : 0);
-  const [destination, setDestinationState] = useState(assistant.destination);
-  const [duree, setDureeState] = useState(assistant.duree);
-  const [lessive, setLessiveState] = useState<'oui' | 'non'>(assistant.lessive);
+  const paramsUrl = useMemo(() => new URLSearchParams(window.location.search), []);
+  const [etape, setEtapeState] = useState(Math.min(3, Math.max(0, Number(paramsUrl.get('etape') ?? (restaurer ? assistant.etape : 0)) || 0)));
+  const iso = (jours: number) => { const d = new Date(); d.setDate(d.getDate() + jours); return d.toISOString().slice(0, 10); };
+  const [destination, setDestinationState] = useState(paramsUrl.get('destination') ?? assistant.destination);
+  const [depart, setDepartState] = useState(paramsUrl.get('depart') ?? assistant.depart ?? '');
+  const [retour, setRetourState] = useState(paramsUrl.get('retour') ?? assistant.retour ?? '');
   const [universId, setUniversIdState] = useState<UniversId>(restaurerSession ? universParents : universInitial);
   const [adultes, setAdultesState] = useState(assistant.adultes);
   const [enfants, setEnfantsState] = useState(assistant.enfants);
   const [budget, setBudgetState] = useState(assistant.budget);
   const [partage, setPartage] = useState(false);
   const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
-  const objetsMission = objetsEnfant[universId];
 
   // Chaque réglage parents est écrit dans la source unique de session :
   // retour accueil, espace enfant et retour restaurent le même état.
   const setEtape = (v: number) => { setEtapeState(v); setAssistant({ etape: v }); };
   const setDestination = (v: string) => { setDestinationState(v); setAssistant({ destination: v }); };
-  const setDuree = (v: number) => { setDureeState(v); setAssistant({ duree: v }); };
-  const setLessive = (v: 'oui' | 'non') => { setLessiveState(v); setAssistant({ lessive: v }); };
+  const setDepart = (v: string) => { setDepartState(v); setAssistant({ depart: v, duree: dureeJours(v, retour || v) }); if (retour && retour < v) { setRetourState(v); setAssistant({ depart: v, retour: v }); } };
+  const setRetour = (v: string) => { setRetourState(v); setAssistant({ retour: v, duree: dureeJours(depart || v, v) }); };
+  const departEff = depart || iso(21);
+  const retourEff = retour || iso(27);
+  const duree = dureeJours(departEff, retourEff);
+  const objetsMission = filtrerMissionMeteo(objetsEnfant[universId], saisonHabituelle(destination, departEff).saison);
   const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
   const setAdultes = (v: number) => { setAdultesState(v); setAssistant({ adultes: v }); };
   const setEnfants = (v: number) => { setEnfantsState(v); setAssistant({ enfants: v }); };
@@ -41,27 +47,22 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   useEffect(() => { setUniversParents(universId); }, []); // mode de la page = mode parents de session
 
   const voyageurs = adultes + enfants;
-  const lignes: Ligne[] = useMemo(() => {
-    const u = UNIVERS[universId];
-    const tenues = lessive === 'oui' ? Math.min(4, Math.ceil(duree / 2)) : Math.min(10, duree);
-    const out: Ligne[] = [];
-    u.commun.forEach((objet, i) => { const qui = `Parent ${(i % Math.max(1, adultes)) + 1}`; out.push({ objet, qui, quantite: 1, cle: `${universId}|${qui}|${objet}`, enfant: false }); });
-    u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs, cle: `${universId}|Chaque voyageur|${objet}`, enfant: false }));
-    out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues, cle: `${universId}|Chaque voyageur|Tenues par personne`, enfant: false });
-    if (enfants > 0) objetsEnfant[universId].forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants, cle: `${universId}|enfant|${objet}`, enfant: true }));
-    return out;
-  }, [universId, adultes, enfants, voyageurs, duree, lessive, objetsEnfant]);
+  const { lignes, libelleMeteo } = useMemo(() => genererListe({
+    universId, destination, depart: departEff, retour: retourEff, adultes, enfants,
+    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions,
+  }), [universId, destination, departEff, retourEff, adultes, enfants, objetsEnfant, prenom, assistant.attributions]);
+  const responsables = [...Array.from({ length: adultes }, (_, i) => `Parent ${i + 1}`), ...Array.from({ length: enfants }, (_, i) => `Enfant ${i + 1}`)];
 
   // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
   // la mission enfant, et inversement. Les autres lignes vivent dans les
   // coches de session de l'assistant parents.
   const estCochee = (l: Ligne) => l.enfant
-    ? (objetsFaits[universId] ?? []).includes(l.objet)
+    ? (objetsFaits[universId] ?? []).includes(l.objetMission ?? l.objet)
     : assistant.coches.includes(l.cle);
   const basculer = (l: Ligne) => {
     if (l.enfant) {
       const faits = objetsFaits[universId] ?? [];
-      setObjetsFaits(universId, faits.includes(l.objet) ? faits.filter((o) => o !== l.objet) : [...faits, l.objet]);
+      const om = l.objetMission ?? l.objet; setObjetsFaits(universId, faits.includes(om) ? faits.filter((o) => o !== om) : [...faits, om]);
     } else {
       setAssistant({ coches: assistant.coches.includes(l.cle) ? assistant.coches.filter((c) => c !== l.cle) : [...assistant.coches, l.cle] });
     }
@@ -86,17 +87,17 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
             <label htmlFor="destination" className="font-semibold text-[#14231d]">Destination</label>
             <Input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Où partez-vous ?" maxLength={80} className="mt-2 min-h-[56px] rounded-2xl text-base" />
           </div>
-          <div>
-            <label htmlFor="duree" className="font-semibold text-[#14231d]">Durée : {duree} jours</label>
-            <input id="duree" type="range" min={2} max={30} value={duree} onChange={(e) => setDuree(Number(e.target.value))} className="mt-2 w-full accent-[#174f3a]" />
-          </div>
-          <div>
-            <p className="font-semibold text-[#14231d]">Lessive possible en route ?</p>
-            <div className="mt-2 flex gap-3">
-              <button type="button" className={choix(lessive === 'oui')} onClick={() => setLessive('oui')}>Oui</button>
-              <button type="button" className={choix(lessive === 'non')} onClick={() => setLessive('non')}>Non</button>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="depart" className="font-semibold text-[#14231d]">Date de départ</label>
+              <Input id="depart" type="date" value={departEff} onChange={(e) => setDepart(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
+            </div>
+            <div>
+              <label htmlFor="retour" className="font-semibold text-[#14231d]">Date de retour</label>
+              <Input id="retour" type="date" value={retourEff} min={departEff} onChange={(e) => setRetour(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
             </div>
           </div>
+          <p className="text-sm font-semibold text-[#5d6d63]">Durée calculée : {duree} jours. La liste tient compte de la météo habituelle de la destination à cette période, et les quantités de vêtements partent sur une lessive tous les {LESSIVE_JOURS} jours.</p>
           <Button onClick={() => setEtape(1)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Continuer</Button>
         </div>
       )}
@@ -139,17 +140,27 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         <div className="mt-6">
           <h3 className="text-xl font-bold text-[#14231d]">Qui prend quoi ?</h3>
           <p className="mt-1 text-[#5d6d63]">
-            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignes.length} éléments prêts.
+            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignes.length} éléments prêts.
           </p>
+          <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle estimée, pas une prévision : {libelleMeteo}</p>
           <ul className="mt-4 divide-y divide-[#e2d5bd]">
             {lignes.map((l) => (
               <li key={l.cle}>
                 <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
                   <input type="checkbox" checked={estCochee(l)} onChange={() => basculer(l)} className="h-6 w-6 accent-[#174f3a]" />
                   <span className={`flex-1 ${estCochee(l) ? 'line-through text-[#5d6d63]' : 'text-[#14231d]'}`}>
-                    {l.objet}{l.quantite > 1 ? ` × ${l.quantite}` : ''}
+                    {l.objet}{l.quantite > 1 ? ` × ${l.quantite}` : ''}{l.detail ? <span className="block text-sm text-[#5d6d63]">{l.detail}</span> : null}
                   </span>
-                  <span className="rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold text-[#14231d]">{l.qui}</span>
+                  {l.commun ? (
+                    <select aria-label={`Qui prend ${l.objet} ?`} value={l.qui}
+                      onChange={(e) => setAssistant({ attributions: { ...assistant.attributions, [l.cle]: e.target.value } })}
+                      onClick={(e) => e.preventDefault()}
+                      className="rounded-full bg-[#efe0c8] px-3 py-2 text-sm font-semibold text-[#14231d]">
+                      {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  ) : (
+                    <span className="rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold text-[#14231d]">{l.qui}</span>
+                  )}
                 </label>
               </li>
             ))}

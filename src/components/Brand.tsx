@@ -32,7 +32,9 @@ export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
 // règlent dans leur partie. L'enfant voit juste le résultat en mission.
 export type AssistantParents = {
   etape: number; destination: string; duree: number; lessive: 'oui' | 'non';
+  depart: string; retour: string;
   adultes: number; enfants: number; budget: string; coches: string[];
+  attributions: Record<string, string>;
 };
 type EtatPartage = {
   explorateur: ExplorateurId; prenom: string;
@@ -52,7 +54,7 @@ const etatPartage: EtatPartage = {
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
   objetsFaits: { velo: [], van: [], rando: [] },
-  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', adultes: 2, enfants: 2, budget: '', coches: [] },
+  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {} },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -71,6 +73,9 @@ try {
         destination: typeof a.destination === 'string' ? a.destination.slice(0, 80) : '',
         duree: Number.isFinite(a.duree) ? Math.min(30, Math.max(2, a.duree)) : 7,
         lessive: a.lessive === 'non' ? 'non' : 'oui',
+        depart: typeof a.depart === 'string' ? a.depart.slice(0, 10) : '',
+        retour: typeof a.retour === 'string' ? a.retour.slice(0, 10) : '',
+        attributions: a.attributions && typeof a.attributions === 'object' ? Object.fromEntries(Object.entries(a.attributions).filter(([, v]) => typeof v === 'string').slice(0, 50)) : {},
         adultes: Number.isInteger(a.adultes) ? Math.min(10, Math.max(1, a.adultes)) : 2,
         enfants: Number.isInteger(a.enfants) ? Math.min(10, Math.max(0, a.enfants)) : 2,
         budget: typeof a.budget === 'string' ? a.budget.slice(0, 20) : '',
