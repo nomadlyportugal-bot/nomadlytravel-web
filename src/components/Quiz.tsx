@@ -1,43 +1,72 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Share2, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { useExplorateurPartage } from '@/components/Brand';
 
-interface Ligne { objet: string; qui: string; quantite: number }
+interface Ligne { objet: string; qui: string; quantite: number; cle: string; enfant: boolean }
 
-export default function Quiz({ universInitial = 'velo' }: { universInitial?: UniversId }) {
-  const [etape, setEtape] = useState(0);
-  const [destination, setDestination] = useState('');
-  const [duree, setDuree] = useState(7);
-  const [lessive, setLessive] = useState<'oui' | 'non'>('oui');
-  const [universId, setUniversIdState] = useState<UniversId>(universInitial);
-  const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
-  const [adultes, setAdultes] = useState(2);
-  const [enfants, setEnfants] = useState(2);
-  const [coches, setCoches] = useState<Set<number>>(new Set());
-  const [budget, setBudget] = useState('');
-  const [partage, setPartage] = useState(false);
-  const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
+export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : les parents règlent ici ce que l'enfant doit prendre,
   // l'enfant voit juste le résultat en mission dans sa partie.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, universParents, setUniversParents } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant } = useExplorateurPartage();
+  // Retour accueil : on restaure l'assistant de session. Page dédiée : on
+  // restaure seulement si le mode de session est celui de la page, sinon on
+  // démarre sur le mode de la page sans écraser la session avant interaction.
+  const restaurerRef = useRef(restaurerSession || universParents === universInitial);
+  const restaurer = restaurerRef.current;
+  const [etape, setEtapeState] = useState(restaurer ? assistant.etape : 0);
+  const [destination, setDestinationState] = useState(assistant.destination);
+  const [duree, setDureeState] = useState(assistant.duree);
+  const [lessive, setLessiveState] = useState<'oui' | 'non'>(assistant.lessive);
+  const [universId, setUniversIdState] = useState<UniversId>(restaurerSession ? universParents : universInitial);
+  const [adultes, setAdultesState] = useState(assistant.adultes);
+  const [enfants, setEnfantsState] = useState(assistant.enfants);
+  const [budget, setBudgetState] = useState(assistant.budget);
+  const [partage, setPartage] = useState(false);
+  const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
   const objetsMission = objetsEnfant[universId];
+
+  // Chaque réglage parents est écrit dans la source unique de session :
+  // retour accueil, espace enfant et retour restaurent le même état.
+  const setEtape = (v: number) => { setEtapeState(v); setAssistant({ etape: v }); };
+  const setDestination = (v: string) => { setDestinationState(v); setAssistant({ destination: v }); };
+  const setDuree = (v: number) => { setDureeState(v); setAssistant({ duree: v }); };
+  const setLessive = (v: 'oui' | 'non') => { setLessiveState(v); setAssistant({ lessive: v }); };
+  const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
+  const setAdultes = (v: number) => { setAdultesState(v); setAssistant({ adultes: v }); };
+  const setEnfants = (v: number) => { setEnfantsState(v); setAssistant({ enfants: v }); };
+  const setBudget = (v: string) => { setBudgetState(v); setAssistant({ budget: v }); };
+  useEffect(() => { setUniversParents(universId); }, []); // mode de la page = mode parents de session
 
   const voyageurs = adultes + enfants;
   const lignes: Ligne[] = useMemo(() => {
     const u = UNIVERS[universId];
     const tenues = lessive === 'oui' ? Math.min(4, Math.ceil(duree / 2)) : Math.min(10, duree);
     const out: Ligne[] = [];
-    u.commun.forEach((objet, i) => out.push({ objet, qui: `Parent ${(i % Math.max(1, adultes)) + 1}`, quantite: 1 }));
-    u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs }));
-    out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues });
-    if (enfants > 0) objetsEnfant[universId].forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants }));
+    u.commun.forEach((objet, i) => { const qui = `Parent ${(i % Math.max(1, adultes)) + 1}`; out.push({ objet, qui, quantite: 1, cle: `${universId}|${qui}|${objet}`, enfant: false }); });
+    u.parPersonne.forEach((objet) => out.push({ objet, qui: 'Chaque voyageur', quantite: voyageurs, cle: `${universId}|Chaque voyageur|${objet}`, enfant: false }));
+    out.push({ objet: 'Tenues par personne', qui: 'Chaque voyageur', quantite: tenues, cle: `${universId}|Chaque voyageur|Tenues par personne`, enfant: false });
+    if (enfants > 0) objetsEnfant[universId].forEach((objet) => out.push({ objet, qui: 'Enfant, mission préparée par les parents', quantite: enfants, cle: `${universId}|enfant|${objet}`, enfant: true }));
     return out;
   }, [universId, adultes, enfants, voyageurs, duree, lessive, objetsEnfant]);
 
-  const basculer = (i: number) => setCoches((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
+  // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
+  // la mission enfant, et inversement. Les autres lignes vivent dans les
+  // coches de session de l'assistant parents.
+  const estCochee = (l: Ligne) => l.enfant
+    ? (objetsFaits[universId] ?? []).includes(l.objet)
+    : assistant.coches.includes(l.cle);
+  const basculer = (l: Ligne) => {
+    if (l.enfant) {
+      const faits = objetsFaits[universId] ?? [];
+      setObjetsFaits(universId, faits.includes(l.objet) ? faits.filter((o) => o !== l.objet) : [...faits, l.objet]);
+    } else {
+      setAssistant({ coches: assistant.coches.includes(l.cle) ? assistant.coches.filter((c) => c !== l.cle) : [...assistant.coches, l.cle] });
+    }
+  };
+  const prets = lignes.filter(estCochee).length;
   const budgetNum = parseFloat(budget.replace(',', '.')) || 0;
 
   const choix = (actif: boolean) =>
@@ -101,7 +130,7 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
           ))}
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(1)} className="min-h-[52px] rounded-2xl">Retour</Button>
-            <Button onClick={() => { setCoches(new Set()); setEtape(3); }} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Créer notre liste</Button>
+            <Button onClick={() => setEtape(3)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Créer notre liste</Button>
           </div>
         </div>
       )}
@@ -110,14 +139,14 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
         <div className="mt-6">
           <h3 className="text-xl font-bold text-[#14231d]">Qui prend quoi ?</h3>
           <p className="mt-1 text-[#5d6d63]">
-            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, {duree} jours, {voyageurs} voyageurs. {coches.size} sur {lignes.length} éléments prêts.
+            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignes.length} éléments prêts.
           </p>
           <ul className="mt-4 divide-y divide-[#e2d5bd]">
-            {lignes.map((l, i) => (
-              <li key={`${l.objet}-${i}`}>
+            {lignes.map((l) => (
+              <li key={l.cle}>
                 <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
-                  <input type="checkbox" checked={coches.has(i)} onChange={() => basculer(i)} className="h-6 w-6 accent-[#174f3a]" />
-                  <span className={`flex-1 ${coches.has(i) ? 'line-through text-[#5d6d63]' : 'text-[#14231d]'}`}>
+                  <input type="checkbox" checked={estCochee(l)} onChange={() => basculer(l)} className="h-6 w-6 accent-[#174f3a]" />
+                  <span className={`flex-1 ${estCochee(l) ? 'line-through text-[#5d6d63]' : 'text-[#14231d]'}`}>
                     {l.objet}{l.quantite > 1 ? ` × ${l.quantite}` : ''}
                   </span>
                   <span className="rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold text-[#14231d]">{l.qui}</span>
@@ -129,7 +158,7 @@ export default function Quiz({ universInitial = 'velo' }: { universInitial?: Uni
           {enfants > 0 && (
             <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
               <h4 className="font-bold text-[#14231d]">Les affaires de l'enfant, réglées par les parents</h4>
-              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Liste gardée dans cet onglet, rien n'est envoyé.</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">C'est vous qui décidez ce que votre enfant doit prendre. Il verra le résultat dans sa partie, en mission jeu avec Noma, et cochera ce qu'il trouve, sans changer la liste. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Cocher ici marque l'objet trouvé dans sa mission, et inversement. Tout est gardé dans cet onglet seulement, rien n'est envoyé.</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {objetsMission.map((objet) => (
                   <li key={objet} className="flex items-center gap-1 rounded-full bg-white py-1 pl-3 pr-1 text-sm font-semibold text-[#14231d]">

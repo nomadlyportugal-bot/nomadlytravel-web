@@ -1,4 +1,4 @@
-import { ASSETS, NomaFamily } from '@/components/Brand';
+import { ASSETS, NomaFamily, useExplorateurPartage } from '@/components/Brand';
 import { Link } from 'react-router-dom';
 import BetaForm from '@/components/BetaForm';
 import Quiz from '@/components/Quiz';
@@ -12,6 +12,7 @@ const titre = 'text-4xl font-extrabold leading-tight';
 
 export function FamilleUnivers({ id }: { id: UniversId }) {
   const u = UNIVERS[id];
+  const { universParents } = useExplorateurPartage();
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 py-12">
@@ -26,7 +27,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
             <h2 className="text-3xl font-extrabold">Ton enfant prépare son sac avec Noma</h2>
             <p className="mt-4 text-lg text-[#5d6d63]">Noma, c'est le petit crabe compagnon. Le petit explorateur, lui, n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Mission courte, objets réglés par les parents dans leur partie et adaptés au {u.label.toLowerCase()} : l'enfant voit le résultat, coche ce qu'il trouve, étoiles et patchs gagnés, personne d'autre ne le voit.</p>
           </div>
-          <MissionNoma univers={u} />
+          <MissionNoma univers={UNIVERS[universParents]} />
         </div>
       </section>
       <section id="beta" className={section}>

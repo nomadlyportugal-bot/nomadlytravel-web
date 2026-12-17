@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { Star, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
 import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
-  const [etape, setEtape] = useState(0);
   const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits } = useExplorateurPartage();
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   // Les objets viennent des parents : l'enfant voit le résultat, il ne
@@ -16,14 +14,16 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
   const trouves = (objetsFaits[univers.id] ?? []).filter((o) => objets.includes(o));
   const iconeDe = (objet: string) => univers.mission.find((m) => m.objet === objet)?.icone ?? '🎒';
   const total = objets.length;
-  const etapeAffichee = Math.max(etape, Math.min(trouves.length, total));
-  const fini = etapeAffichee >= total;
+  // Source unique : la mission demande le premier objet pas encore trouvé.
+  // Cocher côté parents avance donc la mission, décocher la fait revenir,
+  // et trouver ici coche la ligne parents, sans étape locale séparée.
+  const objetActuel = objets.find((o) => !trouves.includes(o));
+  const fini = !objetActuel;
 
   const avancer = (objet: string) => {
     if (!trouves.includes(objet)) setObjetsFaits(univers.id, [...trouves, objet]);
-    setEtape((e) => e + 1);
   };
-  const rejouer = () => { setEtape(0); setObjetsFaits(univers.id, []); };
+  const rejouer = () => setObjetsFaits(univers.id, []);
 
   return (
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
@@ -71,9 +71,9 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       {!fini && (
         <div className="mt-6 text-center">
           <p className="text-lg font-semibold text-[#14231d]">Tes parents ont préparé ta mission. Noma, le petit crabe, te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
-          <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objets[etapeAffichee])}</p>
-          <p className="mt-2 text-xl font-bold text-[#14231d]">{objets[etapeAffichee]}</p>
-          <Button onClick={() => avancer(objets[etapeAffichee])} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
+          <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objetActuel!)}</p>
+          <p className="mt-2 text-xl font-bold text-[#14231d]">{objetActuel}</p>
+          <Button onClick={() => avancer(objetActuel!)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
             Je l'ai trouvé !
           </Button>
         </div>

@@ -4,7 +4,7 @@ import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
 import BetaForm from '@/components/BetaForm';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
-import { DuoExplorateurNoma, ASSETS } from '@/components/Brand';
+import { DuoExplorateurNoma, ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -12,6 +12,7 @@ const section = 'mx-auto max-w-6xl px-4 py-14';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
 
 export default function Home() {
+  const { universParents } = useExplorateurPartage();
   return (
     <>
       {/* 1. Hero 2027 plein écran */}
@@ -29,7 +30,7 @@ export default function Home() {
               <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
               <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
-            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cette page, rien n’est envoyé ni enregistré.</p>
+            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cet onglet, rien n’est envoyé.</p>
           </div>
           <div className="relative">
             <DuoExplorateurNoma avecBouton nomaAnime />
@@ -82,7 +83,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ['Gratuit', 'le prototype, sans compte'],
-            ['Sans envoi', 'tes choix restent dans la page'],
+            ['Sans envoi', 'tes choix restent dans cet onglet'],
             ['Enfants protégés', 'jamais visibles, aucun contact inconnu'],
             ['En famille', 'chacun voit sa part dans la liste'],
           ].map(([a, b]) => (
@@ -135,8 +136,8 @@ export default function Home() {
       {/* 5. Quiz */}
       <section id="preparer" className={section}>
         <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
-        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, rien n'est envoyé.</p>
-        <div className="mt-8"><Quiz /></div>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, tout reste dans cet onglet, rien n'est envoyé.</p>
+        <div className="mt-8"><Quiz restaurerSession /></div>
       </section>
 
       {/* 6. Enfants Noma */}
@@ -153,7 +154,7 @@ export default function Home() {
               <li className="flex gap-2"><Users className="text-[#174f3a]" /> Objectif d'équipe, jamais de classement entre enfants</li>
             </ul>
           </div>
-          <div><MissionNoma univers={UNIVERS.velo} /></div>
+          <div><MissionNoma univers={UNIVERS[universParents]} /></div>
         </div>
       </section>
 
