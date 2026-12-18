@@ -5,9 +5,10 @@
  * matelassée à patchs de voyage, carte roulée et appareil photo. Noma est
  * aussi un jeu, détaillé avec Franck plus tard : ici on montre le duo et
  * l'univers, sans règles inventées, sans prix, sans promesse de vente.
- * Le petit explorateur 3D, chapeau beige à badge ours, gilet kaki, badge
- * VISITOR, n'a pas de nom : chaque enfant le nomme lui-même, ou il prend
- * le nom de l'enfant. Ton explorateur porte ton nom.
+ * Les explorateurs 3D, chapeau beige à badge ours et gilet kaki, forment
+ * une série de quatre adultes et quatre enfants fournie par Franck.
+ * Le petit explorateur n'a pas de nom : chaque enfant le nomme lui-même,
+ * ou il prend le nom de l'enfant. Ton explorateur porte ton nom.
  * Règle couleur 70-25-5 : fond sable crème dominant, texte et secondaire
  * encre / vert profond, punchy terracotta et doré en accents seulement.
  */
@@ -16,7 +17,7 @@ import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
-import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
+import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
 
@@ -28,6 +29,19 @@ export const EXPLORATEURS = [
   { id: 'garcon-noir', label: 'Explorateur cheveux bouclés courts', img: explorateurNoir },
 ] as const;
 export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
+
+/** Les quatre avatars adultes, même série explorateur que les enfants. */
+export const AVATARS_ADULTES = [
+  { id: 'adulte-blonde', label: 'Avatar adulte cheveux blonds', img: avatarAdulteBlonde },
+  { id: 'adulte-brun', label: 'Avatar adulte cheveux bruns', img: avatarAdulteBrun },
+  { id: 'adulte-brune', label: 'Avatar adulte cheveux bouclés', img: avatarAdulteBrune },
+  { id: 'adulte-noir', label: 'Avatar adulte cheveux bouclés courts', img: avatarAdulteNoir },
+] as const;
+export type AvatarAdulteId = (typeof AVATARS_ADULTES)[number]['id'];
+
+/** Le profil existant garde l'identifiant stable dans avatar_url, sans nouveau schéma. */
+export const avatarAdulteDepuisProfil = (valeur?: string | null): AvatarAdulteId =>
+  AVATARS_ADULTES.some((a) => a.id === valeur) ? (valeur as AvatarAdulteId) : AVATARS_ADULTES[0].id;
 
 /** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
 // Règle produit (décision Franck 17 déc. 2026, débrief Bruno) : l'enfant
@@ -171,6 +185,24 @@ export function ChoixExplorateur({ value, onChange, compact = false }: { value: 
         ))}
       </div>
     </div>
+  );
+}
+
+export function ChoixAvatarAdulte({ value, onChange }: { value: AvatarAdulteId; onChange: (id: AvatarAdulteId) => void }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-extrabold text-[#14231d]">Choisis ton avatar voyageur</legend>
+      <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Il reste dans ton profil privé et te reconnaît d'une visite à l'autre.</p>
+      <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Choix de ton avatar voyageur">
+        {AVATARS_ADULTES.map((a) => (
+          <button key={a.id} type="button" role="radio" aria-checked={value === a.id} aria-label={a.label} title={a.label}
+            onClick={() => onChange(a.id)}
+            className={`h-28 overflow-hidden rounded-2xl border-[3px] bg-[#efe0c8] px-1 pt-1 transition sm:h-32 ${value === a.id ? 'border-[#c75b39] shadow-lg' : 'border-white opacity-80 hover:opacity-100'}`}>
+            <img src={a.img} alt="" className="h-full w-full object-contain object-bottom" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

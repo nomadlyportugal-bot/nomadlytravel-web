@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck, Users, ListChecks, Wallet, Sparkles, Compass, LogOut, Download, Trash2 } from 'lucide-react';
-import { ChoixExplorateur, useExplorateurPartage } from '@/components/Brand';
+import { AVATARS_ADULTES, ChoixAvatarAdulte, ChoixExplorateur, avatarAdulteDepuisProfil, useExplorateurPartage, type AvatarAdulteId } from '@/components/Brand';
 import { useCompte, VERSION_CONDITIONS } from '@/lib/auth';
 import {
   changerEmail,
@@ -317,6 +317,7 @@ export function TableauDeBord() {
   const [nomFamille, setNomFamille] = useState('');
   const [ville, setVille] = useState('');
   const [pays, setPays] = useState('');
+  const [avatarAdulte, setAvatarAdulte] = useState<AvatarAdulteId>(AVATARS_ADULTES[0].id);
   const [nouvelEmail, setNouvelEmail] = useState('');
   const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
   const [confirmeSuppression, setConfirmeSuppression] = useState(false);
@@ -335,6 +336,7 @@ export function TableauDeBord() {
         setNomFamille(p?.last_name ?? '');
         setVille(p?.city ?? '');
         setPays(p?.country ?? '');
+        setAvatarAdulte(avatarAdulteDepuisProfil(p?.avatar_url));
       })
       .catch(() => { if (!annule) setErreur('Profil illisible pour le moment. Ta connexion, elle, est bien active.'); });
     return () => { annule = true; };
@@ -388,13 +390,20 @@ export function TableauDeBord() {
     finally { setEnCours(''); }
   }
 
+  const avatarChoisi = AVATARS_ADULTES.find((a) => a.id === avatarAdulte) ?? AVATARS_ADULTES[0];
+
   return (
     <section className={section}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
-          <h1 className={`${titre} mt-3`}>Bonjour{nom ? ` ${nom}` : ''}.</h1>
-          <p className="mt-3 font-semibold text-[#5d6d63]">Connecté avec {masquerEmail(session.user.email)}</p>
+        <div className="flex items-end gap-4">
+          <div className="hidden h-36 w-24 shrink-0 overflow-hidden rounded-[1.75rem] bg-[#efe0c8] px-2 pt-2 sm:block">
+            <img src={avatarChoisi.img} alt={avatarChoisi.label} className="h-full w-full object-contain object-bottom" />
+          </div>
+          <div>
+            <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+            <h1 className={`${titre} mt-3`}>Bonjour{nom ? ` ${nom}` : ''}.</h1>
+            <p className="mt-3 font-semibold text-[#5d6d63]">Connecté avec {masquerEmail(session.user.email)}</p>
+          </div>
         </div>
         <button type="button" className="flex items-center gap-2 rounded-full border border-[#174f3a] px-6 py-3 font-bold text-[#174f3a] hover:bg-[#dce8dd]"
           onClick={() => void deconnecterCompte().then(() => naviguer('/connexion'))}>
@@ -435,11 +444,13 @@ export function TableauDeBord() {
               last_name: nomFamille.trim() || null,
               city: ville.trim() || null,
               country: pays.trim() || null,
+              avatar_url: avatarAdulte,
             });
             setProfil(maj ?? profil);
             setInfo('Profil enregistré. Il reste privé, visible par toi seul.');
           }); }}>
           <h2 className="font-display text-2xl font-bold">Ton profil privé</h2>
+          <div className="mt-5"><ChoixAvatarAdulte value={avatarAdulte} onChange={setAvatarAdulte} /></div>
           <label className="mt-5 block font-bold">Prénom
             <input maxLength={60} autoComplete="given-name" className={champ} value={nom} onChange={(e) => setNom(e.target.value)} />
           </label>
