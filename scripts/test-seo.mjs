@@ -27,6 +27,7 @@ assert.match(home, /Qui prend quoi \?/);
 assert.ok((home.match(/<section/g) || []).length <= 11, 'accueil simplifié');
 assert.doesNotMatch(home, /pelucheBoite/);
 assert.match(brand, /text-\[#174f3a\][^>]*>Noma<\/span><span className=\{clair \? 'text-\[#f0a35e\]' : 'text-\[#a84a2e\]'\}>dly/);
+assert.match(brand, /ml-1\.5 text-\[11px\][^>]*>Travel<\/span>/);
 assert.match(brand, /Qui prend quoi \?/);
 assert.doesNotMatch(brand, /Voyages pour tous/);
 console.log('Tous les tests SEO accessibilité accueil passent.');

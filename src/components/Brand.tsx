@@ -299,13 +299,13 @@ export function ChoixAvatarAdulte({ value, onChange }: { value: AvatarAdulteId; 
   );
 }
 
-/** Logo Nomadly : Noma en vert, dly en orange foncé accessible,
- * phrase « Qui prend quoi ? » dessous, toujours visible en responsive. */
+/** Logo Nomadly Travel : Noma en vert du site, dly en orange du site,
+ * Travel petit et discret à côté, phrase « Qui prend quoi ? » dessous. */
 export function Logo2027({ clair = false }: { clair?: boolean }) {
   return (
-    <span className="inline-block leading-none" aria-label="Nomadly, Qui prend quoi ?">
-      <span aria-hidden="true" className="block whitespace-nowrap text-[27px] font-extrabold tracking-tight sm:text-[30px]">
-        <span className={clair ? 'text-[#a7d7b5]' : 'text-[#174f3a]'}>Noma</span><span className={clair ? 'text-[#f0a35e]' : 'text-[#a84a2e]'}>dly</span>
+    <span className="inline-block leading-none" aria-label="Nomadly Travel, Qui prend quoi ?">
+      <span aria-hidden="true" className="flex items-baseline whitespace-nowrap text-[27px] font-extrabold tracking-tight sm:text-[30px]">
+        <span className={clair ? 'text-[#a7d7b5]' : 'text-[#174f3a]'}>Noma</span><span className={clair ? 'text-[#f0a35e]' : 'text-[#a84a2e]'}>dly</span><span className={`ml-1.5 text-[11px] font-bold tracking-[0.08em] sm:text-[12px] ${clair ? 'text-[#dce8dd]' : 'text-[#5d6d63]'}`}>Travel</span>
       </span>
       <span aria-hidden="true" className={`mt-1 block whitespace-nowrap text-[10px] font-extrabold tracking-[0.08em] sm:text-[11px] ${clair ? 'text-[#efe0c8]' : 'text-[#43534a]'}`}>
         Qui prend quoi ?
