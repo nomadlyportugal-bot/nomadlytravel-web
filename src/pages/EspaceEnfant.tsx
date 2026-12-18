@@ -118,7 +118,7 @@ export default function EspaceEnfant() {
           <NomaAvatar className="h-20 w-24 shrink-0" />
           <div className="min-w-[240px] flex-1">
             <p className="font-display text-2xl font-bold text-[#14231d]">Et les parents ?</p>
-            <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage complet, pour tous, reste côté adultes : liste répartie, budget, rappels, sauvegarde et partage du voyage. C'est là que les parents valident les objets proposés par l'enfant en mission. Petit de 4 à 7 ans via les parents ; adolescent de 8 à 16 ans membre supervisé sur son téléphone si le voyage est partagé.</p>
+            <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage complet, pour tous, reste côté adultes : liste répartie, budget, rappels, sauvegarde et partage du voyage. C'est là que les parents valident les objets proposés par l'enfant en mission. De 4 à 12 ans via le compte du parent, sans compte autonome ; adolescent de 13 à 16 ans membre supervisé seulement avec consentement parental explicite. Aucun profil public, aucune messagerie, aucune photo, aucune position enfant.</p>
           </div>
           <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer notre voyage</Link>
           <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#8a3a1f]"><Map className="h-5 w-5" /> Voir le GPS et les étapes</Link>

@@ -8,7 +8,7 @@ import {
   quitterVoyage, revoquerMembre,
   type MembreVoyage, type StatutInvitationEmail, type VoyageCompte,
 } from '@/lib/voyages';
-import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPartage } from '@/data/partage';
+import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPartage, VERSION_CONSENTEMENT_PARENTAL } from '@/data/partage';
 
 const ENVOI_EMAIL_PROUVE = false;
 
@@ -30,6 +30,7 @@ export default function PartageVoyage({
   const [enCours, setEnCours] = useState('');
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState('');
+  const [attestationEnfant, setAttestationEnfant] = useState(false);
   const proprietaire = peutGererPartage(voyage.my_role);
   const adultesInvitables = membres.filter((m) =>
     proprietaire && m.role === 'member' && !m.is_me && Boolean(m.invite_email)
@@ -122,9 +123,7 @@ export default function PartageVoyage({
       {ouvert && (
         <div className="mt-3">
           <p className="text-sm font-semibold text-[#5d6d63]">
-            Chaque adulte rejoint avec prénom et e-mail de compte, chaque adolescent supervisé avec prénom et âge seulement, aucun e-mail enfant collecté dans le voyage, puis voit la même liste,
-            qui prend quoi, les coches, le budget et les propositions. Un petit de 4 à 7 ans reste
-            supervisé via les parents, sans compte autonome. Le code seul ne donne aucun accès sans connexion.
+            Chaque adulte rejoint avec prénom et e-mail de compte. Un adolescent de 13 à 16 ans rejoint seulement avec consentement parental explicite enregistré, prénom et âge seulement, aucun e-mail enfant collecté. De 4 à 12 ans, aucun compte autonome : mission via le compte du parent. Aucun profil public, aucune messagerie, aucune photo, aucune position enfant. Le code seul ne donne aucun accès sans connexion.
           </p>
           <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
             Synchronisation à l’enregistrement et à l’actualisation :
@@ -166,8 +165,13 @@ export default function PartageVoyage({
                   Pour des raisons de sécurité, l’ancien code ne peut pas être réaffiché. Régénère-en un si tu dois le renvoyer.
                 </p>
               ) : null}
+              <label className="mt-4 flex items-start gap-3 rounded-2xl bg-white p-4 font-semibold text-[#43534a]">
+                <input type="checkbox" checked={attestationEnfant} onChange={(e) => setAttestationEnfant(e.target.checked)}
+                  className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+                <span>Protection enfant, version {VERSION_CONSENTEMENT_PARENTAL} : je n’enverrai ce lien qu’aux personnes du voyage. Si un adolescent de 13 à 16 ans est invité, je suis son parent ou représentant légal, ou j’ai son accord explicite documenté. De 4 à 12 ans, aucun compte autonome.</span>
+              </label>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" disabled={enCours === 'invite'}
+                <button type="button" disabled={enCours === 'invite' || !attestationEnfant}
                   onClick={() => void action('invite', async () => {
                     const invite = await creerInvitation(session, voyage.id, 7);
                     setCode(invite.code); setExpireLe(invite.expires_at); setActif(true);
@@ -276,6 +280,7 @@ export default function PartageVoyage({
                         {libelleRoleMembre(m.role)}{m.age ? ` · ${m.age} ans` : ''}
                         {m.invite_status === 'accepted' ? ' · compte relié' : m.invite_status === 'revoked' ? ' · accès révoqué' : ' · déclaré, compte à relier'}
                         {proprietaire && m.invite_email && (m.role === 'owner' || m.role === 'member') ? ` · ${m.invite_email}` : ''}
+                        {m.role === 'teen' && m.parental_consent_at ? ` · consentement parental ${m.parental_consent_version ?? ''} du ${new Date(m.parental_consent_at).toLocaleDateString('fr-FR')}` : ''}
                         {libelleStatut}
                       </span>
                     </span>
@@ -309,6 +314,12 @@ export default function PartageVoyage({
             )}
           </div>
 
+          <p className="mt-4 rounded-2xl bg-[#fff3d6] p-4 text-sm font-semibold text-[#43534a]">
+            Signalement sécurité : si un membre, un lien ou un contenu met un enfant en danger, le propriétaire doit
+            fermer l’invitation et révoquer l’accès immédiatement, puis écrire à{' '}
+            <a className="font-bold text-[#174f3a] underline" href={`mailto:bonjour@nomadlytravel.com?subject=${encodeURIComponent('Signalement sécurité enfant Nomadly')}&body=${encodeURIComponent(`Voyage concerné : ${voyage.id}\nDécris les faits sans photo ni donnée sensible d’enfant.`)}`}>bonjour@nomadlytravel.com</a>.
+            En danger immédiat, contacte d’abord les services d’urgence locaux.
+          </p>
           {message && <p className="mt-3 flex items-center gap-1 text-sm font-bold text-[#174f3a]"><Check className="h-4 w-4" /> {message}</p>}
           {erreur && <p className="mt-3 rounded-xl bg-[#f6ddd2] p-3 text-sm font-bold text-[#7a2d18]" role="alert">{erreur}</p>}
         </div>

@@ -12,13 +12,13 @@ import {
   type SessionCompte,
 } from './supabase';
 
-export const VERSION_CONDITIONS = '2026-12-17';
+export const VERSION_CONDITIONS = '2026-12-18';
 
 interface ContexteCompte {
   configure: boolean;
   chargement: boolean;
   session: SessionCompte | null;
-  inscrireCompte: (email: string, motDePasse: string, prenom: string, modeFamille: boolean) => Promise<{ confirmationRequise: boolean }>;
+  inscrireCompte: (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean) => Promise<{ confirmationRequise: boolean }>;
   connecterCompte: (email: string, motDePasse: string) => Promise<void>;
   deconnecterCompte: () => Promise<void>;
   adopterSession: (s: SessionCompte) => Promise<SessionCompte>;
@@ -27,6 +27,11 @@ interface ContexteCompte {
 }
 
 const Contexte = createContext<ContexteCompte | null>(null);
+
+function enregistrerAcceptationDeclaree(session: SessionCompte) {
+  if (session.user.user_metadata?.terms_version === VERSION_CONDITIONS)
+    void enregistrerAcceptation(session, VERSION_CONDITIONS);
+}
 
 export function FournisseurCompte({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionCompte | null>(null);
@@ -42,7 +47,7 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     const utilisateur = await utilisateurCourant(s);
     const complete = { ...s, user: utilisateur };
     appliquer(complete);
-    void enregistrerAcceptation(complete, VERSION_CONDITIONS);
+    enregistrerAcceptationDeclaree(complete);
     return complete;
   }, [appliquer]);
 
@@ -85,11 +90,12 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
   }, [session, appliquer]);
 
   const inscrireCompte = useCallback(
-    async (email: string, motDePasse: string, prenom: string, modeFamille: boolean) => {
+    async (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean) => {
       const { session: nouvelle } = await inscrire(email, motDePasse, {
         first_name: prenom,
         mode_famille: modeFamille,
         terms_version: VERSION_CONDITIONS,
+        age_confirme: ageConfirme,
       });
       if (nouvelle) {
         await adopterSession(nouvelle);
@@ -104,7 +110,7 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     async (email: string, motDePasse: string) => {
       const s = await connecter(email, motDePasse);
       appliquer(s);
-      void enregistrerAcceptation(s, VERSION_CONDITIONS);
+      enregistrerAcceptationDeclaree(s);
     },
     [appliquer],
   );
@@ -122,6 +128,7 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     const utilisateur = await utilisateurCourant(fraiche);
     const complete = { ...fraiche, user: utilisateur };
     appliquer(complete);
+    enregistrerAcceptationDeclaree(complete);
     return complete;
   }, [session, appliquer]);
 

@@ -100,7 +100,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (/not trip owner|owner cannot leave/i.test(brut)) return 'Seul le propriétaire du voyage peut gérer les invitations, révoquer un membre ou supprimer le voyage.';
   if (/invite_email_not_configured/i.test(brut)) return "L'envoi d'invitations par e-mail est indisponible côté serveur. Le lien et le code restent utilisables à la main.";
   if (/invite_prepare_failed|invalid_invite_request/i.test(brut)) return "L'envoi des invitations a été refusé côté serveur. Vérifie que le voyage est sauvegardé et que chaque adulte invité a prénom et e-mail, puis réessaie.";
-  if (/first name required|teen age required/i.test(brut)) return 'Prénom obligatoire. Un adolescent supervisé doit aussi indiquer son âge, entre 8 et 16 ans.';
+  if (/first name required|teen age required/i.test(brut)) return 'Prénom obligatoire. Un compte adolescent supervisé est réservé aux 13 à 16 ans, avec consentement parental. De 4 à 12 ans, mission via le compte du parent.';
   if (/invalid email/i.test(brut)) return "Cette adresse e-mail n'a pas l'air valide.";
   if (statut === 0) return 'Connexion au serveur impossible. Vérifie ton réseau puis réessaie.';
   if (statut === 401 || code === 'PGRST301' || /jwt|token.*expired|invalid.*token/i.test(brut))

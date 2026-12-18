@@ -146,8 +146,7 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
             <td class="nomadly-pad" style="padding:30px 38px 24px;background:#174f3a;color:#f7f1e5">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td style="font-size:27px;line-height:1;font-weight:900;letter-spacing:-.02em">Nomadly</td>
-                  <td align="right" style="font-size:12px;line-height:1.35;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#f3c6b3">Qui prend quoi&nbsp;?</td>
+                  <td style="font-size:27px;line-height:1;font-weight:900;letter-spacing:-.02em"><span style="color:#a7d7b5">Noma</span><span style="color:#f0a35e">dly</span><div style="margin-top:5px;font-size:11px;line-height:1.2;font-weight:800;letter-spacing:.08em;color:#efe0c8">Qui prend quoi&nbsp;?</div></td>
                 </tr>
               </table>
               <div aria-hidden="true" style="width:52px;height:5px;margin-top:20px;border-radius:999px;background:#c75b39;font-size:0;line-height:0">&nbsp;</div>

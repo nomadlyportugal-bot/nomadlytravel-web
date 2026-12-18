@@ -236,6 +236,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     : `${voyageurs} voyageurs : ${adultes} parent${adultes > 1 ? 's' : ''} / adulte${adultes > 1 ? 's' : ''} + ${enfants} enfant${enfants > 1 ? 's' : ''} de 4 à 16 ans + ${assistant.bebes} bébé${assistant.bebes > 1 ? 's' : ''} de 0 à 3 ans`;
   const animalTexte = assistant.animalEspece ? ` + ${assistant.animalNombre} ${assistant.animalEspece}${assistant.animalNombre > 1 ? 's' : ''}` : '';
   const voyageActuel = voyagesCompte.find((v) => v.id === voyageCompteId) ?? null;
+  const peutValiderPropositions = !voyageActuel || voyageActuel.my_role === 'owner';
 
   // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
   // la mission enfant, et inversement. Les autres lignes vivent dans les
@@ -455,7 +456,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           <div>
             <h3 className="text-xl font-bold text-[#14231d]">Moment enfant, avec Noma</h3>
             <p className="mt-1 text-[#5d6d63]">Même voyage, même liste : ton enfant choisit son explorateur selon son âge, lui donne un prénom, coche sa mission et propose des objets. Les parents valident ou refusent à l’étape suivante, et les coches se synchronisent dans les deux sens.</p>
-            <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Petit de 4 à 7 ans : mission via le compte des parents, sans compte autonome. Adolescent de 8 à 16 ans : il peut rejoindre le voyage partagé sur son téléphone comme membre supervisé, invitation des parents, prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage.</p>
+            <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">De 4 à 12 ans : mission via le compte du parent, sans compte autonome. Adolescent de 13 à 16 ans : compte supervisé seulement avec consentement parental explicite enregistré, prénom et âge seulement, aucun e-mail enfant collecté. Aucun profil public, aucune messagerie, aucune photo, aucune position enfant.</p>
           </div>
           {enfants > 0 ? <MissionNoma univers={UNIVERS[universId]} /> : <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Aucun enfant de 4 à 16 ans déclaré : pas de mission Noma pour ce voyage.</p>}
           <p className="text-sm font-semibold text-[#174f3a]" aria-live="polite">{propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').length} proposition(s) enfant en attente de validation des parents.</p>
@@ -559,15 +560,16 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               <p className="mt-1 text-sm text-[#5d6d63]">Les objets imposés, c'est vous qui les décidez. Votre enfant peut aussi proposer des objets plaisir en mission avec Noma : à vous de valider, et l'objet entre dans la liste et sa mission. Sa progression : {(objetsFaits[universId] ?? []).filter((o) => objetsMission.includes(o)).length} sur {objetsMission.length} objets trouvés. Cocher ici marque l'objet trouvé dans sa mission, et inversement.</p>
               {propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').length > 0 && (
                 <div className="mt-3 rounded-2xl bg-white p-4">
-                  <p className="font-extrabold text-[#14231d]">Propositions de votre enfant, à valider</p>
+                  <p className="font-extrabold text-[#14231d]">Propositions de votre enfant, à valider par le propriétaire du voyage</p>
+                  {!peutValiderPropositions && <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Tu peux proposer et cocher, mais seul le propriétaire parent peut valider ou refuser.</p>}
                   <ul className="mt-2 space-y-2">
                     {propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').map((pr) => (
                       <li key={pr.id} className="flex flex-wrap items-center gap-2">
                         <span className="flex-1 font-semibold text-[#14231d]">{pr.objet}</span>
-                        <button type="button" onClick={() => deciderPropositionEnfant(pr.id, true)}
-                          className="min-h-[48px] rounded-full bg-[#174f3a] px-5 font-bold text-white hover:bg-[#0f3d2c]">Valider</button>
-                        <button type="button" onClick={() => deciderPropositionEnfant(pr.id, false)}
-                          className="min-h-[48px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] hover:bg-[#fff3d6]">Refuser</button>
+                        <button type="button" disabled={!peutValiderPropositions} onClick={() => deciderPropositionEnfant(pr.id, true)}
+                          className="min-h-[48px] rounded-full bg-[#174f3a] px-5 font-bold text-white hover:bg-[#0f3d2c] disabled:opacity-40">Valider</button>
+                        <button type="button" disabled={!peutValiderPropositions} onClick={() => deciderPropositionEnfant(pr.id, false)}
+                          className="min-h-[48px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] hover:bg-[#fff3d6] disabled:opacity-40">Refuser</button>
                       </li>
                     ))}
                   </ul>

@@ -128,7 +128,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           </ul>
         )}
       </div>
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Propositions et objets trouvés se synchronisent avec la liste des parents dans ce voyage. Petit de 4 à 7 ans via les parents ; adolescent de 8 à 16 ans membre supervisé sur son téléphone si le voyage est partagé.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Propositions et objets trouvés se synchronisent avec la liste des parents dans ce voyage. De 4 à 12 ans via le compte du parent, sans compte autonome ; adolescent de 13 à 16 ans membre supervisé seulement avec consentement parental. Prénom seulement, jamais nom de famille, adresse, école, téléphone ou photo. Si quelque chose te met mal à l’aise, préviens un adulte de confiance.</p>
     </div>
   );
 }

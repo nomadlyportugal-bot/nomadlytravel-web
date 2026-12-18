@@ -1,6 +1,7 @@
 /**
  * Identité Nomadly, celle de l'application de Franck.
- * Logo : le mot Nomadly en vert, point orange. Aucun symbole inventé.
+ * Logo : « Noma » en vert, « dly » en orange foncé accessible,
+ * « Qui prend quoi ? » dessous. Aucun symbole inventé.
  * Noma, c'est le petit crabe orange en peluche de Franck : carapace
  * matelassée à patchs de voyage, carte roulée et appareil photo. Noma est
  * aussi un jeu, ici on montre le duo et
@@ -298,15 +299,16 @@ export function ChoixAvatarAdulte({ value, onChange }: { value: AvatarAdulteId; 
   );
 }
 
-/** Le vrai logo de l'application : Nomadly en vert, point orange. */
+/** Logo Nomadly : Noma en vert, dly en orange foncé accessible,
+ * phrase « Qui prend quoi ? » dessous, toujours visible en responsive. */
 export function Logo2027({ clair = false }: { clair?: boolean }) {
   return (
-    <span className="leading-none">
-      <span className={`block text-[30px] font-extrabold tracking-tight ${clair ? 'text-[#f7f1e5]' : 'text-[#1d7a3a]'}`}>
-        Nomadly<span className="text-[#e07b2a]">.</span>
+    <span className="inline-block leading-none" aria-label="Nomadly, Qui prend quoi ?">
+      <span aria-hidden="true" className="block whitespace-nowrap text-[27px] font-extrabold tracking-tight sm:text-[30px]">
+        <span className={clair ? 'text-[#a7d7b5]' : 'text-[#174f3a]'}>Noma</span><span className={clair ? 'text-[#f0a35e]' : 'text-[#a84a2e]'}>dly</span>
       </span>
-      <span className={`mt-0.5 hidden text-[11px] font-bold uppercase tracking-[0.22em] sm:block ${clair ? 'text-[#efe0c8]' : 'text-[#5d6d63]'}`}>
-        Voyages pour tous
+      <span aria-hidden="true" className={`mt-1 block whitespace-nowrap text-[10px] font-extrabold tracking-[0.08em] sm:text-[11px] ${clair ? 'text-[#efe0c8]' : 'text-[#43534a]'}`}>
+        Qui prend quoi ?
       </span>
     </span>
   );

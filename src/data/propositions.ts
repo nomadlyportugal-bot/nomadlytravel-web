@@ -20,12 +20,16 @@ export const IDEES_PLAISIR = ['Mon doudou', 'Mon livre', 'Mes jumelles', 'Mon je
 
 const normaliser = (o: string) => o.trim().toLowerCase().replace(/\s+/g, ' ');
 
+/** Ne jamais laisser un enfant mettre ses coordonnées dans une proposition partagée. */
+export const propositionContientCoordonnees = (objet: string) =>
+  /[^\s@]+@[^\s@]+\.[^\s@]+|https?:\/\/|www\.|(?:\+?\d[\s.-]?){8,}/i.test(objet);
+
 /** L'enfant propose : refusé si vide, déjà en mission, ou déjà en attente. */
 export function proposerObjet(
   propositions: Proposition[], objetsMission: string[], univers: UniversId, objetBrut: string,
 ): Proposition[] {
   const objet = objetBrut.trim().replace(/\s+/g, ' ').slice(0, 40);
-  if (!objet) return propositions;
+  if (!objet || propositionContientCoordonnees(objet)) return propositions;
   const cle = normaliser(objet);
   if (objetsMission.some((o) => normaliser(o) === cle)) return propositions;
   if (propositions.some((p) => p.univers === univers && p.statut === 'attente' && normaliser(p.objet) === cle)) return propositions;
@@ -64,5 +68,6 @@ export function propositionsValides(brut: unknown): Proposition[] {
       && ['velo', 'van', 'rando'].includes((p as Proposition).univers)
       && ['attente', 'validee', 'refusee'].includes((p as Proposition).statut))
     .slice(-20)
+    .filter((p) => !propositionContientCoordonnees(p.objet))
     .map((p) => ({ id: p.id.slice(0, 60), univers: p.univers, objet: p.objet.slice(0, 40), statut: p.statut }));
 }
