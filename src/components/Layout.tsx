@@ -30,6 +30,7 @@ export default function Layout() {
   useEffect(() => {
     const titres: Record<string, string> = {
       '/': 'Nomadly · Prépare, vis et garde tes voyages',
+      '/preparer': 'Préparer ton voyage · Nomadly',
       '/espace-enfant': 'Espace enfant · Nomadly',
       '/application': "L'application · Nomadly",
       '/gps-itineraire': 'GPS et itinéraire · Nomadly',
@@ -100,16 +101,16 @@ export default function Layout() {
               onFocus={() => { if (!rouvrirBloque.current) setMenuPreparer(true); }}
               onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenuPreparer(false); }}>
               <button type="button" aria-expanded={menuPreparer} aria-haspopup="true" onClick={() => { if (!menuPreparer) { rouvrirBloque.current = false; setMenuPreparer(true); } /* déjà ouvert au survol : le clic ne referme pas par surprise, fermeture au départ du curseur, Échap ou clic extérieur */ }}
-                className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
+                className={`flex items-center gap-1 whitespace-nowrap text-[15px] font-bold ${pathname.startsWith('/famille-') || pathname === '/preparer' ? 'text-[#c75b39]' : 'text-[#14231d] hover:text-[#174f3a]'}`}>
                 Préparer <ChevronDown className={`h-4 w-4 transition ${menuPreparer ? 'rotate-180' : ''}`} />
               </button>
               {menuPreparer && (
                 <div className="absolute left-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-3">
                   <div className="rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl">
-                    <a href="/#preparer" onClick={fermerPreparer} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
+                    <Link to="/preparer" onClick={fermerPreparer} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
                       <ListChecks className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
-                      <span><strong className="block text-[#14231d]">Préparer notre voyage</strong><span className="text-sm text-[#5d6d63]">Où, comment, avec qui : la liste se répartit</span></span>
-                    </a>
+                      <span><strong className="block text-[#14231d]">Préparer notre voyage</strong><span className="text-sm text-[#5d6d63]">Seul, en groupe ou en famille : la checklist simple à répartir</span></span>
+                    </Link>
                     {PREPARER.map(([to, Icon, label, desc]) => (
                       <Link key={to} to={to} onClick={fermerPreparer} className="flex items-start gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
                         <Icon className="mt-0.5 h-6 w-6 shrink-0 text-[#174f3a]" />
@@ -131,9 +132,9 @@ export default function Layout() {
             <Link to="/connexion" className="hidden items-center gap-2 whitespace-nowrap font-bold text-[#174f3a] hover:text-[#c75b39] sm:flex">
               <CircleUserRound className="h-5 w-5" /> <span className="hidden xl:inline">Compte</span>
             </Link>
-            <a href="/#preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-3 py-3 text-sm font-bold text-[#f7f1e5] shadow-sm hover:bg-[#0f3d2c] lg:px-6">
+            <Link to="/preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-3 py-3 text-sm font-bold text-[#f7f1e5] shadow-sm hover:bg-[#0f3d2c] lg:px-6">
               Préparer notre voyage
-            </a>
+            </Link>
           </div>
         </div>
       </header>
@@ -141,9 +142,9 @@ export default function Layout() {
       {/* Navigation mobile pensée application : Préparer ouvre le sous-menu vélo, van, rando */}
       {menuMobile && (
         <div ref={panneauMobileRef} className="fixed inset-x-3 bottom-24 z-40 max-h-[70vh] overflow-y-auto rounded-3xl border border-[#e2d5bd] bg-white p-2 shadow-xl md:hidden" role="menu" aria-label="Préparer, sous-menu">
-          <a href="/#preparer" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">
+          <Link to="/preparer" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">
             <ListChecks className="h-6 w-6 text-[#174f3a]" /> Préparer notre voyage
-          </a>
+          </Link>
           {PREPARER.map(([to, Icon, label, desc]) => (
             <Link key={to} to={to} onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 hover:bg-[#f7f1e5]">
               <Icon className="h-6 w-6 shrink-0 text-[#174f3a]" />
@@ -161,7 +162,7 @@ export default function Layout() {
           <Home className="h-5 w-5" />Accueil
         </Link>
         <button type="button" aria-expanded={menuMobile} aria-haspopup="true" onClick={() => setMenuMobile((v) => !v)}
-          className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${menuMobile || pathname.startsWith('/famille-') ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
+          className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold ${menuMobile || pathname.startsWith('/famille-') || pathname === '/preparer' ? 'bg-[#174f3a] text-white' : 'text-[#5d6d63]'}`}>
           <ListChecks className="h-5 w-5" />Préparer
         </button>
         <Link to="/espace-enfant" onClick={() => setMenuMobile(false)} className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-extrabold ${pathname === '/espace-enfant' ? 'bg-[#c75b39] text-white' : 'bg-[#fff3d6] text-[#a84a2e]'}`}>

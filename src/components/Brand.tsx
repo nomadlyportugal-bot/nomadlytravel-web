@@ -55,10 +55,13 @@ export const avatarAdulteDepuisProfil = (valeur?: string | null): AvatarAdulteId
 // Règle produit (décision Franck 17 déc. 2026, débrief Bruno) : l'enfant
 // propose des objets plaisir en mission, les parents valident ou refusent
 // dans leur partie. Les objets imposés par les parents ne changent pas.
+export type ProfilVoyage = 'seul' | 'amis' | 'famille';
 export type AssistantParents = {
-  etape: number; destination: string; duree: number; lessive: 'oui' | 'non';
+  etape: number; profil: ProfilVoyage; destination: string; duree: number; lessive: 'oui' | 'non';
   depart: string; retour: string;
-  adultes: number; enfants: number; budget: string; coches: string[];
+  adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
+  animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
+  budget: string; coches: string[];
   attributions: Record<string, string>;
   budgetPostes: BudgetPostes; depenses: Depense[];
 };
@@ -83,7 +86,7 @@ const etatPartage: EtatPartage = {
   },
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [],
-  assistant: { etape: 0, destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
+  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, animalEspece: '', animalNombre: 1, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -99,17 +102,22 @@ try {
     if (lu.assistant && typeof lu.assistant === 'object') {
       const a = lu.assistant;
       etatPartage.assistant = {
-        etape: Number.isInteger(a.etape) ? Math.min(3, Math.max(0, a.etape)) : 0,
+        etape: Number.isInteger(a.etape) ? Math.min(4, Math.max(0, a.etape)) : 0,
+        profil: a.profil === 'seul' || a.profil === 'amis' ? a.profil : 'famille',
         destination: typeof a.destination === 'string' ? a.destination.slice(0, 80) : '',
         duree: Number.isFinite(a.duree) ? Math.min(30, Math.max(2, a.duree)) : 7,
         lessive: a.lessive === 'non' ? 'non' : 'oui',
         depart: typeof a.depart === 'string' ? a.depart.slice(0, 10) : '',
         retour: typeof a.retour === 'string' ? a.retour.slice(0, 10) : '',
-        attributions: a.attributions && typeof a.attributions === 'object' ? Object.fromEntries(Object.entries(a.attributions).filter(([, v]) => typeof v === 'string').slice(0, 50)) : {},
+        attributions: a.attributions && typeof a.attributions === 'object' ? Object.fromEntries(Object.entries(a.attributions).filter(([, v]) => typeof v === 'string').slice(0, 200)) : {},
         adultes: Number.isInteger(a.adultes) ? Math.min(10, Math.max(1, a.adultes)) : 2,
         enfants: Number.isInteger(a.enfants) ? Math.min(10, Math.max(0, a.enfants)) : 2,
+        agesEnfants: Array.isArray(a.agesEnfants) ? a.agesEnfants.filter((x) => Number.isInteger(x)).map((x) => Math.min(16, Math.max(4, x))).slice(0, 10) : [6, 12],
+        bebes: Number.isInteger(a.bebes) ? Math.min(6, Math.max(0, a.bebes)) : 0,
+        animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
+        animalNombre: Number.isInteger(a.animalNombre) ? Math.min(6, Math.max(1, a.animalNombre)) : 1,
         budget: typeof a.budget === 'string' ? a.budget.slice(0, 20) : '',
-        coches: Array.isArray(a.coches) ? a.coches.filter((o) => typeof o === 'string').slice(0, 100) : [],
+        coches: Array.isArray(a.coches) ? a.coches.filter((o) => typeof o === 'string').slice(0, 600) : [],
         budgetPostes: Object.fromEntries(POSTES.map((p) => [p.id,
           typeof a.budgetPostes?.[p.id] === 'string' ? a.budgetPostes[p.id].slice(0, 12) : ''])) as BudgetPostes,
         depenses: Array.isArray(a.depenses) ? a.depenses

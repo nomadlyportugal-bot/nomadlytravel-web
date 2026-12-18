@@ -1,14 +1,22 @@
-import { UNIVERS, type UniversId } from './content';
+import { type UniversId } from './content';
+import { CATALOGUE, type EntreeCatalogue, type Priorite } from './catalogue';
 
 /**
- * Lot 1 (débrief Bruno, points 13 à 20, A3 A4 A5) : liste de matériel
- * fiable. Dates de départ et retour, durée calculée, météo habituelle
- * estimée selon destination et période (pas une prévision), quantités
- * par personne avec lessive tous les 4 jours par défaut, zéro doublon,
- * une ligne par enfant.
+ * Liste de matériel fiable + lot 1 catalogue Nomadly (base Excel 461,
+ * doublon drap de sac fusionné, 460 entrées dans catalogue.ts).
+ * Règle Franck : jamais la checklist complète par défaut. Première liste
+ * courte, moins de 50 lignes agrégées, indispensables du profil seulement,
+ * catégories repliées côté interface. Le reste du catalogue s'ouvre par
+ * niveaux : indispensables complémentaires, recommandés, selon conditions,
+ * confort. Zéro ligne non concernée : bébé 0 à 3 ans, petit 4 à 7 ans,
+ * adolescent 8 à 16 ans, animal chien ou chat seulement si déclaré.
+ * Dates, durée, météo habituelle honnête et lessive tous les 4 jours
+ * restent la logique existante. Mission Noma courte, une ligne par enfant.
  */
 
 export type Saison = 'chaleur' | 'mi-saison' | 'froid';
+export type Niveau = 'essentiel' | Priorite;
+export type EspeceAnimal = 'chien' | 'chat';
 
 export interface LigneListe {
   objet: string;
@@ -17,13 +25,15 @@ export interface LigneListe {
   detail?: string;
   cle: string;
   enfant: boolean;
-  /** Objet de mission enfant (source unique avec la mission Noma). */
   objetMission?: string;
-  /** Ligne commune réattribuable à un autre voyageur. */
   commun?: boolean;
+  categorie: string;
+  niveau: Niveau;
+  precision?: string;
 }
 
 export const LESSIVE_JOURS = 4;
+export const MAX_LIGNES_ESSENTIELLES = 44;
 
 export function dureeJours(depart: string, retour: string): number {
   const d = Date.parse(depart);
@@ -53,7 +63,6 @@ export function saisonHabituelle(destination: string, depart: string): { saison:
   return { saison, libelle };
 }
 
-/** Objets de mission enfant adaptés à la saison, sans casquette en hiver ni pull chaud en pleine chaleur. */
 export function filtrerMissionMeteo(objets: string[], saison: Saison): string[] {
   const out = objets.filter((o) => {
     const bas = o.toLowerCase();
@@ -71,79 +80,185 @@ export interface ParamsListe {
   depart: string;
   retour: string;
   adultes: number;
+  /** Enfants de 4 à 16 ans. Les bébés 0 à 3 ans sont comptés à part. */
   enfants: number;
+  agesEnfants?: number[];
+  bebes?: number;
+  animal?: { espece: EspeceAnimal; nombre: number } | null;
   objetsEnfant: string[];
   prenomExplorateur?: string;
   attributions?: Record<string, string>;
+  profil?: 'seul' | 'amis' | 'famille';
 }
 
-export function genererListe(p: ParamsListe): { lignes: LigneListe[]; duree: number; saison: Saison; libelleMeteo: string; tenues: number } {
-  const u = UNIVERS[p.universId];
+const MODE_LETTRE: Record<UniversId, string> = { velo: 'v', van: 'c', rando: 'r' };
+
+/** Essentiels du voyage, ordre de remplissage de la première liste.
+ * Le reste des indispensables part en niveau progressif, pas par défaut. */
+const ESSENTIELS_PROFIL = [
+  'N374', 'N375', 'N376', 'N378', 'N384', // bébé
+  'N389', 'N388', 'N433', 'N387', 'N390', 'N452', 'N416', 'N395', 'N391', 'N422', 'N456', // animal
+  'N354', 'N355', 'N358', 'N359', 'N365', 'N366', 'N361', // enfant
+];
+const ESSENTIELS_MODE: Record<UniversId, string[]> = {
+  velo: ['N134', 'N124', 'N125', 'N137', 'N146', 'N151', 'N154', 'N162', 'N165', 'N163', 'N166', 'N309', 'N266', 'N268'],
+  van: ['N010', 'N011', 'N012', 'N025', 'N190', 'N191', 'N197', 'N228', 'N229', 'N230', 'N212', 'N214', 'N219', 'N223', 'N294'],
+  rando: ['N127', 'N246', 'N310', 'N105', 'N252', 'N255', 'N250', 'N266', 'N268'],
+};
+const ESSENTIELS_COMMUNS = [
+  'N001', 'N002', 'N004', 'N006', 'N026', 'N038', 'N049', 'N051', 'N116', 'N122', 'N108',
+  'N063', 'N064', 'N065', 'N067', 'N085',
+  'N095', 'N096', 'N097', 'N102', 'N100', 'N101', 'N110',
+  'N279', 'N280', 'N281', 'N305', 'N308', 'N315', 'N319', 'N324', 'N396', 'N400',
+];
+
+interface Profil {
+  adultes: number; enfants: number; petits: number; adolescents: number;
+  bebes: number; animaux: number; espece: EspeceAnimal | null; voyageurs: number;
+}
+
+function profilDe(p: ParamsListe): Profil {
+  const ages = Array.from({ length: p.enfants }, (_, i) => {
+    const a = p.agesEnfants?.[i];
+    return Number.isFinite(a) ? Math.min(16, Math.max(4, Math.round(a as number))) : 6;
+  });
+  const bebes = Math.max(0, Math.min(6, p.bebes ?? 0));
+  const animaux = p.animal ? Math.max(1, Math.min(6, p.animal.nombre)) : 0;
+  return {
+    adultes: Math.max(1, p.adultes), enfants: p.enfants,
+    petits: ages.filter((a) => a <= 7).length,
+    adolescents: ages.filter((a) => a >= 8).length,
+    bebes, animaux, espece: p.animal?.espece ?? null,
+    voyageurs: Math.max(1, p.adultes) + p.enfants,
+  };
+}
+
+/** Zéro ligne non concernée : mode, public, espèce, âge, saison. */
+function concerne(e: EntreeCatalogue, universId: UniversId, profil: Profil, saison: Saison): boolean {
+  if (!e.modes.includes(MODE_LETTRE[universId])) return false;
+  if (e.condition === 'chaleur' && saison !== 'chaleur') return false;
+  if (e.condition === 'froid' && saison === 'chaleur') return false;
+  switch (e.public) {
+    case 'bebe': return profil.bebes > 0;
+    case 'petit': return profil.petits > 0;
+    case 'adolescent': return profil.adolescents > 0 || e.portee === 'adulte';
+    case 'enfant': return profil.enfants > 0;
+    case 'chien': return profil.espece === 'chien';
+    case 'chat': return profil.espece === 'chat';
+    case 'animal': return profil.animaux > 0;
+    case 'plusieurs': return profil.voyageurs + profil.bebes > 1;
+    default: return true;
+  }
+}
+
+function nombrePortee(e: EntreeCatalogue, profil: Profil): number {
+  switch (e.portee) {
+    case 'adulte': return profil.adultes + (e.public === 'adolescent' ? profil.adolescents : 0);
+    case 'voyageur': return profil.voyageurs;
+    case 'enfant': return e.public === 'petit' ? profil.petits : e.public === 'adolescent' ? profil.adolescents : profil.enfants;
+    case 'bebe': return profil.bebes;
+    case 'animal': return profil.animaux;
+    default: return 1;
+  }
+}
+
+const LIBELLE_PORTEE: Record<string, string> = {
+  commun: 'pour le groupe', adulte: 'par adulte', voyageur: 'par voyageur',
+  enfant: 'par enfant', bebe: 'par bébé', animal: 'par animal',
+};
+
+export function genererListe(p: ParamsListe) {
   const duree = dureeJours(p.depart, p.retour);
   const { saison, libelle } = saisonHabituelle(p.destination, p.depart);
-  const voyageurs = p.adultes + p.enfants;
-  // Lessive tous les 4 jours par défaut : rotation de 4 tenues maximum.
+  const profil = profilDe(p);
   const tenues = Math.max(1, Math.min(LESSIVE_JOURS, duree));
-  const lignes: LigneListe[] = [];
-  const vues = new Set<string>();
-  const ajouter = (l: LigneListe) => {
-    const cleDoublon = `${l.qui.toLowerCase()}|${l.objet.toLowerCase()}`;
-    if (vues.has(cleDoublon)) return;
-    vues.add(cleDoublon);
-    lignes.push(l);
+  const missionEnfant = profil.enfants > 0 ? filtrerMissionMeteo(p.objetsEnfant, saison) : [];
+  const missionBas = missionEnfant.map((o) => o.toLowerCase().replace(/^(ta|ton|tes)\s+/, ''));
+
+  let compteurCommun = 0;
+  const versLigne = (e: EntreeCatalogue, niveau: Niveau): LigneListe | null => {
+    const labelBas = e.objet.toLowerCase();
+    const dansMission = missionBas.some((m) => labelBas.includes(m) || m.includes(labelBas.replace(/ enfant$/, '')));
+    // L'objet de mission enfant couvre déjà les enfants : pas de doublon.
+    if (dansMission && e.portee === 'enfant') return null;
+    const cle = `${p.universId}|catalogue|${e.id}`;
+    const n = nombrePortee(e, profil);
+    const base = Number.parseInt(e.quantiteBase, 10);
+    const vetementRotation = ['N095', 'N096', 'N097', 'N102'].includes(e.id);
+    let qui: string;
+    let quantite: number;
+    let detail: string;
+    if (e.portee === 'commun') {
+      const rang = compteurCommun++ % profil.adultes;
+      const defaut = profil.voyageurs + profil.bebes <= 1 ? 'Toi'
+        : p.profil === 'amis' ? `Voyageur ${rang + 1}` : `Parent ${rang + 1}`;
+      qui = p.attributions?.[cle] ?? defaut;
+      quantite = Number.isFinite(base) ? base : 1;
+      detail = `${e.quantiteBase} ${LIBELLE_PORTEE.commun}`;
+    } else if (dansMission && e.portee === 'voyageur') {
+      qui = 'Adultes'; quantite = profil.adultes; detail = '1 par adulte, enfants en mission';
+    } else {
+      qui = e.portee === 'adulte' ? 'Adultes' : e.portee === 'voyageur' ? 'Chaque voyageur'
+        : e.portee === 'enfant' ? 'Enfants' : e.portee === 'bebe' ? 'Bébé' : 'Animal';
+      quantite = n;
+      detail = vetementRotation
+        ? `${tenues} par personne, lessive tous les ${LESSIVE_JOURS} jours`
+        : `${e.quantiteBase} ${LIBELLE_PORTEE[e.portee]}`;
+    }
+    return {
+      objet: e.objet, qui, quantite, detail, cle, enfant: false,
+      commun: e.portee === 'commun', categorie: e.categorie, niveau,
+      precision: e.precision || undefined,
+    };
   };
 
-  // Commun : réparti entre les adultes, réattribuable ensuite.
-  u.commun.forEach((objet, i) => {
-    const cle = `${p.universId}|commun|${objet}`;
-    const qui = p.attributions?.[cle] ?? `Parent ${(i % Math.max(1, p.adultes)) + 1}`;
-    ajouter({ objet, qui, quantite: 1, cle, enfant: false, commun: true });
-  });
-  ajouter({ objet: 'Gel douche', qui: p.attributions?.[`${p.universId}|commun|Gel douche`] ?? 'Parent 1', quantite: 1, cle: `${p.universId}|commun|Gel douche`, enfant: false, commun: true });
-
-  // Par personne, adultes seulement pour ce que les enfants ont en mission
-  // (gourde, casque) : sinon doublons entre « chaque voyageur » et enfant.
-  const missionEnfant = p.enfants > 0 ? filtrerMissionMeteo(p.objetsEnfant, saison) : [];
-  const missionBas = missionEnfant.map((o) => o.toLowerCase().replace(/^(ta|ton|tes)\s+/, ''));
-  u.parPersonne.forEach((objet) => {
-    if (objet === 'Tenue de rechange') return; // fusionnée dans les tenues ci-dessous
-    const dansMission = missionBas.some((m) => objet.toLowerCase().includes(m) || m.includes(objet.toLowerCase()));
-    if (dansMission && p.enfants > 0) {
-      ajouter({ objet, qui: 'Adultes', quantite: p.adultes, detail: '1 par adulte', cle: `${p.universId}|adultes|${objet}`, enfant: false });
-    } else {
-      ajouter({ objet, qui: 'Chaque voyageur', quantite: voyageurs, detail: '1 par personne', cle: `${p.universId}|chaque|${objet}`, enfant: false });
-    }
-  });
-
-  // Vêtements : une seule logique, quantités par personne selon durée et lessive.
-  const vetements: [string, string][] = [
-    ['Tenues complètes', `${tenues} par personne, lessive tous les ${LESSIVE_JOURS} jours`],
-    ['Sous-vêtements', `${tenues} par personne`],
-    ['Chaussettes', `${tenues} paires par personne`],
-    ['T-shirts', `${tenues} par personne`],
-  ];
-  vetements.forEach(([objet, detail]) =>
-    ajouter({ objet, qui: 'Chaque voyageur', quantite: voyageurs, detail, cle: `${p.universId}|chaque|${objet}`, enfant: false }));
-
-  // Météo habituelle, adultes (les enfants ont l'équivalent en mission).
-  const meteoAdultes = saison === 'chaleur'
-    ? ['Casquette ou chapeau', 'Crème solaire']
-    : saison === 'froid'
-      ? ['Bonnet', 'Veste chaude', 'Gants']
-      : ['Veste légère ou coupe-vent', 'Pull léger'];
-  meteoAdultes.forEach((objet) =>
-    ajouter({ objet, qui: p.enfants > 0 ? 'Adultes' : 'Chaque voyageur', quantite: p.enfants > 0 ? p.adultes : voyageurs, detail: '1 par personne', cle: `${p.universId}|meteo|${objet}`, enfant: false }));
-
-  ajouter({ objet: 'Trousse de toilette', qui: 'Chaque voyageur', quantite: voyageurs, detail: '1 par personne', cle: `${p.universId}|chaque|Trousse de toilette`, enfant: false });
-
-  // Une ligne par enfant, avec le prénom de son explorateur si choisi.
-  for (let i = 0; i < p.enfants; i += 1) {
+  const eligibles = CATALOGUE.filter((e) => concerne(e, p.universId, profil, saison));
+  const parId = new Map(eligibles.map((e) => [e.id, e]));
+  const lignesMission: LigneListe[] = [];
+  for (let i = 0; i < profil.enfants; i += 1) {
     const qui = i === 0 && p.prenomExplorateur?.trim()
-      ? `Enfant 1, explorateur ${p.prenomExplorateur.trim()}`
-      : `Enfant ${i + 1}`;
-    missionEnfant.forEach((objet) =>
-      ajouter({ objet, qui, quantite: 1, cle: `${p.universId}|enfant${i + 1}|${objet}`, enfant: true, objetMission: objet }));
+      ? `Enfant 1, explorateur ${p.prenomExplorateur.trim()}` : `Enfant ${i + 1}`;
+    missionEnfant.forEach((objet) => lignesMission.push({
+      objet, qui, quantite: 1, cle: `${p.universId}|enfant${i + 1}|${objet}`,
+      enfant: true, objetMission: objet, categorie: 'Mission Noma', niveau: 'essentiel',
+    }));
   }
 
-  return { lignes, duree, saison, libelleMeteo: libelle, tenues };
+  // Première liste : essentiels du profil, du mode, puis communs, plafonnée
+  // mission comprise. Le reste des indispensables reste accessible après.
+  const plafond = Math.max(10, MAX_LIGNES_ESSENTIELLES - lignesMission.length);
+  const ordreEssentiel = [...ESSENTIELS_PROFIL, ...ESSENTIELS_MODE[p.universId], ...ESSENTIELS_COMMUNS];
+  const essentiels: LigneListe[] = [];
+  const idsEssentiels = new Set<string>();
+  for (const id of ordreEssentiel) {
+    if (essentiels.length >= plafond) break;
+    const e = parId.get(id);
+    if (!e || e.priorite !== 'indispensable' || idsEssentiels.has(id)) continue;
+    const ligne = versLigne(e, 'essentiel');
+    if (ligne) { essentiels.push(ligne); idsEssentiels.add(id); }
+  }
+  // Compléter avec les autres indispensables du profil si la place le permet.
+  for (const e of eligibles) {
+    if (essentiels.length >= plafond) break;
+    if (e.priorite !== 'indispensable' || idsEssentiels.has(e.id)) continue;
+    if (e.portee === 'commun' && e.categorie === 'À faire avant le départ') continue;
+    const ligne = versLigne(e, 'essentiel');
+    if (ligne) { essentiels.push(ligne); idsEssentiels.add(e.id); }
+  }
+
+  const niveaux: Record<Niveau, LigneListe[]> = {
+    essentiel: [...essentiels, ...lignesMission],
+    indispensable: [], recommande: [], conditions: [], confort: [],
+  };
+  for (const e of eligibles) {
+    if (idsEssentiels.has(e.id)) continue;
+    const ligne = versLigne(e, e.priorite);
+    if (ligne) niveaux[e.priorite].push(ligne);
+  }
+
+  return {
+    lignes: niveaux.essentiel, niveaux, duree, saison,
+    libelleMeteo: libelle, tenues, profil,
+    totalCatalogue: eligibles.length,
+  };
 }

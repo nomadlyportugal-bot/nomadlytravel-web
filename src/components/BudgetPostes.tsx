@@ -3,7 +3,8 @@ import { Plus, Trash2, TriangleAlert, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useExplorateurPartage } from '@/components/Brand';
-import { POSTES, calculerBudget, formatEuros, parseMontant, type PosteId } from '@/data/budget';
+import { POSTES, NIVEAUX_BUDGET, calculerBudget, estimerBudget, formatEuros, parseMontant, type NiveauBudget, type PosteId } from '@/data/budget';
+import type { UniversId } from '@/data/content';
 
 const nettoyerMontant = (v: string) => v.replace(/[^0-9.,]/g, '').slice(0, 12);
 
@@ -12,12 +13,17 @@ const nettoyerMontant = (v: string) => v.replace(/[^0-9.,]/g, '').slice(0, 12);
  * le voyage, dépensé, reste, coût par voyageur, alerte dépassement.
  * Démonstration locale, gardée dans cet onglet, rien n'est envoyé.
  */
-export default function BudgetPostes({ voyageurs }: { voyageurs: number }) {
+export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, enfants = 0, duree = 7 }: { voyageurs: number; mode?: UniversId; adultes?: number; enfants?: number; duree?: number }) {
   const { assistant, setAssistant } = useExplorateurPartage();
   const { budgetPostes, depenses } = assistant;
   const [poste, setPoste] = useState<PosteId>('alimentation');
   const [libelle, setLibelle] = useState('');
   const [montant, setMontant] = useState('');
+  const [niveau, setNiveau] = useState<NiveauBudget>('serre');
+  const [nuitsGratuites, setNuitsGratuites] = useState(2);
+  const [vehiculePersonnel, setVehiculePersonnel] = useState(false);
+  const conseil = estimerBudget({ mode, niveau, adultes, enfants, duree, nuitsGratuites, vehiculePersonnel });
+  const exemple2 = estimerBudget({ mode, niveau: 'serre', adultes: 2, enfants: 0, duree, nuitsGratuites: 2 });
   const b = calculerBudget(budgetPostes, depenses, voyageurs);
   const montantNum = parseMontant(montant);
 
@@ -39,9 +45,57 @@ export default function BudgetPostes({ voyageurs }: { voyageurs: number }) {
         <Wallet className="h-5 w-5 text-[#174f3a]" /> Budget du voyage, par postes
       </h4>
       <p className="mt-1 text-sm text-[#5d6d63]">
-        Pose ton budget prévu par poste, ajoute tes dépenses pendant le voyage, Nomadly compare le dépensé au prévu.
-        Démonstration : tout est gardé dans cet onglet seulement, rien n'est envoyé.
+        Nomadly te propose un budget conseillé, tu l'appliques ou tu poses le tien par poste.
+        Ensuite, ajoute tes dépenses pendant le voyage, Nomadly compare le dépensé au prévu.
+        Tout est gardé dans cet onglet seulement, rien n'est envoyé.
       </p>
+
+
+      <div className="mt-4 rounded-2xl bg-white p-4">
+        <h5 className="font-bold text-[#14231d]">Budget conseillé pour ton voyage</h5>
+        <p className="mt-1 text-sm text-[#5d6d63]">
+          Exemple : 2 personnes en budget serré, {duree} jours, 2 nuits gratuites par semaine,
+          environ <strong className="text-[#14231d]">{formatEuros(exemple2.totalJour)} par jour</strong>,
+          soit {formatEuros(exemple2.totalAvecImprevus)} avec 10 % d'imprévus.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="font-semibold text-[#14231d]">Niveau
+            <select aria-label="Niveau de budget" value={niveau} onChange={(e) => setNiveau(e.target.value as NiveauBudget)}
+              className="ml-2 min-h-[48px] rounded-2xl border border-[#e2d5bd] bg-white px-3 font-bold">
+              {NIVEAUX_BUDGET.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+            </select>
+          </label>
+          <label className="font-semibold text-[#14231d]">Nuits gratuites par semaine
+            <select aria-label="Nuits gratuites par semaine" value={nuitsGratuites} onChange={(e) => setNuitsGratuites(Number(e.target.value))}
+              className="ml-2 min-h-[48px] rounded-2xl border border-[#e2d5bd] bg-white px-3 font-bold">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          {mode === 'van' && (
+            <label className="flex min-h-[48px] items-center gap-2 font-semibold text-[#14231d]">
+              <input type="checkbox" checked={vehiculePersonnel} onChange={(e) => setVehiculePersonnel(e.target.checked)} className="h-6 w-6 accent-[#174f3a]" />
+              Camping-car personnel, pas de location
+            </label>
+          )}
+        </div>
+        <p className="mt-3 text-[#14231d]">
+          Pour {adultes} adulte{adultes > 1 ? 's' : ''}{enfants > 0 ? ` et ${enfants} enfant${enfants > 1 ? 's' : ''}` : ''}, {duree} jours :
+          environ <strong>{formatEuros(conseil.totalJour)} par jour</strong> ({formatEuros(conseil.parPersonneJour)} par personne),
+          soit <strong>{formatEuros(conseil.totalAvecImprevus)}</strong> avec 10 % d'imprévus.
+          Hébergement {formatEuros(conseil.parJour.hebergement)}, alimentation {formatEuros(conseil.parJour.alimentation)},
+          transport {formatEuros(conseil.parJour.transport)}, activités {formatEuros(conseil.parJour.activites)} par jour.
+        </p>
+        <p className="mt-2 text-sm text-[#5d6d63]">
+          {conseil.comprend} Hypothèses : prix 2026, Europe de l'Ouest, haute saison.
+          Enfant compté 0,5 adulte en hébergement et transport, 0,7 en nourriture, 0,6 en activités, moins de 3 ans non comptés.
+          Non compris : trajet aller-retour, achat du matériel, assurance, caution de location.
+          Sources du barème : Wikicampers, Avygeo, Chapka, CampingFrance, Camping-Car Park, refuges FFCAM 2026, France Vélo Tourisme, enrouelibre.
+        </p>
+        <Button type="button" onClick={() => setAssistant({ budgetPostes: conseil.postes })}
+          className="mt-3 min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c]">
+          Appliquer ce budget conseillé
+        </Button>
+      </div>
 
       {b.depassements.length > 0 && (
         <p role="alert" className="mt-3 flex items-start gap-2 rounded-2xl bg-[#fbe3d9] px-4 py-3 text-sm font-semibold text-[#8a3a1f]">

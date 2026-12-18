@@ -12,7 +12,8 @@ const titre = 'text-4xl font-extrabold leading-tight';
 
 export function FamilleUnivers({ id }: { id: UniversId }) {
   const u = UNIVERS[id];
-  const { universParents } = useExplorateurPartage();
+  const { universParents, assistant } = useExplorateurPartage();
+  const enFamille = assistant.profil === 'famille' && assistant.enfants > 0;
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 py-12">
@@ -21,6 +22,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
         <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">{u.promesse} Réponds à trois questions, ta liste répartie apparaît avant toute inscription.</p>
         <div className="mt-8"><Quiz universInitial={id} /></div>
       </section>
+      {enFamille && (
       <section className="bg-white border-y border-[#e2d5bd]">
         <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
           <div>
@@ -30,6 +32,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
           <MissionNoma univers={UNIVERS[universParents]} />
         </div>
       </section>
+      )}
       <section id="beta" className={section}>
         <div className="rounded-3xl bg-[#efe0c8] p-8">
           <h2 className="text-3xl font-extrabold">Teste avec ton vrai voyage</h2>
@@ -238,6 +241,20 @@ export function NotFound() {
       <h1 className={`${titre} mt-6`}>Cette page n'existe pas</h1>
       <p className="mt-4 text-lg text-[#5d6d63]">Le chemin continue par ici.</p>
       <Link to="/" className="mt-6 inline-block rounded-2xl bg-[#174f3a] px-8 py-4 font-bold text-white">Retour à l'accueil</Link>
+    </section>
+  );
+}
+
+export function PreparerVoyage() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-12">
+      <p className="inline-block rounded-full bg-[#efe0c8] px-4 py-1 font-bold">Préparer</p>
+      <h1 className={`${titre} mt-5 max-w-3xl`}>La checklist complète de ton voyage, simple à répartir.</h1>
+      <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">
+        Seul, en groupe entre amis ou en famille. À vélo, en van ou camping-car, en rando, avec un animal si tu veux.
+        Nomadly te donne d'abord la liste courte de ton profil, puis le reste du catalogue quand tu le demandes.
+      </p>
+      <div className="mt-8"><Quiz restaurerSession /></div>
     </section>
   );
 }

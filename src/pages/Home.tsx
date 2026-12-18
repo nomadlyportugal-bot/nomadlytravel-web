@@ -17,30 +17,31 @@ export default function Home() {
     <>
       {/* 1. Hero 2027 plein écran */}
       <section className="bg-[#f7f1e5] text-[#14231d]">
-        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-32 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
+        <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-10 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
-            <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Seul · À plusieurs · En famille — vélo, van, rando</p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">Chacun sait quoi prendre. <span className="text-[#c75b39]">Même les enfants.</span></h1>
+            <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Seul · En groupe · En famille — vélo, van, rando, avec un animal</p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">La checklist complète de ton voyage, <span className="text-[#c75b39]">simple à répartir.</span></h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
-              Nomadly prépare ton voyage, seul, à plusieurs, entre amis ou en famille : tu dis où tu vas, comment tu pars et avec qui.
-              La liste se construit selon ta façon de voyager et se répartit entre les voyageurs. En mode famille, chaque enfant prépare son sac avec Noma, le petit crabe compagnon, et son explorateur, qui porte le nom qu'il lui donne.
+              Seul, en groupe entre amis ou en famille, à vélo, en van ou camping-car, en rando, avec un animal si tu veux.
+              Tu dis qui voyage et comment, Nomadly te donne la liste courte de ton profil, répartie entre les voyageurs,
+              avec un budget conseillé. En famille seulement, chaque enfant prépare aussi son sac avec Noma.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a href="#preparer" className="rounded-full bg-[#c75b39] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#a84a2e] motion-reduce:transition-none motion-reduce:hover:scale-100">Préparer notre voyage</a>
+              <Link to="/preparer" className="rounded-full bg-[#c75b39] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#a84a2e] motion-reduce:transition-none motion-reduce:hover:scale-100">Préparer notre voyage</Link>
               <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
               <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
             <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cet onglet, rien n’est envoyé.</p>
           </div>
           <div className="relative">
-            <DuoExplorateurNoma avecBouton nomaAnime />
+            <DuoExplorateurNoma avecBouton nomaAnime className="mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px]" />
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border border-[#e2d5bd] bg-white px-6 py-4 shadow-sm">
             <h2 className="font-display text-xl font-bold">Qui prend quoi ?</h2>
             <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
-            {[['Tente ou abri commun','Parent 1'],['Trousse de secours','Parent 2'],['Gourde','Chaque voyageur'],['Mission avec Noma','Enfant']].map(([objet,qui])=>(
+            {[['Tente ou abri commun','Voyageur 1'],['Trousse de secours','Voyageur 2'],['Gourde','Chaque voyageur'],['En famille : mission Noma','Enfant']].map(([objet,qui])=>(
               <span key={objet} className="flex items-center gap-2 text-sm"><span>{objet}</span><span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 font-semibold">{qui}</span></span>
             ))}
             <span className="flex items-center gap-2 text-sm font-semibold text-[#174f3a]"><span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#174f3a] font-extrabold text-white">+</span> Rappels au bon moment : J-21 réserver le train pour les vélos, J-3 passeports et révision, la veille charger les lampes et remplir les gourdes.</span>
@@ -58,7 +59,7 @@ export default function Home() {
             <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, GPS et tribu. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Qui prend quoi, sans doublon ni oubli</li>
-              <li>Budget par postes dans la démo : prévu, dépenses ajoutées, reste et coût par voyageur, comparés poste par poste</li>
+              <li>Budget conseillé selon ton voyage, puis suivi par postes : prévu, dépenses, reste et coût par voyageur</li>
               <li>Checklists personnalisables pour chacun, même pour le chien ou le chat</li>
               <li>En famille : ton enfant propose des objets en mission, tu valides avant que ça entre dans la liste</li>
             </ul>
@@ -84,14 +85,14 @@ export default function Home() {
           <h2 className={titre}>Tu voyages comment ?</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
-              ['Je voyage seul', 'Ta liste selon ton mode de voyage et la météo, ton budget, tes rappels. Rien d\u2019oublié, rien en double dans ton sac.'],
-              ['À plusieurs, entre amis', 'Qui prend quoi, réparti entre vous, budget partagé et coût par voyageur. Fini les doublons et la personne qui pense à tout.'],
-              ['En famille', 'Le mode dédié avec Noma : ton enfant nomme son explorateur, propose des objets en mission, tu valides. Étoiles, badges et sac qui se remplit.'],
-            ].map(([a, b]) => (
+              ['Seul', '1 voyageur, ta liste personnalisée selon ton mode de voyage et la météo, ton budget conseillé. Rien d\u2019oublié, rien en double.', '/preparer?profil=seul'],
+              ['En groupe, entre amis', 'Qui prend quoi, réparti entre voyageurs, budget partagé et coût par voyageur. Fini les doublons.', '/preparer?profil=amis'],
+              ['En famille', 'Parents, enfants et bébé. Le mode dédié avec Noma : ton enfant propose des objets en mission, tu valides.', '/preparer?profil=famille'],
+            ].map(([a, b, href]) => (
               <article key={a} className="rounded-3xl border border-[#e2d5bd] bg-white p-6">
                 <h3 className="text-xl font-bold">{a}</h3>
                 <p className="mt-2 text-[#5d6d63]">{b}</p>
-                <a href="#preparer" className="mt-4 inline-block font-bold text-[#174f3a] underline underline-offset-4 hover:text-[#c75b39]">Préparer ce voyage</a>
+                <Link to={href} className="mt-4 inline-block font-bold text-[#174f3a] underline underline-offset-4 hover:text-[#c75b39]">Préparer ce voyage</Link>
               </article>
             ))}
           </div>
@@ -156,7 +157,7 @@ export default function Home() {
       {/* 5. Quiz */}
       <section id="preparer" className={section}>
         <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
-        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Trois questions, et ta liste répartie apparaît. Aucun compte, tout reste dans cet onglet, rien n'est envoyé.</p>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Ton profil, ton mode de voyage, tes dates : ta liste répartie apparaît. Aucun compte, tout reste dans cet onglet, rien n'est envoyé.</p>
         <div className="mt-8"><Quiz restaurerSession /></div>
       </section>
 
