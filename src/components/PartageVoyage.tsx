@@ -13,10 +13,11 @@ import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPar
 const ENVOI_EMAIL_ACTIF = true;
 
 export default function PartageVoyage({
-  session, voyage, onChanged, onLeft,
+  session, voyage, onChanged, onLeft, refreshKey = 0,
 }: {
   session: SessionCompte;
   voyage: VoyageCompte;
+  refreshKey?: number;
   onChanged?: () => void;
   onLeft?: () => void;
 }) {
@@ -74,7 +75,7 @@ export default function PartageVoyage({
       })
       .catch((e) => { if (!annule) setErreur(e instanceof ErreurCompte ? e.message : 'Membres illisibles pour le moment.'); });
     return () => { annule = true; };
-  }, [ouvert, proprietaire, session, voyage.id]);
+  }, [ouvert, proprietaire, session, voyage.id, refreshKey]);
 
   async function action(cle: string, fn: () => Promise<void>) {
     setErreur(''); setMessage(''); setEnCours(cle);
@@ -199,7 +200,7 @@ export default function PartageVoyage({
                   <Mail className="h-5 w-5 text-[#174f3a]" /> Envoyer les invitations par e-mail
                 </p>
                 <p className="mt-1 text-sm font-semibold text-[#5d6d63]">
-                  Après sauvegarde du voyage, coche les adultes déclarés ci-dessous puis envoie.
+                  Automatique après sauvegarde par le propriétaire : chaque adulte déclaré non envoyé, ou dont l’e-mail a changé, reçoit son invitation sans bouton séparé et sans doublon. Ce bouton reste un secours pour rattraper ou renvoyer.
                   L’e-mail Nomadly contient ton prénom, le voyage, le lien pour se connecter et rejoindre,
                   et Nomadly web sur téléphone. Aucun e-mail enfant ou adolescent.
                   Un envoi crée un lien frais et remplace l’ancien lien.
@@ -215,7 +216,7 @@ export default function PartageVoyage({
                 </button>
                 {adultesInvitables.length === 0 && (
                   <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
-                    Aucun adulte déclaré avec e-mail en attente. Ajoute prénom et e-mail des adultes dans Avec qui, sauvegarde le voyage, puis reviens ici.
+                    Aucun adulte déclaré avec e-mail en attente. Ajoute prénom et e-mail des adultes dans Avec qui puis sauvegarde le voyage : l’invitation part automatiquement.
                   </p>
                 )}
               </div>}

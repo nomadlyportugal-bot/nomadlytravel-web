@@ -76,5 +76,11 @@ check('statuts envoyé échec et renvoi individuel', ui.includes('e-mail envoyé
 check('logo e-mail Noma vert dly orange phrase dessous', readFileSync('supabase/functions/send-trip-invites/email.ts','utf8').includes('color:#a7d7b5">Noma</span><span style="color:#f0a35e">dly'));
 check('api Edge Function sans adresse client', api.includes('/functions/v1/send-trip-invites') && api.includes('client_keys: options.clientKeys') && !api.includes('email: options'));
 
+check('envoi automatique après sauvegarde propriétaire', api.includes('Invitation automatique après sauvegarde réussie, propriétaire seulement') && api.includes("my_role === 'owner'") && api.includes('envoyerInvitationsEmail(session, id, { clientKeys, resend: false })'));
+check('automatique adultes déclarés seulement', api.includes('index === 0') && api.includes('emailAdulteValide(email)') && api.includes('adult-${index}'));
+check('e-mail modifié réinitialisé serveur', sql.includes("when public.trip_invite_emails.recipient_email <> excluded.recipient_email") && sql.includes("then 'pending'"));
+check('bouton manuel secours et statut visible', ui.includes('Ce bouton reste un secours') && ui.includes('refreshKey'));
+
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests invitations e-mail passent.');
 process.exit(echecs ? 1 : 0);
+

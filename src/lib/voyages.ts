@@ -5,7 +5,7 @@ import {
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
+import { emailAdulteValide, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
@@ -51,11 +51,18 @@ export async function listerVoyages(session: SessionCompte): Promise<VoyageCompt
   }
 }
 
+export interface ResultatSauvegardeVoyage {
+  id: string;
+  invitations: ResultatInvitationsEmail | null;
+  invitationErreur: string | null;
+  invitationsAutomatiques: boolean;
+}
+
 export async function sauvegarderVoyage(
   session: SessionCompte, snapshot: VoyageSnapshot,
   lignes: LigneListe[], estCochee: (l: LigneListe) => boolean,
   voyageId?: string | null, expectedUpdatedAt?: string | null,
-): Promise<string> {
+): Promise<ResultatSauvegardeVoyage> {
   const propre = validerVoyageSnapshot(snapshot);
   if (!propre) throw new ErreurCompte('Voyage illisible, sauvegarde annulée sans toucher au compte.');
   const corps = {
@@ -73,24 +80,67 @@ export async function sauvegarderVoyage(
     p_trip_expenses: depensesVersTripExpenses(propre),
     p_trip_participants: voyageursVersTripParticipants(propre),
   };
+  let id: string;
   try {
-    const id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
+    id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
       methode: 'POST', session,
       corps: { ...corps, p_expected_updated_at: expectedUpdatedAt || null },
     });
     if (!id) throw new ErreurCompte('Sauvegarde sans confirmation du serveur. Réessaie.');
-    return id;
   } catch (e) {
-    if (migrationAbsente(e)) {
-      // Repli lot B propriétaire seulement, avant migration lot C.
-      try {
-        const id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
-          methode: 'POST', session, corps,
-        });
-        if (id) return id;
-      } catch { /* message lot C ci-dessous */ }
+    if (!migrationAbsente(e)) throw erreurMigration(e);
+    // Repli lot B propriétaire seulement, avant migration lot C.
+    try {
+      id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
+        methode: 'POST', session, corps,
+      });
+      if (!id) throw e;
+    } catch { throw erreurMigration(e); }
+  }
+
+  // Invitation automatique après sauvegarde réussie, propriétaire seulement.
+  // Adultes déclarés uniquement : jamais enfant ni adolescent. Le serveur
+  // relit les adresses, réinitialise un e-mail modifié, bloque les doublons
+  // déjà envoyés et ne régénère le code que si un e-mail part réellement.
+  const emailProprietaire = session.user.email?.trim().toLowerCase() ?? '';
+  const emailsVus = new Set<string>();
+  const clientKeys = propre.assistant.emailsAdultes
+    .map((email, index) => ({ email: email.trim().toLowerCase(), index }))
+    .filter(({ email, index }) => {
+      if (index === 0 || !email || email === emailProprietaire || !emailAdulteValide(email)) return false;
+      if (emailsVus.has(email)) return false;
+      emailsVus.add(email);
+      return true;
+    })
+    .map(({ index }) => `adult-${index}`);
+  if (clientKeys.length === 0) {
+    return { id, invitations: null, invitationErreur: null, invitationsAutomatiques: false };
+  }
+
+  let proprietaire = !voyageId;
+  if (voyageId) {
+    const voyages = await listerVoyages(session).catch(() => null);
+    if (!voyages) {
+      return {
+        id, invitations: null, invitationsAutomatiques: false,
+        invitationErreur: 'Voyage sauvegardé, mais rôle propriétaire non vérifié : invitation automatique non lancée. Ouvre Partager pour envoyer ou renvoyer.',
+      };
     }
-    throw erreurMigration(e);
+    proprietaire = voyages.find((v) => v.id === id)?.my_role === 'owner';
+  }
+  if (!proprietaire) {
+    return { id, invitations: null, invitationErreur: null, invitationsAutomatiques: false };
+  }
+  try {
+    const invitations = await envoyerInvitationsEmail(session, id, { clientKeys, resend: false });
+    return { id, invitations, invitationErreur: null, invitationsAutomatiques: true };
+  } catch (e) {
+    return {
+      id, invitations: null, invitationsAutomatiques: true,
+      invitationErreur: e instanceof ErreurCompte
+        ? `Voyage sauvegardé, invitation e-mail automatique en échec : ${e.message} Ouvre Partager pour renvoyer.`
+        : 'Voyage sauvegardé, invitation e-mail automatique en échec. Ouvre Partager pour renvoyer.',
+    };
   }
 }
 

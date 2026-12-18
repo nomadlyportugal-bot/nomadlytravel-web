@@ -35,14 +35,23 @@ export function SauvegardeVoyageReel({ compact = false }: { compact?: boolean })
       const lignes = [...resultat.lignes, ...Object.values(resultat.niveaux).flat()];
       const idActuel = localStorage.getItem('nomadly-voyage-compte-id-v1');
       const version = localStorage.getItem('nomadly-voyage-compte-version-v1');
-      const id = await sauvegarderVoyage(fraiche, snap, lignes, (l) => l.enfant
+      const resultatSauvegarde = await sauvegarderVoyage(fraiche, snap, lignes, (l) => l.enfant
         ? (snap.objetsFaits[snap.universId] ?? []).includes(l.objetMission ?? l.objet)
         : a.coches.includes(l.cle), idActuel, version);
+      const id = resultatSauvegarde.id;
       const voyages = await listerVoyages(fraiche).catch(() => []);
       const nouvelleVersion = voyages.find((v) => v.id === id)?.updated_at;
       localStorage.setItem('nomadly-voyage-compte-id-v1', id);
       if (nouvelleVersion) localStorage.setItem('nomadly-voyage-compte-version-v1', nouvelleVersion);
-      setMessage('Voyage sauvegardé sur ton compte : liste, budget, étapes, carnet et rappels. Les membres acceptés le retrouvent après actualisation.');
+      const invitations = resultatSauvegarde.invitations;
+      const detailInvitations = resultatSauvegarde.invitationErreur
+        ? ` ${resultatSauvegarde.invitationErreur}`
+        : invitations && invitations.sent > 0
+          ? ` ${invitations.sent} invitation${invitations.sent > 1 ? 's' : ''} e-mail envoyée${invitations.sent > 1 ? 's' : ''} automatiquement.`
+          : invitations && invitations.failed > 0
+            ? ` ${invitations.failed} invitation${invitations.failed > 1 ? 's' : ''} e-mail automatique en échec : statut et renvoi dans Partager.`
+            : invitations ? ' Invitations e-mail déjà envoyées ou en attente : aucun doublon.' : '';
+      setMessage(`Voyage sauvegardé sur ton compte : liste, budget, étapes, carnet et rappels. Les membres acceptés le retrouvent après actualisation.${detailInvitations}`);
     } catch (e) {
       setMessage(e instanceof ErreurCompte ? e.message : 'Sauvegarde impossible. Ton voyage reste enregistré sur cet appareil.');
     } finally { setEnCours(false); }

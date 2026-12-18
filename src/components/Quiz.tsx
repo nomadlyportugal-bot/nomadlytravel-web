@@ -51,6 +51,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const [voyagesCompte, setVoyagesCompte] = useState<VoyageCompte[]>([]);
   const [sauvegardeEnCours, setSauvegardeEnCours] = useState(false);
   const [derniereSauvegarde, setDerniereSauvegarde] = useState('');
+  const [partageRefresh, setPartageRefresh] = useState(0);
 
   // Chaque réglage parents est écrit dans la source unique de session :
   // retour accueil, espace enfant et retour restaurent le même état.
@@ -161,11 +162,12 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     setSauvegardeEnCours(true);
     try {
       const { affichees, cochee } = lignesPourSnapshot(snap);
-      const id = await sauvegarderVoyage(
+      const resultatSauvegarde = await sauvegarderVoyage(
         session, snap, affichees, cochee,
         nouvelId ? null : voyageCompteId,
         nouvelId ? null : voyageVersion,
       );
+      const id = resultatSauvegarde.id;
       setVoyageCompteId(id);
       const liste = await listerVoyages(session).catch(() => voyagesCompte);
       setVoyagesCompte(liste);
@@ -177,7 +179,18 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       } catch { /* ignore */ }
       const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       setDerniereSauvegarde(heure);
-      setEnregistre(`Voyage sauvegardé à ${heure}. Les membres acceptés le retrouveront sur leur téléphone après actualisation.`);
+      setPartageRefresh((n) => n + 1);
+      const invitations = resultatSauvegarde.invitations;
+      const detailInvitations = resultatSauvegarde.invitationErreur
+        ? ` ${resultatSauvegarde.invitationErreur}`
+        : invitations && invitations.sent > 0
+          ? ` ${invitations.sent} invitation${invitations.sent > 1 ? 's' : ''} e-mail envoyée${invitations.sent > 1 ? 's' : ''} automatiquement aux adultes déclarés.`
+          : invitations && invitations.failed > 0
+            ? ` ${invitations.failed} invitation${invitations.failed > 1 ? 's' : ''} e-mail automatique en échec : ouvre Partager pour voir le statut et renvoyer.`
+            : invitations
+              ? ' Invitations e-mail déjà envoyées ou en attente : aucun doublon.'
+              : '';
+      setEnregistre(`Voyage sauvegardé à ${heure}. Les membres acceptés le retrouveront sur leur téléphone après actualisation.${detailInvitations}`);
     } catch (e) {
       setEnregistre(e instanceof ErreurCompte ? e.message : 'Sauvegarde compte impossible pour le moment. Ta liste locale reste intacte.');
     } finally { setSauvegardeEnCours(false); }
@@ -378,7 +391,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           {profil !== 'seul' && (
             <div className="rounded-2xl bg-[#f7f1e5] p-4">
               <p className="font-extrabold text-[#14231d]">Qui prend quoi ? Indique les prénoms</p>
-              <p className="mt-1 text-sm text-[#5d6d63]">Prénom et e-mail pour chaque adulte : ils serviront à répartir Qui prend quoi et à préparer l’invitation. E-mails adultes visibles par le propriétaire seulement, jamais par les autres membres. Aucun e-mail demandé pour les enfants.</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">Prénom et e-mail pour chaque adulte : ils serviront à répartir Qui prend quoi. Après sauvegarde par le propriétaire, chaque adulte déclaré reçoit automatiquement son invitation e-mail, sans doublon si l’adresse ne change pas. E-mails adultes visibles par le propriétaire seulement, jamais par les autres membres. Aucun e-mail demandé pour les enfants.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {Array.from({ length: adultes }, (_, i) => (
                   <div key={`adulte-${i}`} className="space-y-2">
@@ -603,7 +616,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           <div className="mt-5">
             {session && voyageActuel ? (
               <>
-                <PartageVoyage session={session} voyage={voyageActuel}
+                <PartageVoyage session={session} voyage={voyageActuel} refreshKey={partageRefresh}
                   onChanged={() => { void listerVoyages(session).then(setVoyagesCompte).catch(() => undefined); }}
                   onLeft={() => {
                     setVoyageCompteId(null); setVoyageVersion(null);
