@@ -28,7 +28,7 @@ export function ItineraireDemo() {
       <div className="grid gap-0 lg:grid-cols-2">
         <div className="p-6">
           <h3 className="text-2xl font-extrabold text-[#14231d]">Construis ton itinéraire, étape par étape</h3>
-          <p className="mt-2 text-[#5d6d63]">Ajoute tes propres étapes. Rien n'est enregistré ni envoyé : tout reste dans cette page, comme le reste du prototype.</p>
+          <p className="mt-2 text-[#5d6d63]">Ajoute tes propres étapes. Rien n'est enregistré ni envoyé : tout reste dans cette page de démonstration V2.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
             <label className="block">
               <span className="font-bold text-[#14231d]">Nom de l'étape</span>
@@ -59,7 +59,7 @@ export function ItineraireDemo() {
           {etapes.length === 0 ? (
             <div className="mt-4 rounded-3xl border-2 border-dashed border-[#b9d8c2] bg-white/70 p-6 text-[#5d6d63]">
               <MapPin className="mb-2 h-8 w-8 text-[#174f3a]" />
-              Aucune étape pour l'instant. Ajoute ton départ, une pause, ton étape du soir : la carte de démonstration ci-dessus montre à quoi ressemblera le parcours en V2.
+              Aucune étape pour l'instant. Ajoute ton départ, une pause, ton étape du soir : la carte de démonstration ci-dessus montre l'idée du parcours prévu en V2, pas encore disponible.
             </div>
           ) : (
             <ol className="mt-4 space-y-3">
@@ -114,7 +114,7 @@ export function CarnetDemo() {
       <div className="grid gap-0 lg:grid-cols-2">
         <div className="p-6">
           <h3 className="flex items-center gap-2 text-2xl font-extrabold text-[#14231d]"><BookOpen className="h-7 w-7 text-[#174f3a]" /> Garde le souvenir, jour après jour</h3>
-          <p className="mt-2 text-[#5d6d63]">Un titre, quelques mots, une humeur. Dans l'application V2, le carnet se remplira pendant le voyage et pourra devenir un album imprimé. Ici, c'est une démonstration : tout disparaît au rechargement.</p>
+          <p className="mt-2 text-[#5d6d63]">Un titre, quelques mots, une humeur. Le carnet est prévu en V2, pas encore disponible. Ici, c'est une démonstration : tout disparaît au rechargement.</p>
           <label className="mt-5 block"><span className="font-bold text-[#14231d]">Titre du souvenir</span>
             <input value={titre} onChange={(e) => setTitre(e.target.value)} maxLength={70} placeholder="Ex. notre première nuit dehors"
               className="mt-1 min-h-[52px] w-full rounded-2xl border border-[#e2d5bd] px-4 text-base outline-none focus:border-[#174f3a]" /></label>

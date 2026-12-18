@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Bike, BusFront, Footprints, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
 import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
-import BetaForm from '@/components/BetaForm';
+import AccesVoyageurs from '@/components/BetaForm';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
 import { DuoExplorateurNoma, ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
@@ -31,7 +31,7 @@ export default function Home() {
               <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
               <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
-            <p className="mt-5 text-[#5d6d63]">Gratuit, sans compte. Tes choix restent dans cet onglet, rien n’est envoyé.</p>
+            <p className="mt-5 text-[#5d6d63]">Gratuit. Prépare sans compte dans cet onglet, ou crée ton compte pour sauvegarder et partager ton voyage.</p>
           </div>
           <div className="relative">
             <DuoExplorateurNoma avecBouton nomaAnime className="mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px]" />
@@ -56,7 +56,7 @@ export default function Home() {
           <article className="rounded-[2rem] border-2 border-[#0e3a45] bg-white p-8 text-[#14231d]">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0e3a45]">Pour tous les voyageurs</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">L'organisateur de voyage complet, et pour TOUS !</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, GPS et tribu. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
+            <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, sauvegarde et partage du voyage. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Qui prend quoi, sans doublon ni oubli</li>
               <li>Budget conseillé selon ton voyage, puis suivi par postes : prévu, dépenses, reste et coût par voyageur</li>
@@ -103,8 +103,8 @@ export default function Home() {
       <section className="bg-[#efe0c8]">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ['Gratuit', 'le prototype, sans compte'],
-            ['Sans envoi', 'tes choix restent dans cet onglet'],
+            ['Gratuit', 'préparation, compte et sauvegarde'],
+            ['Sans compte possible', 'tes choix restent alors dans cet onglet'],
             ['Enfants protégés', 'jamais visibles, aucun contact inconnu'],
             ['Pour tous', 'seul, à plusieurs ou en famille, chacun voit sa part'],
           ].map(([a, b]) => (
@@ -143,7 +143,7 @@ export default function Home() {
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Pendant</p>
               <h3 className="mt-1 text-xl font-bold">Le voyage se vit ensemble</h3>
-              <p className="mt-2 text-[#5d6d63]">Budget suivi par rapport au prévu, missions des enfants en route en mode famille. Le GPS avec étapes sur carte et hors ligne arrive en V2, la tribu des voyageurs en V3, étiquetés comme tels.</p>
+              <p className="mt-2 text-[#5d6d63]">Budget suivi par rapport au prévu, missions des enfants en route en mode famille. Le GPS avec étapes sur carte et hors ligne est prévu en V2, la tribu des voyageurs en V3, pas encore disponibles.</p>
             </article>
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Après</p>
@@ -157,7 +157,7 @@ export default function Home() {
       {/* 5. Quiz */}
       <section id="preparer" className={section}>
         <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
-        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Ton profil, ton mode de voyage, tes dates : ta liste répartie apparaît. Aucun compte, tout reste dans cet onglet, rien n'est envoyé.</p>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Ton profil, ton mode de voyage, tes dates : ta liste répartie apparaît. Sans compte, tout reste dans cet onglet. Avec ton compte gratuit, tu peux ensuite sauvegarder et partager le voyage.</p>
         <div className="mt-8"><Quiz restaurerSession /></div>
       </section>
 
@@ -212,7 +212,7 @@ export default function Home() {
             [Users, 'Réparti entre vous', 'Chaque objet a un responsable, fini les doublons.'],
             [Wallet, 'Budget clair', 'Prévu par postes, dépenses, reste et coût par voyageur, comparés en direct.'],
             [BellRing, 'Rappels au bon moment', 'J-21 train et vélos, J-3 passeports, la veille les gourdes.'],
-            [Smartphone, 'Sans compte', 'Le prototype marche tout de suite, sur ton appareil.'],
+            [Smartphone, 'Compte gratuit', 'Sauvegarde ton voyage et partage-le, chacun sur son téléphone.'],
           ].map(([Icon, a, b]) => {
             const I = Icon as typeof Users;
             return (
@@ -239,7 +239,7 @@ export default function Home() {
             );
           })}
         </div>
-        <p className="mt-5 text-[#5d6d63]">Avion, bateau et kayak : liste d'attente bêta, pas encore disponibles.</p>
+        <p className="mt-5 text-[#5d6d63]">Avion, bateau et kayak : pas encore disponibles.</p>
       </section>
 
       {/* 7 bis. GPS V2 et tribu V3 */}
@@ -275,14 +275,14 @@ export default function Home() {
             <article className="rounded-3xl bg-[#f7f1e5] border border-[#e2d5bd] p-7">
               <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Pas encore testée</span>
               <h3 className="mt-3 text-xl font-bold">Offre premium à venir</h3>
-              <p className="mt-2 text-[#5d6d63]">Pas encore de prix annoncé : l'offre sera testée avec les voyageurs de la bêta. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
+              <p className="mt-2 text-[#5d6d63]">Pas encore de prix annoncé : l'offre sera testée avec les premiers voyageurs. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
               <Link to="/prix" className="mt-4 inline-block font-bold text-[#174f3a]">Voir le détail des prix</Link>
             </article>
           </div>
         </div>
       </section>
 
-      {/* 9. FAQ + bêta */}
+      {/* 9. FAQ + accès voyageurs */}
       <section id="faq" className={section}>
         <h2 className={titre}>Questions fréquentes</h2>
         <Accordion type="single" collapsible className="mt-6 rounded-3xl bg-white border border-[#e2d5bd] px-6">
@@ -293,10 +293,10 @@ export default function Home() {
             </AccordionItem>
           ))}
         </Accordion>
-        <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
-          <h2 className="text-3xl font-extrabold">Rejoins la bêta voyageurs</h2>
-          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Un e-mail, rien d'autre. Tu testes la préparation avec ton vrai voyage et tu nous dis ce qui bloque.</p>
-          <div className="mt-6"><BetaForm compact /></div>
+        <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+          <h2 className="text-3xl font-extrabold">Crée ton compte voyageur gratuit</h2>
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Prépare ton vrai voyage, sauvegarde-le sur ton compte et partage Qui prend quoi avec les autres voyageurs.</p>
+          <div className="mt-6"><AccesVoyageurs compact /></div>
         </div>
       </section>
     </>
