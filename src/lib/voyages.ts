@@ -181,6 +181,84 @@ export async function rejoindreVoyage(
   } catch (e) { throw erreurMigration(e); }
 }
 
+export interface StatutInvitationEmail {
+  participant_client_key: string;
+  recipient_email: string;
+  status: 'pending' | 'sending' | 'sent' | 'failed' | string;
+  attempts: number;
+  last_attempt_at: string | null;
+  last_sent_at: string | null;
+  invite_expires_at: string | null;
+  error_code: string | null;
+}
+
+export interface ResultatInvitationsEmail {
+  code: string | null;
+  expires_at: string | null;
+  sent: number;
+  failed: number;
+  skipped: Array<{
+    participant_client_key: string;
+    email: string;
+    name: string;
+    status: string;
+    reason: string;
+  }>;
+  results: Array<{
+    participant_client_key: string;
+    email: string;
+    status: 'sent' | 'failed';
+    error_code?: string;
+  }>;
+}
+
+export async function listerStatutsInvitationsEmail(
+  session: SessionCompte, voyageId: string,
+): Promise<StatutInvitationEmail[]> {
+  try {
+    return await appelCompte<StatutInvitationEmail[]>(
+      '/rest/v1/rpc/list_nomadly_invite_email_status',
+      { methode: 'POST', session, corps: { p_trip_id: voyageId } },
+    );
+  } catch (e) {
+    if (migrationAbsente(e)) return [];
+    throw erreurMigration(e);
+  }
+}
+
+/**
+ * L'e-mail part côté serveur seulement. Le client ne fournit ni adresse ni
+ * code : l'Edge Function relit les adultes déclarés, vérifie le propriétaire,
+ * génère le code frais et applique l'anti-doublon du journal.
+ */
+export async function envoyerInvitationsEmail(
+  session: SessionCompte,
+  voyageId: string,
+  options: { clientKeys?: string[]; resend?: boolean } = {},
+): Promise<ResultatInvitationsEmail> {
+  try {
+    return await appelCompte<ResultatInvitationsEmail>(
+      '/functions/v1/send-trip-invites',
+      {
+        methode: 'POST',
+        session,
+        corps: {
+          trip_id: voyageId,
+          client_keys: options.clientKeys?.length ? options.clientKeys : null,
+          resend: Boolean(options.resend),
+        },
+      },
+    );
+  } catch (e) {
+    if (e instanceof ErreurCompte && e.statut === 404)
+      throw new ErreurCompte(
+        "L'envoi d'invitations par e-mail n'est pas encore déployé côté serveur. Le lien et le code restent utilisables à la main.",
+        e.statut, e.code,
+      );
+    throw e;
+  }
+}
+
 export async function listerMembresVoyage(session: SessionCompte, voyageId: string): Promise<MembreVoyage[]> {
   try {
     return await appelCompte<MembreVoyage[]>('/rest/v1/rpc/list_nomadly_trip_members', {
