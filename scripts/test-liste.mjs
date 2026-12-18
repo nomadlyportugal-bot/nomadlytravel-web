@@ -70,7 +70,30 @@ check('contrat location seulement si location déclarée',
 const attr = genererListe({ ...cas[0][1], attributions: { 'velo|catalogue|N026': 'Parent 1' } });
 check('seul : jamais Parent 1, attribution Toi', (() => { const r = genererListe(cas[0][1]); return !tousNiveaux(r).some((l) => /Parent/.test(l.qui)) && r.lignes.some((l) => l.qui === 'Toi'); })());
 check('amis : Voyageur 1, jamais Parent', (() => { const r = genererListe(cas[1][1]); return r.lignes.some((l) => l.qui === 'Voyageur 1') && !tousNiveaux(r).some((l) => /Parent/.test(l.qui)); })());
-check('commun réattribuable', attr.lignes.find((l) => l.cle === 'velo|catalogue|N026')?.qui === 'Parent 1'
+check('commun réattribuable, attribution invalide seul nettoyée', attr.lignes.find((l) => l.cle === 'velo|catalogue|N026')?.qui === 'Toi'
   && attr.lignes.find((l) => l.cle === 'velo|catalogue|N026')?.commun === true);
+const familleComplete = genererListe({
+  universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09',
+  adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 1,
+  animal: { espece: 'chien', nombre: 1 }, profil: 'famille', objetsEnfant: mission.velo,
+  attributions: { 'velo|catalogue|N026': 'Enfant 1' },
+});
+const toutFamille = tousNiveaux(familleComplete);
+console.log(`Famille complète : ${familleComplete.profil.voyageurs} voyageurs, essentiels ${familleComplete.lignes.length}`);
+check('famille 2 adultes 2 enfants 1 bébé = 5 voyageurs, animal à part', familleComplete.profil.voyageurs === 5 && familleComplete.profil.animaux === 1);
+check('quantités famille carte bancaire 2, identité 4 hors bébé, couches 1, gourde chien 1',
+  toutFamille.find((l) => l.objet === 'Carte bancaire')?.quantite === 2
+  && toutFamille.find((l) => l.objet === "Carte d'identité ou passeport")?.quantite === 4
+  && toutFamille.find((l) => l.objet === 'Couches')?.quantite === 1
+  && toutFamille.find((l) => l.objet === "Gourde ou bouteille d'eau réservée à l'animal")?.quantite === 1);
+check('vêtements rotation quantité totale 4 personnes x 4 tenues',
+  toutFamille.find((l) => l.objet === 'Sous-vêtements')?.quantite === 16);
+check('mission une ligne par enfant, attribution commune jamais petit de 6 ans',
+  familleComplete.lignes.filter((l) => l.enfant).length === 8
+  && toutFamille.find((l) => l.cle === 'velo|catalogue|N026')?.qui !== 'Enfant 1');
+const groupePrenoms = genererListe({ ...cas[1][1], prenomsAdultes: ['Franck', 'Bruno', 'Léa', 'Tom'] });
+check('groupe 4 prénoms attribution qui prend quoi', groupePrenoms.lignes.some((l) => l.commun && l.qui === 'Franck') && groupePrenoms.lignes.some((l) => l.commun && l.qui === 'Bruno'));
+const famillePrenoms = genererListe({ ...cas[2][1], prenomsAdultes: ['Franck', 'Ana'], prenomsEnfants: ['Lina', 'Noah'] });
+check('famille prénoms parents enfants mission', famillePrenoms.lignes.some((l) => l.commun && ['Franck','Ana','Noah'].includes(l.qui)) && famillePrenoms.lignes.some((l) => l.enfant && l.qui === 'Lina'));
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests liste passent');
 process.exit(echecs ? 1 : 0);

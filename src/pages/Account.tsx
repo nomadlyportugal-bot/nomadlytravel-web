@@ -456,7 +456,7 @@ export function TableauDeBord() {
                     const { snapshot } = await chargerVoyage(session, v.id);
                     if (!appliquerVoyage(snapshot)) throw new ErreurCompte('Voyage illisible sur ton compte.');
                     try { localStorage.setItem('nomadly-voyage-compte-id-v1', v.id); } catch { /* ignore */ }
-                    naviguer('/preparer?etape=4');
+                    naviguer('/preparer?etape=5');
                   })}>
                   Ouvrir
                 </button>

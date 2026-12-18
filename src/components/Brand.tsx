@@ -61,6 +61,7 @@ export type AssistantParents = {
   etape: number; profil: ProfilVoyage; destination: string; duree: number; lessive: 'oui' | 'non';
   depart: string; retour: string;
   adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
+  prenomsAdultes: string[]; prenomsEnfants: string[];
   animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
   conditions: { bivouac: boolean; location: boolean; etranger: boolean };
   budget: string; coches: string[];
@@ -88,7 +89,7 @@ const etatPartage: EtatPartage = {
   },
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [],
-  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
+  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -104,7 +105,7 @@ try {
     if (lu.assistant && typeof lu.assistant === 'object') {
       const a = lu.assistant;
       etatPartage.assistant = {
-        etape: Number.isInteger(a.etape) ? Math.min(4, Math.max(0, a.etape)) : 0,
+        etape: Number.isInteger(a.etape) ? Math.min(5, Math.max(0, a.etape)) : 0,
         profil: a.profil === 'seul' || a.profil === 'amis' ? a.profil : 'famille',
         destination: typeof a.destination === 'string' ? a.destination.slice(0, 80) : '',
         duree: Number.isFinite(a.duree) ? Math.min(30, Math.max(2, a.duree)) : 7,
@@ -116,6 +117,8 @@ try {
         enfants: Number.isInteger(a.enfants) ? Math.min(10, Math.max(0, a.enfants)) : 2,
         agesEnfants: Array.isArray(a.agesEnfants) ? a.agesEnfants.filter((x) => Number.isInteger(x)).map((x) => Math.min(16, Math.max(4, x))).slice(0, 10) : [6, 12],
         bebes: Number.isInteger(a.bebes) ? Math.min(6, Math.max(0, a.bebes)) : 0,
+        prenomsAdultes: Array.isArray(a.prenomsAdultes) ? a.prenomsAdultes.filter((x) => typeof x === 'string').map((x) => x.slice(0, 30)).slice(0, 10) : [],
+        prenomsEnfants: Array.isArray(a.prenomsEnfants) ? a.prenomsEnfants.filter((x) => typeof x === 'string').map((x) => x.slice(0, 30)).slice(0, 10) : [],
         animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
         animalNombre: Number.isInteger(a.animalNombre) ? Math.min(6, Math.max(1, a.animalNombre)) : 1,
         conditions: {
@@ -161,7 +164,7 @@ export function useExplorateurPartage() {
     ageEnfant: etatPartage.ageEnfant,
     prenom: etatPartage.prenom,
     setExplorateur: (id: ExplorateurId) => { etatPartage.explorateur = id; notifier(); },
-    setAgeEnfant: (age: number) => { etatPartage.ageEnfant = Math.min(16, Math.max(4, Math.round(age) || 4)); notifier(); },
+    setAgeEnfant: (age: number) => { const a = Math.min(16, Math.max(4, Math.round(age) || 4)); etatPartage.ageEnfant = a; if (etatPartage.assistant.enfants > 0) etatPartage.assistant = { ...etatPartage.assistant, agesEnfants: etatPartage.assistant.agesEnfants.map((x, i) => i === 0 ? a : x) }; notifier(); },
     setPrenom: (v: string) => { etatPartage.prenom = v.slice(0, 30); notifier(); },
     objetsEnfant: etatPartage.objetsEnfant,
     universParents: etatPartage.universParents,
@@ -205,7 +208,7 @@ export function useExplorateurPartage() {
       etatPartage.objetsEnfant = snap.objetsEnfant;
       etatPartage.objetsFaits = snap.objetsFaits;
       etatPartage.propositions = snap.propositions;
-      etatPartage.assistant = { ...snap.assistant, etape: 4 };
+      etatPartage.assistant = { ...snap.assistant, etape: 5 };
       notifier();
       return snap;
     },

@@ -16,7 +16,7 @@ const brut = {
   propositions: [{ id: 'p1', univers: 'van', objet: 'Mon livre', statut: 'attente' }],
   niveauxOuverts: ['recommande', 'nimporte'],
   assistant: {
-    etape: 4, profil: 'famille', destination: 'Algarve', duree: 7, lessive: 'oui',
+    etape: 5, profil: 'famille', destination: 'Algarve', duree: 7, lessive: 'oui',
     depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 2,
     agesEnfants: [6, 12], bebes: 1, animalEspece: 'chien', animalNombre: 1, conditions: { bivouac: true, location: false, etranger: true },
     budget: '', coches: ['van|catalogue|N001'], attributions: { 'van|catalogue|N001': 'Parent 2' },
@@ -51,5 +51,16 @@ check('snapshot invalide refusé', validerVoyageSnapshot({ assistant: null }) ==
 check('bornes âges et voyageurs', validerVoyageSnapshot({
   ...brut, ageEnfant: 99, assistant: { ...brut.assistant, adultes: 99, agesEnfants: [1, 99] },
 }).assistant.adultes === 10);
+check('snapshot famille composition et étape moment enfant conservées',
+  snap.assistant.etape === 5 && snap.assistant.adultes === 2 && snap.assistant.enfants === 2
+  && snap.assistant.bebes === 1 && snap.assistant.agesEnfants.join(',') === '6,12'
+  && snap.prenom === 'Lina' && snap.ageEnfant === 12);
+const normalise = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, profil: 'seul', adultes: 4, enfants: 2, bebes: 1 } });
+check('snapshot seul normalisé 1 voyageur sans enfant ni bébé',
+  normalise.assistant.adultes === 1 && normalise.assistant.enfants === 0 && normalise.assistant.bebes === 0);
+const agesCompletes = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, agesEnfants: [6] } });
+check('snapshot âges complétés pour chaque enfant', agesCompletes.assistant.agesEnfants.join(',') === '6,12');
+const prenomsSnap = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, prenomsAdultes: ['Franck', 'Ana'], prenomsEnfants: ['Lina', 'Noah'] } });
+check('snapshot prénoms voyageurs conservés participants', prenomsSnap.assistant.prenomsAdultes.join(',') === 'Franck,Ana' && voyageursVersTripParticipants(prenomsSnap).map((x) => x.name).slice(0,4).join(',') === 'Franck,Ana,Lina,Noah');
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests voyage passent.');
 process.exit(echecs ? 1 : 0);

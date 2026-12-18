@@ -31,9 +31,9 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
   const rejouer = () => setObjetsFaits(univers.id, []);
 
   return (
-    <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
+    <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, même voyage que les parents">
       <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Moment enfant du même voyage</p>
         <span className="-mt-2 flex shrink-0 items-end"><img src={imageExplorateur(choisi, ageEnfant)} alt={prenomExplorateur.trim() ? `${prenomExplorateur.trim()}, ton explorateur, en pied` : "Ton explorateur sans nom, en pied"} className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-2 h-20 w-24" /></span>
       </div>
       {!sansConfiguration && <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>}
@@ -125,7 +125,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           </ul>
         )}
       </div>
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Propositions et objets trouvés sont inclus si le voyage est sauvegardé sur le compte des parents.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Propositions et objets trouvés se synchronisent avec la liste des parents dans ce voyage et cet onglet, et sont inclus si le voyage est sauvegardé sur le compte des parents. Pas encore de compte enfant séparé ni de synchronisation enfant sur un autre appareil.</p>
     </div>
   );
 }

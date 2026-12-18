@@ -94,11 +94,12 @@ const BAREME: Record<string, { hebergement: number; supplement: number; nourritu
 
 export function estimerBudget(p: {
   mode: 'velo' | 'van' | 'rando'; niveau: NiveauBudget; adultes: number;
-  enfants: number; duree: number; nuitsGratuites: number; vehiculePersonnel?: boolean;
+  enfants: number; bebes?: number; duree: number; nuitsGratuites: number; vehiculePersonnel?: boolean;
 }) {
   const b = BAREME[`${p.mode}|${p.niveau}`];
   const adultes = Math.max(1, Math.min(20, p.adultes || 1));
   const enfants = Math.max(0, Math.min(20, p.enfants || 0));
+  const bebes = Math.max(0, Math.min(20, p.bebes || 0));
   const duree = Math.max(1, Math.min(365, p.duree || 1));
   const gratuites = Math.max(0, Math.min(7, p.nuitsGratuites || 0));
   const partNuitsPayantes = (7 - gratuites) / 7;
@@ -128,6 +129,7 @@ export function estimerBudget(p: {
     totalSejour: arrondir(totalJourBrut * duree),
     totalAvecImprevus: arrondir(totalJourBrut * duree * 1.1),
     parPersonneJour: arrondir(totalJourBrut / Math.max(1, adultes + enfants)),
+    voyageursTotal: adultes + enfants + bebes, voyageursBudget: adultes + enfants, bebesNonComptes: bebes,
     comprend: b.comprend,
   };
 }

@@ -46,5 +46,10 @@ check('exemple 2 personnes budget serré vélo 29,14 par jour', ex2.totalJour ==
 const cc = estimerBudget({ mode: 'van', niveau: 'serre', adultes: 2, enfants: 0, duree: 7, nuitsGratuites: 2, vehiculePersonnel: true });
 const ccLoc = estimerBudget({ mode: 'van', niveau: 'serre', adultes: 2, enfants: 0, duree: 7, nuitsGratuites: 2 });
 check('camping-car personnel supprime la location 80 par jour', ccLoc.totalJour - cc.totalJour === 80);
+const familleBudget = estimerBudget({ mode: 'velo', niveau: 'serre', adultes: 2, enfants: 2, bebes: 1, duree: 7, nuitsGratuites: 2 });
+check('famille 2+2+1 bébé : total 5, budget 4 voyageurs, bébé non compté estimation',
+  familleBudget.voyageursTotal === 5 && familleBudget.voyageursBudget === 4
+  && familleBudget.bebesNonComptes === 1 && familleBudget.totalJour === est.totalJour);
+check('budget manuel divisé par 5 voyageurs bébé inclus', calculerBudget(postes, [], 5).parVoyageur === 240);
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests budget passent');
 process.exit(echecs ? 1 : 0);

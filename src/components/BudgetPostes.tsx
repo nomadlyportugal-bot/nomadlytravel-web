@@ -13,7 +13,7 @@ const nettoyerMontant = (v: string) => v.replace(/[^0-9.,]/g, '').slice(0, 12);
  * le voyage, dépensé, reste, coût par voyageur, alerte dépassement.
  * Budget gardé dans l'onglet, inclus dans la sauvegarde compte si tu enregistres connecté.
  */
-export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, enfants = 0, duree = 7 }: { voyageurs: number; mode?: UniversId; adultes?: number; enfants?: number; duree?: number }) {
+export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, enfants = 0, bebes = 0, duree = 7 }: { voyageurs: number; mode?: UniversId; adultes?: number; enfants?: number; bebes?: number; duree?: number }) {
   const { assistant, setAssistant } = useExplorateurPartage();
   const { budgetPostes, depenses } = assistant;
   const [poste, setPoste] = useState<PosteId>('alimentation');
@@ -22,7 +22,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
   const [niveau, setNiveau] = useState<NiveauBudget>('serre');
   const [nuitsGratuites, setNuitsGratuites] = useState(2);
   const [vehiculePersonnel, setVehiculePersonnel] = useState(false);
-  const conseil = estimerBudget({ mode, niveau, adultes, enfants, duree, nuitsGratuites, vehiculePersonnel });
+  const conseil = estimerBudget({ mode, niveau, adultes, enfants, bebes, duree, nuitsGratuites, vehiculePersonnel });
   const exemple2 = estimerBudget({ mode, niveau: 'serre', adultes: 2, enfants: 0, duree, nuitsGratuites: 2 });
   const b = calculerBudget(budgetPostes, depenses, voyageurs);
   const montantNum = parseMontant(montant);
@@ -79,7 +79,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
           )}
         </div>
         <p className="mt-3 text-[#14231d]">
-          Pour {adultes} adulte{adultes > 1 ? 's' : ''}{enfants > 0 ? ` et ${enfants} enfant${enfants > 1 ? 's' : ''}` : ''}, {duree} jours :
+          Pour {conseil.voyageursTotal} voyageur{conseil.voyageursTotal > 1 ? 's' : ''} au total : {adultes} adulte{adultes > 1 ? 's' : ''}{enfants > 0 ? `, ${enfants} enfant${enfants > 1 ? 's' : ''} de 4 à 16 ans` : ''}{bebes > 0 ? `, ${bebes} bébé${bebes > 1 ? 's' : ''} de 0 à 3 ans non compté${bebes > 1 ? 's' : ''} dans l’estimation` : ''}, {duree} jours :
           environ <strong>{formatEuros(conseil.totalJour)} par jour</strong> ({formatEuros(conseil.parPersonneJour)} par personne),
           soit <strong>{formatEuros(conseil.totalAvecImprevus)}</strong> avec 10 % d'imprévus.
           Hébergement {formatEuros(conseil.parJour.hebergement)}, alimentation {formatEuros(conseil.parJour.alimentation)},
@@ -131,7 +131,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
             Dépensé {formatEuros(b.totalDepense)} · Reste {formatEuros(b.reste)}
           </p>
           <p className="mt-1 text-sm font-semibold">
-            {formatEuros(b.parVoyageur)} par voyageur
+            {formatEuros(b.parVoyageur)} par voyageur, total divisé par {voyageurs} voyageur{voyageurs > 1 ? 's' : ''}
             {b.totalDepense > 0 && <> · déjà {formatEuros(b.depenseParVoyageur)} dépensés par voyageur</>}
           </p>
         </div>
