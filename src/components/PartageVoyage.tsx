@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Link2, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
+import { Check, Copy, Link2, Mail, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
 import type { SessionCompte } from '@/lib/supabase';
 import { ErreurCompte } from '@/lib/supabase';
 import {
-  creerInvitation, desactiverInvitation, listerMembresVoyage,
-  quitterVoyage, revoquerMembre, type MembreVoyage, type VoyageCompte,
+  creerInvitation, desactiverInvitation, envoyerInvitationsEmail,
+  listerMembresVoyage, listerStatutsInvitationsEmail,
+  quitterVoyage, revoquerMembre,
+  type MembreVoyage, type StatutInvitationEmail, type VoyageCompte,
 } from '@/lib/voyages';
 import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPartage } from '@/data/partage';
 
@@ -18,6 +20,8 @@ export default function PartageVoyage({
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [membres, setMembres] = useState<MembreVoyage[]>([]);
+  const [statutsEmail, setStatutsEmail] = useState<StatutInvitationEmail[]>([]);
+  const [selectionEmail, setSelectionEmail] = useState<string[]>([]);
   const [code, setCode] = useState('');
   const [expireLe, setExpireLe] = useState<string | null>(voyage.share_expires_at ?? null);
   const [actif, setActif] = useState(Boolean(voyage.share_enabled));
@@ -25,19 +29,49 @@ export default function PartageVoyage({
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState('');
   const proprietaire = peutGererPartage(voyage.my_role);
+  const adultesInvitables = membres.filter((m) =>
+    proprietaire && m.role === 'member' && !m.is_me && Boolean(m.invite_email)
+    && Boolean(m.client_key)
+    && (m.invite_status === 'declared' || m.invite_status === 'pending'));
+  const statutEmail = (m: MembreVoyage) =>
+    statutsEmail.find((s) => s.participant_client_key === m.client_key);
 
   const chargerMembres = async () => {
-    setMembres(await listerMembresVoyage(session, voyage.id));
+    const [liste, statuts] = await Promise.all([
+      listerMembresVoyage(session, voyage.id),
+      proprietaire ? listerStatutsInvitationsEmail(session, voyage.id) : Promise.resolve([]),
+    ]);
+    setMembres(liste);
+    setStatutsEmail(statuts);
+    const eligibles = liste
+      .filter((m) => m.role === 'member' && !m.is_me && m.invite_email && m.client_key
+        && (m.invite_status === 'declared' || m.invite_status === 'pending'))
+      .map((m) => m.client_key as string);
+    setSelectionEmail((actuelle) => {
+      const gardees = actuelle.filter((cle) => eligibles.includes(cle));
+      return gardees.length ? gardees : eligibles;
+    });
   };
 
   useEffect(() => {
     if (!ouvert) return;
     let annule = false;
-    listerMembresVoyage(session, voyage.id)
-      .then((m) => { if (!annule) setMembres(m); })
+    Promise.all([
+      listerMembresVoyage(session, voyage.id),
+      proprietaire ? listerStatutsInvitationsEmail(session, voyage.id) : Promise.resolve([]),
+    ])
+      .then(([liste, statuts]) => {
+        if (annule) return;
+        setMembres(liste);
+        setStatutsEmail(statuts);
+        setSelectionEmail(liste
+          .filter((m) => m.role === 'member' && !m.is_me && m.invite_email && m.client_key
+            && (m.invite_status === 'declared' || m.invite_status === 'pending'))
+          .map((m) => m.client_key as string));
+      })
       .catch((e) => { if (!annule) setErreur(e instanceof ErreurCompte ? e.message : 'Membres illisibles pour le moment.'); });
     return () => { annule = true; };
-  }, [ouvert, session, voyage.id]);
+  }, [ouvert, proprietaire, session, voyage.id]);
 
   async function action(cle: string, fn: () => Promise<void>) {
     setErreur(''); setMessage(''); setEnCours(cle);
@@ -50,6 +84,29 @@ export default function PartageVoyage({
   const copier = async (texte: string, quoi: string) => {
     try { await navigator.clipboard.writeText(texte); setMessage(`${quoi} copié. Envoie-le seulement aux personnes du voyage.`); }
     catch { setErreur('Copie impossible sur cet appareil. Sélectionne le texte et copie-le à la main.'); }
+  };
+
+  const envoyerEmails = async (clientKeys: string[], resend = false) => {
+    const resultat = await envoyerInvitationsEmail(session, voyage.id, { clientKeys, resend });
+    if (resultat.code) {
+      setCode(resultat.code);
+      setExpireLe(resultat.expires_at);
+      setActif(true);
+    }
+    await chargerMembres();
+    const ignores = resultat.skipped.length;
+    if (resultat.sent > 0) {
+      setMessage(
+        `${resultat.sent} invitation${resultat.sent > 1 ? 's' : ''} e-mail envoyée${resultat.sent > 1 ? 's' : ''} aux adultes sélectionnés.`
+        + (resultat.failed ? ` ${resultat.failed} échec${resultat.failed > 1 ? 's' : ''}, statut visible ci-dessous.` : '')
+        + (ignores ? ` ${ignores} déjà envoyé${ignores > 1 ? 's' : ''} ou en attente, pas de doublon.` : ''),
+      );
+    } else if (resultat.failed > 0) {
+      setErreur(`${resultat.failed} invitation${resultat.failed > 1 ? 's' : ''} e-mail en échec. Vérifie les adresses adultes puis renvoie.`);
+    } else {
+      setMessage('Aucun nouvel e-mail envoyé : invitations déjà envoyées, en cours ou en délai anti-doublon. Utilise Renvoyer sur une personne si besoin.');
+    }
+    onChanged?.();
   };
 
   return (
@@ -131,6 +188,31 @@ export default function PartageVoyage({
                   </button>
                 )}
               </div>
+              <div className="mt-4 rounded-2xl bg-white p-4">
+                <p className="flex items-center gap-2 font-extrabold text-[#14231d]">
+                  <Mail className="h-5 w-5 text-[#174f3a]" /> Envoyer les invitations par e-mail
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#5d6d63]">
+                  Après sauvegarde du voyage, coche les adultes déclarés ci-dessous puis envoie.
+                  L’e-mail Nomadly contient ton prénom, le voyage, le lien pour se connecter et rejoindre,
+                  et Nomadly web sur téléphone. Aucun e-mail enfant ou adolescent.
+                  Un envoi crée un lien frais et remplace l’ancien lien.
+                </p>
+                <button type="button"
+                  disabled={enCours === 'emails' || selectionEmail.length === 0}
+                  onClick={() => void action('emails', () => envoyerEmails(selectionEmail))}
+                  className="mt-3 flex min-h-[52px] items-center gap-2 rounded-full bg-[#174f3a] px-6 font-bold text-white disabled:opacity-60">
+                  <Mail className="h-4 w-4" />
+                  {enCours === 'emails'
+                    ? 'Envoi en cours…'
+                    : `Envoyer les invitations (${selectionEmail.length} adulte${selectionEmail.length > 1 ? 's' : ''})`}
+                </button>
+                {adultesInvitables.length === 0 && (
+                  <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
+                    Aucun adulte déclaré avec e-mail en attente. Ajoute prénom et e-mail des adultes dans Avec qui, sauvegarde le voyage, puis reviens ici.
+                  </p>
+                )}
+              </div>
             </div>
           ) : (
             <div className="mt-4 rounded-2xl bg-[#efe0c8] p-4">
@@ -166,16 +248,43 @@ export default function PartageVoyage({
               <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Aucun membre lisible pour le moment.</p>
             ) : (
               <ul className="mt-2 space-y-2">
-                {membres.map((m) => (
+                {membres.map((m) => {
+                  const invitable = adultesInvitables.some((a) => a.id === m.id);
+                  const statut = invitable ? statutEmail(m) : undefined;
+                  const libelleStatut = !invitable ? ''
+                    : statut?.status === 'sent'
+                      ? ` · e-mail envoyé${statut.last_sent_at ? ` le ${new Date(statut.last_sent_at).toLocaleDateString('fr-FR')}` : ''}`
+                      : statut?.status === 'failed' ? ' · e-mail en échec'
+                      : statut?.status === 'sending' ? ' · e-mail en cours d’envoi'
+                      : ' · e-mail pas encore envoyé';
+                  return (
                   <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2">
+                    {invitable && m.client_key && (
+                      <input type="checkbox" aria-label={`Inviter ${m.name} par e-mail`}
+                        checked={selectionEmail.includes(m.client_key)}
+                        onChange={(e) => setSelectionEmail((actuelle) =>
+                          e.target.checked
+                            ? [...new Set([...actuelle, m.client_key as string])]
+                            : actuelle.filter((cle) => cle !== m.client_key))}
+                        className="h-6 w-6 accent-[#174f3a]" />
+                    )}
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-[#14231d]">{m.name}{m.is_me ? ' (toi)' : ''}</strong>
                       <span className="text-sm font-semibold text-[#5d6d63]">
                         {libelleRoleMembre(m.role)}{m.age ? ` · ${m.age} ans` : ''}
                         {m.invite_status === 'accepted' ? ' · compte relié' : m.invite_status === 'revoked' ? ' · accès révoqué' : ' · déclaré, pas encore relié'}
                         {proprietaire && m.invite_email && (m.role === 'owner' || m.role === 'member') ? ` · ${m.invite_email}` : ''}
+                        {libelleStatut}
                       </span>
                     </span>
+                    {invitable && m.client_key && (statut?.status === 'sent' || statut?.status === 'failed') && (
+                      <button type="button" disabled={enCours === `resend-${m.client_key}`}
+                        onClick={() => void action(`resend-${m.client_key}`, () =>
+                          envoyerEmails([m.client_key as string], true))}
+                        className="min-h-[44px] rounded-full border-2 border-[#174f3a] px-4 font-bold text-[#174f3a] disabled:opacity-60">
+                        Renvoyer
+                      </button>
+                    )}
                     {proprietaire && !m.is_me && m.invite_status === 'accepted' && (
                       <button type="button" disabled={enCours === `revoke-${m.id}`}
                         onClick={() => {
@@ -192,7 +301,8 @@ export default function PartageVoyage({
                       </button>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </div>
