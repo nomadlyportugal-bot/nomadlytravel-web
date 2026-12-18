@@ -5,7 +5,7 @@ import {
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { emailAdulteValide, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
+import { clesInvitationsAutomatiques, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
@@ -55,6 +55,7 @@ export interface ResultatSauvegardeVoyage {
   id: string;
   invitations: ResultatInvitationsEmail | null;
   invitationErreur: string | null;
+  invitationDiagnostic: string;
   invitationsAutomatiques: boolean;
 }
 
@@ -63,8 +64,21 @@ export async function sauvegarderVoyage(
   lignes: LigneListe[], estCochee: (l: LigneListe) => boolean,
   voyageId?: string | null, expectedUpdatedAt?: string | null,
 ): Promise<ResultatSauvegardeVoyage> {
-  const propre = validerVoyageSnapshot(snapshot);
+  let propre = validerVoyageSnapshot(snapshot);
   if (!propre) throw new ErreurCompte('Voyage illisible, sauvegarde annulée sans toucher au compte.');
+  // Cause du bug 18 déc. : les e-mails adultes ne sont pas persistés dans
+  // localStorage. Après actualisation, le snapshot repart donc avec des
+  // champs vides ; sans relecture serveur, la sauvegarde propriétaire
+  // effaçait invite_email et l'ami devenait inéligible, sans aucun appel.
+  let roleAvantSauvegarde: string | null = voyageId ? null : 'owner';
+  if (voyageId) {
+    const voyagesAvant = await listerVoyages(session).catch(() => null);
+    roleAvantSauvegarde = voyagesAvant?.find((v) => v.id === voyageId)?.my_role ?? null;
+    if (roleAvantSauvegarde === 'owner') {
+      const membresAvant = await listerMembresVoyage(session, voyageId).catch(() => []);
+      propre = fusionnerEmailsAdultesProprietaire(propre, membresAvant);
+    }
+  }
   const corps = {
     p_trip_id: voyageId || null,
     p_title: titreVoyage(propre),
@@ -99,48 +113,45 @@ export async function sauvegarderVoyage(
   }
 
   // Invitation automatique après sauvegarde réussie, propriétaire seulement.
-  // Adultes déclarés uniquement : jamais enfant ni adolescent. Le serveur
-  // relit les adresses, réinitialise un e-mail modifié, bloque les doublons
-  // déjà envoyés et ne régénère le code que si un e-mail part réellement.
+  // Éligibilité relue côté serveur après sauvegarde : elle survit à une
+  // actualisation de page, contrairement aux e-mails du snapshot local.
   const emailProprietaire = session.user.email?.trim().toLowerCase() ?? '';
-  const emailsVus = new Set<string>();
-  const clientKeys = propre.assistant.emailsAdultes
-    .map((email, index) => ({ email: email.trim().toLowerCase(), index }))
-    .filter(({ email, index }) => {
-      if (index === 0 || !email || email === emailProprietaire || !emailAdulteValide(email)) return false;
-      if (emailsVus.has(email)) return false;
-      emailsVus.add(email);
-      return true;
-    })
-    .map(({ index }) => `adult-${index}`);
-  if (clientKeys.length === 0) {
-    return { id, invitations: null, invitationErreur: null, invitationsAutomatiques: false };
-  }
-
-  let proprietaire = !voyageId;
-  if (voyageId) {
+  let role = roleAvantSauvegarde;
+  if (voyageId && !role) {
     const voyages = await listerVoyages(session).catch(() => null);
-    if (!voyages) {
-      return {
-        id, invitations: null, invitationsAutomatiques: false,
-        invitationErreur: 'Voyage sauvegardé, mais rôle propriétaire non vérifié : invitation automatique non lancée. Ouvre Partager pour envoyer ou renvoyer.',
-      };
-    }
-    proprietaire = voyages.find((v) => v.id === id)?.my_role === 'owner';
+    role = voyages?.find((v) => v.id === id)?.my_role ?? null;
   }
-  if (!proprietaire) {
-    return { id, invitations: null, invitationErreur: null, invitationsAutomatiques: false };
+  if (!role) {
+    const diagnostic = 'Invitation automatique non lancée : rôle propriétaire inconnu après sauvegarde. Ouvre Partager pour vérifier ton rôle et envoyer manuellement.';
+    return { id, invitations: null, invitationErreur: diagnostic, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
+  }
+  if (role !== 'owner') {
+    const diagnostic = `Invitation automatique non lancée : tu as sauvegardé comme ${role === 'teen' ? 'adolescent supervisé' : 'membre'}, seul le propriétaire peut inviter par e-mail.`;
+    return { id, invitations: null, invitationErreur: null, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
+  }
+  const membres = await listerMembresVoyage(session, id).catch(() => null);
+  if (!membres) {
+    const diagnostic = 'Invitation automatique non lancée : membres du voyage illisibles après sauvegarde. Ouvre Partager pour envoyer manuellement.';
+    return { id, invitations: null, invitationErreur: diagnostic, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
+  }
+  const clientKeys = clesInvitationsAutomatiques(membres, emailProprietaire, propre.assistant.emailsAdultes);
+  if (clientKeys.length === 0) {
+    const diagnostic = 'Aucune invitation automatique envoyée : aucun adulte éligible côté serveur. Vérifie dans Avec qui un adulte autre que toi, prénom et e-mail valide, puis sauvegarde.';
+    return { id, invitations: null, invitationErreur: null, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
   }
   try {
     const invitations = await envoyerInvitationsEmail(session, id, { clientKeys, resend: false });
-    return { id, invitations, invitationErreur: null, invitationsAutomatiques: true };
+    const diagnostic = invitations.sent > 0
+      ? `${invitations.sent} invitation${invitations.sent > 1 ? 's' : ''} e-mail envoyée${invitations.sent > 1 ? 's' : ''} automatiquement aux adultes déclarés.`
+      : invitations.failed > 0
+        ? `${invitations.failed} invitation${invitations.failed > 1 ? 's' : ''} e-mail automatique en échec : ouvre Partager pour voir le statut et renvoyer.`
+        : 'Invitation automatique vérifiée : déjà envoyée, en cours ou en délai anti-doublon, aucun doublon.';
+    return { id, invitations, invitationErreur: null, invitationDiagnostic: diagnostic, invitationsAutomatiques: true };
   } catch (e) {
-    return {
-      id, invitations: null, invitationsAutomatiques: true,
-      invitationErreur: e instanceof ErreurCompte
-        ? `Voyage sauvegardé, invitation e-mail automatique en échec : ${e.message} Ouvre Partager pour renvoyer.`
-        : 'Voyage sauvegardé, invitation e-mail automatique en échec. Ouvre Partager pour renvoyer.',
-    };
+    const diagnostic = e instanceof ErreurCompte
+      ? `Invitation e-mail automatique en échec : ${e.message} Ouvre Partager pour renvoyer.`
+      : 'Invitation e-mail automatique en échec. Ouvre Partager pour renvoyer.';
+    return { id, invitations: null, invitationErreur: diagnostic, invitationDiagnostic: diagnostic, invitationsAutomatiques: true };
   }
 }
 

@@ -180,16 +180,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       setDerniereSauvegarde(heure);
       setPartageRefresh((n) => n + 1);
-      const invitations = resultatSauvegarde.invitations;
-      const detailInvitations = resultatSauvegarde.invitationErreur
-        ? ` ${resultatSauvegarde.invitationErreur}`
-        : invitations && invitations.sent > 0
-          ? ` ${invitations.sent} invitation${invitations.sent > 1 ? 's' : ''} e-mail envoyée${invitations.sent > 1 ? 's' : ''} automatiquement aux adultes déclarés.`
-          : invitations && invitations.failed > 0
-            ? ` ${invitations.failed} invitation${invitations.failed > 1 ? 's' : ''} e-mail automatique en échec : ouvre Partager pour voir le statut et renvoyer.`
-            : invitations
-              ? ' Invitations e-mail déjà envoyées ou en attente : aucun doublon.'
-              : '';
+      const detailInvitations = ` ${resultatSauvegarde.invitationDiagnostic}`;
       setEnregistre(`Voyage sauvegardé à ${heure}. Les membres acceptés le retrouveront sur leur téléphone après actualisation.${detailInvitations}`);
     } catch (e) {
       setEnregistre(e instanceof ErreurCompte ? e.message : 'Sauvegarde compte impossible pour le moment. Ta liste locale reste intacte.');

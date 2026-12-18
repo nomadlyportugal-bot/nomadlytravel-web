@@ -51,3 +51,28 @@ export const normaliserEmailAdulte = (brut: unknown): string => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : '';
 };
 export const emailAdulteValide = (brut: string) => normaliserEmailAdulte(brut) !== '';
+
+export interface MembreInvitationAutomatique {
+  role: string; client_key: string | null; invite_email?: string | null;
+  invite_status: string | null; is_me: boolean;
+}
+/** Éligibilité autoritaire après sauvegarde : membres serveur + snapshot.
+ * Indispensable après actualisation, car les e-mails adultes ne sont jamais
+ * persistés dans le stockage local du navigateur. */
+export function clesInvitationsAutomatiques(
+  membres: MembreInvitationAutomatique[], emailProprietaire: string, emailsSnapshot: string[] = [],
+): string[] {
+  const proprietaire = normaliserEmailAdulte(emailProprietaire);
+  const vus = new Set<string>(); const cles: string[] = [];
+  const ajouter = (cle: string | null, emailBrut: unknown) => {
+    const email = normaliserEmailAdulte(emailBrut);
+    if (!cle || !/^adult-[1-9][0-9]*$/.test(cle) || !email || email === proprietaire || vus.has(email)) return;
+    vus.add(email); cles.push(cle);
+  };
+  membres.forEach((m) => {
+    if (m.role === 'member' && !m.is_me && ['declared','pending'].includes(m.invite_status ?? 'declared'))
+      ajouter(m.client_key, m.invite_email);
+  });
+  emailsSnapshot.forEach((email, index) => { if (index > 0) ajouter(`adult-${index}`, email); });
+  return cles;
+}

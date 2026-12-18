@@ -77,7 +77,18 @@ check('logo e-mail Noma vert dly orange phrase dessous', readFileSync('supabase/
 check('api Edge Function sans adresse client', api.includes('/functions/v1/send-trip-invites') && api.includes('client_keys: options.clientKeys') && !api.includes('email: options'));
 
 check('envoi automatique après sauvegarde propriétaire', api.includes('Invitation automatique après sauvegarde réussie, propriétaire seulement') && api.includes("my_role === 'owner'") && api.includes('envoyerInvitationsEmail(session, id, { clientKeys, resend: false })'));
-check('automatique adultes déclarés seulement', api.includes('index === 0') && api.includes('emailAdulteValide(email)') && api.includes('adult-${index}'));
+check('automatique éligibilité serveur après actualisation', api.includes('clesInvitationsAutomatiques(membres, emailProprietaire') && api.includes('fusionnerEmailsAdultesProprietaire(propre, membresAvant)'));
+check('diagnostic visible aucun éligible rôle inconnu échec', api.includes('aucun adulte éligible côté serveur') && api.includes('rôle propriétaire inconnu') && api.includes('invitationDiagnostic'));
+const outPartage = join(mkdtempSync(join(tmpdir(), 'invitations-partage-')), 'partage.mjs');
+buildSync({ entryPoints: ['src/data/partage.ts'], bundle: true, format: 'esm', outfile: outPartage, logLevel: 'silent' });
+const { clesInvitationsAutomatiques } = await import(outPartage);
+const simulationAppel = clesInvitationsAutomatiques([
+  { role: 'owner', client_key: 'adult-0', invite_email: 'franck@exemple.fr', invite_status: 'accepted', is_me: true },
+  { role: 'member', client_key: 'adult-1', invite_email: 'ami@exemple.fr', invite_status: 'declared', is_me: false },
+  { role: 'teen', client_key: 'child-0', invite_email: 'ado@exemple.fr', invite_status: 'declared', is_me: false },
+], 'franck@exemple.fr', ['franck@exemple.fr', '']);
+check('simulation appel ami serveur malgré snapshot vide', simulationAppel.join(',') === 'adult-1');
+check('simulation aucun éligible', clesInvitationsAutomatiques([], 'franck@exemple.fr', ['franck@exemple.fr', '']).length === 0);
 check('e-mail modifié réinitialisé serveur', sql.includes("when public.trip_invite_emails.recipient_email <> excluded.recipient_email") && sql.includes("then 'pending'"));
 check('bouton manuel secours et statut visible', ui.includes('Ce bouton reste un secours') && ui.includes('refreshKey'));
 
