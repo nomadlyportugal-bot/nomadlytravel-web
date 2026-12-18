@@ -14,7 +14,7 @@ for (const phrase of [
   'Franck Salomon', 'Bruno Dos Santos', 'bonjour@nomadlytravel.com',
   'GitHub Pages', 'Supabase', 'Irlande (eu-west-1)', 'Open-Meteo',
   'OpenStreetMap', 'Google Maps', 'Comissão Nacional de Proteção de Dados',
-  '13 ans au Portugal', 'aucune position d’enfant', 'Aucun paiement',
+  '13 ans au Portugal', 'aucune position d’enfant', 'Aucun paiement', 'De 4 à 12 ans, aucun compte autonome', 'consentement parental explicite enregistré', 'Signalement et protection des enfants',
   'droit de retirer un consentement', 'portabilité', 'clauses contractuelles types',
 ]) check(`texte légal contient ${phrase}`, legal.includes(phrase));
 

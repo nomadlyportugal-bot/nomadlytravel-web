@@ -1,6 +1,7 @@
 /** Lot C : règles pures du partage réel, testables sans serveur. */
 export type RoleMembre = 'owner' | 'member' | 'teen';
 export type RoleRejoindre = 'member' | 'teen';
+export const VERSION_CONSENTEMENT_PARENTAL = '2026-12-18';
 
 export const normaliserCodeInvitation = (brut: string) =>
   brut.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 64);
@@ -14,12 +15,14 @@ export const formaterCodeInvitation = (brut: string) =>
 export const lienInvitation = (origine: string, code: string) =>
   `${origine.replace(/\/+$/, '')}/rejoindre#code=${normaliserCodeInvitation(code)}`;
 
-export function validerRejoindre(prenom: string, role: RoleRejoindre, age: number | null, code: string): string | null {
+export function validerRejoindre(prenom: string, role: RoleRejoindre, age: number | null, code: string, consentementParental = false): string | null {
   if (!codeInvitationValide(code)) return 'Code d’invitation incomplet. Copie le lien ou le code donné par le propriétaire du voyage.';
   if (!prenom.trim()) return 'Ton prénom est nécessaire pour que tout le monde sache qui prend quoi.';
   if (prenom.trim().length > 30) return 'Prénom trop long, 30 caractères maximum.';
-  if (role === 'teen' && (!Number.isInteger(age) || (age as number) < 8 || (age as number) > 16))
-    return 'Un adolescent supervisé a entre 8 et 16 ans. Un petit de 4 à 7 ans reste avec le compte des parents.';
+  if (role === 'teen' && (!Number.isInteger(age) || (age as number) < 13 || (age as number) > 16))
+    return 'Un compte adolescent supervisé est réservé aux 13 à 16 ans. De 4 à 12 ans, aucun compte autonome : l’enfant fait sa mission via le compte du parent.';
+  if (role === 'teen' && !consentementParental)
+    return 'Le consentement explicite du parent ou représentant légal est obligatoire pour un adolescent de 13 à 16 ans.';
   return null;
 }
 

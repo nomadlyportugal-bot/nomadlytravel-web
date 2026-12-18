@@ -5,7 +5,7 @@ import {
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { normaliserCodeInvitation, type RoleRejoindre } from '@/data/partage';
+import { normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
@@ -23,6 +23,7 @@ export interface MembreVoyage {
   setup: string | null; invite_status: string | null;
   client_key: string | null; is_me: boolean; invite_email?: string | null;
   joined_at: string | null; revoked_at: string | null;
+  parental_consent_version?: string | null; parental_consent_at?: string | null;
 }
 
 const champs = 'id,title,destination,start_date,end_date,transport,mode,profile,created_at,updated_at';
@@ -161,7 +162,7 @@ export async function desactiverInvitation(session: SessionCompte, voyageId: str
 
 export async function rejoindreVoyage(
   session: SessionCompte, code: string, prenom: string,
-  role: RoleRejoindre, age: number | null,
+  role: RoleRejoindre, age: number | null, consentementParental = false,
 ) {
   try {
     const lignes = await appelCompte<Array<{ trip_id: string; role: string }>>(
@@ -173,12 +174,26 @@ export async function rejoindreVoyage(
           p_name: prenom.trim().slice(0, 30),
           p_role: role,
           p_age: role === 'teen' ? age : null,
+          p_parental_consent: role === 'teen' ? consentementParental : false,
+          p_parental_consent_version: role === 'teen' ? VERSION_CONSENTEMENT_PARENTAL : null,
         },
       },
     );
     if (!lignes[0]?.trip_id) throw new ErreurCompte('Voyage rejoint sans confirmation. Réessaie.');
     return lignes[0];
-  } catch (e) { throw erreurMigration(e); }
+  } catch (e) {
+    if (migrationAbsente(e) && role === 'teen')
+      throw new ErreurCompte('La protection adolescent renforcée est en cours d’activation côté serveur. Aucun compte adolescent ne peut rejoindre tant qu’elle n’est pas active. De 4 à 12 ans, mission via le compte du parent.');
+    if (migrationAbsente(e) && role === 'member') {
+      const lignes = await appelCompte<Array<{ trip_id: string; role: string }>>(
+        '/rest/v1/rpc/join_nomadly_trip',
+        { methode: 'POST', session, corps: { p_code: normaliserCodeInvitation(code), p_name: prenom.trim().slice(0, 30), p_role: role, p_age: null } },
+      );
+      if (!lignes[0]?.trip_id) throw new ErreurCompte('Voyage rejoint sans confirmation. Réessaie.');
+      return lignes[0];
+    }
+    throw erreurMigration(e);
+  }
 }
 
 export interface StatutInvitationEmail {
@@ -293,7 +308,9 @@ export async function exporterVoyages(session: SessionCompte) {
       chargerVoyage(session, voyage.id),
       appelCompte(`/rest/v1/packing_items?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,title,subtitle,category,is_checked,from_noma,created_at&order=created_at.asc`, { session }),
       appelCompte(`/rest/v1/trip_expenses?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,category,planned_amount,spent_amount,day_label,note,created_at&order=created_at.asc`, { session }),
-      appelCompte(`/rest/v1/trip_participants?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,name,role,age,setup,invite_status,noma_stars,client_key,joined_at,revoked_at,created_at&order=created_at.asc`, { session })
+      appelCompte('/rest/v1/rpc/list_nomadly_trip_members', {
+        methode: 'POST', session, corps: { p_trip_id: voyage.id },
+      }).then((membres) => (membres as MembreVoyage[]).map(({ invite_email: _email, ...membre }) => membre))
         .catch(() => appelCompte(`/rest/v1/trip_participants?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,name,role,age,setup,invite_status,noma_stars,created_at&order=created_at.asc`, { session })),
     ]);
     const { client_state: _ignore, ...voyageSansEtatBrut } = voyage;

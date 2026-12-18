@@ -4,7 +4,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 const out = join(mkdtempSync(join(tmpdir(), 'prop-')), 'propositions.mjs');
 buildSync({ entryPoints: ['src/data/propositions.ts'], bundle: true, format: 'esm', outfile: out, logLevel: 'silent' });
-const { proposerObjet, deciderProposition, propositionsValides } = await import(out);
+const { proposerObjet, deciderProposition, propositionsValides, propositionContientCoordonnees } = await import(out);
 let echecs = 0;
 const check = (nom, cond) => { console.log(`${cond ? 'OK ' : 'ÉCHEC'} ${nom}`); if (!cond) echecs++; };
 
@@ -43,6 +43,8 @@ check('retour accueil restaure propositions, liste, coches',
   relues.length === 2 && session.objetsEnfant.velo.includes('Mon doudou')
   && session.objetsFaits.velo.length === 4 && session.assistant.destination === 'Séville');
 check('session corrompue nettoyée', propositionsValides([{ id: 1 }, null, 'x']).length === 0);
+check('coordonnées enfant refusées', propositionContientCoordonnees('ecris-moi ana@exemple.fr') && propositionContientCoordonnees('06 12 34 56 78') && propositionContientCoordonnees('www.exemple.fr') && proposerObjet([], [], 'velo', 'ana@exemple.fr').length === 0);
+check('ancienne proposition coordonnées filtrée', propositionsValides([{ id: 'x', label: '06 12 34 56 78', mode: 'velo', statut: 'attente', creeLe: '2026-12-18' }]).length === 0);
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests propositions passent');
 process.exit(echecs ? 1 : 0);

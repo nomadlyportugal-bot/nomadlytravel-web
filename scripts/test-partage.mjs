@@ -20,7 +20,7 @@ check('code formaté lisible', formaterCodeInvitation(code) === '0123-4567-89AB-
 check('lien invitation en fragment, pas en requête', lienInvitation('https://nomadlytravel.com/', code) === `https://nomadlytravel.com/rejoindre#code=${code}`);
 check('prénom minimum obligatoire', Boolean(validerRejoindre(' ', 'member', null, code)));
 check('adulte prénom code acceptés', validerRejoindre('Ana', 'member', null, code) === null);
-check('adolescent 8 à 16 supervisé', validerRejoindre('Noah', 'teen', 12, code) === null && Boolean(validerRejoindre('Noah', 'teen', 7, code)) && Boolean(validerRejoindre('Noah', 'teen', 17, code)));
+check('adolescent compte 13 à 16 avec consentement seulement', validerRejoindre('Noah', 'teen', 13, code, true) === null && Boolean(validerRejoindre('Noah', 'teen', 12, code, true)) && Boolean(validerRejoindre('Noah', 'teen', 13, code, false)) && Boolean(validerRejoindre('Noah', 'teen', 17, code, true)));
 check('rôles propriétaire membre adolescent', libelleRoleMembre('owner') === 'Propriétaire' && libelleRoleMembre('member') === 'Membre' && libelleRoleMembre('teen').includes('supervisé'));
 check('seul propriétaire gère invitation et suppression', peutGererPartage('owner') && !peutGererPartage('member') && !peutGererPartage('teen') && peutSupprimerVoyagePartage('owner') && !peutSupprimerVoyagePartage('member'));
 check('membres acceptés modifient, inconnu non', peutModifierVoyagePartage('owner') && peutModifierVoyagePartage('member') && peutModifierVoyagePartage('teen') && !peutModifierVoyagePartage(null));
@@ -42,6 +42,11 @@ check('migration e-mail privé propriétaire seulement', sqlEmails.includes('rev
 check('migration snapshot sans e-mails et adolescent sans e-mail', sqlEmails.includes("'{assistant,emailsAdultes}', '[]'::jsonb") && sqlEmails.includes("role_demande = 'member'") && sqlEmails.includes('else null end'));
 check('migration e-mail compte adulte prérempli serveur', sqlEmails.includes('select lower(email) from auth.users where id = moi'));
 check('migration liste membres signature invite_email alignée', sqlEmails.includes('invite_status text, client_key text, is_me boolean, invite_email text,') && sqlEmails.includes('p.client_key, p.user_id = auth.uid(),'));
+
+const sqlEnfants = readFileSync('supabase/migrations/20261218_protection_enfants.sql', 'utf8');
+check('migration teen 13-16 consentement version date', sqlEnfants.includes('parental_consent_version') && sqlEnfants.includes('parental_consent_at = now()') && sqlEnfants.includes('age between 13 and 16'));
+check('migration ancienne jonction interne non appelable', sqlEnfants.includes('join_nomadly_trip_interne') && sqlEnfants.includes('from public, anon, authenticated'));
+check('migration propositions non-propriétaire figées', sqlEnfants.includes('Statuts existants figés') && sqlEnfants.includes('"attente"'));
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests partage passent.');
 process.exit(echecs ? 1 : 0);

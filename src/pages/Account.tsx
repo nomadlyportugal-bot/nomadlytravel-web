@@ -21,7 +21,7 @@ import {
 } from '@/lib/supabase';
 import { chargerVoyage, exporterVoyages, listerVoyages, rejoindreVoyage, supprimerVoyage, type VoyageCompte } from '@/lib/voyages';
 import PartageVoyage from '@/components/PartageVoyage';
-import { codeInvitationValide, formaterCodeInvitation, libelleRoleMembre, validerRejoindre, type RoleRejoindre } from '@/data/partage';
+import { codeInvitationValide, formaterCodeInvitation, libelleRoleMembre, validerRejoindre, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
 
 /**
  * Compte réel Nomadly, lot A : inscription, confirmation, connexion,
@@ -334,7 +334,9 @@ export function RejoindreVoyage() {
   });
   const [prenom, setPrenom] = useState('');
   const [role, setRole] = useState<RoleRejoindre>('member');
-  const [age, setAge] = useState(12);
+  const [age, setAge] = useState(13);
+  const [consentementParental, setConsentementParental] = useState(false);
+  const [reglesSecuriteLues, setReglesSecuriteLues] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState('');
   const [info, setInfo] = useState('');
@@ -358,12 +360,12 @@ export function RejoindreVoyage() {
   async function rejoindre(e: FormEvent) {
     e.preventDefault();
     setErreur(''); setInfo('');
-    const souci = validerRejoindre(prenom, role, role === 'teen' ? age : null, code);
+    const souci = validerRejoindre(prenom, role, role === 'teen' ? age : null, code, consentementParental && reglesSecuriteLues);
     if (souci) { setErreur(souci); return; }
     if (!session) { setErreur('Connecte-toi ou crée ton compte avant de rejoindre le voyage. Le code reste enregistré sur cet appareil.'); return; }
     setEnCours(true);
     try {
-      const { trip_id } = await rejoindreVoyage(session, code, prenom, role, role === 'teen' ? age : null);
+      const { trip_id } = await rejoindreVoyage(session, code, prenom, role, role === 'teen' ? age : null, consentementParental && reglesSecuriteLues);
       const { voyage, snapshot } = await chargerVoyage(session, trip_id);
       if (!appliquerVoyage(snapshot)) throw new ErreurCompte('Voyage rejoint, mais son contenu est illisible. Ouvre-le depuis ton tableau de bord.');
       try {
@@ -426,20 +428,50 @@ export function RejoindreVoyage() {
             </button>
             <button type="button" onClick={() => setRole('teen')}
               className={`min-h-[64px] rounded-2xl border-2 px-4 font-bold ${role === 'teen' ? 'border-[#174f3a] bg-[#dce8dd]' : 'border-[#e2d5bd] bg-white'}`}>
-              Adolescent supervisé, 8 à 16 ans
+              Adolescent supervisé, 13 à 16 ans
             </button>
           </div>
         </fieldset>
         {role === 'teen' && (
-          <label className="mt-5 block font-bold">Ton âge
-            <input type="number" min={8} max={16} className={champ} value={age}
-              onChange={(e) => setAge(Number(e.target.value))} />
-            <span className="mt-1 block text-sm font-semibold text-[#5d6d63]">
-              Invitation des parents : prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage. Tu peux cocher, prendre des objets et proposer. Le propriétaire garde invitations, révocation et suppression.
-              Un petit de 4 à 7 ans ne crée pas de compte : il fait sa mission via les parents.
-            </span>
-          </label>
+          <div className="mt-5 rounded-2xl border-2 border-[#174f3a] bg-[#f4f8f4] p-5">
+            <label className="block font-bold">Ton âge
+              <input type="number" min={13} max={16} className={champ} value={age}
+                onChange={(e) => setAge(Number(e.target.value))} />
+            </label>
+            <p className="mt-3 text-sm font-semibold text-[#43534a]">
+              Compte adolescent réservé aux 13 à 16 ans. De 4 à 12 ans, aucun compte autonome :
+              l’enfant fait sa mission via le compte du parent. Ici, prénom et âge seulement dans le voyage,
+              aucun e-mail enfant collecté, aucun profil public, aucune messagerie, aucune photo,
+              aucune position. Le propriétaire du voyage garde invitations, validation des propositions,
+              révocation et suppression.
+            </p>
+            <label className="mt-4 flex items-start gap-3 font-semibold text-[#43534a]">
+              <input type="checkbox" checked={consentementParental}
+                onChange={(e) => setConsentementParental(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+              <span>
+                Parent ou représentant légal : j’autorise explicitement cet adolescent de 13 à 16 ans à rejoindre
+                ce voyage supervisé. Consentement version {VERSION_CONSENTEMENT_PARENTAL}, enregistré avec sa date.
+                Je peux le retirer à tout moment en demandant la révocation au propriétaire ou à Nomadly.
+              </span>
+            </label>
+            <label className="mt-4 flex items-start gap-3 font-semibold text-[#43534a]">
+              <input type="checkbox" checked={reglesSecuriteLues}
+                onChange={(e) => setReglesSecuriteLues(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+              <span>
+                Adolescent : je mets seulement mon prénom. Je n’écris ni nom de famille, ni adresse, ni école,
+                ni téléphone, ni photo. Si quelque chose me met mal à l’aise, je préviens un adulte de confiance
+                et je signale à bonjour@nomadlytravel.com.
+              </span>
+            </label>
+          </div>
         )}
+        <p className="mt-5 rounded-2xl bg-[#fff3d6] p-4 text-sm font-semibold text-[#43534a]">
+          Sécurité enfant : aucun inconnu ne peut te contacter dans Nomadly. Pour signaler un abus ou un accès
+          suspect, écris à <a className="font-bold text-[#174f3a] underline" href="mailto:bonjour@nomadlytravel.com?subject=Signalement%20s%C3%A9curit%C3%A9%20enfant%20Nomadly">bonjour@nomadlytravel.com</a>.
+          En danger immédiat, contacte d’abord les services d’urgence locaux.
+        </p>
         {info && <Message texte={info} />}
         {erreur && <Message texte={erreur} erreur />}
         <button type="submit" disabled={enCours || chargement || !session} className={`mt-6 ${bouton}`}>

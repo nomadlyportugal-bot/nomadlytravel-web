@@ -73,6 +73,7 @@ const ui = readFileSync('src/components/PartageVoyage.tsx', 'utf8');
 const api = readFileSync('src/lib/voyages.ts', 'utf8');
 check('bouton envoyer invitations adultes sélectionnés', ui.includes('Envoyer les invitations') && ui.includes('selectionEmail'));
 check('statuts envoyé échec et renvoi individuel', ui.includes('e-mail envoyé') && ui.includes('e-mail en échec') && ui.includes('Renvoyer'));
+check('logo e-mail Noma vert dly orange phrase dessous', readFileSync('supabase/functions/send-trip-invites/email.ts','utf8').includes('color:#a7d7b5">Noma</span><span style="color:#f0a35e">dly'));
 check('api Edge Function sans adresse client', api.includes('/functions/v1/send-trip-invites') && api.includes('client_keys: options.clientKeys') && !api.includes('email: options'));
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests invitations e-mail passent.');

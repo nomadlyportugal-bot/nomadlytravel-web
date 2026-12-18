@@ -118,7 +118,7 @@ export function Confidentialite() {
           <><strong>Voyage sans compte, sur l’appareil :</strong> profil de voyage, destination, dates, composition du groupe, prénoms saisis, âges des enfants, animal, liste, coches, attributions, budget, dépenses, étapes, carnet, rappels, explorateur et propositions enfant. Ces données restent dans le stockage local du navigateur et servent à fournir le service demandé, y compris hors ligne après la première ouverture. Base légale : exécution des mesures demandées par l’utilisateur et, pour le stockage strictement nécessaire, fourniture du service expressément demandé.</>,
           <><strong>Compte et profil privé :</strong> adresse e-mail, mot de passe sous forme protégée par le service d’authentification, prénom, nom, ville, pays, avatar choisi, mode famille, dates de création et acceptations des conditions. Finalités : créer et sécuriser le compte, confirmer l’adresse, permettre la connexion, la réinitialisation du mot de passe, l’export et la suppression. Bases légales : exécution du contrat de service gratuit et intérêt légitime de sécurité.</>,
           <><strong>Voyages sauvegardés et partagés :</strong> contenu du voyage, voyageurs déclarés, prénoms, âges des enfants, rôles, attributions, coches, budget, dépenses, étapes, carnet, rappels, propositions enfant, statut d’invitation et, pour les adultes seulement, adresse e-mail d’invitation déclarée par le propriétaire. Finalités : sauvegarde, accès sur plusieurs appareils, partage avec les membres acceptés et fonctionnement « Qui prend quoi ? ». Bases légales : exécution du contrat avec le titulaire du compte et intérêt légitime à permettre l’invitation des personnes choisies par le propriétaire.</>,
-          <><strong>Enfants :</strong> prénom ou nom donné à l’explorateur, âge ou tranche d’âge, objets proposés, objets trouvés, étoiles, patchs et niveau. Aucun e-mail d’enfant n’est demandé pour une invitation, aucune messagerie enfant n’existe, aucun profil enfant n’est public et aucune position d’enfant n’est demandée, enregistrée ou partagée. Le petit de 4 à 7 ans utilise l’espace enfant sous la supervision de ses parents, qui valident ou refusent ses propositions. L’adolescent de 8 à 16 ans ne rejoint un voyage partagé que comme membre supervisé, sur invitation des adultes responsables du voyage.</>,
+          <><strong>Enfants :</strong> prénom ou nom donné à l’explorateur, âge ou tranche d’âge, objets proposés, objets trouvés, étoiles, patchs et niveau. Aucun e-mail d’enfant n’est demandé pour une invitation, aucune messagerie enfant n’existe, aucun profil enfant n’est public et aucune position d’enfant n’est demandée, enregistrée ou partagée. De 4 à 12 ans, aucun compte autonome : l’enfant utilise l’espace enfant via le compte du parent, qui valide ou refuse ses propositions. L’adolescent de 13 à 16 ans ne rejoint un voyage partagé que comme membre supervisé, sur invitation du propriétaire et avec consentement parental explicite enregistré avec version et date. Aucun e-mail enfant n’est collecté dans le voyage.</>,
           <><strong>Position actuelle :</strong> si tu cliques sur « Ma position » et autorises ton navigateur, tes coordonnées arrondies s’affichent sur cet écran. Elles ne sont ni enregistrées ni partagées par Nomadly. Base légale : ton consentement donné dans le navigateur, révocable dans ses réglages.</>,
           <><strong>Météo et cartes :</strong> lorsque la météo est demandée, la destination saisie et l’adresse IP de la connexion sont transmises à Open-Meteo pour obtenir les coordonnées puis la prévision. Lorsque tu ouvres un lien de carte ou d’itinéraire, les lieux saisis sont transmis à OpenStreetMap ou Google Maps. Bases légales : service demandé par l’utilisateur et intérêt légitime à fournir la fonction choisie.</>,
           <><strong>Contact et assistance :</strong> adresse e-mail, contenu du message et échanges nécessaires pour répondre, traiter une demande de droits, un incident ou une réclamation. Bases légales : intérêt légitime de réponse et, selon la demande, obligation légale.</>,
@@ -146,10 +146,13 @@ export function Confidentialite() {
           de l’autorité parentale qui crée et supervise le compte.
         </p>
         <p>
-          Un enfant de moins de 13 ans ne doit pas créer de compte Nomadly. Il peut utiliser les missions dans le
-          voyage familial de ses parents. Un adolescent de 13 à 17 ans ne doit rejoindre un voyage partagé qu’avec
-          l’accord et sous la supervision d’un parent ou représentant légal. Les parents peuvent demander l’accès,
-          la rectification ou l’effacement des données de leur enfant à <Contact />.
+          Un enfant de moins de 13 ans ne doit pas créer de compte Nomadly. De 4 à 12 ans, il utilise les missions
+          dans le voyage familial via le compte du parent. Un adolescent de 13 à 16 ans ne peut rejoindre un voyage
+          partagé qu’avec le consentement explicite de son parent ou représentant légal, enregistré avec la version
+          du texte et la date, et sous sa supervision. Le parent peut retirer ce consentement à tout moment en
+          demandant la révocation au propriétaire ou à <Contact /> ; le retrait ne rend pas illicite le traitement
+          antérieur. Les parents peuvent demander l’accès, l’export, la rectification ou l’effacement des données
+          de leur enfant à la même adresse.
         </p>
       </Section>
 
@@ -179,7 +182,7 @@ export function Confidentialite() {
           <><strong>Journal d’invitation par e-mail :</strong> si cette fonction est activée, le statut, la date et l’identifiant technique d’envoi seront conservés au maximum 12 mois après la dernière tentative, pour éviter les doublons et prouver l’envoi, puis supprimés lors du nettoyage périodique.</>,
           <><strong>Contact, assistance et demandes de droits :</strong> pendant le traitement de la demande, puis archivage limité à 3 ans lorsque cela est nécessaire pour prouver la réponse ou défendre un droit, sauf obligation légale différente.</>,
           <><strong>Journaux techniques :</strong> selon les durées de sécurité de GitHub et Supabase, limitées à ce qui est nécessaire au fonctionnement, à la prévention des abus et au diagnostic.</>,
-          <><strong>Acceptations des conditions :</strong> pendant la vie du compte, puis suppression avec le compte, sauf conservation limitée nécessaire à la preuve d’un litige.</>,
+          <><strong>Acceptations et consentements parentaux :</strong> version et date conservées pendant la participation au voyage et la vie du compte concerné, puis suppression avec le compte ou la participation, sauf conservation limitée nécessaire à la preuve d’un litige ou d’un signalement de sécurité.</>,
         ]} />
       </Section>
 
@@ -234,7 +237,19 @@ export function Confidentialite() {
         </p>
       </Section>
 
-      <Section titre="9. Modifications">
+      <Section titre="9. Signalement et protection des enfants">
+        <p>
+          Nomadly ne propose ni profil public d’enfant, ni messagerie, ni contact avec des inconnus, ni envoi de
+          photo, ni position d’enfant, ni publicité ciblée, ni suivi publicitaire. Le propriétaire du voyage peut
+          fermer l’invitation et révoquer immédiatement un membre. Pour signaler un abus, un accès suspect ou un
+          contenu mettant un enfant en danger, écris à <Contact /> sans envoyer de photo ni de donnée sensible
+          d’enfant. Nomadly peut suspendre ou fermer un accès, conserver les éléments strictement nécessaires au
+          traitement du signalement et coopérer avec les autorités lorsque la loi l’exige. En danger immédiat,
+          contacte d’abord les services d’urgence locaux.
+        </p>
+      </Section>
+
+      <Section titre="10. Modifications">
         <p>
           Cette politique peut évoluer si le service, les prestataires ou la loi changent. La version applicable est
           celle publiée sur cette page. Toute modification importante, notamment l’activation d’un envoi
@@ -267,7 +282,7 @@ export function ConditionsUtilisation() {
       <Section titre="2. Âge, compte et sécurité">
         <Liste items={[
           <>Un compte ne peut être créé que par une personne ayant atteint l’âge de consentement numérique applicable dans son pays de résidence, soit 13 ans au Portugal, ou par le titulaire de l’autorité parentale qui crée et supervise le compte.</>,
-          <>Un enfant de moins de 13 ans ne doit pas créer de compte. Le petit de 4 à 7 ans utilise l’espace enfant dans le voyage familial, sous la supervision de ses parents. L’adolescent de 8 à 16 ans ne rejoint un voyage partagé que comme membre supervisé, sur invitation des adultes responsables et, lorsqu’il a un compte, avec l’accord de son parent ou représentant légal.</>,
+          <>Un enfant de moins de 13 ans ne doit pas créer de compte. De 4 à 12 ans, l’enfant utilise l’espace enfant dans le voyage familial via le compte du parent. L’adolescent de 13 à 16 ans ne rejoint un voyage partagé que comme membre supervisé, sur invitation du propriétaire et avec consentement parental explicite enregistré avec version et date.</>,
           <>Tu dois fournir une adresse e-mail valide, garder ton mot de passe confidentiel et signaler tout accès non autorisé à <Contact />. Tu es responsable des actions réalisées depuis ton compte tant que tu n’as pas signalé une compromission.</>,
           <>Un compte est personnel. Ne crée pas de compte au nom d’une autre personne sans son autorisation, et ne contourne pas les règles d’accès, d’invitation ou de révocation.</>,
         ]} />
@@ -296,15 +311,12 @@ export function ConditionsUtilisation() {
 
       <Section titre="5. Enfants et sécurité familiale">
         <p>
-          L’enfant propose des objets, les parents valident ou refusent. Aucun profil enfant public, aucune
-          messagerie avec des inconnus et aucune position d’enfant ne sont proposés. Les parents ou représentants
+          L’enfant propose des objets, le propriétaire parent valide ou refuse. Aucun profil enfant public, aucune messagerie avec des inconnus, aucun envoi de photo et aucune position d’enfant ne sont proposés. L’enfant ne doit saisir que son prénom, jamais nom de famille, adresse, école, téléphone ou autre coordonnée. Les parents ou représentants
           légaux restent responsables de la supervision de l’enfant, des informations saisies le concernant et des
           personnes invitées dans le voyage familial.
         </p>
         <p>
-          Il est interdit d’utiliser Nomadly pour exposer un enfant, publier ses informations dans un voyage partagé
-          avec des personnes non autorisées, le mettre en contact avec un inconnu ou contourner la validation
-          parentale.
+          Il est interdit d’utiliser Nomadly pour exposer un enfant, publier ses informations dans un voyage partagé avec des personnes non autorisées, le mettre en contact avec un inconnu, lui demander une photo, sa position ou ses coordonnées, ou contourner la validation parentale. Tout abus peut être signalé à <Contact /> ; le propriétaire doit fermer l’invitation et révoquer l’accès concerné sans attendre. Nomadly peut suspendre ou fermer un accès pour protéger un enfant.
         </p>
       </Section>
 
