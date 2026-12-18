@@ -227,7 +227,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         {erreur && <Message texte={erreur} erreur />}
         <p className="mt-6 text-center text-[#5d6d63]">
           {mode === 'connexion'
-            ? <>Pas encore de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer ton compte</Link></>
+            ? <>Pas de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer ton compte</Link></>
             : <>Déjà un compte ? <Link to="/connexion" className="font-bold text-[#c75b39]">Se connecter</Link></>}
         </p>
         <LiensLegaux />
