@@ -28,7 +28,7 @@ export interface MembreVoyage {
 const champs = 'id,title,destination,start_date,end_date,transport,mode,profile,created_at,updated_at';
 const erreurMigration = (e: unknown) => {
   if (e instanceof ErreurCompte && (e.statut === 404 || e.code === 'PGRST202' || e.code === '42703'))
-    return new ErreurCompte("Le partage et la sauvegarde partagée ne sont pas encore activés côté serveur. Ton voyage reste sur cet appareil, rien n'a été perdu.", e.statut, e.code);
+    return new ErreurCompte("Le partage et la sauvegarde partagée sont indisponibles côté serveur. Ton voyage reste sur cet appareil, rien n'a été perdu.", e.statut, e.code);
   return e;
 };
 const migrationAbsente = (e: unknown) =>
@@ -252,7 +252,7 @@ export async function envoyerInvitationsEmail(
   } catch (e) {
     if (e instanceof ErreurCompte && e.statut === 404)
       throw new ErreurCompte(
-        "L'envoi d'invitations par e-mail n'est pas encore déployé côté serveur. Le lien et le code restent utilisables à la main.",
+        "L'envoi d'invitations par e-mail est indisponible côté serveur. Le lien et le code restent utilisables à la main.",
         e.statut, e.code,
       );
     throw e;

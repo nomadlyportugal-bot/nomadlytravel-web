@@ -359,7 +359,7 @@ const BRUT: string[][] = [
 ["N349", "Loisirs et confort", "Sous-siège / chaise ultralégère", "vr", "voyageur", "tous", "1", "confort", "", ""],
 ["N350", "Enfants", "Remorque enfant homologuée", "v", "enfant", "petit", "1 pour 1–2 enfants", "conditions", "Avec harnais, capote pluie et moustiquaire, fanion de visibilité.", ""],
 ["N351", "Enfants", "Siège enfant (avant ou arrière)", "v", "enfant", "petit", "1", "conditions", "Selon l'âge et le poids.", ""],
-["N352", "Enfants", "Barre de traction ou tandem enfant", "v", "enfant", "petit", "1", "conditions", "Pour un enfant qui pédale mais pas encore toute la journée.", ""],
+["N352", "Enfants", "Barre de traction ou tandem enfant", "v", "enfant", "petit", "1", "conditions", "Pour un enfant qui pédale sur une partie de la journée.", ""],
 ["N353", "Enfants", "Vélo enfant révisé, à la bonne taille", "v", "enfant", "enfant", "1", "conditions", "", ""],
 ["N354", "Enfants", "Casque enfant", "v", "enfant", "enfant", "1", "indispensable", "Obligatoire pour les moins de 12 ans en France.", ""],
 ["N355", "Enfants", "Gilet haute visibilité enfant", "v", "enfant", "enfant", "1", "indispensable", "", ""],

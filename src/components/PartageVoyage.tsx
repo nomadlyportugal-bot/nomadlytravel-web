@@ -256,7 +256,7 @@ export default function PartageVoyage({
                       ? ` · e-mail envoyé${statut.last_sent_at ? ` le ${new Date(statut.last_sent_at).toLocaleDateString('fr-FR')}` : ''}`
                       : statut?.status === 'failed' ? ' · e-mail en échec'
                       : statut?.status === 'sending' ? ' · e-mail en cours d’envoi'
-                      : ' · e-mail pas encore envoyé';
+                      : ' · e-mail à envoyer';
                   return (
                   <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2">
                     {invitable && m.client_key && (
@@ -272,7 +272,7 @@ export default function PartageVoyage({
                       <strong className="block truncate text-[#14231d]">{m.name}{m.is_me ? ' (toi)' : ''}</strong>
                       <span className="text-sm font-semibold text-[#5d6d63]">
                         {libelleRoleMembre(m.role)}{m.age ? ` · ${m.age} ans` : ''}
-                        {m.invite_status === 'accepted' ? ' · compte relié' : m.invite_status === 'revoked' ? ' · accès révoqué' : ' · déclaré, pas encore relié'}
+                        {m.invite_status === 'accepted' ? ' · compte relié' : m.invite_status === 'revoked' ? ' · accès révoqué' : ' · déclaré, compte à relier'}
                         {proprietaire && m.invite_email && (m.role === 'owner' || m.role === 'member') ? ` · ${m.invite_email}` : ''}
                         {libelleStatut}
                       </span>

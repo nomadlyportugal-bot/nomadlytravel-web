@@ -86,7 +86,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(brut))
     return 'E-mail ou mot de passe incorrect. Vérifie les deux, sans dire lequel.';
   if (code === 'email_not_confirmed' || /email not confirmed/i.test(brut))
-    return "Ton adresse n'est pas encore confirmée. Ouvre l'e-mail de confirmation reçu à l'inscription.";
+    return "Ton adresse reste à confirmer. Ouvre l'e-mail de confirmation reçu à l'inscription.";
   if (code === 'user_already_exists' || /already registered|already exists/i.test(brut))
     return 'Un compte existe déjà avec cette adresse. Connecte-toi ou demande un nouveau mot de passe.';
   if (code === 'weak_password' || /password.*(weak|short|least)/i.test(brut))
@@ -98,7 +98,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (/invite revoked/i.test(brut)) return 'Ton accès à ce voyage a été révoqué par le propriétaire. Il doit te réinviter autrement si c’était une erreur.';
   if (/invite invalid|invite slot unavailable/i.test(brut)) return 'Invitation invalide ou déjà remplacée. Vérifie le lien ou le code, ou demande-en un nouveau au propriétaire.';
   if (/not trip owner|owner cannot leave/i.test(brut)) return 'Seul le propriétaire du voyage peut gérer les invitations, révoquer un membre ou supprimer le voyage.';
-  if (/invite_email_not_configured/i.test(brut)) return "L'envoi d'invitations par e-mail n'est pas encore configuré côté serveur. Le lien et le code restent utilisables à la main.";
+  if (/invite_email_not_configured/i.test(brut)) return "L'envoi d'invitations par e-mail est indisponible côté serveur. Le lien et le code restent utilisables à la main.";
   if (/invite_prepare_failed|invalid_invite_request/i.test(brut)) return "L'envoi des invitations a été refusé côté serveur. Vérifie que le voyage est sauvegardé et que chaque adulte invité a prénom et e-mail, puis réessaie.";
   if (/first name required|teen age required/i.test(brut)) return 'Prénom obligatoire. Un adolescent supervisé doit aussi indiquer son âge, entre 8 et 16 ans.';
   if (/invalid email/i.test(brut)) return "Cette adresse e-mail n'a pas l'air valide.";
@@ -108,7 +108,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (code === '42501' || /row-level security|permission denied/i.test(brut))
     return "Le serveur refuse l'enregistrement de ton profil avec ce compte. Reconnecte-toi ; si ça continue, les droits du profil doivent être corrigés côté Nomadly.";
   if (code === 'PGRST204' || code === '42703' || /could not find.*column|column.*does not exist/i.test(brut))
-    return "Un champ du profil n'existe pas encore côté serveur. Ton avatar et tes informations ne sont pas enregistrés ; Nomadly doit aligner le profil avant de réessayer.";
+    return "Un champ du profil est absent côté serveur. Ton avatar et tes informations ne sont pas enregistrés ; Nomadly doit aligner le profil avant de réessayer.";
   if (code === '23514' || /check constraint/i.test(brut))
     return "Le serveur refuse une valeur du profil, probablement l'identifiant d'avatar. Choisis un autre avatar puis réessaie ; si ça continue, Nomadly doit corriger la règle du profil.";
   if (code === '23505' || /duplicate key|unique constraint/i.test(brut))
@@ -118,7 +118,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (statut === 404 || code === 'PGRST205' || /relation.*does not exist|table.*not found/i.test(brut))
     return "Le profil est indisponible côté serveur. Tes informations affichées ne sont pas enregistrées.";
   if (statut >= 500)
-    return `Le serveur du compte ne répond pas correctement (${statut}). Réessaie dans quelques minutes ; ton avatar et tes informations ne sont pas encore enregistrés.`;
+    return `Le serveur du compte ne répond pas correctement (${statut}). Réessaie dans quelques minutes ; ton avatar et tes informations ne sont pas enregistrés.`;
   return `Enregistrement du compte refusé (${statut || 'sans statut'}${code ? `, ${code}` : ''}). Réessaie ; si ça continue, transmets ce code à Nomadly.`;
 }
 
@@ -390,7 +390,7 @@ export async function supprimerCompte(session: SessionCompte) {
   } catch (e) {
     if (e instanceof ErreurCompte && (e.statut === 404 || e.code === 'PGRST202'))
       throw new ErreurCompte(
-        "La suppression automatique n'est pas encore activée côté serveur. Écris à Nomadly pour supprimer ton compte, on s'en occupe à la main.",
+        "La suppression automatique est indisponible côté serveur. Écris à Nomadly pour supprimer ton compte, on s'en occupe à la main.",
         e.statut,
         e.code,
       );
