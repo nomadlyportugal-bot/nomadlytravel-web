@@ -5,6 +5,7 @@ import MissionNoma from '@/components/MissionNoma';
 import SceneEnfant3D from '@/components/SceneEnfant3D';
 import { ChoixAgeEnfant, EXPLORATEURS, explorateursPourAge, imageExplorateur, libelleTrancheAge, NomaAvatar, useExplorateurPartage, ASSETS } from '@/components/Brand';
 import { UNIVERS, type UniversId } from '@/data/content';
+import { progressionExplorateur } from '@/data/reel';
 
 /**
  * Espace enfant dédié : gaming, configuration de l'explorateur par l'enfant
@@ -12,10 +13,11 @@ import { UNIVERS, type UniversId } from '@/data/content';
  * Même voyage que les parents, enregistré sur cet appareil et dans le compte des parents quand ils sauvegardent. Petit via les parents, adolescent membre supervisé.
  */
 export default function EspaceEnfant() {
-  const { explorateur, ageEnfant, setExplorateur, prenom, setPrenom, universParents } = useExplorateurPartage();
+  const { explorateur, ageEnfant, setExplorateur, prenom, setPrenom, universParents, objetsFaits, etapes } = useExplorateurPartage();
   const [universId, setUniversId] = useState<UniversId>('velo');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const nom = prenom.trim();
+  const progression = progressionExplorateur((objetsFaits[universParents] ?? []).length + etapes.filter((e) => e.faite).length);
 
   return (
     <div className="bg-[#f7f1e5]">
@@ -98,9 +100,9 @@ export default function EspaceEnfant() {
         <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">Étoiles, patchs et niveaux</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {[
-            [Star, 'Des étoiles à chaque mission', 'Chaque objet trouvé gagne une étoile. Le sac se remplit sous les yeux de l’enfant.'],
-            [Award, 'Des patchs pour Noma', 'Étoile, cœur, palmier : les patchs de voyage de Noma se collectionnent d’un voyage à l’autre.'],
-            [Trophy, 'Des niveaux d’explorateur', 'De débutant à grand explorateur, en équipe familiale, jamais de classement entre enfants.'],
+            [Star, 'Des étoiles à chaque mission', `Chaque objet trouvé et chaque étape terminée gagnent une étoile. Tu as ${progression.etoiles} étoile${progression.etoiles > 1 ? 's' : ''}.`],
+            [Award, 'Des patchs pour Noma', progression.patchs.length ? `Patchs gagnés dans ce voyage : ${progression.patchs.join(', ')}.${progression.prochainPatch ? ` Prochain : ${progression.prochainPatch}.` : ''}` : 'Premier patch étoile dès la première étoile, puis cœur, palmier et boussole.'],
+            [Trophy, 'Des niveaux d’explorateur', `Niveau actuel : ${progression.niveau}. Débutant, explorateur, confirmé puis grand explorateur, jamais de classement entre enfants.`],
           ].map(([Icon, titreCarte, texte]) => {
             const I = Icon as typeof Star;
             return (

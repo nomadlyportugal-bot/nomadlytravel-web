@@ -49,7 +49,7 @@ export const lienItineraire = (etapes: string[], mode: string) => {
   const params = new URLSearchParams({ api: '1', travelmode, destination: propres[propres.length - 1] });
   if (propres.length > 1) {
     params.set('origin', propres[0]);
-    const milieu = propres.slice(1, -1);
+    const milieu = propres.slice(1, -1).slice(0, 9);
     if (milieu.length) params.set('waypoints', milieu.join('|'));
   }
   return `https://www.google.com/maps/dir/?${params.toString()}`;
@@ -84,7 +84,7 @@ export async function meteoDestination(destination: string, depart: string): Pro
   if (!reponse.ok) return null;
   const json = await reponse.json();
   const d = json?.daily;
-  if (!d?.time?.length) return null;
+  if (!d?.time?.length || d.temperature_2m_min?.[0] == null || d.temperature_2m_max?.[0] == null) return null;
   return {
     lieu: [resultat.name, resultat.country].filter(Boolean).join(', '),
     date: d.time[0], min: Math.round(d.temperature_2m_min[0]), max: Math.round(d.temperature_2m_max[0]),
@@ -95,3 +95,16 @@ export async function meteoDestination(destination: string, depart: string): Pro
 export const libelleMeteoCode = (code: number) =>
   code === 0 ? 'ciel dégagé' : code <= 3 ? 'nuageux' : code <= 48 ? 'brouillard' :
   code <= 67 ? 'pluie' : code <= 77 ? 'neige' : code <= 82 ? 'averses' : 'orage';
+
+export interface ProgressionExplorateur { etoiles: number; niveau: string; patchs: string[]; prochainPatch: string | null; }
+export function progressionExplorateur(etoiles: number): ProgressionExplorateur {
+  const seuils: [number, string][] = [[1, 'Patch étoile'], [3, 'Patch cœur'], [6, 'Patch palmier'], [10, 'Patch boussole']];
+  const patchs = seuils.filter(([seuil]) => etoiles >= seuil).map(([, nom]) => nom);
+  const prochain = seuils.find(([seuil]) => etoiles < seuil);
+  return {
+    etoiles,
+    niveau: etoiles >= 10 ? 'Grand explorateur' : etoiles >= 6 ? 'Explorateur confirmé' : etoiles >= 3 ? 'Explorateur' : 'Débutant',
+    patchs,
+    prochainPatch: prochain ? `${prochain[1]} à ${prochain[0]} étoiles` : null,
+  };
+}

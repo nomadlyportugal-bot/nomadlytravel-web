@@ -4,7 +4,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 const out = join(mkdtempSync(join(tmpdir(), 'reel-')), 'reel.mjs');
 buildSync({ entryPoints: ['src/data/reel.ts'], bundle: true, format: 'esm', outfile: out, logLevel: 'silent' });
-const { rappelsVoyage, fichierCalendrier, lienCarte, lienItineraire, libelleMeteoCode } = await import(out);
+const { rappelsVoyage, fichierCalendrier, lienCarte, lienItineraire, libelleMeteoCode, progressionExplorateur } = await import(out);
 let echecs = 0;
 const check = (nom, cond) => { console.log(`${cond ? 'OK ' : 'ÉCHEC'} ${nom}`); if (!cond) echecs++; };
 const etapes = [
@@ -24,4 +24,5 @@ const sw = readFileSync('public/sw.js', 'utf8');
 check('hors ligne même origine seulement', sw.includes('url.origin !== self.location.origin') && sw.includes("caches.match('/index.html')"));
 const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
 check('manifest installable', manifest.name === 'Nomadly' && manifest.display === 'standalone' && manifest.start_url === '/');
+check('progression patchs niveau réels', progressionExplorateur(6).niveau === 'Explorateur confirmé' && progressionExplorateur(6).patchs.join(',') === 'Patch étoile,Patch cœur,Patch palmier');
 if (echecs) process.exit(1);

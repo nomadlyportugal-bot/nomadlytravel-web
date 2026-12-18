@@ -83,7 +83,7 @@ export function MeteoVoyage() {
     <div className="mt-5 rounded-3xl border border-[#e2d5bd] bg-white p-5">
       <p className="flex items-center gap-2 font-extrabold text-[#174f3a]"><CloudSun className="h-6 w-6" /> Météo du départ</p>
       {meteo ? (
-        <p className="mt-2 text-[#5d6d63]"><strong className="text-[#14231d]">{meteo.lieu}, {new Date(`${meteo.date}T12:00:00`).toLocaleDateString('fr-FR')}</strong> : {libelleMeteoCode(meteo.code)}, {meteo.min} à {meteo.max} °C, pluie {meteo.pluie} %, vent jusqu’à {meteo.vent} km/h. Source Open-Meteo.</p>
+        <p className="mt-2 text-[#5d6d63]"><strong className="text-[#14231d]">{meteo.lieu}, {new Date(`${meteo.date}T12:00:00`).toLocaleDateString('fr-FR')}</strong> : {libelleMeteoCode(meteo.code)}, {meteo.min} à {meteo.max} °C, pluie {meteo.pluie} %, vent jusqu’à {meteo.vent} km/h. Source <a className="font-bold text-[#174f3a]" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, CC BY 4.0.</p>
       ) : <p className="mt-2 text-[#5d6d63]">{etat}</p>}
     </div>
   );
@@ -117,7 +117,7 @@ export function GpsReel({ compact = false }: { compact?: boolean }) {
     navigator.geolocation.getCurrentPosition(
       (p) => setPosition(`Position actuelle : ${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} · précision environ ${Math.round(p.coords.accuracy)} m. Elle reste sur cet écran, jamais partagée ni enregistrée.`),
       () => setPosition('Position refusée ou indisponible. Ton itinéraire reste utilisable sans position.'),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   };
   return (
