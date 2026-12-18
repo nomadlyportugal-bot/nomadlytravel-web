@@ -77,6 +77,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
   const [conditions, setConditions] = useState(false);
+  const [ageConfirme, setAgeConfirme] = useState(false);
   const [modeFamille, setModeFamille] = useState(false);
   const [oubli, setOubli] = useState(false);
   const [enCours, setEnCours] = useState(false);
@@ -112,11 +113,12 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
     if (mode === 'inscription') {
       if (!prenom.trim()) { setErreur('Ton prénom nous aide à personnaliser ton compte.'); return; }
       if (!conditions) { setErreur("Coche l'acceptation des conditions pour créer ton compte."); return; }
+      if (!ageConfirme) { setErreur("Confirme ton âge ou l'accord du titulaire de l'autorité parentale pour créer ton compte."); return; }
     }
     setEnCours(true);
     try {
       if (mode === 'inscription') {
-        const { confirmationRequise } = await inscrireCompte(email.trim(), motDePasse, prenom.trim(), modeFamille);
+        const { confirmationRequise } = await inscrireCompte(email.trim(), motDePasse, prenom.trim(), modeFamille, ageConfirme);
         setMotDePasse('');
         if (confirmationRequise) {
           setInfo("Compte créé. Ouvre l'e-mail de confirmation envoyé à ton adresse, puis connecte-toi ici.");
@@ -200,6 +202,17 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
               <Link to="/conditions" className="font-bold text-[#a84a2e]">conditions d'utilisation</Link>
               {' '}(version {VERSION_CONDITIONS}) et la{' '}
               <Link to="/confidentialite" className="font-bold text-[#a84a2e]">confidentialité</Link>.
+            </span>
+          </label>
+        )}
+        {mode === 'inscription' && !oubli && (
+          <label className="mt-4 flex items-start gap-3 font-semibold text-[#5d6d63]">
+            <input type="checkbox" checked={ageConfirme} onChange={(e) => setAgeConfirme(e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+            <span>
+              Je confirme avoir atteint l'âge de consentement numérique applicable dans mon pays de résidence
+              (13 ans au Portugal), ou créer ce compte comme titulaire de l'autorité parentale qui le supervise.
+              Un enfant de moins de 13 ans ne doit pas créer de compte.
             </span>
           </label>
         )}

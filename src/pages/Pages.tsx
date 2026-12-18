@@ -159,7 +159,7 @@ export function Legal({ titrePage, children }: { titrePage: string; children: Re
   return (
     <section className={section}>
       <h1 className={titre}>{titrePage}</h1>
-      <div className="mt-6 max-w-3xl space-y-4 text-[#5d6d63]">{children}</div>
+      <div className="mt-6 max-w-4xl space-y-4 text-[#43534a]">{children}</div>
     </section>
   );
 }
