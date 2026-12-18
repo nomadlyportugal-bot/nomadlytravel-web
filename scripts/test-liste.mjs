@@ -5,35 +5,60 @@ import { join } from 'path';
 const out = join(mkdtempSync(join(tmpdir(), 'liste-')), 'liste.mjs');
 buildSync({ entryPoints: ['src/data/liste.ts'], bundle: true, format: 'esm', outfile: out, logLevel: 'silent' });
 const { genererListe } = await import(out);
-const base = { universId: 'velo', destination: 'Séville', adultes: 2, enfants: 2,
-  objetsEnfant: ['Ta gourde', 'Ton casque', 'Ta casquette', 'Ta lampe frontale', 'Ton pull chaud'],
-  prenomExplorateur: 'Lina' };
-const cas = [
-  ['Séville juillet', { ...base, depart: '2027-07-03', retour: '2027-07-09' }],
-  ['Séville novembre', { ...base, depart: '2027-11-06', retour: '2027-11-12' }],
-];
+const mission = {
+  velo: ['Ta gourde', 'Ton casque', 'Ta casquette', 'Ta lampe frontale', 'Ton pull chaud'],
+  van: ['Ton pyjama', 'Ton doudou', 'Ta gourde', 'Ta brosse à dents', 'Ton livre du soir'],
+  rando: ['Ta gourde', 'Ton goûter', 'Ta casquette', 'Tes jumelles', 'Ton pull chaud'],
+};
 let echecs = 0;
 const check = (nom, cond) => { console.log(`${cond ? 'OK ' : 'ÉCHEC'} ${nom}`); if (!cond) echecs++; };
+const tousNiveaux = (r) => Object.values(r.niveaux).flat();
+
+const cas = [
+  ['seul vélo sans animal, Séville juillet', { universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09', adultes: 1, enfants: 0, profil: 'seul', objetsEnfant: mission.velo }],
+  ['groupe randonnée 4 adultes, novembre', { universId: 'rando', destination: 'Alpes', depart: '2027-11-06', retour: '2027-11-12', adultes: 4, enfants: 0, profil: 'amis', objetsEnfant: mission.rando }],
+  ['famille petit 6 ans + adolescent 12 ans camping-car', { universId: 'van', destination: 'Algarve', depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 2, agesEnfants: [6, 12], objetsEnfant: mission.van, prenomExplorateur: 'Lina' }],
+  ['famille bébé + chien vélo', { universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 1, agesEnfants: [5], bebes: 1, animal: { espece: 'chien', nombre: 1 }, objetsEnfant: mission.velo }],
+  ['famille chat sans bébé', { universId: 'van', destination: 'Algarve', depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 0, animal: { espece: 'chat', nombre: 1 }, objetsEnfant: mission.van }],
+];
 for (const [nom, params] of cas) {
-  const { lignes, duree, saison, tenues } = genererListe(params);
-  console.log(`\n=== ${nom} : ${duree} jours, saison ${saison}, tenues ${tenues}, ${lignes.length} lignes ===`);
-  lignes.forEach((l) => console.log(`- ${l.objet} x${l.quantite}${l.detail ? ` (${l.detail})` : ''} -> ${l.qui}`));
-  const cles = lignes.map((l) => `${l.qui.toLowerCase()}|${l.objet.toLowerCase()}`);
-  check('zéro doublon objet+responsable', new Set(cles).size === cles.length);
-  check('durée 7 jours calculée des dates', duree === 7);
-  check('tenues 4 (lessive tous les 4 jours)', tenues === 4);
-  check('pas de tenue de rechange séparée', !lignes.some((l) => l.objet === 'Tenue de rechange'));
-  check('une ligne par enfant, prénom explorateur', lignes.some((l) => l.qui.includes('Lina')) && lignes.some((l) => l.qui === 'Enfant 2'));
-  check('pas de ta gourde x2 ambigu', !lignes.some((l) => l.enfant && l.quantite !== 1));
-  check('gourde adultes x2 + 1 par enfant', lignes.filter((l) => l.objet.toLowerCase().includes('gourde')).length === 3);
-  check('oublis complétés', ['Sous-vêtements', 'Chaussettes', 'T-shirts', 'Gel douche', 'Trousse de toilette'].every((o) => lignes.some((l) => l.objet === o)));
-  if (saison === 'chaleur') {
-    check('juillet casquette oui', lignes.some((l) => l.objet.toLowerCase().includes('casquette')));
-    check('juillet bonnet non, pull chaud non, gants non', !lignes.some((l) => /bonnet|pull chaud|gants/i.test(l.objet)));
-  } else {
-    check('novembre bonnet veste chaude gants oui', ['Bonnet', 'Veste chaude', 'Gants'].every((o) => lignes.some((l) => l.objet.includes(o) || l.objet.toLowerCase().includes(o.toLowerCase()))));
-    check('novembre casquette non', !lignes.some((l) => l.objet.toLowerCase().includes('casquette')));
+  const r = genererListe(params);
+  const tout = tousNiveaux(r);
+  console.log(`\n=== ${nom} : ${r.duree} jours, ${r.saison}, essentiels ${r.lignes.length}, catalogue éligible ${r.totalCatalogue}, niveaux ${Object.entries(r.niveaux).map(([k, v]) => `${k}:${v.length}`).join(' ')} ===`);
+  check('première liste moins de 50 lignes agrégées', r.lignes.length < 50);
+  check('durée 7 jours, tenues 4 lessive', r.duree === 7 && r.tenues === 4);
+  const cles = tout.map((l) => l.cle);
+  check('zéro doublon de clé catalogue+mission', new Set(cles).size === cles.length);
+  check('drap de sac une seule fois', tout.filter((l) => l.objet.startsWith('Drap de sac')).length <= 1);
+  check('carte bancaire adultes seulement', tout.filter((l) => l.objet === 'Carte bancaire').every((l) => l.qui === 'Adultes' && l.quantite === params.adultes));
+  if (!params.animal) check('zéro ligne animal sans animal déclaré', !tout.some((l) => l.categorie === 'Animal de compagnie'));
+  if (!params.bebes) check('zéro ligne bébé sans bébé', !tout.some((l) => l.categorie === 'Bébé' || l.qui === 'Bébé'));
+  if (!params.enfants) check('zéro ligne enfant sans enfant', !tout.some((l) => l.categorie === 'Enfants' || l.enfant));
+  if (params.animal?.espece === 'chien') {
+    check('chien : laisse et sacs à crottes présents, litière chat absente',
+      tout.some((l) => l.objet.includes('Laisse et collier')) && tout.some((l) => l.objet === 'Sacs à crottes')
+      && !tout.some((l) => l.objet.includes('Litière')));
+    check('bébé : couches en essentiels', r.lignes.some((l) => l.objet === 'Couches'));
   }
+  if (params.animal?.espece === 'chat') {
+    check('chat : litière présente, muselière et sacs à crottes absents',
+      tout.some((l) => l.objet.includes('Litière')) && !tout.some((l) => /Muselière|Sacs à crottes/.test(l.objet)));
+  }
+  if (params.enfants) {
+    check('mission courte, une ligne par enfant et par objet',
+      r.lignes.filter((l) => l.enfant).length === params.enfants * (params.universId === 'van' ? 5 : r.saison === 'chaleur' ? 4 : 5));
+  }
+  if (r.saison === 'chaleur') check('chaleur : casquette oui, bonnet et pull chaud non',
+    r.lignes.some((l) => l.objet.toLowerCase().includes('casquette'))
+    && !r.lignes.some((l) => /bonnet|pull chaud/i.test(l.objet)));
+  if (r.saison === 'froid') check('froid : pas de casquette en essentiels',
+    !r.lignes.some((l) => l.objet.toLowerCase().includes('casquette')));
 }
+// Attribution commune réattribuable préservée
+const attr = genererListe({ ...cas[0][1], attributions: { 'velo|catalogue|N026': 'Parent 1' } });
+check('seul : jamais Parent 1, attribution Toi', (() => { const r = genererListe(cas[0][1]); return !tousNiveaux(r).some((l) => /Parent/.test(l.qui)) && r.lignes.some((l) => l.qui === 'Toi'); })());
+check('amis : Voyageur 1, jamais Parent', (() => { const r = genererListe(cas[1][1]); return r.lignes.some((l) => l.qui === 'Voyageur 1') && !tousNiveaux(r).some((l) => /Parent/.test(l.qui)); })());
+check('commun réattribuable', attr.lignes.find((l) => l.cle === 'velo|catalogue|N026')?.qui === 'Parent 1'
+  && attr.lignes.find((l) => l.cle === 'velo|catalogue|N026')?.commun === true);
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests liste passent');
 process.exit(echecs ? 1 : 0);

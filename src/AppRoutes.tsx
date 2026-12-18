@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import EspaceEnfant from './pages/EspaceEnfant';
-import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, GpsItineraire, CarnetVoyage, Tribu, NotFound } from './pages/Pages';
+import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, PreparerVoyage, GpsItineraire, CarnetVoyage, Tribu, NotFound } from './pages/Pages';
 import { Connexion, Inscription, ReinitialiserMotDePasse, TableauDeBord } from './pages/Account';
 
 export default function AppRoutes() {
@@ -10,6 +10,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="preparer" element={<PreparerVoyage />} />
         <Route path="espace-enfant" element={<EspaceEnfant />} />
         <Route path="application" element={<Application />} />
         <Route path="gps-itineraire" element={<GpsItineraire />} />
@@ -33,7 +34,7 @@ export default function AppRoutes() {
         } />
         <Route path="confidentialite" element={
           <Legal titrePage="Confidentialité">
-            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Le voyage que tu prépares, sa liste et son budget restent pour l'instant dans cet onglet, le temps de la session, et ne sont pas encore sauvegardés sur ton compte. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
+            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Le voyage que tu prépares, sa liste et son budget restent pour l'instant dans cet onglet, le temps de la session. Une liste que tu enregistres reste sur ton appareil. Rien n'est encore sauvegardé sur ton compte. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
             <p>Les enfants ne sont jamais visibles par des inconnus : ils proposent des objets en mission et les parents valident avant que ça entre dans la liste.</p>
             <p>[Responsable du traitement des e-mails de la bêta à compléter]</p>
             <p>[Durée de conservation des e-mails de la bêta à compléter]</p>

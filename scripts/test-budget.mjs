@@ -4,7 +4,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 const out = join(mkdtempSync(join(tmpdir(), 'budget-')), 'budget.mjs');
 buildSync({ entryPoints: ['src/data/budget.ts'], bundle: true, format: 'esm', outfile: out, logLevel: 'silent' });
-const { calculerBudget, parseMontant, formatEuros } = await import(out);
+const { calculerBudget, parseMontant, formatEuros, estimerBudget } = await import(out);
 
 let echecs = 0;
 const check = (nom, cond) => { console.log(`${cond ? 'OK ' : 'ÉCHEC'} ${nom}`); if (!cond) echecs++; };
@@ -37,5 +37,14 @@ check('format euros entier et centimes', formatEuros(1200).includes('200') && fo
 const vide = calculerBudget({ alimentation: '', transport: '', hebergement: '', activites: '', imprevus: '' }, [], 2);
 check('budget vide = zéros, pas de NaN', vide.totalPrevu === 0 && vide.reste === 0 && vide.parVoyageur === 0);
 
+const est = estimerBudget({ mode: 'velo', niveau: 'serre', adultes: 2, enfants: 2, duree: 7, nuitsGratuites: 2 });
+console.log(`Estimateur Excel vélo serré 2 adultes 2 enfants : ${est.totalJour} €/jour, ${est.totalAvecImprevus} € avec imprévus`);
+check('estimateur conforme Excel 47,61 par jour', est.totalJour === 47.61);
+check('estimateur conforme Excel 366,63 avec imprévus', est.totalAvecImprevus === 366.63);
+const ex2 = estimerBudget({ mode: 'velo', niveau: 'serre', adultes: 2, enfants: 0, duree: 7, nuitsGratuites: 2 });
+check('exemple 2 personnes budget serré vélo 29,14 par jour', ex2.totalJour === 29.14);
+const cc = estimerBudget({ mode: 'van', niveau: 'serre', adultes: 2, enfants: 0, duree: 7, nuitsGratuites: 2, vehiculePersonnel: true });
+const ccLoc = estimerBudget({ mode: 'van', niveau: 'serre', adultes: 2, enfants: 0, duree: 7, nuitsGratuites: 2 });
+check('camping-car personnel supprime la location 80 par jour', ccLoc.totalJour - cc.totalJour === 80);
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests budget passent');
 process.exit(echecs ? 1 : 0);

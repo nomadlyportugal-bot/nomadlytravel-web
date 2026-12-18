@@ -3,8 +3,8 @@ import { Check, Share2, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
-import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe } from '@/data/liste';
-import { useExplorateurPartage } from '@/components/Brand';
+import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe, type Niveau } from '@/data/liste';
+import { useExplorateurPartage, type ProfilVoyage } from '@/components/Brand';
 import BudgetPostes from '@/components/BudgetPostes';
 
 type Ligne = LigneListe;
@@ -12,14 +12,14 @@ type Ligne = LigneListe;
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : objets imposés réglés ici par les parents, objets
   // plaisir proposés par l'enfant en mission, validés ou refusés ici.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant } = useExplorateurPartage();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
   // démarre sur le mode de la page sans écraser la session avant interaction.
   const restaurerRef = useRef(restaurerSession || universParents === universInitial);
   const restaurer = restaurerRef.current;
   const paramsUrl = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [etape, setEtapeState] = useState(Math.min(3, Math.max(0, Number(paramsUrl.get('etape') ?? (restaurer ? assistant.etape : 0)) || 0)));
+  const [etape, setEtapeState] = useState(Math.min(4, Math.max(0, Number(paramsUrl.get('etape') ?? (restaurer ? assistant.etape : 0)) || 0)));
   const iso = (jours: number) => { const d = new Date(); d.setDate(d.getDate() + jours); return d.toISOString().slice(0, 10); };
   const [destination, setDestinationState] = useState(paramsUrl.get('destination') ?? assistant.destination);
   const [depart, setDepartState] = useState(paramsUrl.get('depart') ?? assistant.depart ?? '');
@@ -28,7 +28,12 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const [adultes, setAdultesState] = useState(assistant.adultes);
   const [enfants, setEnfantsState] = useState(assistant.enfants);
   const [partage, setPartage] = useState(false);
+  const [niveauxOuverts, setNiveauxOuverts] = useState<Niveau[]>([]);
   const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
+  const [enregistre, setEnregistre] = useState('');
+  const [listeEnregistree, setListeEnregistree] = useState(() => {
+    try { return localStorage.getItem('nomadly-liste-enregistree-v1'); } catch { return null; }
+  });
 
   // Chaque réglage parents est écrit dans la source unique de session :
   // retour accueil, espace enfant et retour restaurent le même état.
@@ -42,15 +47,80 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const objetsMission = filtrerMissionMeteo(objetsEnfant[universId], saisonHabituelle(destination, departEff).saison);
   const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
   const setAdultes = (v: number) => { setAdultesState(v); setAssistant({ adultes: v }); };
-  const setEnfants = (v: number) => { setEnfantsState(v); setAssistant({ enfants: v }); };
+  const agesEnfants = Array.from({ length: enfants }, (_, i) => assistant.agesEnfants[i] ?? (i === 0 ? 6 : 12));
+  const setEnfants = (v: number) => {
+    setEnfantsState(v);
+    const ages = Array.from({ length: v }, (_, i) => assistant.agesEnfants[i] ?? (i === 0 ? 6 : 12));
+    setAssistant({ enfants: v, agesEnfants: ages });
+    if (ages[0]) setAgeEnfant(ages[0]);
+  };
+  const setAgeEnfantIndex = (i: number, age: number) => {
+    const ages = agesEnfants.map((a, j) => (j === i ? age : a));
+    setAssistant({ agesEnfants: ages });
+    if (i === 0) setAgeEnfant(age);
+  };
   useEffect(() => { setUniversParents(universId); }, []); // mode de la page = mode parents de session
+  const profil = assistant.profil;
+  const choisirProfil = (pr: ProfilVoyage) => {
+    if (pr === 'seul') { setAdultesState(1); setEnfantsState(0); setAssistant({ profil: pr, adultes: 1, enfants: 0, bebes: 0, coches: [], attributions: {} }); }
+    else if (pr === 'amis') { const n = Math.max(2, adultes); setAdultesState(n); setEnfantsState(0); setAssistant({ profil: pr, adultes: n, enfants: 0, bebes: 0, coches: [], attributions: {} }); }
+    else { const n = enfants || 2; setEnfantsState(n); setAssistant({ profil: pr, enfants: n, agesEnfants: assistant.agesEnfants.length ? assistant.agesEnfants : [6, 12] }); }
+    setNiveauxOuverts([]);
+    setEtape(1);
+  };
+  useEffect(() => {
+    const pr = paramsUrl.get('profil');
+    if (pr === 'seul' || pr === 'amis' || pr === 'famille') choisirProfil(pr);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const recommencer = () => {
+    setNiveauxOuverts([]); setPartage(false); setEnregistre('');
+    setAssistant({ coches: [], attributions: {} });
+    setEtape(0);
+  };
+  const enregistrerListe = () => {
+    const snapshot = {
+      date: new Date().toISOString(), profil, universId, destination, depart: departEff, retour: retourEff,
+      adultes, enfants, agesEnfants, bebes: assistant.bebes,
+      animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre,
+      coches: assistant.coches, attributions: assistant.attributions,
+      budgetPostes: assistant.budgetPostes, niveauxOuverts,
+    };
+    try {
+      localStorage.setItem('nomadly-liste-enregistree-v1', JSON.stringify(snapshot));
+      setListeEnregistree(JSON.stringify(snapshot));
+      setEnregistre("Liste enregistrée sur cet appareil pour la prochaine fois. Elle n'est pas encore sauvegardée sur ton compte Nomadly.");
+    } catch { setEnregistre('Enregistrement impossible sur cet appareil.'); }
+  };
+  const restaurerListe = () => {
+    try {
+      const snap = JSON.parse(listeEnregistree ?? 'null');
+      if (!snap) return;
+      setDestinationState(snap.destination ?? ''); setDepartState(snap.depart ?? ''); setRetourState(snap.retour ?? '');
+      if (snap.universId in UNIVERS) setUniversId(snap.universId);
+      setAdultesState(snap.adultes ?? 1); setEnfantsState(snap.enfants ?? 0);
+      setNiveauxOuverts(Array.isArray(snap.niveauxOuverts) ? snap.niveauxOuverts : []);
+      setAssistant({
+        profil: snap.profil ?? 'famille', destination: snap.destination ?? '', depart: snap.depart ?? '', retour: snap.retour ?? '',
+        adultes: snap.adultes ?? 1, enfants: snap.enfants ?? 0, agesEnfants: snap.agesEnfants ?? [],
+        bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1,
+        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
+      });
+      setEtape(4);
+    } catch { setEnregistre('Liste enregistrée illisible.'); }
+  };
 
-  const voyageurs = adultes + enfants;
-  const { lignes, libelleMeteo } = useMemo(() => genererListe({
+  const voyageurs = adultes + enfants + assistant.bebes;
+  const { lignes, niveaux, libelleMeteo, totalCatalogue } = useMemo(() => genererListe({
     universId, destination, depart: departEff, retour: retourEff, adultes, enfants,
-    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions,
-  }), [universId, destination, departEff, retourEff, adultes, enfants, objetsEnfant, prenom, assistant.attributions]);
-  const responsables = [...Array.from({ length: adultes }, (_, i) => `Parent ${i + 1}`), ...Array.from({ length: enfants }, (_, i) => `Enfant ${i + 1}`)];
+    agesEnfants, bebes: assistant.bebes,
+    animal: assistant.animalEspece ? { espece: assistant.animalEspece, nombre: assistant.animalNombre } : null,
+    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions, profil: assistant.profil,
+  }), [universId, destination, departEff, retourEff, adultes, enfants, agesEnfants, assistant.bebes, assistant.animalEspece, assistant.animalNombre, objetsEnfant, prenom, assistant.attributions, assistant.profil]);
+  const lignesAffichees = [...lignes, ...niveauxOuverts.flatMap((n) => niveaux[n])];
+  const responsables = voyageurs <= 1 ? ['Toi']
+    : [...Array.from({ length: adultes }, (_, i) => profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`),
+       ...Array.from({ length: enfants }, (_, i) => `Enfant ${i + 1}`)];
 
   // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
   // la mission enfant, et inversement. Les autres lignes vivent dans les
@@ -66,7 +136,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       setAssistant({ coches: assistant.coches.includes(l.cle) ? assistant.coches.filter((c) => c !== l.cle) : [...assistant.coches, l.cle] });
     }
   };
-  const prets = lignes.filter(estCochee).length;
+  const prets = lignesAffichees.filter(estCochee).length;
 
   const choix = (actif: boolean) =>
     `min-h-[56px] rounded-2xl border-2 px-5 font-semibold transition ${actif ? 'border-[#174f3a] bg-[#dce8dd] text-[#174f3a]' : 'border-[#e2d5bd] bg-white text-[#14231d] hover:border-[#174f3a]'}`;
@@ -74,12 +144,37 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   return (
     <div className="rounded-3xl bg-white border border-[#e2d5bd] p-6 shadow-sm">
       <ol className="flex flex-wrap gap-2 text-sm font-bold">
-        {['Où va-t-on ?', 'Comment voyagez-vous ?', 'Avec qui ?', 'Qui prend quoi ?'].map((t, i) => (
+        {(['Seul, amis ou famille ?', 'Comment voyagez-vous ?', 'Où va-t-on ?', 'Avec qui ?', 'Qui prend quoi ?'] as const).map((t, i) => (
           <li key={t} className={`rounded-full px-3 py-1 ${etape === i ? 'bg-[#174f3a] text-white' : 'bg-[#dce8dd] text-[#174f3a]'}`}>{i + 1}. {t}</li>
         ))}
       </ol>
 
       {etape === 0 && (
+        <div className="mt-6 space-y-5">
+          <p className="text-[#5d6d63]">La checklist complète de ton voyage, simple à répartir. D'abord, tu voyages comment ?</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([
+              ['seul', 'Seul', '1 voyageur, ta liste personnalisée, rien en double.'],
+              ['amis', 'En groupe', 'Entre amis, qui prend quoi réparti entre voyageurs.'],
+              ['famille', 'En famille', 'Parents, enfants et bébé, mission Noma pour les enfants.'],
+            ] as [ProfilVoyage, string, string][]).map(([pr, label, desc]) => (
+              <button key={pr} type="button" onClick={() => choisirProfil(pr)}
+                className={`min-h-[120px] rounded-3xl border-2 p-5 text-left transition ${profil === pr ? 'border-[#174f3a] bg-[#dce8dd]' : 'border-[#e2d5bd] bg-white hover:border-[#174f3a]'}`}>
+                <strong className="block text-lg text-[#14231d]">{label}</strong>
+                <span className="mt-1 block text-sm text-[#5d6d63]">{desc}</span>
+              </button>
+            ))}
+          </div>
+          {listeEnregistree && (
+            <div className="rounded-2xl bg-[#efe0c8] px-4 py-3">
+              <p className="font-semibold text-[#14231d]">Tu as une liste enregistrée sur cet appareil.</p>
+              <Button type="button" variant="outline" onClick={restaurerListe} className="mt-2 min-h-[52px] rounded-2xl bg-white">Reprendre ma liste enregistrée</Button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {etape === 2 && (
         <div className="mt-6 space-y-5">
           <div>
             <label htmlFor="destination" className="font-semibold text-[#14231d]">Destination</label>
@@ -96,17 +191,41 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
             </div>
           </div>
           <p className="text-sm font-semibold text-[#5d6d63]">Durée calculée : {duree} jours. La liste tient compte de la météo habituelle de la destination à cette période, et les quantités de vêtements partent sur une lessive tous les {LESSIVE_JOURS} jours.</p>
-          <Button onClick={() => setEtape(1)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Continuer</Button>
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setEtape(1)} className="min-h-[52px] rounded-2xl">Retour</Button>
+            <Button onClick={() => setEtape(3)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Continuer</Button>
+          </div>
         </div>
       )}
 
       {etape === 1 && (
         <div className="mt-6 space-y-5">
-          <p className="text-[#5d6d63]">On ne prépare pas un vélo comme un van.</p>
+          <p className="text-[#5d6d63]">À vélo, en van ou camping-car, en rando, avec un animal si tu veux : on ne prépare pas un vélo comme un van.</p>
           <div className="flex flex-wrap gap-3">
             {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
-              <button key={id} type="button" className={choix(universId === id)} onClick={() => setUniversId(id)}>{UNIVERS[id].label}</button>
+              <button key={id} type="button" className={choix(universId === id)} onClick={() => setUniversId(id)}>{id === 'velo' ? 'À vélo' : id === 'van' ? 'En van / camping-car' : 'En rando'}</button>
             ))}
+          </div>
+          <div>
+            <p className="font-semibold text-[#14231d]">Un animal voyage avec vous ?</p>
+            <div className="mt-2 flex flex-wrap gap-3" role="radiogroup" aria-label="Animal de compagnie">
+              {([['', 'Non'], ['chien', 'Oui, un chien'], ['chat', 'Oui, un chat']] as const).map(([val, label]) => (
+                <button key={label} type="button" role="radio" aria-checked={assistant.animalEspece === val}
+                  className={choix(assistant.animalEspece === val)}
+                  onClick={() => setAssistant({ animalEspece: val })}>{label}</button>
+              ))}
+            </div>
+            {assistant.animalEspece && (
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <span className="font-semibold text-[#14231d]">Nombre d'animaux</span>
+                <span className="flex items-center gap-3">
+                  <button type="button" aria-label="Moins d'animaux" className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setAssistant({ animalNombre: Math.max(1, assistant.animalNombre - 1) })}>−</button>
+                  <span className="w-8 text-center text-xl font-bold">{assistant.animalNombre}</span>
+                  <button type="button" aria-label="Plus d'animaux" className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setAssistant({ animalNombre: Math.min(6, assistant.animalNombre + 1) })}>+</button>
+                </span>
+              </div>
+            )}
+            <p className="mt-2 text-sm text-[#5d6d63]">Sans animal déclaré, aucune ligne animal. Chien et chat n'ont pas la même liste.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(0)} className="min-h-[52px] rounded-2xl">Retour</Button>
@@ -115,54 +234,108 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         </div>
       )}
 
-      {etape === 2 && (
+      {etape === 3 && (
         <div className="mt-6 space-y-5">
-          {([['Adultes', adultes, setAdultes, 1], ['Enfants', enfants, setEnfants, 0]] as const).map(([label, val, setter, min]) => (
+          {profil === 'seul' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Tu voyages seul : ta liste est pour toi, sans répartition ni mission enfant.</p>}
+          {profil === 'amis' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Entre amis : la liste se répartit entre voyageurs, sans mission enfant.</p>}
+          {((profil === 'seul' ? [] : profil === 'amis'
+            ? [['Voyageurs', adultes, setAdultes, 2]] as const
+            : [['Adultes', adultes, setAdultes, 1], ['Enfants de 4 à 16 ans', enfants, setEnfants, 0], ['Bébés de 0 à 3 ans', assistant.bebes, (v: number) => setAssistant({ bebes: v }), 0]] as const)).map(([label, val, setter, min]) => (
             <div key={label} className="flex items-center justify-between gap-4">
               <span className="font-semibold text-[#14231d]">{label}</span>
               <span className="flex items-center gap-3">
-                <button type="button" aria-label={`Moins de ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.max(min, val - 1))}>−</button>
+                <button type="button" aria-label={`Moins : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.max(min, val - 1))}>−</button>
                 <span className="w-8 text-center text-xl font-bold">{val}</span>
-                <button type="button" aria-label={`Plus de ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.min(10, val + 1))}>+</button>
+                <button type="button" aria-label={`Plus : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.min(10, val + 1))}>+</button>
               </span>
             </div>
           ))}
+          {agesEnfants.map((age, i) => (
+            <div key={i} className="flex flex-wrap items-center justify-between gap-3">
+              <label htmlFor={`age-enfant-${i}`} className="font-semibold text-[#14231d]">
+                Âge de l'enfant {i + 1} <span className="text-sm text-[#5d6d63]">({age <= 7 ? 'petit explorateur, 4 à 7 ans' : 'adolescent, 8 à 16 ans'})</span>
+              </label>
+              <select id={`age-enfant-${i}`} value={age} onChange={(e) => setAgeEnfantIndex(i, Number(e.target.value))}
+                className="min-h-[52px] rounded-2xl border-2 border-[#e2d5bd] bg-white px-4 font-bold text-[#14231d]">
+                {Array.from({ length: 13 }, (_, j) => j + 4).map((a) => <option key={a} value={a}>{a} ans</option>)}
+              </select>
+            </div>
+          ))}
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setEtape(1)} className="min-h-[52px] rounded-2xl">Retour</Button>
-            <Button onClick={() => setEtape(3)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Créer notre liste</Button>
+            <Button variant="outline" onClick={() => setEtape(2)} className="min-h-[52px] rounded-2xl">Retour</Button>
+            <Button onClick={() => setEtape(4)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Créer notre liste</Button>
           </div>
         </div>
       )}
 
-      {etape === 3 && (
+      {etape === 4 && (
         <div className="mt-6">
           <h3 className="text-xl font-bold text-[#14231d]">Qui prend quoi ?</h3>
           <p className="mt-1 text-[#5d6d63]">
-            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignes.length} éléments prêts.
+            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
           </p>
           <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle estimée, pas une prévision : {libelleMeteo}</p>
-          <ul className="mt-4 divide-y divide-[#e2d5bd]">
-            {lignes.map((l) => (
-              <li key={l.cle}>
-                <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
-                  <input type="checkbox" checked={estCochee(l)} onChange={() => basculer(l)} className="h-6 w-6 accent-[#174f3a]" />
-                  <span className={`flex-1 ${estCochee(l) ? 'line-through text-[#5d6d63]' : 'text-[#14231d]'}`}>
-                    {l.objet}{l.quantite > 1 ? ` × ${l.quantite}` : ''}{l.detail ? <span className="block text-sm text-[#5d6d63]">{l.detail}</span> : null}
-                  </span>
-                  {l.commun ? (
-                    <select aria-label={`Qui prend ${l.objet} ?`} value={l.qui}
-                      onChange={(e) => setAssistant({ attributions: { ...assistant.attributions, [l.cle]: e.target.value } })}
-                      onClick={(e) => e.preventDefault()}
-                      className="rounded-full bg-[#efe0c8] px-3 py-2 text-sm font-semibold text-[#14231d]">
-                      {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                  ) : (
-                    <span className="rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold text-[#14231d]">{l.qui}</span>
-                  )}
-                </label>
-              </li>
-            ))}
-          </ul>
+          {(['essentiel', 'indispensable', 'recommande', 'conditions', 'confort'] as Niveau[])
+            .filter((n) => n === 'essentiel' || niveauxOuverts.includes(n))
+            .map((niveau) => {
+              const lignesNiveau = niveaux[niveau];
+              const categories = [...new Set(lignesNiveau.map((l) => l.categorie))];
+              const titre = niveau === 'essentiel' ? 'Essentiels de votre voyage'
+                : niveau === 'indispensable' ? 'Indispensables complémentaires'
+                : niveau === 'recommande' ? 'Recommandés'
+                : niveau === 'conditions' ? 'Selon conditions' : 'Confort, au choix';
+              return (
+                <div key={niveau} className="mt-5">
+                  <h4 className="font-extrabold text-[#14231d]">{titre} <span className="text-sm font-semibold text-[#5d6d63]">({lignesNiveau.length})</span></h4>
+                  {categories.map((cat) => {
+                    const lignesCat = lignesNiveau.filter((l) => l.categorie === cat);
+                    const pretesCat = lignesCat.filter(estCochee).length;
+                    return (
+                      <details key={cat} className="mt-2 rounded-2xl border border-[#e2d5bd] bg-[#fffdf8] px-4">
+                        <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 font-bold text-[#14231d]">
+                          <span>{cat}</span>
+                          <span className="rounded-full bg-[#dce8dd] px-3 py-1 text-sm font-extrabold text-[#174f3a]">{pretesCat} sur {lignesCat.length} prêts</span>
+                        </summary>
+                        <ul className="divide-y divide-[#e2d5bd]">
+                          {lignesCat.map((l) => (
+                            <li key={l.cle}>
+                              <label className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
+                                <input type="checkbox" checked={estCochee(l)} onChange={() => basculer(l)} className="h-6 w-6 accent-[#174f3a]" />
+                                <span className={`flex-1 ${estCochee(l) ? 'line-through text-[#5d6d63]' : 'text-[#14231d]'}`}>
+                                  {l.objet}{l.quantite > 1 ? ` × ${l.quantite}` : ''}
+                                  {l.detail ? <span className="block text-sm text-[#5d6d63]">{l.detail}</span> : null}
+                                  {l.precision ? <span className="block text-sm text-[#5d6d63]">{l.precision}</span> : null}
+                                </span>
+                                {l.commun ? (
+                                  <select aria-label={`Qui prend ${l.objet} ?`} value={l.qui}
+                                    onChange={(e) => setAssistant({ attributions: { ...assistant.attributions, [l.cle]: e.target.value } })}
+                                    onClick={(e) => e.preventDefault()}
+                                    className="rounded-full bg-[#efe0c8] px-3 py-2 text-sm font-semibold text-[#14231d]">
+                                    {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
+                                  </select>
+                                ) : (
+                                  <span className="rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-semibold text-[#14231d]">{l.qui}</span>
+                                )}
+                              </label>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          <div className="mt-5 flex flex-wrap gap-3">
+            {([['indispensable', 'Ajouter les indispensables complémentaires'], ['recommande', 'Ajouter les recommandés'], ['conditions', 'Voir selon conditions'], ['confort', 'Catalogue confort']] as [Niveau, string][])
+              .filter(([n]) => !niveauxOuverts.includes(n) && niveaux[n].length > 0)
+              .map(([n, label]) => (
+                <button key={n} type="button" onClick={() => setNiveauxOuverts([...niveauxOuverts, n])}
+                  className="min-h-[52px] rounded-full border-2 border-[#174f3a] bg-white px-5 font-bold text-[#174f3a] hover:bg-[#dce8dd]">
+                  {label} ({niveaux[n].length})
+                </button>
+              ))}
+          </div>
 
           {enfants > 0 && (
             <div className="mt-6 rounded-3xl border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-5">
@@ -208,7 +381,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               <p className="mt-3 text-xs font-semibold text-[#5d6d63]">Remarque : liste gardée dans cet onglet, rien n'est envoyé.</p>
             </div>
           )}
-          <BudgetPostes voyageurs={voyageurs} />
+          <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} duree={duree} />
           <div className="mt-5">
             <div className="flex flex-col justify-end gap-2">
               <Button
@@ -221,7 +394,11 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
             </div>
           </div>
           <p className="mt-4 text-sm text-[#5d6d63]">Rappels dans l'application : 3 semaines avant, 3 jours avant, la veille.</p>
-          <Button variant="outline" onClick={() => setEtape(0)} className="mt-4 min-h-[52px] rounded-2xl">Recommencer</Button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button type="button" onClick={enregistrerListe} className="min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c]">Enregistrer cette liste pour la prochaine fois</Button>
+            <Button variant="outline" onClick={recommencer} className="min-h-[52px] rounded-2xl">Recommencer</Button>
+          </div>
+          {enregistre && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-[#174f3a]"><Check className="h-4 w-4" /> {enregistre}</p>}
         </div>
       )}
     </div>
