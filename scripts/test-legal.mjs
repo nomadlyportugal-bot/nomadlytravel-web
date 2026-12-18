@@ -19,7 +19,7 @@ for (const phrase of [
 ]) check(`texte légal contient ${phrase}`, legal.includes(phrase));
 
 check('aucun crochet public', !/\[(?:à compléter|adresse|nom|nif|siret)/i.test(legal));
-check('Resend non présenté comme actif', legal.includes('envoi automatique d’invitations de voyage par e-mail n’est pas activé'));
+check('Resend invitations adultes actif', legal.includes('invitations de voyage aux adultes déclarés sont envoyées par <strong>Resend</strong>') && !legal.includes('envoi automatique d’invitations de voyage par e-mail n’est pas activé'));
 check('routes légales dédiées', ['MentionsLegales', 'Confidentialite', 'ConditionsUtilisation'].every((name) => routes.includes(name)));
 check('version conditions datée', auth.includes("VERSION_CONDITIONS = '2026-12-18'"));
 check('déclaration âge inscription', account.includes('ageConfirme') && account.includes('Un enfant de moins de 13 ans ne doit pas créer de compte'));

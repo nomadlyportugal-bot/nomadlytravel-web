@@ -10,7 +10,7 @@ import {
 } from '@/lib/voyages';
 import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPartage, VERSION_CONSENTEMENT_PARENTAL } from '@/data/partage';
 
-const ENVOI_EMAIL_PROUVE = false;
+const ENVOI_EMAIL_ACTIF = true;
 
 export default function PartageVoyage({
   session, voyage, onChanged, onLeft,
@@ -194,7 +194,7 @@ export default function PartageVoyage({
                   </button>
                 )}
               </div>
-              {ENVOI_EMAIL_PROUVE && <div className="mt-4 rounded-2xl bg-white p-4">
+              {ENVOI_EMAIL_ACTIF && <div className="mt-4 rounded-2xl bg-white p-4">
                 <p className="flex items-center gap-2 font-extrabold text-[#14231d]">
                   <Mail className="h-5 w-5 text-[#174f3a]" /> Envoyer les invitations par e-mail
                 </p>
@@ -255,7 +255,7 @@ export default function PartageVoyage({
             ) : (
               <ul className="mt-2 space-y-2">
                 {membres.map((m) => {
-                  const invitable = ENVOI_EMAIL_PROUVE && adultesInvitables.some((a) => a.id === m.id);
+                  const invitable = ENVOI_EMAIL_ACTIF && adultesInvitables.some((a) => a.id === m.id);
                   const statut = invitable ? statutEmail(m) : undefined;
                   const libelleStatut = !invitable ? ''
                     : statut?.status === 'sent'

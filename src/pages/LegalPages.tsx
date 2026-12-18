@@ -51,7 +51,7 @@ export function MentionsLegales() {
           <>Le site statique est hébergé par <strong>GitHub Pages</strong>, service de GitHub.</>,
           <>Les comptes, profils privés et voyages sauvegardés sont hébergés chez <strong>Supabase</strong>, avec le projet Nomadly configuré dans la région Europe Irlande (eu-west-1).</>,
           <>La météo de destination est fournie à la demande par <strong>Open-Meteo</strong>. Les liens de carte et d’itinéraire ouvrent, selon le choix de l’utilisateur, <strong>OpenStreetMap</strong> ou <strong>Google Maps</strong>.</>,
-          <>À la date de cette version, l’envoi automatique d’invitations de voyage par e-mail n’est pas activé dans l’interface. Le partage se fait par lien ou code transmis par le propriétaire du voyage.</>,
+          <>Les invitations de voyage par e-mail aux adultes déclarés sont envoyées via <strong>Resend</strong>, depuis le domaine vérifié nomadlytravel.com configuré en région Irlande, uniquement lorsque le propriétaire du voyage déclenche l’envoi. Le partage reste aussi possible par lien ou code transmis par le propriétaire.</>,
         ]} />
       </Section>
 
@@ -163,7 +163,7 @@ export function Confidentialite() {
           <><strong>GitHub Pages :</strong> hébergement du site statique. GitHub indique que l’adresse IP du visiteur est journalisée et conservée pour des raisons de sécurité. Ce traitement peut impliquer des infrastructures ou sous-traitants hors de l’Espace économique européen, encadrés par les engagements contractuels et mécanismes de transfert de GitHub.</>,
           <><strong>Open-Meteo :</strong> géocodage de la destination et prévision météo à la demande. Open-Meteo agit comme responsable indépendant pour les données qu’il reçoit.</>,
           <><strong>OpenStreetMap et Google Maps :</strong> services externes ouverts uniquement lorsque tu cliques sur un lien de carte ou d’itinéraire. Ils agissent selon leurs propres politiques.</>,
-          <><strong>E-mail :</strong> les e-mails de confirmation et de réinitialisation du compte sont envoyés par le service d’authentification Supabase. À la date de cette version, l’envoi automatique d’invitations de voyage par e-mail n’est pas activé. Si Resend ou un autre prestataire d’envoi est activé, cette politique sera mise à jour avant le premier envoi afin d’identifier le prestataire, les données transmises, le lieu de stockage et le mécanisme de transfert applicable.</>,
+          <><strong>E-mail :</strong> les e-mails de confirmation et de réinitialisation du compte sont envoyés par le service d’authentification Supabase. Les invitations de voyage aux adultes déclarés sont envoyées par <strong>Resend</strong>, uniquement lorsque le propriétaire déclenche l’envoi, depuis bonjour@nomadlytravel.com sur le domaine vérifié configuré en région Irlande. Resend reçoit les données strictement nécessaires à l’envoi : adresse e-mail et prénom du destinataire adulte, prénom de l’expéditeur, nom, destination et dates du voyage, lien et code d’invitation, ainsi que l’adresse de réponse du propriétaire. Aucun e-mail d’invitation n’est adressé à un enfant ou à un adolescent. Resend et ses sous-traitants peuvent traiter certaines données techniques ou d’assistance hors de l’Espace économique européen dans le cadre de leur accord de traitement des données et des clauses contractuelles types de la Commission européenne.</>,
           <><strong>Autorités :</strong> les données ne sont communiquées à une autorité que lorsque la loi l’exige ou pour établir, exercer ou défendre un droit.</>,
         ]} />
         <p>
@@ -179,7 +179,7 @@ export function Confidentialite() {
           <><strong>Sur l’appareil :</strong> jusqu’à effacement par l’utilisateur, réinitialisation du voyage ou suppression du stockage du navigateur. La session connectée reste sur l’appareil jusqu’à déconnexion, expiration ou révocation.</>,
           <><strong>Compte, profil et voyages sauvegardés :</strong> jusqu’à suppression du voyage ou du compte par l’utilisateur, ou jusqu’à une demande d’effacement recevable. La suppression du compte propriétaire supprime ses voyages pour tous les membres ; les participations à des voyages appartenant à d’autres sont détachées.</>,
           <><strong>Invitations :</strong> le lien et le code expirent au plus tard 7 jours après leur génération, ou plus tôt si le propriétaire les régénère ou les ferme. Seule une empreinte du code est conservée côté serveur, jamais le code en clair.</>,
-          <><strong>Journal d’invitation par e-mail :</strong> si cette fonction est activée, le statut, la date et l’identifiant technique d’envoi seront conservés au maximum 12 mois après la dernière tentative, pour éviter les doublons et prouver l’envoi, puis supprimés lors du nettoyage périodique.</>,
+          <><strong>Journal d’invitation par e-mail :</strong> le statut, la date et l’identifiant technique d’envoi sont conservés au maximum 12 mois après la dernière tentative, pour éviter les doublons et prouver l’envoi, puis supprimés lors du nettoyage périodique. Le code d’invitation n’est pas conservé en clair dans ce journal.</>,
           <><strong>Contact, assistance et demandes de droits :</strong> pendant le traitement de la demande, puis archivage limité à 3 ans lorsque cela est nécessaire pour prouver la réponse ou défendre un droit, sauf obligation légale différente.</>,
           <><strong>Journaux techniques :</strong> selon les durées de sécurité de GitHub et Supabase, limitées à ce qui est nécessaire au fonctionnement, à la prévention des abus et au diagnostic.</>,
           <><strong>Acceptations et consentements parentaux :</strong> version et date conservées pendant la participation au voyage et la vie du compte concerné, puis suppression avec le compte ou la participation, sauf conservation limitée nécessaire à la preuve d’un litige ou d’un signalement de sécurité.</>,
@@ -252,8 +252,7 @@ export function Confidentialite() {
       <Section titre="10. Modifications">
         <p>
           Cette politique peut évoluer si le service, les prestataires ou la loi changent. La version applicable est
-          celle publiée sur cette page. Toute modification importante, notamment l’activation d’un envoi
-          d’invitations par e-mail, d’un paiement, d’une mesure d’audience ou d’un nouveau prestataire recevant des
+          celle publiée sur cette page. Toute modification importante, notamment l’activation d’un paiement, d’une mesure d’audience ou d’un nouveau prestataire recevant des
           données de voyage, sera signalée avant son entrée en vigueur lorsque cela est requis.
         </p>
       </Section>
