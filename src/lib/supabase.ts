@@ -80,7 +80,7 @@ export function enregistrerSession(s: SessionCompte | null) {
   }
 }
 
-function messageErreurFr(statut: number, corps: Record<string, unknown> | null): string {
+export function messageErreurCompte(statut: number, corps: Record<string, unknown> | null): string {
   const brut = String(corps?.msg ?? corps?.message ?? corps?.error_description ?? corps?.error ?? '');
   const code = String(corps?.error_code ?? corps?.code ?? '');
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(brut))
@@ -93,9 +93,31 @@ function messageErreurFr(statut: number, corps: Record<string, unknown> | null):
     return 'Mot de passe trop faible : 8 caractères minimum, mélange lettres et chiffres.';
   if (statut === 429 || /rate limit|too many/i.test(brut))
     return 'Trop de demandes en peu de temps. Attends quelques minutes puis réessaie.';
+  if (/trip_conflict/i.test(brut)) return 'Ce voyage a été modifié sur un autre téléphone depuis que tu l’as ouvert. Actualise le voyage partagé avant de réenregistrer, pour ne pas écraser le travail des autres.';
+  if (/invite expired/i.test(brut)) return 'Cette invitation a expiré. Demande un nouveau lien ou code au propriétaire du voyage.';
+  if (/invite revoked/i.test(brut)) return 'Ton accès à ce voyage a été révoqué par le propriétaire. Il doit te réinviter autrement si c’était une erreur.';
+  if (/invite invalid|invite slot unavailable/i.test(brut)) return 'Invitation invalide ou déjà remplacée. Vérifie le lien ou le code, ou demande-en un nouveau au propriétaire.';
+  if (/not trip owner|owner cannot leave/i.test(brut)) return 'Seul le propriétaire du voyage peut gérer les invitations, révoquer un membre ou supprimer le voyage.';
+  if (/first name required|teen age required/i.test(brut)) return 'Prénom obligatoire. Un adolescent supervisé doit aussi indiquer son âge, entre 8 et 16 ans.';
   if (/invalid email/i.test(brut)) return "Cette adresse e-mail n'a pas l'air valide.";
   if (statut === 0) return 'Connexion au serveur impossible. Vérifie ton réseau puis réessaie.';
-  return 'Quelque chose a coincé côté compte. Réessaie, et si ça persiste, contacte Nomadly.';
+  if (statut === 401 || code === 'PGRST301' || /jwt|token.*expired|invalid.*token/i.test(brut))
+    return 'Ta session a expiré. Reconnecte-toi, puis enregistre à nouveau ton avatar et tes informations.';
+  if (code === '42501' || /row-level security|permission denied/i.test(brut))
+    return "Le serveur refuse l'enregistrement de ton profil avec ce compte. Reconnecte-toi ; si ça continue, les droits du profil doivent être corrigés côté Nomadly.";
+  if (code === 'PGRST204' || code === '42703' || /could not find.*column|column.*does not exist/i.test(brut))
+    return "Un champ du profil n'existe pas encore côté serveur. Ton avatar et tes informations ne sont pas enregistrés ; Nomadly doit aligner le profil avant de réessayer.";
+  if (code === '23514' || /check constraint/i.test(brut))
+    return "Le serveur refuse une valeur du profil, probablement l'identifiant d'avatar. Choisis un autre avatar puis réessaie ; si ça continue, Nomadly doit corriger la règle du profil.";
+  if (code === '23505' || /duplicate key|unique constraint/i.test(brut))
+    return 'Une information du profil est déjà utilisée par un autre compte. Vérifie tes informations puis réessaie.';
+  if (code === '23502' || /not-null constraint|null value/i.test(brut))
+    return 'Une information obligatoire du profil manque côté serveur. Vérifie ton prénom puis réessaie.';
+  if (statut === 404 || code === 'PGRST205' || /relation.*does not exist|table.*not found/i.test(brut))
+    return "Le profil n'est pas disponible côté serveur pour le moment. Réessaie plus tard, tes informations affichées ne sont pas enregistrées.";
+  if (statut >= 500)
+    return `Le serveur du compte ne répond pas correctement (${statut}). Réessaie dans quelques minutes ; ton avatar et tes informations ne sont pas encore enregistrés.`;
+  return `Enregistrement du compte refusé (${statut || 'sans statut'}${code ? `, ${code}` : ''}). Réessaie ; si ça continue, transmets ce code à Nomadly.`;
 }
 
 async function appel<T>(
@@ -117,14 +139,14 @@ async function appel<T>(
       body: options.corps === undefined ? undefined : JSON.stringify(options.corps),
     });
   } catch {
-    throw new ErreurCompte(messageErreurFr(0, null), 0);
+    throw new ErreurCompte(messageErreurCompte(0, null), 0);
   }
   const texte = await reponse.text();
   let corps: Record<string, unknown> | null = null;
   try { corps = texte ? (JSON.parse(texte) as Record<string, unknown>) : null; } catch { corps = null; }
   if (!reponse.ok) {
     const code = String(corps?.error_code ?? corps?.code ?? '') || undefined;
-    throw new ErreurCompte(messageErreurFr(reponse.status, corps), reponse.status, code);
+    throw new ErreurCompte(messageErreurCompte(reponse.status, corps), reponse.status, code);
   }
   return corps as T;
 }
@@ -231,6 +253,58 @@ export async function changerEmail(session: SessionCompte, email: string) {
   });
 }
 
+export type ChampProfilCompte = Pick<
+  ProfilCompte,
+  'first_name' | 'last_name' | 'username' | 'avatar_url' | 'phone' | 'country' | 'city'
+>;
+
+const LIMITES_PROFIL: Record<keyof ChampProfilCompte, number> = {
+  first_name: 60,
+  last_name: 60,
+  username: 60,
+  avatar_url: 80,
+  phone: 40,
+  country: 80,
+  city: 80,
+};
+
+const AVATARS_ADULTES_CONNUS = new Set([
+  'adulte-blonde',
+  'adulte-brun',
+  'adulte-brune',
+  'adulte-noir',
+]);
+
+/**
+ * Ne laisse passer que les colonnes réelles de public.profiles.
+ * Le mode famille n'est pas une colonne profiles : il reste dans les
+ * métadonnées Auth, jamais envoyé à PostgREST avec le profil.
+ */
+export function nettoyerChampsProfil(champs: Partial<ProfilCompte>): ChampProfilCompte {
+  const propres: ChampProfilCompte = {};
+  for (const cle of Object.keys(LIMITES_PROFIL) as Array<keyof ChampProfilCompte>) {
+    if (!(cle in champs)) continue;
+    const valeur = champs[cle];
+    if (valeur === null || valeur === undefined || String(valeur).trim() === '') {
+      propres[cle] = null;
+      continue;
+    }
+    const texte = String(valeur).trim().slice(0, LIMITES_PROFIL[cle]);
+    if (cle === 'avatar_url' && !AVATARS_ADULTES_CONNUS.has(texte))
+      throw new ErreurCompte("Avatar inconnu. Choisis un des quatre avatars proposés puis réessaie.");
+    propres[cle] = texte;
+  }
+  return propres;
+}
+
+export function chargeUtileProfil(session: SessionCompte, champs: Partial<ProfilCompte>) {
+  return {
+    id: session.user.id,
+    email: session.user.email ?? null,
+    ...nettoyerChampsProfil(champs),
+  };
+}
+
 export async function lireProfil(session: SessionCompte): Promise<ProfilCompte | null> {
   const lignes = await appel<ProfilCompte[]>(
     `/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*`,
@@ -240,23 +314,41 @@ export async function lireProfil(session: SessionCompte): Promise<ProfilCompte |
 }
 
 export async function majProfil(session: SessionCompte, champs: Partial<ProfilCompte>) {
-  const lignes = await appel<ProfilCompte[]>(
-    `/rest/v1/profiles?id=eq.${encodeURIComponent(session.user.id)}`,
-    {
-      methode: 'PATCH',
-      session,
-      corps: champs,
-      entetes: { Prefer: 'return=representation' },
-    },
-  );
-  if (Array.isArray(lignes) && lignes[0]) return lignes[0];
-  const creees = await appel<ProfilCompte[]>('/rest/v1/profiles', {
+  if (!session.user.id) throw new ErreurCompte('Session incomplète. Reconnecte-toi puis réessaie.');
+  // Un seul upsert atomique sur la clé primaire réelle profiles.id.
+  // Les policies RLS INSERT et UPDATE propres au compte restent exigées.
+  const lignes = await appel<ProfilCompte[]>('/rest/v1/profiles?on_conflict=id', {
     methode: 'POST',
     session,
-    corps: { id: session.user.id, email: session.user.email ?? null, ...champs },
-    entetes: { Prefer: 'return=representation' },
+    corps: chargeUtileProfil(session, champs),
+    entetes: { Prefer: 'resolution=merge-duplicates,return=representation' },
   });
-  return Array.isArray(creees) ? (creees[0] ?? null) : null;
+  const profil = Array.isArray(lignes) ? (lignes[0] ?? null) : null;
+  if (!profil)
+    throw new ErreurCompte(
+      "Le serveur n'a pas confirmé l'enregistrement du profil. Reconnecte-toi puis réessaie ; si ça continue, les droits du profil doivent être vérifiés côté Nomadly.",
+    );
+  return profil;
+}
+
+export async function majPreferencesCompte(
+  session: SessionCompte,
+  preferences: { first_name: string | null; mode_famille: boolean; avatar_id: string },
+) {
+  if (!AVATARS_ADULTES_CONNUS.has(preferences.avatar_id))
+    throw new ErreurCompte("Avatar inconnu. Choisis un des quatre avatars proposés puis réessaie.");
+  return appel<UtilisateurCompte>('/auth/v1/user', {
+    methode: 'PUT',
+    session,
+    corps: {
+      data: {
+        ...(session.user.user_metadata ?? {}),
+        first_name: preferences.first_name?.trim().slice(0, 60) || null,
+        mode_famille: preferences.mode_famille,
+        avatar_id: preferences.avatar_id,
+      },
+    },
+  });
 }
 
 export async function enregistrerAcceptation(session: SessionCompte, version: string) {

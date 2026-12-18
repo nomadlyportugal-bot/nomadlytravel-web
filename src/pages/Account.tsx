@@ -12,13 +12,16 @@ import {
   lireAcceptations,
   lireSession,
   lireProfil,
+  majPreferencesCompte,
   majProfil,
   masquerEmail,
   sessionDepuisUrl,
   supprimerCompte,
   type ProfilCompte,
 } from '@/lib/supabase';
-import { chargerVoyage, exporterVoyages, listerVoyages, supprimerVoyage, type VoyageCompte } from '@/lib/voyages';
+import { chargerVoyage, exporterVoyages, listerVoyages, rejoindreVoyage, supprimerVoyage, type VoyageCompte } from '@/lib/voyages';
+import PartageVoyage from '@/components/PartageVoyage';
+import { codeInvitationValide, formaterCodeInvitation, libelleRoleMembre, validerRejoindre, type RoleRejoindre } from '@/data/partage';
 
 /**
  * Compte réel Nomadly, lot A : inscription, confirmation, connexion,
@@ -86,8 +89,9 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
     useExplorateurPartage();
 
   useEffect(() => {
-    if (!chargement && session) naviguer('/tableau-de-bord', { replace: true });
-  }, [chargement, session, naviguer]);
+    if (!chargement && session)
+      naviguer(params.get('retour') === '/rejoindre' ? '/rejoindre' : '/tableau-de-bord', { replace: true });
+  }, [chargement, session, naviguer, params]);
 
   async function soumettre(e: FormEvent) {
     e.preventDefault();
@@ -309,8 +313,134 @@ export function ReinitialiserMotDePasse() {
   );
 }
 
+export function RejoindreVoyage() {
+  const { configure, chargement, session } = useCompte();
+  const { appliquerVoyage } = useExplorateurPartage();
+  const naviguer = useNavigate();
+  const [code, setCode] = useState(() => {
+    try { return sessionStorage.getItem('nomadly-invitation-code-v1') ?? ''; } catch { return ''; }
+  });
+  const [prenom, setPrenom] = useState('');
+  const [role, setRole] = useState<RoleRejoindre>('member');
+  const [age, setAge] = useState(12);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const depuisLien = params.get('code') ?? '';
+    if (depuisLien) {
+      setCode(depuisLien);
+      try { sessionStorage.setItem('nomadly-invitation-code-v1', depuisLien); } catch { /* ignore */ }
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    const meta = session?.user.user_metadata;
+    const suggere = String(meta?.first_name ?? meta?.full_name ?? '').trim();
+    if (suggere) setPrenom((actuel) => actuel || suggere.slice(0, 30));
+  }, [session]);
+
+  async function rejoindre(e: FormEvent) {
+    e.preventDefault();
+    setErreur(''); setInfo('');
+    const souci = validerRejoindre(prenom, role, role === 'teen' ? age : null, code);
+    if (souci) { setErreur(souci); return; }
+    if (!session) { setErreur('Connecte-toi ou crée ton compte avant de rejoindre le voyage. Le code reste gardé dans cet onglet.'); return; }
+    setEnCours(true);
+    try {
+      const { trip_id } = await rejoindreVoyage(session, code, prenom, role, role === 'teen' ? age : null);
+      const { voyage, snapshot } = await chargerVoyage(session, trip_id);
+      if (!appliquerVoyage(snapshot)) throw new ErreurCompte('Voyage rejoint, mais son contenu est illisible. Ouvre-le depuis ton tableau de bord.');
+      try {
+        localStorage.setItem('nomadly-voyage-compte-id-v1', trip_id);
+        localStorage.setItem('nomadly-voyage-compte-version-v1', voyage.updated_at);
+        sessionStorage.removeItem('nomadly-invitation-code-v1');
+      } catch { /* ignore */ }
+      setInfo('Voyage rejoint. Direction la liste partagée.');
+      naviguer('/preparer?etape=5');
+    } catch (err) {
+      setErreur(err instanceof ErreurCompte ? err.message : 'Impossible de rejoindre ce voyage pour le moment.');
+    } finally { setEnCours(false); }
+  }
+
+  return (
+    <section className={`${section} max-w-2xl`}>
+      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Voyage partagé</p>
+      <h1 className={`${titre} mt-3`}>Rejoins le voyage, sur ton téléphone.</h1>
+      <form onSubmit={(e) => void rejoindre(e)} className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
+        {!configure && <PasBranche />}
+        <p className="text-lg text-[#5d6d63]">
+          Le lien ou le code ne suffit pas : tu rejoins avec ton compte et ton prénom, pour que
+          tout le monde sache qui prend quoi. Les membres acceptés voient liste, attributions,
+          coches, budget et propositions du voyage.
+        </p>
+        {!chargement && !session && (
+          <div className="mt-6 rounded-2xl bg-[#efe0c8] p-5">
+            <p className="font-bold text-[#14231d]">D’abord, connecte-toi ou crée ton compte.</p>
+            <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Le code d’invitation reste gardé dans cet onglet pendant la connexion.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link to="/connexion?retour=/rejoindre" className="rounded-full bg-[#174f3a] px-6 py-3 font-bold text-white">Se connecter</Link>
+              <Link to="/inscription?retour=/rejoindre" className="rounded-full border-2 border-[#174f3a] px-6 py-3 font-bold text-[#174f3a]">Créer mon compte</Link>
+            </div>
+          </div>
+        )}
+        <label className="mt-6 block font-bold">Code d’invitation
+          <input maxLength={80} autoComplete="off" className={champ} value={code}
+            onChange={(e) => setCode(e.target.value)} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+          {codeInvitationValide(code) && <span className="mt-1 block text-sm font-semibold text-[#174f3a]">Code reconnu : {formaterCodeInvitation(code)}</span>}
+        </label>
+        <label className="mt-5 block font-bold">Ton prénom
+          <input maxLength={30} autoComplete="given-name" className={champ} value={prenom}
+            onChange={(e) => setPrenom(e.target.value)} placeholder="Prénom affiché dans Qui prend quoi" />
+        </label>
+        {role === 'member' && session && (
+          <label className="mt-5 block font-bold">E-mail de ton compte
+            <input type="email" readOnly autoComplete="email" className={champ} value={session.user.email ?? ''}
+              aria-describedby="email-invitation-aide" />
+            <span id="email-invitation-aide" className="mt-1 block text-sm font-semibold text-[#5d6d63]">
+              Prérempli depuis ton compte, visible par le propriétaire du voyage seulement, jamais par les autres membres.
+            </span>
+          </label>
+        )}
+        <fieldset className="mt-6">
+          <legend className="font-bold">Tu rejoins comme</legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={() => setRole('member')}
+              className={`min-h-[64px] rounded-2xl border-2 px-4 font-bold ${role === 'member' ? 'border-[#174f3a] bg-[#dce8dd]' : 'border-[#e2d5bd] bg-white'}`}>
+              Adulte ou pote
+            </button>
+            <button type="button" onClick={() => setRole('teen')}
+              className={`min-h-[64px] rounded-2xl border-2 px-4 font-bold ${role === 'teen' ? 'border-[#174f3a] bg-[#dce8dd]' : 'border-[#e2d5bd] bg-white'}`}>
+              Adolescent supervisé, 8 à 16 ans
+            </button>
+          </div>
+        </fieldset>
+        {role === 'teen' && (
+          <label className="mt-5 block font-bold">Ton âge
+            <input type="number" min={8} max={16} className={champ} value={age}
+              onChange={(e) => setAge(Number(e.target.value))} />
+            <span className="mt-1 block text-sm font-semibold text-[#5d6d63]">
+              Invitation des parents : prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage. Tu peux cocher, prendre des objets et proposer. Le propriétaire garde invitations, révocation et suppression.
+              Un petit de 4 à 7 ans ne crée pas de compte : il fait sa mission via les parents.
+            </span>
+          </label>
+        )}
+        {info && <Message texte={info} />}
+        {erreur && <Message texte={erreur} erreur />}
+        <button type="submit" disabled={enCours || chargement || !session} className={`mt-6 ${bouton}`}>
+          {enCours ? 'On te relie au voyage…' : 'Rejoindre ce voyage'}
+        </button>
+      </form>
+      <LiensLegaux />
+    </section>
+  );
+}
+
 export function TableauDeBord() {
-  const { configure, chargement, session, deconnecterCompte, oublierSessionLocale } = useCompte();
+  const { configure, chargement, session, deconnecterCompte, oublierSessionLocale, obtenirSessionFraiche } = useCompte();
   const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, appliquerVoyage } = useExplorateurPartage();
   const naviguer = useNavigate();
   const [profil, setProfil] = useState<ProfilCompte | null>(null);
@@ -319,6 +449,7 @@ export function TableauDeBord() {
   const [ville, setVille] = useState('');
   const [pays, setPays] = useState('');
   const [avatarAdulte, setAvatarAdulte] = useState<AvatarAdulteId>(AVATARS_ADULTES[0].id);
+  const [modeFamille, setModeFamille] = useState(false);
   const [nouvelEmail, setNouvelEmail] = useState('');
   const [motDePasseSuppression, setMotDePasseSuppression] = useState('');
   const [confirmeSuppression, setConfirmeSuppression] = useState(false);
@@ -349,7 +480,8 @@ export function TableauDeBord() {
         setNomFamille(p?.last_name ?? '');
         setVille(p?.city ?? '');
         setPays(p?.country ?? '');
-        setAvatarAdulte(avatarAdulteDepuisProfil(p?.avatar_url));
+        setAvatarAdulte(avatarAdulteDepuisProfil(p?.avatar_url ?? String(session.user.user_metadata?.avatar_id ?? '')));
+        setModeFamille(session.user.user_metadata?.mode_famille === true);
       })
       .catch(() => { if (!annule) setErreur('Profil illisible pour le moment. Ta connexion, elle, est bien active.'); });
     return () => { annule = true; };
@@ -425,15 +557,15 @@ export function TableauDeBord() {
       </div>
 
       <div className="mt-10 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
-        <h2 className="font-display text-2xl font-bold">Tes voyages sauvegardés</h2>
+        <h2 className="font-display text-2xl font-bold">Tes voyages et voyages partagés</h2>
         {!voyagesCharges ? (
           <p className="mt-2 text-[#5d6d63]">On retrouve tes voyages…</p>
         ) : voyages.length === 0 ? (
           <>
             <p className="mt-2 max-w-xl text-[#5d6d63]">
-              Aucun voyage sauvegardé sur ton compte pour l'instant. Prépare un voyage, puis
+              Aucun voyage sauvegardé ou partagé avec toi pour l'instant. Prépare un voyage, puis
               enregistre-le connecté : liste, budget, voyageurs, animal, âges et propositions
-              seront retrouvés sur tes autres appareils.
+              seront retrouvés sur tes autres appareils et pourront être partagés, chacun sur son téléphone.
             </p>
             <Link to="/preparer" className="mt-6 inline-block rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#a84a2e]">
               Préparer un voyage
@@ -442,28 +574,33 @@ export function TableauDeBord() {
         ) : (
           <ul className="mt-5 space-y-3">
             {voyages.map((v) => (
-              <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e2d5bd] bg-[#fffdf8] p-4">
+              <li key={v.id} className="rounded-2xl border border-[#e2d5bd] bg-[#fffdf8] p-4">
+                <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-extrabold text-[#14231d]">{v.title}</p>
                   <p className="text-sm font-semibold text-[#5d6d63]">
+                    {libelleRoleMembre(v.my_role ?? 'owner')} ·{' '}
                     {v.start_date ? `Du ${v.start_date} au ${v.end_date ?? ''} · ` : ''}
-                    Sauvegardé le {new Date(v.updated_at).toLocaleDateString('fr-FR')}
+                    Dernière sauvegarde le {new Date(v.updated_at).toLocaleDateString('fr-FR')}
                   </p>
                 </div>
                 <button type="button" disabled={enCours === `voyage-${v.id}`}
                   className="min-h-[52px] rounded-full bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c] disabled:opacity-60"
                   onClick={() => void action(`voyage-${v.id}`, async () => {
-                    const { snapshot } = await chargerVoyage(session, v.id);
+                    const { voyage, snapshot } = await chargerVoyage(session, v.id);
                     if (!appliquerVoyage(snapshot)) throw new ErreurCompte('Voyage illisible sur ton compte.');
-                    try { localStorage.setItem('nomadly-voyage-compte-id-v1', v.id); } catch { /* ignore */ }
+                    try {
+                      localStorage.setItem('nomadly-voyage-compte-id-v1', v.id);
+                      localStorage.setItem('nomadly-voyage-compte-version-v1', voyage.updated_at);
+                    } catch { /* ignore */ }
                     naviguer('/preparer?etape=5');
                   })}>
                   Ouvrir
                 </button>
-                <button type="button" disabled={enCours === `suppr-${v.id}`}
+                {(v.my_role ?? 'owner') === 'owner' && <button type="button" disabled={enCours === `suppr-${v.id}`}
                   className="min-h-[52px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] hover:bg-[#f6ddd2] disabled:opacity-60"
                   onClick={() => {
-                    if (!window.confirm(`Supprimer définitivement « ${v.title} » de ton compte ?`)) return;
+                    if (!window.confirm(`Supprimer définitivement « ${v.title} » pour toi et tous les membres partagés ?`)) return;
                     void action(`suppr-${v.id}`, async () => {
                       await supprimerVoyage(session, v.id);
                       setVoyages((liste) => liste.filter((x) => x.id !== v.id));
@@ -471,11 +608,15 @@ export function TableauDeBord() {
                         if (localStorage.getItem('nomadly-voyage-compte-id-v1') === v.id)
                           localStorage.removeItem('nomadly-voyage-compte-id-v1');
                       } catch { /* ignore */ }
-                      setInfo('Voyage supprimé de ton compte.');
+                      setInfo('Voyage supprimé pour toi et tous les membres partagés.');
                     });
                   }}>
                   Supprimer
-                </button>
+                </button>}
+                </div>
+                <PartageVoyage session={session} voyage={v}
+                  onChanged={() => { void listerVoyages(session).then(setVoyages).catch(() => undefined); }}
+                  onLeft={() => setVoyages((liste) => liste.filter((x) => x.id !== v.id))} />
               </li>
             ))}
           </ul>
@@ -498,15 +639,37 @@ export function TableauDeBord() {
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <form className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7"
           onSubmit={(e) => { e.preventDefault(); void action('profil', async () => {
-            const maj = await majProfil(session, {
-              first_name: nom.trim() || null,
-              last_name: nomFamille.trim() || null,
-              city: ville.trim() || null,
-              country: pays.trim() || null,
-              avatar_url: avatarAdulte,
-            });
-            setProfil(maj ?? profil);
-            setInfo('Profil enregistré. Il reste privé, visible par toi seul.');
+            const enregistrer = async (force: boolean) => {
+              const sessionFraiche = await obtenirSessionFraiche(force);
+              if (!sessionFraiche) throw new ErreurCompte('Session expirée. Reconnecte-toi puis réessaie.');
+              const maj = await majProfil(sessionFraiche, {
+                first_name: nom.trim() || null,
+                last_name: nomFamille.trim() || null,
+                city: ville.trim() || null,
+                country: pays.trim() || null,
+                avatar_url: avatarAdulte,
+              });
+              try {
+                await majPreferencesCompte(sessionFraiche, {
+                  first_name: nom.trim() || null,
+                  mode_famille: modeFamille,
+                  avatar_id: avatarAdulte,
+                });
+              } catch (err) {
+                const detail = err instanceof ErreurCompte ? err.message : 'Mode famille non confirmé.';
+                throw new ErreurCompte(`Avatar et informations enregistrés, mais le mode famille n'a pas été confirmé. ${detail}`);
+              }
+              return maj;
+            };
+            let maj;
+            try {
+              maj = await enregistrer(false);
+            } catch (err) {
+              if (!(err instanceof ErreurCompte) || err.statut !== 401) throw err;
+              maj = await enregistrer(true);
+            }
+            setProfil(maj);
+            setInfo('Avatar, informations et mode famille enregistrés. Ton profil reste privé, visible par toi seul.');
           }); }}>
           <h2 className="font-display text-2xl font-bold">Ton profil privé</h2>
           <div className="mt-5"><ChoixAvatarAdulte value={avatarAdulte} onChange={setAvatarAdulte} /></div>
@@ -524,6 +687,14 @@ export function TableauDeBord() {
           <label className="mt-5 block font-bold">Pays
             <input maxLength={80} autoComplete="country-name" className={champ} placeholder="Ton pays"
               value={pays} onChange={(e) => setPays(e.target.value)} />
+          </label>
+          <label className="mt-5 flex items-start gap-3 font-semibold text-[#5d6d63]">
+            <input type="checkbox" checked={modeFamille} onChange={(e) => setModeFamille(e.target.checked)}
+              className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
+            <span>
+              Je voyage en famille
+              <span className="block text-sm font-normal">Active l'explorateur de ton enfant et les missions avec Noma. Tu peux le désactiver ici.</span>
+            </span>
           </label>
           <button type="submit" disabled={enCours === 'profil'} className={`mt-6 ${bouton}`}>
             {enCours === 'profil' ? 'Un instant…' : 'Enregistrer mon profil'}
@@ -562,7 +733,7 @@ export function TableauDeBord() {
                 profil,
                 conditions_acceptees: acceptations,
                 voyages: voyagesExport,
-                note: "Export du compte, du profil, des conditions acceptées et des voyages sauvegardés avec liste, budget, dépenses et voyageurs déclarés.",
+                note: "Export du compte, du profil, des conditions acceptées et des voyages propriétaire ou partagés, avec liste, budget, dépenses et membres par prénom. Aucun code d’invitation ni identifiant de compte des autres membres.",
               };
               const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
               const lien = document.createElement('a');
@@ -578,7 +749,7 @@ export function TableauDeBord() {
           <div className="mt-8 rounded-2xl bg-[#f6ddd2] p-5">
             <h3 className="font-display text-xl font-bold text-[#7a2d18]">Supprimer ton compte</h3>
             <p className="mt-2 text-sm font-semibold text-[#7a2d18]">
-              Définitif : compte, profil et voyages sauvegardés disparaissent. Redonne ton mot de passe pour confirmer
+              Définitif : compte et profil disparaissent, les voyages dont tu es propriétaire sont supprimés pour tous les membres, et tes participations aux voyages des autres sont détachées. Redonne ton mot de passe pour confirmer
               que c'est bien toi.
             </p>
             <label className="mt-4 block font-bold text-[#7a2d18]">Ton mot de passe

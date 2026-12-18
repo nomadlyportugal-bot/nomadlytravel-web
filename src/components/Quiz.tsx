@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Share2, Trash2, Plus } from 'lucide-react';
+import { Check, RefreshCw, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UNIVERS, type UniversId } from '@/data/content';
@@ -7,9 +7,11 @@ import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIV
 import { useExplorateurPartage, type ProfilVoyage } from '@/components/Brand';
 import BudgetPostes from '@/components/BudgetPostes';
 import MissionNoma from '@/components/MissionNoma';
+import PartageVoyage from '@/components/PartageVoyage';
 import { useCompte } from '@/lib/auth';
 import { chargerVoyage, listerVoyages, sauvegarderVoyage, type VoyageCompte } from '@/lib/voyages';
 import { snapshotDepuisListeLocale, type VoyageSnapshot } from '@/data/voyage';
+import { emailAdulteValide } from '@/data/partage';
 import { ErreurCompte } from '@/lib/supabase';
 
 type Ligne = LigneListe;
@@ -33,7 +35,6 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const [universId, setUniversIdState] = useState<UniversId>(restaurerSession ? universParents : universInitial);
   const [adultes, setAdultesState] = useState(assistant.adultes);
   const [enfants, setEnfantsState] = useState(assistant.enfants);
-  const [partage, setPartage] = useState(false);
   const [niveauxOuverts, setNiveauxOuverts] = useState<Niveau[]>([]);
   const [nouvelObjetEnfant, setNouvelObjetEnfant] = useState('');
   const [enregistre, setEnregistre] = useState('');
@@ -42,6 +43,9 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   });
   const [voyageCompteId, setVoyageCompteId] = useState<string | null>(() => {
     try { return localStorage.getItem('nomadly-voyage-compte-id-v1'); } catch { return null; }
+  });
+  const [voyageVersion, setVoyageVersion] = useState<string | null>(() => {
+    try { return localStorage.getItem('nomadly-voyage-compte-version-v1'); } catch { return null; }
   });
   const [voyagesCompte, setVoyagesCompte] = useState<VoyageCompte[]>([]);
   const [sauvegardeEnCours, setSauvegardeEnCours] = useState(false);
@@ -86,14 +90,19 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const recommencer = () => {
-    setNiveauxOuverts([]); setPartage(false); setEnregistre('');
+    setNiveauxOuverts([]); setEnregistre('');
     setAssistant({ coches: [], attributions: {} });
     setEtape(0);
   };
   const enregistrerListe = async () => {
+    const emailInvalide = assistant.emailsAdultes.findIndex((email) => email.trim() && !emailAdulteValide(email));
+    if (emailInvalide >= 0) {
+      setEnregistre(`E-mail adulte ${emailInvalide + 1} invalide : corrige-le ou laisse le champ vide avant d’enregistrer.`);
+      return;
+    }
     const snapshot = {
       date: new Date().toISOString(), profil, universId, destination, depart: departEff, retour: retourEff,
-      adultes, enfants, agesEnfants, bebes: assistant.bebes, prenomsAdultes: assistant.prenomsAdultes, prenomsEnfants: assistant.prenomsEnfants,
+      adultes, enfants, agesEnfants, bebes: assistant.bebes, prenomsAdultes: assistant.prenomsAdultes, emailsAdultes: assistant.emailsAdultes.map((email, i) => email || (i === 0 ? session?.user.email ?? '' : '')), prenomsEnfants: assistant.prenomsEnfants,
       animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre, conditions: assistant.conditions,
       coches: assistant.coches, attributions: assistant.attributions,
       budgetPostes: assistant.budgetPostes, niveauxOuverts,
@@ -117,7 +126,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         profil: snap.profil ?? 'famille', destination: snap.destination ?? '', depart: snap.depart ?? '', retour: snap.retour ?? '',
         adultes: snap.adultes ?? 1, enfants: snap.enfants ?? 0, agesEnfants: snap.agesEnfants ?? [],
         bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1, conditions: snap.conditions ?? assistant.conditions,
-        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [], prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
+        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [], emailsAdultes: snap.emailsAdultes ?? [], prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
       });
       setEtape(5);
     } catch { setEnregistre('Liste enregistrée illisible.'); }
@@ -125,7 +134,8 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
 
   const snapshotActuel = (): VoyageSnapshot => {
     const snap = snapshotVoyage(niveauxOuverts);
-    return { ...snap, universId, assistant: { ...snap.assistant, etape, profil, destination, depart: departEff, retour: retourEff, adultes, enfants, agesEnfants } };
+    const emailsAdultes = Array.from({ length: adultes }, (_, i) => assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : ''));
+    return { ...snap, universId, assistant: { ...snap.assistant, etape, profil, destination, depart: departEff, retour: retourEff, adultes, enfants, agesEnfants, emailsAdultes } };
   };
   const lignesPourSnapshot = (snap: VoyageSnapshot) => {
     const a = snap.assistant;
@@ -147,32 +157,45 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     setSauvegardeEnCours(true);
     try {
       const { affichees, cochee } = lignesPourSnapshot(snap);
-      const id = await sauvegarderVoyage(session, snap, affichees, cochee, nouvelId ? null : voyageCompteId);
+      const id = await sauvegarderVoyage(
+        session, snap, affichees, cochee,
+        nouvelId ? null : voyageCompteId,
+        nouvelId ? null : voyageVersion,
+      );
       setVoyageCompteId(id);
-      try { localStorage.setItem('nomadly-voyage-compte-id-v1', id); } catch { /* ignore */ }
+      const liste = await listerVoyages(session).catch(() => voyagesCompte);
+      setVoyagesCompte(liste);
+      const version = liste.find((v) => v.id === id)?.updated_at ?? null;
+      setVoyageVersion(version);
+      try {
+        localStorage.setItem('nomadly-voyage-compte-id-v1', id);
+        if (version) localStorage.setItem('nomadly-voyage-compte-version-v1', version);
+      } catch { /* ignore */ }
       const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       setDerniereSauvegarde(heure);
-      setEnregistre(`Voyage sauvegardé sur ton compte à ${heure}. Tu le retrouveras sur tes autres appareils avec la même connexion.`);
-      setVoyagesCompte(await listerVoyages(session).catch(() => voyagesCompte));
+      setEnregistre(`Voyage sauvegardé à ${heure}. Les membres acceptés le retrouveront sur leur téléphone après actualisation.`);
     } catch (e) {
       setEnregistre(e instanceof ErreurCompte ? e.message : 'Sauvegarde compte impossible pour le moment. Ta liste locale reste intacte.');
     } finally { setSauvegardeEnCours(false); }
   };
-  const appliquerSnapshot = (snap: VoyageSnapshot, id: string | null) => {
+  const appliquerSnapshot = (snap: VoyageSnapshot, id: string | null, version: string | null = null) => {
     appliquerVoyage(snap);
     setDestinationState(snap.assistant.destination); setDepartState(snap.assistant.depart); setRetourState(snap.assistant.retour);
     setUniversIdState(snap.universId); setAdultesState(snap.assistant.adultes); setEnfantsState(snap.assistant.enfants);
-    setNiveauxOuverts(snap.niveauxOuverts); setVoyageCompteId(id);
-    try { if (id) localStorage.setItem('nomadly-voyage-compte-id-v1', id); } catch { /* ignore */ }
+    setNiveauxOuverts(snap.niveauxOuverts); setVoyageCompteId(id); setVoyageVersion(version);
+    try {
+      if (id) localStorage.setItem('nomadly-voyage-compte-id-v1', id);
+      if (version) localStorage.setItem('nomadly-voyage-compte-version-v1', version);
+    } catch { /* ignore */ }
     setEtapeState(5);
   };
   const ouvrirVoyageCompte = async (id: string) => {
     if (!session) return;
     setSauvegardeEnCours(true);
     try {
-      const { snapshot } = await chargerVoyage(session, id);
-      appliquerSnapshot(snapshot, id);
-      setEnregistre('Voyage retrouvé depuis ton compte.');
+      const { voyage, snapshot } = await chargerVoyage(session, id);
+      appliquerSnapshot(snapshot, id, voyage.updated_at);
+      setEnregistre('Voyage partagé actualisé depuis le serveur.');
     } catch (e) {
       setEnregistre(e instanceof ErreurCompte ? e.message : 'Voyage compte illisible pour le moment.');
     } finally { setSauvegardeEnCours(false); }
@@ -208,6 +231,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     : profil === 'amis' ? `${adultes} voyageurs`
     : `${voyageurs} voyageurs : ${adultes} parent${adultes > 1 ? 's' : ''} / adulte${adultes > 1 ? 's' : ''} + ${enfants} enfant${enfants > 1 ? 's' : ''} de 4 à 16 ans + ${assistant.bebes} bébé${assistant.bebes > 1 ? 's' : ''} de 0 à 3 ans`;
   const animalTexte = assistant.animalEspece ? ` + ${assistant.animalNombre} ${assistant.animalEspece}${assistant.animalNombre > 1 ? 's' : ''}` : '';
+  const voyageActuel = voyagesCompte.find((v) => v.id === voyageCompteId) ?? null;
 
   // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
   // la mission enfant, et inversement. Les autres lignes vivent dans les
@@ -349,15 +373,24 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           {profil !== 'seul' && (
             <div className="rounded-2xl bg-[#f7f1e5] p-4">
               <p className="font-extrabold text-[#14231d]">Qui prend quoi ? Indique les prénoms</p>
-              <p className="mt-1 text-sm text-[#5d6d63]">Ils serviront à répartir les objets communs et le résumé par personne. Laisse vide si tu préfères Parent 1 ou Voyageur 1.</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">Prénom et e-mail pour chaque adulte : ils serviront à répartir Qui prend quoi et à préparer l’invitation. E-mails adultes visibles par le propriétaire seulement, jamais par les autres membres. Aucun e-mail demandé pour les enfants.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {Array.from({ length: adultes }, (_, i) => (
-                  <label key={`adulte-${i}`} className="font-semibold text-[#14231d]">
-                    {profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`}
-                    <Input value={assistant.prenomsAdultes[i] ?? ''} maxLength={30} placeholder="Prénom"
-                      onChange={(e) => setAssistant({ prenomsAdultes: Array.from({ length: adultes }, (_, j) => j === i ? e.target.value : assistant.prenomsAdultes[j] ?? '') })}
-                      className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
-                  </label>
+                  <div key={`adulte-${i}`} className="space-y-2">
+                    <label className="block font-semibold text-[#14231d]">
+                      {profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`} · prénom
+                      <Input value={assistant.prenomsAdultes[i] ?? ''} maxLength={30} placeholder="Prénom" autoComplete="given-name"
+                        onChange={(e) => setAssistant({ prenomsAdultes: Array.from({ length: adultes }, (_, j) => j === i ? e.target.value : assistant.prenomsAdultes[j] ?? '') })}
+                        className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
+                    </label>
+                    <label className="block font-semibold text-[#14231d]">
+                      {profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`} · e-mail d’invitation
+                      <Input type="email" value={assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : '')} maxLength={120}
+                        placeholder={i === 0 && session ? 'E-mail de ton compte' : 'prenom@exemple.fr'} autoComplete="email"
+                        onChange={(e) => setAssistant({ emailsAdultes: Array.from({ length: adultes }, (_, j) => j === i ? e.target.value : assistant.emailsAdultes[j] ?? '') })}
+                        className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
+                    </label>
+                  </div>
                 ))}
                 {profil === 'famille' && Array.from({ length: enfants }, (_, i) => (
                   <label key={`enfant-${i}`} className="font-semibold text-[#14231d]">
@@ -418,7 +451,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           <div>
             <h3 className="text-xl font-bold text-[#14231d]">Moment enfant, avec Noma</h3>
             <p className="mt-1 text-[#5d6d63]">Même voyage, même liste : ton enfant choisit son explorateur selon son âge, lui donne un prénom, coche sa mission et propose des objets. Les parents valident ou refusent à l’étape suivante, et les coches se synchronisent dans les deux sens.</p>
-            <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Pas encore de compte enfant séparé ni de synchronisation sur un autre appareil pour l’enfant : pour l’instant, moment enfant dans ce voyage et cet onglet, inclus dans la sauvegarde du compte des parents si vous enregistrez connecté. Le partage enfant multi-appareils est le lot suivant, sans fausse promesse.</p>
+            <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Petit de 4 à 7 ans : mission via le compte des parents, sans compte autonome. Adolescent de 8 à 16 ans : il peut rejoindre le voyage partagé sur son téléphone comme membre supervisé, invitation des parents, prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage.</p>
           </div>
           {enfants > 0 ? <MissionNoma univers={UNIVERS[universId]} /> : <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Aucun enfant de 4 à 16 ans déclaré : pas de mission Noma pour ce voyage.</p>}
           <p className="text-sm font-semibold text-[#174f3a]" aria-live="polite">{propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').length} proposition(s) enfant en attente de validation des parents.</p>
@@ -556,20 +589,34 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                   <Plus className="mr-1 h-4 w-4" /> Ajouter
                 </Button>
               </div>
-              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : le bouton enregistrer sauvegarde aussi ce voyage, sa liste, son budget et les propositions sur ton compte privé.' : 'Sans compte : liste gardée dans cet onglet ou sur cet appareil, rien n’est envoyé.'}</p>
+              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : enregistrer synchronise liste, attributions, coches, budget et propositions avec les membres acceptés du voyage.' : 'Sans compte : liste gardée dans cet onglet ou sur cet appareil, rien n’est envoyé.'}</p>
             </div>
           )}
           <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} bebes={assistant.bebes} duree={duree} />
           <div className="mt-5">
-            <div className="flex flex-col justify-end gap-2">
-              <Button
-                onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); } catch { /* aperçu */ } setPartage(true); }}
-                className="min-h-[52px] rounded-2xl bg-[#174f3a] font-bold text-white hover:bg-[#0f3d2c]"
-              >
-                <Share2 className="mr-2 h-4 w-4" /> Partager le voyage
-              </Button>
-              {partage && <p className="flex items-center gap-1 text-sm font-semibold text-[#174f3a]"><Check className="h-4 w-4" /> Lien de cette page copié. Tes choix, ton budget et ta destination ne sont pas dans le lien.</p>}
-            </div>
+            {session && voyageActuel ? (
+              <>
+                <PartageVoyage session={session} voyage={voyageActuel}
+                  onChanged={() => { void listerVoyages(session).then(setVoyagesCompte).catch(() => undefined); }}
+                  onLeft={() => {
+                    setVoyageCompteId(null); setVoyageVersion(null);
+                    setVoyagesCompte((liste) => liste.filter((v) => v.id !== voyageActuel.id));
+                    setEnregistre('Tu as quitté le voyage partagé. Ta copie locale reste dans cet onglet.');
+                  }} />
+                <Button type="button" variant="outline" disabled={sauvegardeEnCours}
+                  onClick={() => void ouvrirVoyageCompte(voyageActuel.id)}
+                  className="mt-3 min-h-[52px] rounded-2xl">
+                  <RefreshCw className="mr-2 h-4 w-4" /> Actualiser le voyage partagé
+                </Button>
+              </>
+            ) : (
+              <p className="rounded-2xl bg-[#efe0c8] px-4 py-3 font-semibold text-[#14231d]">
+                {session
+                  ? 'Sauvegarde d’abord ce voyage sur ton compte, puis invite chaque personne : elle rejoindra avec son compte et son prénom, chacun sur son téléphone.'
+                  : 'Connecte-toi et sauvegarde le voyage pour inviter les autres voyageurs, chacun sur son téléphone.'}
+                {' '}Tu as reçu un code ? <a className="font-extrabold text-[#c75b39]" href="/rejoindre">Rejoindre un voyage</a>.
+              </p>
+            )}
           </div>
           <p className="mt-4 text-sm text-[#5d6d63]">Rappels dans l'application : 3 semaines avant, 3 jours avant, la veille.</p>
           <div className="mt-4 flex flex-wrap gap-3">

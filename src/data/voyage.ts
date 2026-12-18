@@ -2,6 +2,7 @@ import { POSTES, budgetPostesVide, parseMontant, type BudgetPostes, type Depense
 import type { UniversId } from './content';
 import type { LigneListe, Niveau } from './liste';
 import { propositionsValides, type Proposition } from './propositions';
+import { normaliserEmailAdulte } from './partage';
 
 /** Lot B : forme versionnée du voyage sauvegardé sur le compte.
  * Le snapshot permet une restauration exacte sur un autre appareil.
@@ -12,7 +13,7 @@ export interface AssistantSnapshot {
   etape: number; profil: ProfilVoyageSnapshot; destination: string; duree: number;
   lessive: 'oui' | 'non'; depart: string; retour: string;
   adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
-  prenomsAdultes: string[]; prenomsEnfants: string[];
+  prenomsAdultes: string[]; emailsAdultes: string[]; prenomsEnfants: string[];
   animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
   conditions: { bivouac: boolean; location: boolean; etranger: boolean };
   budget: string; coches: string[]; attributions: Record<string, string>;
@@ -84,6 +85,7 @@ export function validerVoyageSnapshot(brut: unknown): VoyageSnapshot | null {
       depart: texte(a.depart, 10), retour: texte(a.retour, 10),
       adultes, enfants, agesEnfants,
       prenomsAdultes: Array.from({ length: adultes }, (_, i) => texte(Array.isArray(a.prenomsAdultes) ? a.prenomsAdultes[i] : '', 30)),
+      emailsAdultes: Array.from({ length: adultes }, (_, i) => normaliserEmailAdulte(Array.isArray(a.emailsAdultes) ? a.emailsAdultes[i] : '')),
       prenomsEnfants: Array.from({ length: enfants }, (_, i) => texte(Array.isArray(a.prenomsEnfants) ? a.prenomsEnfants[i] : '', 30)),
       bebes: profil === 'famille' ? bebesBrut : 0,
       animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
@@ -113,7 +115,7 @@ export function snapshotDepuisListeLocale(brut: unknown, base: VoyageSnapshot): 
       ...base.assistant,
       etape: 5, profil: l.profil, destination: l.destination, depart: l.depart, retour: l.retour,
       adultes: l.adultes, enfants: l.enfants, agesEnfants: l.agesEnfants, bebes: l.bebes,
-      prenomsAdultes: l.prenomsAdultes, prenomsEnfants: l.prenomsEnfants,
+      prenomsAdultes: l.prenomsAdultes, emailsAdultes: l.emailsAdultes, prenomsEnfants: l.prenomsEnfants,
       animalEspece: l.animalEspece, animalNombre: l.animalNombre, conditions: l.conditions,
       coches: l.coches, attributions: l.attributions,
       budgetPostes: l.budgetPostes ?? budgetPostesVide(),
@@ -163,19 +165,43 @@ export function depensesVersTripExpenses(s: VoyageSnapshot) {
 }
 export function voyageursVersTripParticipants(s: VoyageSnapshot) {
   const a = s.assistant;
-  const lignes: Array<{ name: string; role: string; age: number | null }> = [];
-  const ajouter = (name: string, role: string, age: number | null = null) =>
-    lignes.push({ name, role, age });
+  const lignes: Array<{
+    name: string; role: string; age: number | null; client_key: string;
+    setup: string; invite_status: string; invite_email: string | null;
+  }> = [];
+  const ajouter = (name: string, role: string, client_key: string, age: number | null = null, invite_email: string | null = null) =>
+    lignes.push({
+      name, role, age, client_key,
+      invite_email: role === 'owner' || role === 'member' ? normaliserEmailAdulte(invite_email) || null : null,
+      setup: role === 'teen' ? 'supervised' : role === 'child' ? 'parents' : 'declared',
+      invite_status: role === 'owner' ? 'accepted' : 'declared',
+    });
   for (let i = 0; i < a.adultes; i++) ajouter(
     a.prenomsAdultes[i]?.trim() || (a.adultes + a.enfants + a.bebes <= 1 ? 'Toi' : a.profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`),
-    i === 0 ? 'owner' : 'adult',
+    i === 0 ? 'owner' : 'member', `adult-${i}`, null, a.emailsAdultes[i] ?? null,
   );
   for (let i = 0; i < a.enfants; i++) ajouter(
-    a.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`, (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', a.agesEnfants[i] ?? null,
+    a.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`,
+    (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', `child-${i}`, a.agesEnfants[i] ?? null,
   );
-  for (let i = 0; i < a.bebes; i++) ajouter(`Bébé ${i + 1}`, 'baby');
+  for (let i = 0; i < a.bebes; i++) ajouter(`Bébé ${i + 1}`, 'baby', `baby-${i}`);
   if (a.animalEspece) for (let i = 0; i < a.animalNombre; i++) ajouter(
-    `${a.animalEspece === 'chien' ? 'Chien' : 'Chat'} ${i + 1}`, 'animal',
+    `${a.animalEspece === 'chien' ? 'Chien' : 'Chat'} ${i + 1}`, 'animal', `animal-${i}`,
   );
   return lignes;
+}
+
+/** Les e-mails adultes ne vivent jamais dans le snapshot partagé lisible par les membres. */
+export function snapshotSansEmailsAdultes(s: VoyageSnapshot): VoyageSnapshot {
+  return { ...s, assistant: { ...s.assistant, emailsAdultes: s.assistant.emailsAdultes.map(() => '') } };
+}
+export function fusionnerEmailsAdultesProprietaire(
+  s: VoyageSnapshot,
+  membres: Array<{ client_key?: string | null; role?: string | null; invite_email?: string | null }>,
+): VoyageSnapshot {
+  const emailsAdultes = s.assistant.emailsAdultes.map((email, i) => {
+    const membre = membres.find((m) => m.client_key === `adult-${i}` && (m.role === 'owner' || m.role === 'member'));
+    return normaliserEmailAdulte(membre?.invite_email) || normaliserEmailAdulte(email);
+  });
+  return { ...s, assistant: { ...s.assistant, emailsAdultes } };
 }
