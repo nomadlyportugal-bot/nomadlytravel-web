@@ -190,7 +190,8 @@ export function Confidentialite() {
         <p>
           Nomadly utilise le stockage local et de session du navigateur ainsi qu’un service worker pour conserver
           le voyage sur l’appareil, maintenir la session connectée, mémoriser le code d’invitation pendant la
-          procédure de jonction et permettre la consultation hors ligne après la première ouverture. Ces stockages
+          procédure de jonction, garder les e-mails d’invitation adultes saisis pendant la session de l’onglet
+          jusqu’à la sauvegarde, et permettre la consultation hors ligne après la première ouverture. Ces stockages
           sont nécessaires aux fonctions demandées. Nomadly ne dépose pas de cookie publicitaire et n’utilise pas
           d’outil de mesure d’audience à la date de cette version.
         </p>

@@ -5,6 +5,7 @@ import { NomaAvatar, useExplorateurPartage } from './Brand';
 import { useCompte } from '@/lib/auth';
 import { genererListe } from '@/data/liste';
 import { sauvegarderVoyage, listerVoyages } from '@/lib/voyages';
+import { emailAdulteValide } from '@/data/partage';
 import { ErreurCompte } from '@/lib/supabase';
 import { fichierCalendrier, lienCarte, lienItineraire, libelleMeteoCode, meteoDestination, rappelsVoyage, type MeteoReelle } from '@/data/reel';
 
@@ -21,7 +22,18 @@ export function SauvegardeVoyageReel({ compact = false }: { compact?: boolean })
     if (!fraiche) { setMessage('Reconnecte-toi pour sauvegarder ce voyage sur ton compte.'); return; }
     setEnCours(true); setMessage('');
     try {
-      const snap = etat.snapshotVoyage();
+      const brut = etat.snapshotVoyage();
+      // Même payload que Quiz : e-mail propriétaire rempli, saisie adult-1
+      // conservée telle quelle, e-mail invalide signalé au lieu d'un
+      // invite_email NULL silencieux côté serveur.
+      const emailsAdultes = Array.from({ length: brut.assistant.adultes }, (_, i) =>
+        brut.assistant.emailsAdultes[i] || (i === 0 ? fraiche.user.email ?? '' : ''));
+      const emailInvalide = emailsAdultes.findIndex((email) => email.trim() && !emailAdulteValide(email));
+      if (emailInvalide >= 0) {
+        setMessage(`E-mail adulte ${emailInvalide + 1} invalide : corrige-le dans Avec qui ou laisse le champ vide avant de sauvegarder.`);
+        return;
+      }
+      const snap = { ...brut, assistant: { ...brut.assistant, emailsAdultes } };
       const a = snap.assistant;
       const resultat = genererListe({
         universId: snap.universId, destination: a.destination, depart: a.depart || new Date().toISOString().slice(0, 10),

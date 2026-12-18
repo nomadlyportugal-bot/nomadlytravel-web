@@ -114,7 +114,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       setListeEnregistree(JSON.stringify(snapshot));
       setEnregistre(session ? 'Copie locale enregistrée, sauvegarde compte en cours…' : 'Liste enregistrée sur cet appareil pour la prochaine fois. Connecte-toi pour la sauvegarder aussi sur ton compte.');
     } catch { setEnregistre('Enregistrement impossible sur cet appareil.'); }
-    if (session) await enregistrerSurCompte();
+    if (session) await enregistrerSurCompte(snapshotActuel());
   };
   const restaurerListe = () => {
     try {
@@ -128,7 +128,11 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         profil: snap.profil ?? 'famille', destination: snap.destination ?? '', depart: snap.depart ?? '', retour: snap.retour ?? '',
         adultes: snap.adultes ?? 1, enfants: snap.enfants ?? 0, agesEnfants: snap.agesEnfants ?? [],
         bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1, conditions: snap.conditions ?? assistant.conditions,
-        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [], emailsAdultes: snap.emailsAdultes ?? [], prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
+        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [],
+        // Liste locale sans e-mails : ne jamais vider la saisie courante.
+        emailsAdultes: Array.from({ length: snap.adultes ?? adultes }, (_, i) =>
+          (Array.isArray(snap.emailsAdultes) ? snap.emailsAdultes[i] : '') || assistant.emailsAdultes[i] || ''),
+        prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
       });
       if (Array.isArray(snap.etapes)) setEtapes(snap.etapes);
       if (Array.isArray(snap.carnet)) setCarnet(snap.carnet);

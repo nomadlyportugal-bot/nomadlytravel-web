@@ -80,6 +80,28 @@ check('fusion e-mails propriétaire par clé adulte',
   ]).assistant.emailsAdultes.join(',') === 'franck@exemple.fr,ana@exemple.fr');
 check('e-mail adulte invalide nettoyé',
   validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, emailsAdultes: ['pas-un-email', 'ana@exemple.fr'] } }).assistant.emailsAdultes.join(',') === ',ana@exemple.fr');
+// Régression 18 déc. 22 h 07 : adult-1 ressaisi, puis sauvegarde, mais
+// invite_email NULL en base et diagnostic « aucun adulte éligible ».
+// La liste locale ne contient volontairement aucun e-mail ([]), elle ne
+// doit jamais écraser la saisie adult-1 du snapshot courant.
+const migreAvecAmi = snapshotDepuisListeLocale({
+  profil: 'amis', universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09',
+  adultes: 2, enfants: 0, agesEnfants: [], bebes: 0, animalEspece: '', animalNombre: 1,
+  prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: [],
+  coches: [], attributions: {}, budgetPostes: snap.assistant.budgetPostes, niveauxOuverts: [],
+}, emailsSnap);
+check('régression adult-1 liste locale sans e-mails ne vide pas la saisie',
+  migreAvecAmi.assistant.emailsAdultes.join(',') === 'franck@exemple.fr,ana@exemple.fr'
+  && voyageursVersTripParticipants(migreAvecAmi)[1].client_key === 'adult-1'
+  && voyageursVersTripParticipants(migreAvecAmi)[1].invite_email === 'ana@exemple.fr');
+check('régression adult-1 saisie locale gagne sur serveur vide ou ancien',
+  fusionnerEmailsAdultesProprietaire(emailsSnap, [
+    { client_key: 'adult-0', role: 'owner', invite_email: 'franck@exemple.fr' },
+    { client_key: 'adult-1', role: 'member', invite_email: null },
+  ]).assistant.emailsAdultes[1] === 'ana@exemple.fr'
+  && fusionnerEmailsAdultesProprietaire(emailsSnap, [
+    { client_key: 'adult-1', role: 'member', invite_email: 'ancienne@exemple.fr' },
+  ]).assistant.emailsAdultes[1] === 'ana@exemple.fr');
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests voyage passent.');
 process.exit(echecs ? 1 : 0);

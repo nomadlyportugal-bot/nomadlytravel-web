@@ -81,6 +81,12 @@ type EtatPartage = {
 const CLE_SESSION = 'nomadly-voyage-appareil';
 const CLE_SESSION_ANCIENNE = 'nomadly-voyage-appareil-v2';
 const ANCIENNE_CLE_SESSION = 'nomadly-session-v1';
+// E-mails adultes : sessionStorage de l'onglet seulement, jamais
+// localStorage. Indispensable pour survivre à une actualisation ou au
+// rechargement forcé du service worker entre saisie et sauvegarde :
+// en mémoire seule, la saisie adult-1 disparaissait et invite_email
+// partait NULL en base (bug du 18 déc. 22 h 07).
+const CLE_EMAILS_SESSION = 'nomadly-emails-adultes-session-v1';
 const etatPartage: EtatPartage = {
   explorateur: 'garcon-brun',
   ageEnfant: 6,
@@ -158,11 +164,29 @@ try {
     });
   }
 } catch { /* session indisponible : état en mémoire seulement */ }
+try {
+  const emailsSession = JSON.parse(sessionStorage.getItem(CLE_EMAILS_SESSION) ?? 'null');
+  if (Array.isArray(emailsSession)) {
+    const longueur = Math.max(etatPartage.assistant.adultes, etatPartage.assistant.emailsAdultes.length, emailsSession.length);
+    etatPartage.assistant = {
+      ...etatPartage.assistant,
+      emailsAdultes: Array.from({ length: Math.min(10, longueur) }, (_, i) => {
+        const session = typeof emailsSession[i] === 'string' ? emailsSession[i].trim().toLowerCase().slice(0, 120) : '';
+        return session || etatPartage.assistant.emailsAdultes[i] || '';
+      }),
+    };
+  }
+} catch { /* sessionStorage indisponible : saisie en mémoire seulement */ }
 const abonnes = new Set<() => void>();
 function notifier() {
   try {
     const copie = { ...etatPartage, assistant: { ...etatPartage.assistant, emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => '') } };
     localStorage.setItem(CLE_SESSION, JSON.stringify(copie));
+  } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(CLE_EMAILS_SESSION, JSON.stringify(
+      etatPartage.assistant.emailsAdultes.slice(0, 10).map((e) => e.trim().toLowerCase().slice(0, 120)),
+    ));
   } catch { /* ignore */ }
   abonnes.forEach((f) => f());
 }

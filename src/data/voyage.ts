@@ -126,7 +126,16 @@ export function snapshotDepuisListeLocale(brut: unknown, base: VoyageSnapshot): 
       ...base.assistant,
       etape: 5, profil: l.profil, destination: l.destination, depart: l.depart, retour: l.retour,
       adultes: l.adultes, enfants: l.enfants, agesEnfants: l.agesEnfants, bebes: l.bebes,
-      prenomsAdultes: l.prenomsAdultes, emailsAdultes: l.emailsAdultes, prenomsEnfants: l.prenomsEnfants,
+      prenomsAdultes: l.prenomsAdultes,
+      // La liste locale ne stocke volontairement aucun e-mail adulte ([]).
+      // Elle ne doit jamais écraser la saisie courante adult-1 : e-mail
+      // local valide s'il existe, sinon celui du snapshot courant.
+      emailsAdultes: Array.from(
+        { length: Math.max(base.assistant.emailsAdultes.length, Array.isArray(l.emailsAdultes) ? l.emailsAdultes.length : 0) },
+        (_, i) => normaliserEmailAdulte(Array.isArray(l.emailsAdultes) ? l.emailsAdultes[i] : '')
+          || normaliserEmailAdulte(base.assistant.emailsAdultes[i]),
+      ),
+      prenomsEnfants: l.prenomsEnfants,
       animalEspece: l.animalEspece, animalNombre: l.animalNombre, conditions: l.conditions,
       coches: l.coches, attributions: l.attributions,
       budgetPostes: l.budgetPostes ?? budgetPostesVide(),
@@ -212,7 +221,10 @@ export function fusionnerEmailsAdultesProprietaire(
 ): VoyageSnapshot {
   const emailsAdultes = s.assistant.emailsAdultes.map((email, i) => {
     const membre = membres.find((m) => m.client_key === `adult-${i}` && (m.role === 'owner' || m.role === 'member'));
-    return normaliserEmailAdulte(membre?.invite_email) || normaliserEmailAdulte(email);
+    // Saisie courante valide prioritaire : un e-mail ressaisi ou modifié
+    // ne doit pas être remplacé par l'ancien e-mail serveur, ni par NULL.
+    // Le serveur ne sert qu'à remplir un champ local vide après actualisation.
+    return normaliserEmailAdulte(email) || normaliserEmailAdulte(membre?.invite_email);
   });
   return { ...s, assistant: { ...s.assistant, emailsAdultes } };
 }

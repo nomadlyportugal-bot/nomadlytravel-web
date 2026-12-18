@@ -91,6 +91,53 @@ check('simulation appel ami serveur malgré snapshot vide', simulationAppel.join
 check('simulation aucun éligible', clesInvitationsAutomatiques([], 'franck@exemple.fr', ['franck@exemple.fr', '']).length === 0);
 check('e-mail modifié réinitialisé serveur', sql.includes("when public.trip_invite_emails.recipient_email <> excluded.recipient_email") && sql.includes("then 'pending'"));
 check('bouton manuel secours et statut visible', ui.includes('Ce bouton reste un secours') && ui.includes('refreshKey'));
+// Régression 18 déc. 22 h 07 : saisie adult-1 -> payload participants ->
+// éligibilité. Le snapshot courant porte l'e-mail, la liste locale non.
+const outVoyage = join(mkdtempSync(join(tmpdir(), 'invitations-voyage-')), 'voyage.mjs');
+buildSync({ entryPoints: ['src/data/voyage.ts'], bundle: true, format: 'esm', outfile: outVoyage, logLevel: 'silent' });
+const { validerVoyageSnapshot, snapshotDepuisListeLocale, voyageursVersTripParticipants } = await import(outVoyage);
+const saisieAdult1 = validerVoyageSnapshot({
+  version: 1, universId: 'velo', explorateur: 'garcon-brun', ageEnfant: 6, prenom: '',
+  objetsEnfant: { velo: [], van: [], rando: [] }, objetsFaits: { velo: [], van: [], rando: [] },
+  propositions: [], niveauxOuverts: [], etapes: [], carnet: [], rappelsFaits: [],
+  assistant: {
+    etape: 5, profil: 'amis', destination: 'Séville', duree: 7, lessive: 'oui',
+    depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 0, agesEnfants: [], bebes: 0,
+    prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: ['franck@exemple.fr', 'ana@exemple.fr'],
+    prenomsEnfants: [], animalEspece: '', animalNombre: 1,
+    conditions: { bivouac: false, location: false, etranger: false },
+    budget: '', coches: [], attributions: {},
+    budgetPostes: { alimentation: '', transport: '', hebergement: '', activites: '', imprevus: '' }, depenses: [],
+  },
+});
+const payloadAdult1 = voyageursVersTripParticipants(saisieAdult1);
+check('régression saisie adult-1 payload p_trip_participants invite_email présent',
+  payloadAdult1[1].client_key === 'adult-1' && payloadAdult1[1].invite_email === 'ana@exemple.fr');
+const migreAdult1 = snapshotDepuisListeLocale({
+  profil: 'amis', universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09',
+  adultes: 2, enfants: 0, agesEnfants: [], bebes: 0, animalEspece: '', animalNombre: 1,
+  prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: [], coches: [], attributions: {},
+  budgetPostes: saisieAdult1.assistant.budgetPostes, niveauxOuverts: [],
+}, saisieAdult1);
+const payloadMigre = voyageursVersTripParticipants(migreAdult1);
+check('régression adult-1 liste locale [] payload et éligibilité clé',
+  payloadMigre[1].invite_email === 'ana@exemple.fr'
+  && clesInvitationsAutomatiques([
+    { role: 'owner', client_key: 'adult-0', invite_email: 'franck@exemple.fr', invite_status: 'accepted', is_me: true },
+    { role: 'member', client_key: 'adult-1', invite_email: payloadMigre[1].invite_email, invite_status: 'declared', is_me: false },
+  ], 'franck@exemple.fr', migreAdult1.assistant.emailsAdultes).join(',') === 'adult-1');
+const brand = readFileSync('src/components/Brand.tsx', 'utf8');
+check('régression e-mails adultes session onglet survivent rechargement pas localStorage',
+  brand.includes("CLE_EMAILS_SESSION = 'nomadly-emails-adultes-session-v1'")
+  && brand.includes('sessionStorage.setItem(CLE_EMAILS_SESSION')
+  && brand.includes('sessionStorage.getItem(CLE_EMAILS_SESSION')
+  && brand.includes('emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => \'\')'));
+const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
+check('régression restaurer liste locale ne vide pas e-mails saisis',
+  quiz.includes('emailsAdultes: Array.from({ length: snap.adultes ?? adultes }')
+  && quiz.includes('assistant.emailsAdultes[i]'));
+check('régression enregistrerListe passe snapshot courant explicite',
+  quiz.includes('await enregistrerSurCompte(snapshotActuel())'));
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests invitations e-mail passent.');
 process.exit(echecs ? 1 : 0);
