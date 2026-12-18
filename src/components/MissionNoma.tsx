@@ -36,7 +36,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
   return (
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, même voyage que les parents">
       <div className="flex items-start justify-between gap-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Moment enfant du même voyage</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#a84a2e]">Mode Noma · Moment enfant du même voyage</p>
         <span className="-mt-2 flex shrink-0 items-end"><img src={imageExplorateur(choisi, ageEnfant)} alt={prenomExplorateur.trim() ? `${prenomExplorateur.trim()}, ton explorateur, en pied` : "Ton explorateur sans nom, en pied"} className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-2 h-20 w-24" /></span>
       </div>
       {!sansConfiguration && <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>}
@@ -59,12 +59,12 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       <div className="mt-4 flex items-center gap-3">
         <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-b-2xl rounded-t-lg border-2 border-[#a84a2e] bg-white" aria-hidden="true">
           <div className="absolute inset-x-0 bottom-0 bg-[#e9b44c] transition-all" style={{ height: `${(trouves.length / total) * 100}%` }} />
-          <div className="absolute inset-x-2 top-2 h-3 rounded-full bg-[#c75b39]" />
+          <div className="absolute inset-x-2 top-2 h-3 rounded-full bg-[#a84a2e]" />
         </div>
         <div className="flex-1">
           <p className="font-bold text-[#14231d]">{prenomExplorateur.trim() ? `Le sac de ${prenomExplorateur.trim()} se remplit` : "Le sac de ton explorateur se remplit"}</p>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
-            <div className="h-full bg-[#c75b39] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
+            <div className="h-full bg-[#a84a2e] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
           </div>
           <p className="mt-2 text-sm font-semibold text-[#5d6d63]">{`Chaque objet trouvé et chaque étape terminée gagnent une étoile. Niveau : ${progression.niveau}. Patchs gagnés : ${progression.patchs.length ? progression.patchs.join(', ') : 'aucun pour le moment'}.${progression.prochainPatch ? ` Prochain : ${progression.prochainPatch}.` : ''}`}</p>
         </div>
@@ -81,7 +81,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           <p className="text-lg font-semibold text-[#14231d]">Prépare le voyage avec NOMA, le petit crabe. Il te demande : aide {prenomExplorateur.trim() || "ton explorateur"} à remplir son sac.</p>
           <p className="mt-4 text-6xl" aria-hidden="true">{iconeDe(objetActuel!)}</p>
           <p className="mt-2 text-xl font-bold text-[#14231d]">{objetActuel}</p>
-          <Button onClick={() => avancer(objetActuel!)} className="mt-5 min-h-[60px] rounded-2xl bg-[#c75b39] px-8 text-lg font-bold text-[#14231d] hover:bg-[#a84a2e]">
+          <Button onClick={() => avancer(objetActuel!)} className="mt-5 min-h-[60px] rounded-2xl bg-[#a84a2e] px-8 text-lg font-bold text-white hover:bg-[#8a3a1f]">
             Je l'ai trouvé !
           </Button>
         </div>
@@ -112,7 +112,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
             className="min-h-[52px] min-w-0 flex-1 rounded-2xl border border-[#e2d5bd] bg-white px-4 font-semibold text-[#14231d] outline-none focus:border-[#c75b39]" />
           <Button type="button" disabled={!idee.trim()}
             onClick={() => { proposerObjetEnfant(univers.id, idee); setIdee(''); }}
-            className="min-h-[52px] shrink-0 rounded-2xl bg-[#c75b39] font-bold text-white hover:bg-[#a84a2e]">
+            className="min-h-[52px] shrink-0 rounded-2xl bg-[#a84a2e] font-bold text-white hover:bg-[#8a3a1f]">
             Proposer
           </Button>
         </div>

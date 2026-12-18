@@ -38,9 +38,9 @@ const bouton = 'w-full rounded-full bg-[#174f3a] px-6 py-4 text-lg font-bold tex
 function LiensLegaux() {
   return (
     <p className="mt-5 text-center text-sm text-[#5d6d63]">
-      <Link to="/conditions" className="font-bold text-[#c75b39]">Conditions d'utilisation</Link>
+      <Link to="/conditions" className="font-bold text-[#a84a2e]">Conditions d'utilisation</Link>
       {' · '}
-      <Link to="/confidentialite" className="font-bold text-[#c75b39]">Confidentialité</Link>
+      <Link to="/confidentialite" className="font-bold text-[#a84a2e]">Confidentialité</Link>
     </p>
   );
 }
@@ -136,7 +136,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
   return (
     <section className={`${section} grid items-center gap-12 lg:grid-cols-2`}>
       <div>
-        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Ton compte</p>
         <h1 className={`${titre} mt-3`}>{mode === 'connexion' ? 'Bon retour sur le chemin.' : 'Crée ton compte voyageur.'}</h1>
         <p className="mt-5 max-w-lg text-lg text-[#5d6d63]">
           Seul, à plusieurs ou en famille, ton compte garde ton profil voyageur et te reconnaît
@@ -197,15 +197,15 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
               className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
             <span>
               J'accepte les{' '}
-              <Link to="/conditions" className="font-bold text-[#c75b39]">conditions d'utilisation</Link>
+              <Link to="/conditions" className="font-bold text-[#a84a2e]">conditions d'utilisation</Link>
               {' '}(version {VERSION_CONDITIONS}) et la{' '}
-              <Link to="/confidentialite" className="font-bold text-[#c75b39]">confidentialité</Link>.
+              <Link to="/confidentialite" className="font-bold text-[#a84a2e]">confidentialité</Link>.
             </span>
           </label>
         )}
         {mode === 'connexion' && !oubli && (
           <p className="mt-3 text-sm">
-            <button type="button" className="font-bold text-[#c75b39]"
+            <button type="button" className="font-bold text-[#a84a2e]"
               onClick={() => { setOubli(true); setErreur(''); setInfo(''); }}>
               Mot de passe oublié ?
             </button>
@@ -214,7 +214,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         {oubli && (
           <p className="mt-3 text-sm text-[#5d6d63]">
             Indique ton adresse, on t'envoie un lien pour choisir un nouveau mot de passe.{' '}
-            <button type="button" className="font-bold text-[#c75b39]"
+            <button type="button" className="font-bold text-[#a84a2e]"
               onClick={() => { setOubli(false); setErreur(''); setInfo(''); }}>
               Revenir à la connexion
             </button>
@@ -227,8 +227,8 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         {erreur && <Message texte={erreur} erreur />}
         <p className="mt-6 text-center text-[#5d6d63]">
           {mode === 'connexion'
-            ? <>Pas de compte ? <Link to="/inscription" className="font-bold text-[#c75b39]">Créer ton compte</Link></>
-            : <>Déjà un compte ? <Link to="/connexion" className="font-bold text-[#c75b39]">Se connecter</Link></>}
+            ? <>Pas de compte ? <Link to="/inscription" className="font-bold text-[#a84a2e]">Créer ton compte</Link></>
+            : <>Déjà un compte ? <Link to="/connexion" className="font-bold text-[#a84a2e]">Se connecter</Link></>}
         </p>
         <LiensLegaux />
       </form>
@@ -284,7 +284,7 @@ export function ReinitialiserMotDePasse() {
 
   return (
     <section className={`${section} max-w-2xl`}>
-      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+      <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Ton compte</p>
       <h1 className={`${titre} mt-3`}>Nouveau mot de passe.</h1>
       <form className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm" onSubmit={soumettre} noValidate>
         {!configure && <PasBranche />}
@@ -304,7 +304,7 @@ export function ReinitialiserMotDePasse() {
         {info && <Message texte={info} />}
         {erreur && <Message texte={erreur} erreur />}
         <p className="mt-6 text-center text-[#5d6d63]">
-          <Link to="/connexion" className="font-bold text-[#c75b39]">Revenir à la connexion</Link>
+          <Link to="/connexion" className="font-bold text-[#a84a2e]">Revenir à la connexion</Link>
         </p>
         <LiensLegaux />
       </form>
@@ -367,7 +367,7 @@ export function RejoindreVoyage() {
 
   return (
     <section className={`${section} max-w-2xl`}>
-      <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Voyage partagé</p>
+      <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Voyage partagé</p>
       <h1 className={`${titre} mt-3`}>Rejoins le voyage, sur ton téléphone.</h1>
       <form onSubmit={(e) => void rejoindre(e)} className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
         {!configure && <PasBranche />}
@@ -489,7 +489,7 @@ export function TableauDeBord() {
   if (chargement) {
     return (
       <section className={section}>
-        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Ton compte</p>
         <h1 className={`${titre} mt-3`}>On vérifie ta session…</h1>
       </section>
     );
@@ -498,7 +498,7 @@ export function TableauDeBord() {
   if (!session) {
     return (
       <section className={`${section} max-w-2xl`}>
-        <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+        <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Ton compte</p>
         <h1 className={`${titre} mt-3`}>Connecte-toi pour voir ton compte.</h1>
         <div className="mt-8 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
           {!configure && <PasBranche />}
@@ -509,7 +509,7 @@ export function TableauDeBord() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/connexion" className="rounded-full bg-[#174f3a] px-7 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Se connecter</Link>
             <Link to="/inscription" className="rounded-full border border-[#174f3a] px-7 py-3.5 font-bold text-[#174f3a] hover:bg-[#dce8dd]">Créer ton compte</Link>
-            <Link to="/#preparer" className="rounded-full px-7 py-3.5 font-bold text-[#c75b39]">Préparer un voyage</Link>
+            <Link to="/#preparer" className="rounded-full px-7 py-3.5 font-bold text-[#a84a2e]">Préparer un voyage</Link>
           </div>
         </div>
         <LiensLegaux />
@@ -546,7 +546,7 @@ export function TableauDeBord() {
             <img src={avatarChoisi.img} alt={avatarChoisi.label} className="h-full w-full object-contain object-bottom" />
           </div>
           <div>
-            <p className="font-bold uppercase tracking-[0.16em] text-[#c75b39]">Ton compte</p>
+            <p className="font-bold uppercase tracking-[0.16em] text-[#a84a2e]">Ton compte</p>
             <h1 className={`${titre} mt-3`}>Bonjour{nom ? ` ${nom}` : ''}.</h1>
             <p className="mt-3 font-semibold text-[#5d6d63]">Connecté avec {masquerEmail(session.user.email)}</p>
           </div>
@@ -568,7 +568,7 @@ export function TableauDeBord() {
               enregistre-le connecté : liste, budget, voyageurs, animal, âges et propositions
               seront retrouvés sur tes autres appareils et pourront être partagés, chacun sur son téléphone.
             </p>
-            <Link to="/preparer" className="mt-6 inline-block rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#a84a2e]">
+            <Link to="/preparer" className="mt-6 inline-block rounded-full bg-[#a84a2e] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#8a3a1f]">
               Préparer un voyage
             </Link>
           </>

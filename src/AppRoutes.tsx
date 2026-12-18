@@ -1,12 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { REDIRECTIONS_ANCIENNES } from './data/seo';
 import Layout from './components/Layout';
 import Home from './pages/Home';
-import EspaceEnfant from './pages/EspaceEnfant';
-import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, PreparerVoyage, GpsItineraire, CarnetVoyage, NotFound } from './pages/Pages';
-import { Connexion, Inscription, ReinitialiserMotDePasse, RejoindreVoyage, TableauDeBord } from './pages/Account';
+const EspaceEnfant = lazy(() => import('./pages/EspaceEnfant'));
+const Pages = () => import('./pages/Pages');
+const Application = lazy(() => Pages().then((m) => ({ default: m.Application })));
+const Prix = lazy(() => Pages().then((m) => ({ default: m.Prix })));
+const APropos = lazy(() => Pages().then((m) => ({ default: m.APropos })));
+const Contact = lazy(() => Pages().then((m) => ({ default: m.Contact })));
+const Legal = lazy(() => Pages().then((m) => ({ default: m.Legal })));
+const FamilleUnivers = lazy(() => Pages().then((m) => ({ default: m.FamilleUnivers })));
+const PreparerVoyage = lazy(() => Pages().then((m) => ({ default: m.PreparerVoyage })));
+const GpsItineraire = lazy(() => Pages().then((m) => ({ default: m.GpsItineraire })));
+const CarnetVoyage = lazy(() => Pages().then((m) => ({ default: m.CarnetVoyage })));
+const NotFound = lazy(() => Pages().then((m) => ({ default: m.NotFound })));
+const Compte = () => import('./pages/Account');
+const Connexion = lazy(() => Compte().then((m) => ({ default: m.Connexion })));
+const Inscription = lazy(() => Compte().then((m) => ({ default: m.Inscription })));
+const ReinitialiserMotDePasse = lazy(() => Compte().then((m) => ({ default: m.ReinitialiserMotDePasse })));
+const RejoindreVoyage = lazy(() => Compte().then((m) => ({ default: m.RejoindreVoyage })));
+const TableauDeBord = lazy(() => Compte().then((m) => ({ default: m.TableauDeBord })));
+const Chargement = () => <p className="mx-auto max-w-6xl px-4 py-14 font-semibold text-[#5d6d63]">Chargement de ton voyage…</p>;
 
 export default function AppRoutes() {
   return (
+    <Suspense fallback={<Chargement />}>
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
@@ -50,7 +69,15 @@ export default function AppRoutes() {
             <p>Contact : bonjour@nomadlytravel.com.</p>
           </Legal>
         } />
+        {Object.entries(REDIRECTIONS_ANCIENNES).map(([ancien, cible]) => (
+          <Route key={ancien} path={ancien.slice(1)} element={<Navigate to={cible} replace />} />
+        ))}
+        <Route path="campervans/*" element={<Navigate to="/famille-van" replace />} />
         <Route path="vans/*" element={<Navigate to="/famille-van" replace />} />
+        <Route path="owner/*" element={<Navigate to="/a-propos" replace />} />
+        <Route path="guides/*" element={<Navigate to="/application" replace />} />
+        <Route path="community/*" element={<Navigate to="/" replace />} />
+        <Route path="kids/*" element={<Navigate to="/espace-enfant" replace />} />
         <Route path="itineraries/*" element={<Navigate to="/gps-itineraire" replace />} />
         <Route path="connexion" element={<Connexion />} />
         <Route path="inscription" element={<Inscription />} />
@@ -67,5 +94,6 @@ export default function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

@@ -13,7 +13,7 @@
     --popover-foreground: 150 26% 11%;
     --primary: 157 54% 20%;         /* #174f3a vert profond */
     --primary-foreground: 40 48% 93%;
-    --secondary: 17 55% 51%;        /* #c75b39 terracotta */
+    --secondary: 16 60% 41%;        /* #a84a2e terracotta texte/bouton */
     --secondary-foreground: 40 48% 93%;
     --muted: 40 42% 88%;
     --muted-foreground: 150 12% 40%;
@@ -24,7 +24,7 @@
     --border: 40 38% 82%;           /* #e2d5bd */
     --input: 40 38% 82%;
     --ring: 17 55% 51%;
-    --cta: 17 55% 51%;
+    --cta: 16 60% 41%;
     --cta-foreground: 40 48% 93%;
     --radius: 1.25rem;
     --sidebar-background: 40 48% 93%;
