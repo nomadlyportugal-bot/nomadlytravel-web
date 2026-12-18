@@ -5,9 +5,10 @@ import type { Univers } from '@/data/content';
 import { ChoixExplorateur, EXPLORATEURS, imageExplorateur, NomaAvatar, useExplorateurPartage } from './Brand';
 import { filtrerMissionMeteo, saisonHabituelle } from '@/data/liste';
 import { IDEES_PLAISIR } from '@/data/propositions';
+import { progressionExplorateur } from '@/data/reel';
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
-  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant, propositions, proposerObjetEnfant } = useExplorateurPartage();
+  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant, propositions, proposerObjetEnfant, etapes } = useExplorateurPartage();
   const [idee, setIdee] = useState('');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   // Objets imposés par les parents, plus les objets plaisir proposés par
@@ -24,6 +25,8 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
   // et trouver ici coche la ligne parents, sans étape locale séparée.
   const objetActuel = objets.find((o) => !trouves.includes(o));
   const fini = !objetActuel;
+  const etoilesEtapes = etapes.filter((e) => e.faite).length;
+  const progression = progressionExplorateur(trouves.length + etoilesEtapes);
 
   const avancer = (objet: string) => {
     if (!trouves.includes(objet)) setObjetsFaits(univers.id, [...trouves, objet]);
@@ -63,7 +66,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
             <div className="h-full bg-[#c75b39] transition-all" style={{ width: `${(trouves.length / total) * 100}%` }} />
           </div>
-          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Chaque objet trouvé gagne une étoile, des patchs pour Noma, et fait monter le niveau d'explorateur.</p>
+          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">{`Chaque objet trouvé et chaque étape terminée gagnent une étoile. Niveau : ${progression.niveau}. Patchs gagnés : ${progression.patchs.length ? progression.patchs.join(', ') : 'aucun pour le moment'}.${progression.prochainPatch ? ` Prochain : ${progression.prochainPatch}.` : ''}`}</p>
         </div>
       </div>
       {trouves.length > 0 && (
@@ -85,7 +88,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       )}
       {fini && (
         <div className="mt-6 text-center">
-          <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {total} étoiles gagnées avec Noma.</p>
+          <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {progression.etoiles} étoiles gagnées avec Noma, niveau {progression.niveau}.</p>
           <p className="mt-3 text-[#14231d]">Tes parents sont heureux de découvrir le résultat de tes missions ! Personne d'autre ne le voit.</p>
           <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
             <RotateCcw className="mr-2 h-4 w-4" /> Rejouer
