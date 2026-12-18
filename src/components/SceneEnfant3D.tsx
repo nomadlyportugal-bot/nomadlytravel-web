@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { UniversId } from '@/data/content';
-import { ASSETS, useExplorateurPartage, type ExplorateurId } from './Brand';
+import { ASSETS, EXPLORATEURS, imageExplorateur, useExplorateurPartage, type ExplorateurId } from './Brand';
 
 /**
  * Scène 3D de l'espace enfant, reprise du code Mission Sac de Franck
@@ -19,7 +19,8 @@ const STYLES: Record<ExplorateurId, { peau: string; cheveux: string; tenue: stri
   'garcon-noir': { peau: '#8a5638', cheveux: '#1c1410', tenue: '#7a8455', chapeau: '#d9c39a' },
 };
 export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
-  const { explorateur } = useExplorateurPartage();
+  const { explorateur, ageEnfant } = useExplorateurPartage();
+  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const hostRef = useRef<HTMLDivElement>(null);
   const [pret, setPret] = useState(false);
   const [echec, setEchec] = useState(false);
@@ -321,7 +322,7 @@ export default function SceneEnfant3D({ univers }: { univers: UniversId }) {
   if (echec) {
     return (
       <div className="flex h-[320px] items-end justify-center rounded-[2rem] bg-[#efe0c8] p-4 sm:h-[380px]" role="img" aria-label="Ton explorateur et Noma le petit crabe, prêts pour la mission">
-        <img src={ASSETS.explorateurHero} alt="" className="h-full object-contain" loading="lazy" />
+        <img src={imageExplorateur(choisi, ageEnfant)} alt="" className="h-full object-contain" loading="lazy" />
         <img src={ASSETS.nomaCompagnon} alt="" className="-ml-6 w-32 object-contain sm:w-40" loading="lazy" />
       </div>
     );
