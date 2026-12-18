@@ -66,7 +66,7 @@ export default function Home() {
           <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c75b39]">Mode famille · Noma</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Prépare le voyage avec NOMA</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Nomme ton explorateur et démarre les missions avec ton compagnon NOMA, le petit crabe. Le petit explorateur n'a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom.</p>
+            <p className="mt-4 text-lg text-[#5d6d63]">Nomme ton explorateur et démarre les missions avec ton compagnon NOMA, le petit crabe. Petit de 4 à 7 ans ou adolescent de 8 à 16 ans, ton explorateur n'a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom.</p>
             <ul className="mt-6 space-y-2.5 font-semibold">
               <li>Nomme ton explorateur</li>
               <li>Réussis les missions et gagne des étoiles</li>

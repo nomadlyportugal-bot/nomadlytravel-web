@@ -6,7 +6,8 @@
  * aussi un jeu, détaillé avec Franck plus tard : ici on montre le duo et
  * l'univers, sans règles inventées, sans prix, sans promesse de vente.
  * Les explorateurs 3D, chapeau beige à badge ours et gilet kaki, forment
- * une série de quatre adultes et quatre enfants fournie par Franck.
+ * une série fournie par Franck : quatre petits de 4 à 7 ans, les mêmes
+ * quatre personnages adolescents de 8 à 16 ans, et quatre adultes parents.
  * Le petit explorateur n'a pas de nom : chaque enfant le nomme lui-même,
  * ou il prend le nom de l'enfant. Ton explorateur porte ton nom.
  * Règle couleur 70-25-5 : fond sable crème dominant, texte et secondaire
@@ -17,18 +18,25 @@ import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
-import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
+import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
 
-/** Les quatre explorateurs sans nom : chaque enfant choisit le sien et le nomme. */
+/** Les quatre explorateurs sans nom, en continuité d'âge : petit de 4 à
+ * 7 ans, puis le même personnage adolescent de 8 à 16 ans. */
 export const EXPLORATEURS = [
-  { id: 'garcon-brun', label: 'Explorateur cheveux bruns', img: explorateurHero },
-  { id: 'fille-brune', label: 'Exploratrice cheveux bouclés', img: exploratriceBrune },
-  { id: 'fille-blonde', label: 'Exploratrice blonde', img: exploratriceBlonde },
-  { id: 'garcon-noir', label: 'Explorateur cheveux bouclés courts', img: explorateurNoir },
+  { id: 'garcon-brun', label: 'Explorateur cheveux bruns', imgPetit: petitGarconBrun, imgAdolescent: explorateurHero },
+  { id: 'fille-brune', label: 'Exploratrice cheveux bouclés', imgPetit: petiteFilleBrune, imgAdolescent: exploratriceBrune },
+  { id: 'fille-blonde', label: 'Exploratrice blonde', imgPetit: petiteFilleBlonde, imgAdolescent: exploratriceBlonde },
+  { id: 'garcon-noir', label: 'Explorateur cheveux bouclés courts', imgPetit: petitGarconNoir, imgAdolescent: explorateurNoir },
 ] as const;
 export type ExplorateurId = (typeof EXPLORATEURS)[number]['id'];
+export type TrancheAgeEnfant = 'petit' | 'adolescent';
+export const trancheAgeEnfant = (age: number): TrancheAgeEnfant => age <= 7 ? 'petit' : 'adolescent';
+export const libelleTrancheAge = (age: number) => trancheAgeEnfant(age) === 'petit' ? 'Petit explorateur, 4 à 7 ans' : 'Explorateur adolescent, 8 à 16 ans';
+export const imageExplorateur = (explorateur: (typeof EXPLORATEURS)[number], age: number) =>
+  trancheAgeEnfant(age) === 'petit' ? explorateur.imgPetit : explorateur.imgAdolescent;
+export const explorateursPourAge = (age: number) => EXPLORATEURS.map((e) => ({ ...e, img: imageExplorateur(e, age) }));
 
 /** Les quatre avatars adultes, même série explorateur que les enfants. */
 export const AVATARS_ADULTES = [
@@ -55,7 +63,7 @@ export type AssistantParents = {
   budgetPostes: BudgetPostes; depenses: Depense[];
 };
 type EtatPartage = {
-  explorateur: ExplorateurId; prenom: string;
+  explorateur: ExplorateurId; ageEnfant: number; prenom: string;
   universParents: UniversId;
   objetsEnfant: Record<UniversId, string[]>;
   objetsFaits: Record<UniversId, string[]>;
@@ -65,6 +73,7 @@ type EtatPartage = {
 const CLE_SESSION = 'nomadly-session-v1';
 const etatPartage: EtatPartage = {
   explorateur: 'garcon-brun',
+  ageEnfant: 6,
   prenom: '',
   universParents: 'velo',
   objetsEnfant: {
@@ -84,6 +93,7 @@ try {
   if (brut) {
     const lu = JSON.parse(brut) as Partial<EtatPartage>;
     if (lu.explorateur && EXPLORATEURS.some((e) => e.id === lu.explorateur)) etatPartage.explorateur = lu.explorateur;
+    if (Number.isInteger(lu.ageEnfant)) etatPartage.ageEnfant = Math.min(16, Math.max(4, lu.ageEnfant as number));
     if (typeof lu.prenom === 'string') etatPartage.prenom = lu.prenom.slice(0, 30);
     if (lu.universParents && lu.universParents in UNIVERS) etatPartage.universParents = lu.universParents;
     if (lu.assistant && typeof lu.assistant === 'object') {
@@ -133,8 +143,10 @@ export function useExplorateurPartage() {
   useEffect(() => { const f = () => setTick((t) => t + 1); abonnes.add(f); return () => { abonnes.delete(f); }; }, []);
   return {
     explorateur: etatPartage.explorateur,
+    ageEnfant: etatPartage.ageEnfant,
     prenom: etatPartage.prenom,
     setExplorateur: (id: ExplorateurId) => { etatPartage.explorateur = id; notifier(); },
+    setAgeEnfant: (age: number) => { etatPartage.ageEnfant = Math.min(16, Math.max(4, Math.round(age) || 4)); notifier(); },
     setPrenom: (v: string) => { etatPartage.prenom = v.slice(0, 30); notifier(); },
     objetsEnfant: etatPartage.objetsEnfant,
     universParents: etatPartage.universParents,
@@ -171,13 +183,39 @@ export function useExplorateurPartage() {
   };
 }
 
-export function ChoixExplorateur({ value, onChange, compact = false }: { value: ExplorateurId; onChange: (id: ExplorateurId) => void; compact?: boolean }) {
+export function ChoixAgeEnfant({ compact = false }: { compact?: boolean }) {
+  const { ageEnfant, setAgeEnfant } = useExplorateurPartage();
   return (
     <div>
-      <p className="text-sm font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon, puis donne-lui ton nom.</p>
+      <p className="text-sm font-extrabold text-[#14231d]">Quel âge a ton enfant ?</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Âge de ton enfant">
+          {Array.from({ length: 13 }, (_, i) => i + 4).map((age) => (
+            <button key={age} type="button" role="radio" aria-checked={ageEnfant === age} aria-label={`${age} ans`}
+              onClick={() => setAgeEnfant(age)}
+              className={`${compact ? 'h-9 min-w-9 px-2' : 'h-11 min-w-11 px-3'} rounded-full border-2 text-sm font-extrabold transition ${ageEnfant === age ? 'border-[#c75b39] bg-[#c75b39] text-white shadow' : 'border-[#e2d5bd] bg-white text-[#174f3a] hover:border-[#174f3a]'}`}>
+              {age}
+            </button>
+          ))}
+        </div>
+        <span className="rounded-full bg-[#dce8dd] px-3 py-1.5 text-sm font-extrabold text-[#174f3a]" aria-live="polite">
+          {ageEnfant} ans · {libelleTrancheAge(ageEnfant)}
+        </span>
+      </div>
+      <p className="mt-2 text-sm font-semibold text-[#5d6d63]">4 à 7 ans, petit explorateur. 8 à 16 ans, le même personnage en adolescent.</p>
+    </div>
+  );
+}
+
+export function ChoixExplorateur({ value, onChange, compact = false }: { value: ExplorateurId; onChange: (id: ExplorateurId) => void; compact?: boolean }) {
+  const { ageEnfant } = useExplorateurPartage();
+  return (
+    <div>
+      <ChoixAgeEnfant compact={compact} />
+      <p className="mt-5 text-sm font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon, puis donne-lui ton nom.</p>
       <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Choix de ton explorateur">
-        {EXPLORATEURS.map((e) => (
-          <button key={e.id} type="button" role="radio" aria-checked={value === e.id} aria-label={e.label} title={e.label}
+        {explorateursPourAge(ageEnfant).map((e) => (
+          <button key={e.id} type="button" role="radio" aria-checked={value === e.id} aria-label={`${e.label}, ${libelleTrancheAge(ageEnfant).toLowerCase()}`} title={e.label}
             onClick={() => onChange(e.id)}
             className={`${compact ? 'h-16 w-14' : 'h-20 w-16'} overflow-hidden rounded-2xl border-[3px] bg-[#efe0c8] transition ${value === e.id ? 'border-[#c75b39] shadow-lg' : 'border-white opacity-80 hover:opacity-100'}`}>
             <img src={e.img} alt="" className="h-full w-full object-contain" loading="lazy" />
@@ -243,14 +281,16 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
   };
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setInterval(() => setIndex((i) => (i + 1) % EXPLORATEURS.length), 2000);
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % (EXPLORATEURS.length * 2)), 2000);
     return () => window.clearInterval(t);
   }, []);
-  const actuel = EXPLORATEURS[index];
+  const personnage = EXPLORATEURS[index % EXPLORATEURS.length];
+  const ageHero = index < EXPLORATEURS.length ? 6 : 12;
+  const actuel = { ...personnage, img: imageExplorateur(personnage, ageHero) };
   return (
     <div className={`relative mx-auto max-w-[540px] ${className}`}>
       <div className="relative h-[400px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8] sm:h-[460px]" role="img"
-        aria-label="Les quatre explorateurs sans nom, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à leurs pieds">
+        aria-label="Les quatre explorateurs sans nom, petits de 4 à 7 ans puis adolescents de 8 à 16 ans, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à leurs pieds">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
         {/* Une seule scène, un seul sol : l'explorateur entier en pied, Noma
             petit, posé au sol à côté des chaussures, hauteur du genou au
@@ -259,7 +299,7 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
         <img key={actuel.id} src={actuel.img} alt="" loading="eager"
           className="absolute bottom-0 left-[7%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl sm:left-[15%]" />
         <div className="absolute bottom-2 left-3 z-20 flex gap-1.5" aria-hidden="true">
-          {EXPLORATEURS.map((e, i) => <span key={e.id} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
+          {EXPLORATEURS.flatMap((e) => [`${e.id}-petit`, `${e.id}-adolescent`]).map((cle, i) => <span key={cle} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
         </div>
         {nomaAnime ? (
           <div ref={sceneNomaRef} className="noma-scene absolute bottom-0 right-[4%] z-20 w-[26%] max-w-[132px]"
@@ -279,7 +319,7 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
         )}
       </div>
       <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
-        {actuel.label}, sans nom, en pied avec Noma le petit crabe. Les quatre explorateurs défilent : à ton enfant de choisir le sien.
+        {actuel.label}, {libelleTrancheAge(ageHero).toLowerCase()}, sans nom, en pied avec Noma le petit crabe. Les quatre personnages grandissent avec ton enfant.
       </p>
       {avecBouton && (
         <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">
@@ -298,13 +338,17 @@ export function NomaFamily({ className = 'w-full' }: { className?: string }) {
 /** Le petit explorateur sans nom, petit format pour la mission enfants. */
 export function ExplorateurSolo({ className = 'h-28 w-auto', prenom = '' }: { className?: string; prenom?: string }) {
   const nom = prenom.trim();
-  return <img src={explorateurMission} alt={nom ? `${nom}, ton explorateur, au chapeau beige` : 'Le petit explorateur sans nom, au chapeau beige'} width={420} height={739} className={`${className} object-contain`} loading="lazy" />;
+  const { explorateur, ageEnfant } = useExplorateurPartage();
+  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
+  return <img src={imageExplorateur(choisi, ageEnfant)} alt={nom ? `${nom}, ton explorateur, au chapeau beige` : 'Ton explorateur sans nom, au chapeau beige'} width={420} height={760} className={`${className} object-contain`} loading="lazy" />;
 }
 
 /** Avatar visage du petit explorateur sans nom, pour profils et écrans compte. */
 export function ExplorateurAvatar({ className = 'h-14 w-14', prenom = '' }: { className?: string; prenom?: string }) {
   const nom = prenom.trim();
-  return <img src={explorateurAvatar} alt={nom ? `Visage de ${nom}, ton explorateur` : 'Visage du petit explorateur sans nom'} width={360} height={360} className={`${className} rounded-full border-2 border-white object-cover shadow`} loading="lazy" />;
+  const { explorateur, ageEnfant } = useExplorateurPartage();
+  const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
+  return <span className={`${className} inline-block overflow-hidden rounded-full border-2 border-white bg-[#efe0c8] shadow`}><img src={imageExplorateur(choisi, ageEnfant)} alt={nom ? `Visage de ${nom}, ton explorateur` : 'Visage de ton explorateur sans nom'} width={360} height={360} className="h-full w-full scale-[1.65] object-contain object-top" loading="lazy" /></span>;
 }
 
 /** Avatar de Noma, le petit crabe compagnon. */

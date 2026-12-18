@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Star, Award, Map, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
 import MissionNoma from '@/components/MissionNoma';
 import SceneEnfant3D from '@/components/SceneEnfant3D';
-import { EXPLORATEURS, NomaAvatar, useExplorateurPartage, ASSETS } from '@/components/Brand';
+import { ChoixAgeEnfant, EXPLORATEURS, explorateursPourAge, imageExplorateur, libelleTrancheAge, NomaAvatar, useExplorateurPartage, ASSETS } from '@/components/Brand';
 import { UNIVERS, type UniversId } from '@/data/content';
 
 /**
@@ -12,7 +12,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
  * Démonstration locale : rien n'est envoyé ni enregistré.
  */
 export default function EspaceEnfant() {
-  const { explorateur, setExplorateur, prenom, setPrenom, universParents } = useExplorateurPartage();
+  const { explorateur, ageEnfant, setExplorateur, prenom, setPrenom, universParents } = useExplorateurPartage();
   const [universId, setUniversId] = useState<UniversId>('velo');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   const nom = prenom.trim();
@@ -27,7 +27,7 @@ export default function EspaceEnfant() {
             {nom ? `Salut ${nom}, on part avec Noma ?` : 'Ton espace, ton explorateur, tes missions.'}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">
-            Ici, l'enfant choisit son explorateur, fille ou garçon, et lui donne son nom. Il propose des objets en mission jeu avec Noma, le petit crabe compagnon, et ses parents valident dans leur partie. Étoiles, patchs et niveaux à gagner.
+            Ici, l'enfant indique son âge, choisit son explorateur, fille ou garçon, et lui donne son nom. Petit de 4 à 7 ans, adolescent de 8 à 16 ans, même personnage qui grandit. Il propose des objets en mission jeu avec Noma, le petit crabe compagnon, et ses parents valident dans leur partie. Étoiles, patchs et niveaux à gagner.
           </p>
           <p className="mt-3 flex items-center gap-2 font-semibold text-[#174f3a]">
             <ShieldCheck className="h-5 w-5" /> Les parents gardent la main : l'enfant propose, ils valident. Jamais visible par des inconnus.
@@ -40,10 +40,12 @@ export default function EspaceEnfant() {
         <h2 className="font-display text-3xl font-bold text-[#14231d] sm:text-4xl">1. Configure ton explorateur</h2>
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
           <div>
-            <p className="font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon :</p>
+            <ChoixAgeEnfant />
+            <p className="mt-6 font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon :</p>
+            <p className="mt-1 text-sm font-semibold text-[#5d6d63]">{ageEnfant} ans · {libelleTrancheAge(ageEnfant)}</p>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4" role="radiogroup" aria-label="Choix de ton explorateur">
-              {EXPLORATEURS.map((e) => (
-                <button key={e.id} type="button" role="radio" aria-checked={explorateur === e.id} aria-label={e.label}
+              {explorateursPourAge(ageEnfant).map((e) => (
+                <button key={e.id} type="button" role="radio" aria-checked={explorateur === e.id} aria-label={`${e.label}, ${libelleTrancheAge(ageEnfant).toLowerCase()}`}
                   onClick={() => setExplorateur(e.id)}
                   className={`overflow-hidden rounded-[1.5rem] border-4 bg-[#efe0c8] transition ${explorateur === e.id ? 'border-[#c75b39] shadow-xl' : 'border-white opacity-80 hover:opacity-100'}`}>
                   <img src={e.img} alt="" className="aspect-[3/5] w-full object-contain" loading="lazy" />
@@ -53,21 +55,21 @@ export default function EspaceEnfant() {
                 </button>
               ))}
             </div>
-            <label className="mt-8 block min-w-0 font-extrabold text-[#14231d]"><span className="block">2. Donne-lui ton nom, ou invente le sien</span>
+            <label className="mt-8 block min-w-0 font-extrabold text-[#14231d]"><span className="block">Donne-lui ton nom, ou invente le sien</span>
               <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={30}
                 placeholder="À toi de le nommer"
                 className="mt-2 w-full max-w-md rounded-2xl border-2 border-[#e2d5bd] bg-white px-5 py-4 text-lg font-bold text-[#14231d] outline-none focus:border-[#c75b39]" />
-              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : il prend le tien. Gardé dans cet onglet seulement, rien n'est envoyé.</span>
+              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Ton explorateur n'a pas de nom : il prend le tien, petit ou adolescent selon ton âge. Gardé dans cet onglet seulement, rien n'est envoyé.</span>
             </label>
           </div>
           <div className="mx-auto w-full max-w-[420px]">
             <div className="relative h-[440px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8]">
               <div aria-hidden="true" className="absolute bottom-[3%] left-[8%] right-[6%] h-8 rounded-[50%] bg-[#14231d]/15 blur-md" />
-              <img key={choisi.id} src={choisi.img} alt={nom ? `${nom}, ${choisi.label.toLowerCase()}, en pied` : `${choisi.label} sans nom, en pied`} className="absolute bottom-0 left-[12%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl" />
+              <img key={`${choisi.id}-${ageEnfant}`} src={imageExplorateur(choisi, ageEnfant)} alt={nom ? `${nom}, ${choisi.label.toLowerCase()}, en pied` : `${choisi.label} sans nom, en pied`} className="absolute bottom-0 left-[12%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl" />
               <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon" className="absolute bottom-[1%] right-[4%] z-20 w-[42%] max-w-[190px] object-contain" />
             </div>
             <p className="mt-3 text-center font-extrabold text-[#14231d]">
-              {nom ? `${nom} et Noma, prêts à préparer le voyage !` : 'Ton explorateur et Noma, prêts à préparer le voyage !'}
+              {nom ? `${nom}, ${libelleTrancheAge(ageEnfant).toLowerCase()}, et Noma, prêts à préparer le voyage !` : `Ton ${libelleTrancheAge(ageEnfant).toLowerCase()} et Noma, prêts à préparer le voyage !`}
             </p>
           </div>
         </div>

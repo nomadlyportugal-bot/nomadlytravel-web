@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Star, RotateCcw, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Univers } from '@/data/content';
-import { ChoixExplorateur, EXPLORATEURS, NomaAvatar, useExplorateurPartage } from './Brand';
+import { ChoixExplorateur, EXPLORATEURS, imageExplorateur, NomaAvatar, useExplorateurPartage } from './Brand';
 import { filtrerMissionMeteo, saisonHabituelle } from '@/data/liste';
 import { IDEES_PLAISIR } from '@/data/propositions';
 
 export default function MissionNoma({ univers, sansConfiguration = false }: { univers: Univers; sansConfiguration?: boolean }) {
-  const { explorateur, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant, propositions, proposerObjetEnfant } = useExplorateurPartage();
+  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, objetsEnfant, objetsFaits, setObjetsFaits, assistant, propositions, proposerObjetEnfant } = useExplorateurPartage();
   const [idee, setIdee] = useState('');
   const choisi = EXPLORATEURS.find((e) => e.id === explorateur) ?? EXPLORATEURS[0];
   // Objets imposés par les parents, plus les objets plaisir proposés par
@@ -34,7 +34,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
     <div className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-6 shadow-sm" aria-label="Mission avec Noma le crabe, démonstration">
       <div className="flex items-start justify-between gap-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[#c75b39]">Mode Noma · Mission jeu, démonstration</p>
-        <span className="-mt-2 flex shrink-0 items-end"><img src={choisi.img} alt={prenomExplorateur.trim() ? `${prenomExplorateur.trim()}, ton explorateur, en pied` : "Ton explorateur sans nom, en pied"} className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-2 h-20 w-24" /></span>
+        <span className="-mt-2 flex shrink-0 items-end"><img src={imageExplorateur(choisi, ageEnfant)} alt={prenomExplorateur.trim() ? `${prenomExplorateur.trim()}, ton explorateur, en pied` : "Ton explorateur sans nom, en pied"} className="h-28 w-auto object-contain" /><NomaAvatar className="-ml-2 h-20 w-24" /></span>
       </div>
       {!sansConfiguration && <div className="mt-4"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>}
       {!sansConfiguration && <label className="mt-4 block font-bold text-[#14231d]">Le prénom de ton explorateur

@@ -170,7 +170,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
                 <label className="mt-5 block font-bold">Prénom de l'explorateur de ton enfant
                   <input maxLength={30} value={prenomExplorateur} onChange={(e) => setPrenomExplorateur(e.target.value)}
                     className={champ} placeholder="À choisir par ton enfant" />
-                  <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Le petit explorateur n'a pas de nom : ton enfant le nomme lui-même, ou il prend son nom. Noma, le petit crabe, l'accompagne.</span>
+                  <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">Ton enfant le nomme lui-même, ou il prend son nom. Petit de 4 à 7 ans, adolescent de 8 à 16 ans. Noma, le petit crabe, l'accompagne.</span>
                 </label>
               </>
             )}
@@ -311,6 +311,7 @@ export function ReinitialiserMotDePasse() {
 
 export function TableauDeBord() {
   const { configure, chargement, session, deconnecterCompte, oublierSessionLocale } = useCompte();
+  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } = useExplorateurPartage();
   const naviguer = useNavigate();
   const [profil, setProfil] = useState<ProfilCompte | null>(null);
   const [nom, setNom] = useState('');
@@ -545,6 +546,17 @@ export function TableauDeBord() {
             </button>
           </div>
         </div>
+      </div>
+      <div className="mt-6 rounded-[2rem] border border-[#e2d5bd] bg-white p-7">
+        <h2 className="font-display text-2xl font-bold">L'explorateur de ton enfant</h2>
+        <p className="mt-2 text-[#5d6d63]">Âge, personnage et prénom restent pour l'instant dans cet onglet, comme le voyage en préparation. Ils suivent ton enfant dans son espace et ses missions.</p>
+        <div className="mt-5"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
+        <label className="mt-5 block max-w-md font-bold">Prénom de son explorateur
+          <input maxLength={30} value={prenomExplorateur} onChange={(e) => setPrenomExplorateur(e.target.value)}
+            className={champ} placeholder="À choisir par ton enfant" />
+          <span className="mt-1.5 block text-sm font-semibold text-[#5d6d63]">{ageEnfant} ans : {ageEnfant <= 7 ? 'petit explorateur, 4 à 7 ans' : 'explorateur adolescent, 8 à 16 ans'}. Le même personnage grandit avec lui.</span>
+        </label>
+        <Link to="/espace-enfant" className="mt-5 inline-block rounded-full bg-[#174f3a] px-7 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Ouvrir l'espace enfant</Link>
       </div>
       <LiensLegaux />
     </section>
