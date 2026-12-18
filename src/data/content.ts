@@ -65,7 +65,7 @@ export const UNIVERS: Record<UniversId, Univers> = {
 export const FAQ = [
   {
     q: 'Qui est Noma ?',
-    r: 'Noma, c\u2019est le petit crabe compagnon, en peluche, qui accompagne les enfants dans leurs missions. Le petit explorateur, lui, n\u2019a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom. Ton explorateur porte ton nom.',
+    r: 'Noma, c\u2019est le petit crabe compagnon qui accompagne les enfants dans leurs missions. Le petit explorateur, lui, n\u2019a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom. Ton explorateur porte ton nom.',
   },
   {
     q: 'Qui décide des affaires de l\u2019enfant ?',
@@ -73,22 +73,22 @@ export const FAQ = [
   },
   {
     q: 'C\u2019est gratuit ?',
-    r: 'Le cœur de la préparation reste gratuit : créer un voyage, générer la liste, la répartir et préparer avec les enfants. Une offre premium est envisagée plus tard pour du confort en plus, jamais pour débloquer la préparation.',
+    r: 'Nomadly web est gratuit : créer un voyage, générer et répartir la liste, suivre le budget, enregistrer étapes et carnet, préparer avec les enfants. Aucun paiement n’est demandé sur ce site.',
   },
   {
     q: 'Faut-il créer un compte ?',
-    r: 'Non, tu peux préparer ton voyage sans compte. Si tu en crées un, il est réel et garde ton profil privé. Sans compte, le voyage préparé reste dans cet onglet. Connecté, tu peux sauvegarder voyage, liste et budget, les retrouver sur tes autres appareils et inviter les autres voyageurs : chacun rejoint avec son compte et son prénom, sur son téléphone. Le code d’invitation expire et ne donne aucun accès sans connexion.',
+    r: 'Non, tu peux préparer ton voyage sans compte : il est enregistré sur cet appareil. Avec un compte, tu sauvegardes voyage, liste, budget, étapes et carnet, tu les retrouves sur tes autres appareils et tu invites les autres voyageurs. Chacun rejoint avec son compte et son prénom, sur son téléphone. Le code d’invitation expire et ne donne aucun accès sans connexion.',
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',
-    r: 'Non. Ton enfant propose des objets en mission avec Noma, tu valides dans ta partie avant que ça entre dans la liste. Personne d\u2019autre ne le voit. Pas de discussion avec des inconnus, pas de position publique.',
+    r: 'Il n’y a ni profil enfant public, ni messagerie, ni position demandée. Ton enfant propose des objets en mission avec Noma, tu valides dans ta partie. Dans un voyage partagé, seuls les membres acceptés voient le prénom, l’âge et les propositions déclarés dans ce voyage.',
   },
   {
     q: 'Quels voyages sont concernés ?',
-    r: 'Tous les voyageurs en itinérance douce, seul, à plusieurs ou en famille : vélo, van ou camping-car, randonnée et road trip. La famille a son mode dédié avec Noma. Avion, bateau et kayak sont en liste d\u2019attente.',
+    r: 'Tous les voyageurs en itinérance douce, seul, à plusieurs ou en famille : vélo, van ou camping-car, randonnée et road trip. La famille a son mode dédié avec Noma.',
   },
   {
-    q: 'L\u2019application existe déjà ?',
-    r: 'Une première version iOS a été validée par l\u2019App Store le 14 décembre 2026 et elle est en cours de refonte. Le lien public arrivera quand la nouvelle version rouvrira.',
+    q: 'Où utiliser Nomadly ?',
+    r: 'Nomadly s’utilise sur ce site, sur téléphone et ordinateur. Aucun téléchargement d’application n’est proposé sur ce site.',
   },
 ];

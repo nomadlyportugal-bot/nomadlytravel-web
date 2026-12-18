@@ -9,7 +9,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
 /**
  * Espace enfant dédié : gaming, configuration de l'explorateur par l'enfant
  * lui-même, missions avec Noma le crabe. Séparé de l'espace parents.
- * Même voyage que les parents dans cet onglet ; sauvegarde seulement via le compte des parents, pas encore de compte enfant séparé multi-appareils.
+ * Même voyage que les parents, enregistré sur cet appareil et dans le compte des parents quand ils sauvegardent. Petit via les parents, adolescent membre supervisé.
  */
 export default function EspaceEnfant() {
   const { explorateur, ageEnfant, setExplorateur, prenom, setPrenom, universParents } = useExplorateurPartage();
@@ -59,7 +59,7 @@ export default function EspaceEnfant() {
               <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={30}
                 placeholder="À toi de le nommer"
                 className="mt-2 w-full max-w-md rounded-2xl border-2 border-[#e2d5bd] bg-white px-5 py-4 text-lg font-bold text-[#14231d] outline-none focus:border-[#c75b39]" />
-              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Ton explorateur n'a pas de nom : il prend le tien, petit ou adolescent selon ton âge. Gardé dans ce voyage et cet onglet, inclus seulement si les parents sauvegardent le voyage sur leur compte.</span>
+              <span className="mt-2 block text-sm font-semibold text-[#5d6d63]">Ton explorateur n'a pas de nom : il prend le tien, petit ou adolescent selon ton âge. Enregistré sur cet appareil et dans le voyage des parents quand ils le sauvegardent.</span>
             </label>
           </div>
           <div className="mx-auto w-full max-w-[420px]">
@@ -119,9 +119,9 @@ export default function EspaceEnfant() {
             <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage complet, pour tous, reste côté adultes : liste répartie, budget, rappels, sauvegarde et partage du voyage. C'est là que les parents valident les objets proposés par l'enfant en mission. Petit de 4 à 7 ans via les parents ; adolescent de 8 à 16 ans membre supervisé sur son téléphone si le voyage est partagé.</p>
           </div>
           <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer notre voyage</Link>
-          <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#c75b39]"><Map className="h-5 w-5" /> Voir le GPS prévu en V2</Link>
+          <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#c75b39]"><Map className="h-5 w-5" /> Voir le GPS et les étapes</Link>
         </div>
-        <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#5d6d63]"><Sparkles className="h-4 w-4 text-[#c75b39]" /> Noma n'est pas qu'une peluche, c'est aussi un jeu. Présentation détaillée plus tard, aucun prix annoncé.</p>
+        <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#5d6d63]"><Sparkles className="h-4 w-4 text-[#c75b39]" /> Noma accompagne tes missions dans Nomadly. Aucune peluche n’est vendue sur ce site.</p>
       </section>
     </div>
   );

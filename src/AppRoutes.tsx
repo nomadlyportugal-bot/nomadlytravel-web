@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import EspaceEnfant from './pages/EspaceEnfant';
-import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, PreparerVoyage, GpsItineraire, CarnetVoyage, Tribu, NotFound } from './pages/Pages';
+import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, PreparerVoyage, GpsItineraire, CarnetVoyage, NotFound } from './pages/Pages';
 import { Connexion, Inscription, ReinitialiserMotDePasse, RejoindreVoyage, TableauDeBord } from './pages/Account';
 
 export default function AppRoutes() {
@@ -15,7 +15,6 @@ export default function AppRoutes() {
         <Route path="application" element={<Application />} />
         <Route path="gps-itineraire" element={<GpsItineraire />} />
         <Route path="carnet-voyage" element={<CarnetVoyage />} />
-        <Route path="tribu" element={<Tribu />} />
         <Route path="prix" element={<Prix />} />
         <Route path="a-propos" element={<APropos />} />
         <Route path="contact" element={<Contact />} />
@@ -24,29 +23,33 @@ export default function AppRoutes() {
         <Route path="famille-rando" element={<FamilleUnivers id="rando" />} />
         <Route path="mentions-legales" element={
           <Legal titrePage="Mentions légales">
-            <p>[Raison sociale à compléter]</p>
-            <p>[Adresse à compléter]</p>
-            <p>[Numéro d'immatriculation à compléter]</p>
-            <p>Contact : nomadly.portugal@gmail.com</p>
-            <p>[Hébergeur à compléter selon le déploiement choisi]</p>
-            <p>[Dépôt de marque : à compléter quand le dépôt européen sera fait]</p>
+            <p>Nomadly est un service web de préparation et d’organisation de voyage, porté par Franck Salomon et Bruno Dos Santos.</p>
+            <p>Contact : <a className="font-bold text-[#174f3a]" href="mailto:bonjour@nomadlytravel.com">bonjour@nomadlytravel.com</a></p>
+            <p>Le site est hébergé sur GitHub Pages. Les comptes et voyages sauvegardés sont hébergés chez Supabase en Europe.</p>
+            <p>Aucun paiement n’est demandé sur ce site. Aucune peluche et aucun téléchargement d’application mobile ne sont vendus ou proposés ici.</p>
           </Legal>
         } />
         <Route path="confidentialite" element={
           <Legal titrePage="Confidentialité">
-            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Sans compte, le voyage que tu prépares reste dans cet onglet et une liste enregistrée reste sur ton appareil. Connecté, si tu choisis de sauvegarder un voyage, sa liste, son budget, ses voyageurs déclarés, les âges des enfants, l'animal et les propositions sont enregistrés en Europe pour être retrouvés sur tes autres appareils. Si le propriétaire partage le voyage, chaque membre accepté avec son compte voit et peut modifier ce voyage partagé depuis son téléphone. Le lien ou le code d’invitation expire, peut être régénéré ou fermé, et ne donne aucun accès sans compte connecté. Le code n’est pas conservé en clair sur le serveur. Pour ajouter une personne adulte, prénom et e-mail d’invitation peuvent être enregistrés ; cet e-mail reste visible par le propriétaire seulement, jamais par les autres membres, et il est retiré des exports partagés. Si le propriétaire clique sur l’envoi des invitations, Nomadly envoie à ces adultes un e-mail avec le lien du voyage et garde un journal d’envoi privé au propriétaire, statut et date, pour éviter les doublons. Aucun e-mail d’invitation n’est envoyé à un enfant ou à un adolescent.</p>
-            <p>Les enfants ne sont jamais visibles par des inconnus : un adolescent de 8 à 16 ans peut rejoindre comme membre supervisé sur invitation des parents, avec prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage ; un petit de 4 à 7 ans propose des objets en mission via les parents, qui valident avant que ça entre dans la liste. Le propriétaire peut révoquer un membre ; supprimer le voyage ou son compte propriétaire supprime le voyage partagé pour tous.</p>
-            <p>[Responsable du traitement du compte, des voyages et des invitations à compléter]</p>
-            <p>[Durée de conservation du compte, des voyages et des journaux d'invitation à compléter]</p>
+            <p>Sans compte, ton voyage, tes étapes, ton carnet et tes rappels sont enregistrés sur cet appareil pour rester consultables hors ligne. Les e-mails des adultes invités ne sont pas conservés dans cette copie appareil.</p>
+            <p>Si tu crées un compte, ton adresse e-mail, ton profil privé et les voyages que tu choisis de sauvegarder sont enregistrés chez Supabase en Europe. Un voyage sauvegardé contient liste, budget, dépenses, étapes, carnet, rappels, voyageurs déclarés, âges des enfants, animal et propositions enfant.</p>
+            <p>Si le propriétaire partage un voyage, chaque membre accepté avec son compte voit et peut modifier ce voyage. Le lien ou code d’invitation expire, peut être régénéré ou fermé, et ne donne aucun accès sans connexion. Le code n’est pas conservé en clair sur le serveur. L’e-mail d’invitation d’un adulte est visible par le propriétaire seulement et retiré des exports partagés. Si le propriétaire demande l’envoi des invitations, Nomadly envoie l’e-mail aux adultes sélectionnés et conserve un journal privé de statut et de date pour éviter les doublons. Aucun e-mail d’invitation n’est adressé à un enfant ou à un adolescent.</p>
+            <p>Il n’y a ni profil enfant public, ni messagerie, ni position d’enfant demandée. Un adolescent de 8 à 16 ans peut rejoindre un voyage comme membre supervisé sur invitation, avec prénom et âge déclarés dans le voyage. Un petit de 4 à 7 ans propose des objets via les parents, qui valident.</p>
+            <p>Ta position actuelle n’est lue que si tu cliques sur Ma position et autorises ton navigateur. Elle s’affiche sur cet écran, n’est ni enregistrée ni partagée par Nomadly. La météo du départ envoie la destination saisie à Open-Meteo. Les liens carte et itinéraire ouvrent OpenStreetMap ou Google Maps avec les lieux que tu as saisis.</p>
+            <p>Nomadly utilise le stockage local de ton navigateur pour la session connectée, le voyage sur cet appareil et le fonctionnement hors ligne. Aucun cookie publicitaire n’est déposé par Nomadly.</p>
+            <p>Tu peux exporter tes données depuis ton compte, supprimer un voyage dont tu es propriétaire, quitter un voyage partagé et supprimer ton compte depuis ton tableau de bord. Pour exercer tes droits d’accès, de rectification ou d’effacement, écris à bonjour@nomadlytravel.com depuis l’adresse de ton compte.</p>
           </Legal>
         } />
         <Route path="conditions" element={
           <Legal titrePage="Conditions d'utilisation">
-            <p>Nomadly aide à préparer un voyage, seul, à plusieurs ou en famille. Le compte voyageur est réel : il garde ton profil privé. Sans compte, le voyage préparé reste dans l'onglet. Connecté, tu peux le sauvegarder, le partager avec des membres acceptés chacun sur son téléphone, quitter un voyage partagé, et seul le propriétaire peut inviter, révoquer ou supprimer le voyage.</p>
-            <p>[Conditions complètes à rédiger au lancement commercial, avec l'offre premium si elle est confirmée.]</p>
+            <p>Nomadly aide à préparer et organiser un voyage, seul, à plusieurs ou en famille : liste Qui prend quoi, budget, étapes, rappels, carnet et missions enfant. Le service web est gratuit et aucun paiement n’est demandé sur ce site.</p>
+            <p>Sans compte, le voyage est enregistré sur cet appareil. Connecté, tu peux le sauvegarder, le partager avec des membres acceptés, quitter un voyage partagé, et seul le propriétaire peut inviter, révoquer un membre ou supprimer le voyage.</p>
+            <p>Le propriétaire est responsable des personnes qu’il invite et des informations déclarées dans le voyage. Un adolescent ne rejoint un voyage partagé que sur invitation et sous la responsabilité des adultes qui l’invitent. Un petit enfant utilise l’espace enfant sous la supervision de ses parents.</p>
+            <p>Les listes, budgets conseillés, rappels, cartes externes et météos sont des aides à la préparation. Vérifie toujours papiers, réservations, conditions de route, météo et règles locales avant de partir. Nomadly ne remplace ni les services d’urgence, ni les professionnels du voyage, de la santé ou de la sécurité.</p>
+            <p>Tu t’engages à ne pas utiliser Nomadly pour exposer un enfant, contacter un inconnu, publier des informations trompeuses ou accéder au voyage d’une autre personne sans invitation. Nomadly peut fermer un accès utilisé contrairement à ces règles.</p>
+            <p>Contact : bonjour@nomadlytravel.com.</p>
           </Legal>
         } />
-        {/* Anciennes routes de l'ancien produit : redirigées vers l'organisateur de voyage */}
         <Route path="vans/*" element={<Navigate to="/famille-van" replace />} />
         <Route path="itineraries/*" element={<Navigate to="/gps-itineraire" replace />} />
         <Route path="connexion" element={<Connexion />} />

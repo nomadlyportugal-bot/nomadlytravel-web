@@ -19,8 +19,13 @@ export interface AssistantSnapshot {
   budget: string; coches: string[]; attributions: Record<string, string>;
   budgetPostes: BudgetPostes; depenses: Depense[];
 }
+export interface EtapeVoyage { id: string; nom: string; type: string; date: string; note: string; faite: boolean; }
+export interface EntreeCarnet { id: string; titre: string; texte: string; humeur: string; date: string; }
 export interface VoyageSnapshot {
   version: 1;
+  etapes: EtapeVoyage[];
+  carnet: EntreeCarnet[];
+  rappelsFaits: string[];
   universId: UniversId;
   explorateur: string;
   ageEnfant: number;
@@ -65,8 +70,11 @@ export function validerVoyageSnapshot(brut: unknown): VoyageSnapshot | null {
   const agesBruts = Array.isArray(a.agesEnfants)
     ? a.agesEnfants.filter((x: unknown) => Number.isInteger(x)).map((x: number) => Math.min(16, Math.max(4, x))) : [];
   const agesEnfants = Array.from({ length: enfants }, (_, i) => agesBruts[i] ?? (i === 0 ? 6 : 12));
+  const etapes: EtapeVoyage[] = Array.isArray(s.etapes) ? s.etapes.filter((e:any)=>e&&typeof e.nom==='string'&&e.nom.trim()).slice(0,50).map((e:any,i:number)=>({id:texte(e.id,50,`etape-${i}`),nom:texte(e.nom,80),type:['Départ','Pause','Étape du soir','Arrivée','Activité'].includes(e.type)?e.type:'Étape du soir',date:texte(e.date,10),note:texte(e.note,240),faite:e.faite===true})) : [];
+  const carnet: EntreeCarnet[] = Array.isArray(s.carnet) ? s.carnet.filter((e:any)=>e&&typeof e.titre==='string'&&e.titre.trim()).slice(0,100).map((e:any,i:number)=>({id:texte(e.id,50,`carnet-${i}`),titre:texte(e.titre,90),texte:texte(e.texte,2000),humeur:texte(e.humeur,30,'Joie'),date:texte(e.date,10)})) : [];
   return {
     version: 1,
+    etapes, carnet, rappelsFaits: listeTextes(s.rappelsFaits,100,80),
     universId,
     explorateur: ['garcon-brun', 'fille-brune', 'fille-blonde', 'garcon-noir'].includes(s.explorateur) ? s.explorateur : 'garcon-brun',
     ageEnfant: entier(s.ageEnfant, 4, 16, 6),
@@ -109,6 +117,9 @@ export function snapshotDepuisListeLocale(brut: unknown, base: VoyageSnapshot): 
   const l = brut as Record<string, any>;
   return validerVoyageSnapshot({
     ...base,
+    etapes: l.etapes ?? base.etapes,
+    carnet: l.carnet ?? base.carnet,
+    rappelsFaits: l.rappelsFaits ?? base.rappelsFaits,
     universId: l.universId,
     niveauxOuverts: l.niveauxOuverts,
     assistant: {

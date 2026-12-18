@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bike, BookOpen, BusFront, Footprints, Map, Users, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
+import { Bike, BookOpen, BusFront, Footprints, Map, CircleUserRound, Home, ChevronDown, Star, ListChecks } from 'lucide-react';
 import { Logo2027 } from './Brand';
 
 export function Logo() { return <Logo2027 />; }
@@ -32,10 +32,9 @@ export default function Layout() {
       '/': 'Nomadly · Prépare, vis et garde tes voyages',
       '/preparer': 'Préparer ton voyage · Nomadly',
       '/espace-enfant': 'Espace enfant · Nomadly',
-      '/application': "L'application · Nomadly",
+      '/application': 'Nomadly sur le web · Nomadly',
       '/gps-itineraire': 'GPS et itinéraire · Nomadly',
       '/carnet-voyage': 'Carnet de voyage · Nomadly',
-      '/tribu': 'La tribu des voyageurs · Nomadly',
       '/prix': 'Prix · Nomadly',
       '/a-propos': 'À propos · Nomadly',
       '/contact': 'Contact · Nomadly',
@@ -125,7 +124,7 @@ export default function Layout() {
               <Star className="h-4 w-4 fill-current" /> Espace enfant
             </NavLink>
             <NavLink to="/gps-itineraire" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>GPS</NavLink>
-            <NavLink to="/tribu" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>Tribu</NavLink>
+            <NavLink to="/carnet-voyage" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>Carnet</NavLink>
             <NavLink to="/prix" className={({ isActive }) => `${lien({ isActive })} hidden lg:block`}>Prix</NavLink>
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -153,7 +152,6 @@ export default function Layout() {
           ))}
           <Link to="/gps-itineraire" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Map className="h-6 w-6 text-[#174f3a]" /> GPS et itinéraire</Link>
           <Link to="/carnet-voyage" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><BookOpen className="h-6 w-6 text-[#174f3a]" /> Carnet de voyage</Link>
-          <Link to="/tribu" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]"><Users className="h-6 w-6 text-[#174f3a]" /> La tribu</Link>
           <Link to="/prix" onClick={() => setMenuMobile(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 font-bold text-[#14231d] hover:bg-[#f7f1e5]">Prix</Link>
         </div>
       )}
@@ -183,14 +181,13 @@ export default function Layout() {
             <Link to="/famille-velo" className="flex items-center gap-2 hover:text-[#a84a2e]"><Bike className="h-4 w-4" /> À vélo</Link>
             <Link to="/famille-van" className="flex items-center gap-2 hover:text-[#a84a2e]"><BusFront className="h-4 w-4" /> En van</Link>
             <Link to="/famille-rando" className="flex items-center gap-2 hover:text-[#a84a2e]"><Footprints className="h-4 w-4" /> En rando</Link>
-            <Link to="/gps-itineraire" className="hover:text-[#a84a2e]">GPS et itinéraire · V2</Link>
-            <Link to="/carnet-voyage" className="hover:text-[#a84a2e]">Carnet de voyage · V2</Link>
-            <Link to="/tribu" className="hover:text-[#a84a2e]">La tribu · V3</Link>
+            <Link to="/gps-itineraire" className="hover:text-[#a84a2e]">GPS et itinéraire</Link>
+            <Link to="/carnet-voyage" className="hover:text-[#a84a2e]">Carnet de voyage</Link>
           </nav>
           <nav aria-label="Nomadly" className="flex flex-col gap-3">
             <p className="font-display text-lg font-bold">Nomadly</p>
             <Link to="/espace-enfant" className="font-bold text-[#a84a2e] hover:text-[#c75b39]">⭐ Espace enfant</Link>
-            <Link to="/application" className="hover:text-[#a84a2e]">L'application</Link>
+            <Link to="/application" className="hover:text-[#a84a2e]">Nomadly sur le web</Link>
             <Link to="/prix" className="hover:text-[#a84a2e]">Prix</Link>
             <Link to="/a-propos" className="hover:text-[#a84a2e]">À propos</Link>
             <Link to="/contact" className="hover:text-[#a84a2e]">Contact</Link>

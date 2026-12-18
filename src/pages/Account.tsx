@@ -59,8 +59,7 @@ function Message({ texte, erreur = false }: { texte: string; erreur?: boolean })
 function PasBranche() {
   return (
     <p className="rounded-2xl bg-[#efe0c8] p-4 font-semibold text-[#14231d]" role="note">
-      Le compte n'est pas encore branché sur le serveur. Tu peux préparer ton voyage tout de suite,
-      sans compte, il reste dans cet onglet.
+      La connexion au compte est indisponible sur cet appareil. Tu peux préparer ton voyage sans compte, enregistré sur cet appareil.
     </p>
   );
 }
@@ -165,7 +164,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
                 className="mt-1 h-5 w-5 shrink-0 accent-[#174f3a]" />
               <span>
                 Je voyage en famille : ajouter l'explorateur de mon enfant.
-                <span className="block text-sm font-normal">Optionnel, tu peux aussi le faire plus tard, ou voyager sans enfant.</span>
+                <span className="block text-sm font-normal">Optionnel, tu peux aussi voyager sans enfant.</span>
               </span>
             </label>
             {modeFamille && (
@@ -348,7 +347,7 @@ export function RejoindreVoyage() {
     setErreur(''); setInfo('');
     const souci = validerRejoindre(prenom, role, role === 'teen' ? age : null, code);
     if (souci) { setErreur(souci); return; }
-    if (!session) { setErreur('Connecte-toi ou crée ton compte avant de rejoindre le voyage. Le code reste gardé dans cet onglet.'); return; }
+    if (!session) { setErreur('Connecte-toi ou crée ton compte avant de rejoindre le voyage. Le code reste enregistré sur cet appareil.'); return; }
     setEnCours(true);
     try {
       const { trip_id } = await rejoindreVoyage(session, code, prenom, role, role === 'teen' ? age : null);
@@ -380,7 +379,7 @@ export function RejoindreVoyage() {
         {!chargement && !session && (
           <div className="mt-6 rounded-2xl bg-[#efe0c8] p-5">
             <p className="font-bold text-[#14231d]">D’abord, connecte-toi ou crée ton compte.</p>
-            <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Le code d’invitation reste gardé dans cet onglet pendant la connexion.</p>
+            <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Le code d’invitation reste enregistré sur cet appareil pendant la connexion.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link to="/connexion?retour=/rejoindre" className="rounded-full bg-[#174f3a] px-6 py-3 font-bold text-white">Se connecter</Link>
               <Link to="/inscription?retour=/rejoindre" className="rounded-full border-2 border-[#174f3a] px-6 py-3 font-bold text-[#174f3a]">Créer mon compte</Link>
@@ -505,7 +504,7 @@ export function TableauDeBord() {
           {!configure && <PasBranche />}
           <p className="mt-4 text-lg text-[#5d6d63]">
             Cette page est réservée aux voyageurs connectés. Ton voyage en préparation reste
-            accessible sans compte, dans cet onglet.
+            accessible sans compte, enregistré sur cet appareil.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/connexion" className="rounded-full bg-[#174f3a] px-7 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Se connecter</Link>
@@ -524,6 +523,8 @@ export function TableauDeBord() {
     [Wallet, 'Ton budget', 'Budget par postes, prévu et dépensé, coût par voyageur.', '/preparer'],
     [Sparkles, 'Propositions à valider', 'En mode famille, ton enfant propose, tu valides avant que ça entre dans la liste.', '/preparer'],
     [Users, 'Espace enfant', 'Les missions avec Noma, seulement si tu voyages en famille.', '/espace-enfant'],
+    [Compass, 'GPS et étapes', 'Étapes, carte, itinéraire et position seulement avec ton autorisation.', '/gps-itineraire'],
+    [ListChecks, 'Carnet et rappels', 'Souvenirs texte datés et rappels calculés depuis tes dates.', '/carnet-voyage'],
   ] as const;
 
   async function action(cle: string, fn: () => Promise<void>) {
