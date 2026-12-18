@@ -3,7 +3,7 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import EspaceEnfant from './pages/EspaceEnfant';
 import { Application, Prix, APropos, Contact, Legal, FamilleUnivers, PreparerVoyage, GpsItineraire, CarnetVoyage, Tribu, NotFound } from './pages/Pages';
-import { Connexion, Inscription, ReinitialiserMotDePasse, TableauDeBord } from './pages/Account';
+import { Connexion, Inscription, ReinitialiserMotDePasse, RejoindreVoyage, TableauDeBord } from './pages/Account';
 
 export default function AppRoutes() {
   return (
@@ -34,15 +34,15 @@ export default function AppRoutes() {
         } />
         <Route path="confidentialite" element={
           <Legal titrePage="Confidentialité">
-            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Sans compte, le voyage que tu prépares reste dans cet onglet et une liste enregistrée reste sur ton appareil. Connecté, si tu choisis de sauvegarder un voyage, sa liste, son budget, ses voyageurs déclarés, les âges des enfants, l'animal et les propositions sont enregistrés sur ton compte privé en Europe pour être retrouvés sur tes autres appareils. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
-            <p>Les enfants ne sont jamais visibles par des inconnus : ils proposent des objets en mission et les parents valident avant que ça entre dans la liste.</p>
+            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Sans compte, le voyage que tu prépares reste dans cet onglet et une liste enregistrée reste sur ton appareil. Connecté, si tu choisis de sauvegarder un voyage, sa liste, son budget, ses voyageurs déclarés, les âges des enfants, l'animal et les propositions sont enregistrés en Europe pour être retrouvés sur tes autres appareils. Si le propriétaire partage le voyage, chaque membre accepté avec son compte voit et peut modifier ce voyage partagé depuis son téléphone. Le lien ou le code d’invitation expire, peut être régénéré ou fermé, et ne donne aucun accès sans compte connecté. Le code n’est pas conservé en clair sur le serveur. Pour ajouter une personne adulte, prénom et e-mail d’invitation peuvent être enregistrés ; cet e-mail reste visible par le propriétaire seulement, jamais par les autres membres, et il est retiré des exports partagés.</p>
+            <p>Les enfants ne sont jamais visibles par des inconnus : un adolescent de 8 à 16 ans peut rejoindre comme membre supervisé sur invitation des parents, avec prénom, âge et explorateur seulement, aucun e-mail enfant collecté dans le voyage ; un petit de 4 à 7 ans propose des objets en mission via les parents, qui valident avant que ça entre dans la liste. Le propriétaire peut révoquer un membre ; supprimer le voyage ou son compte propriétaire supprime le voyage partagé pour tous.</p>
             <p>[Responsable du traitement des e-mails de la bêta à compléter]</p>
             <p>[Durée de conservation des e-mails de la bêta à compléter]</p>
           </Legal>
         } />
         <Route path="conditions" element={
           <Legal titrePage="Conditions d'utilisation">
-            <p>Nomadly aide à préparer un voyage, seul, à plusieurs ou en famille. Le compte voyageur est réel : il garde ton profil privé. Sans compte, le voyage préparé reste dans l'onglet. Connecté, tu peux le sauvegarder sur ton compte privé et le supprimer depuis ton tableau de bord.</p>
+            <p>Nomadly aide à préparer un voyage, seul, à plusieurs ou en famille. Le compte voyageur est réel : il garde ton profil privé. Sans compte, le voyage préparé reste dans l'onglet. Connecté, tu peux le sauvegarder, le partager avec des membres acceptés chacun sur son téléphone, quitter un voyage partagé, et seul le propriétaire peut inviter, révoquer ou supprimer le voyage.</p>
             <p>[Conditions complètes à rédiger au lancement commercial, avec l'offre premium si elle est confirmée.]</p>
           </Legal>
         } />
@@ -51,6 +51,7 @@ export default function AppRoutes() {
         <Route path="itineraries/*" element={<Navigate to="/gps-itineraire" replace />} />
         <Route path="connexion" element={<Connexion />} />
         <Route path="inscription" element={<Inscription />} />
+        <Route path="rejoindre" element={<RejoindreVoyage />} />
         <Route path="tableau-de-bord" element={<TableauDeBord />} />
         <Route path="reinitialiser-mot-de-passe" element={<ReinitialiserMotDePasse />} />
         <Route path="admin" element={<Navigate to="/" replace />} />

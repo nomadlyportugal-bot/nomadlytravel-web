@@ -23,6 +23,7 @@ interface ContexteCompte {
   deconnecterCompte: () => Promise<void>;
   adopterSession: (s: SessionCompte) => Promise<SessionCompte>;
   oublierSessionLocale: () => void;
+  obtenirSessionFraiche: (force?: boolean) => Promise<SessionCompte | null>;
 }
 
 const Contexte = createContext<ContexteCompte | null>(null);
@@ -114,6 +115,16 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     await deconnecterServeur(actuelle);
   }, [session, appliquer]);
 
+  const obtenirSessionFraiche = useCallback(async (force = false) => {
+    if (!session) return null;
+    if (!force && session.expires_at * 1000 > Date.now() + 120_000) return session;
+    const fraiche = await rafraichir(session);
+    const utilisateur = await utilisateurCourant(fraiche);
+    const complete = { ...fraiche, user: utilisateur };
+    appliquer(complete);
+    return complete;
+  }, [session, appliquer]);
+
   const oublierSessionLocale = useCallback(() => appliquer(null), [appliquer]);
 
   return (
@@ -127,6 +138,7 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
         deconnecterCompte,
         adopterSession,
         oublierSessionLocale,
+        obtenirSessionFraiche,
       }}
     >
       {children}

@@ -1,99 +1,225 @@
 import { appelCompte, ErreurCompte, type SessionCompte } from './supabase';
 import {
-  depensesVersTripExpenses, titreVoyage, validerVoyageSnapshot,
+  depensesVersTripExpenses, fusionnerEmailsAdultesProprietaire, lignesVersPackingItems,
+  snapshotSansEmailsAdultes, titreVoyage, validerVoyageSnapshot,
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { lignesVersPackingItems } from '@/data/voyage';
+import { normaliserCodeInvitation, type RoleRejoindre } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
   start_date: string; end_date: string; transport: string;
   mode: string | null; profile: string | null;
   created_at: string; updated_at: string;
+  my_role?: string | null;
+  share_enabled?: boolean;
+  share_expires_at?: string | null;
   client_state?: unknown;
+}
+
+export interface MembreVoyage {
+  id: string; name: string; role: string; age: number | null;
+  setup: string | null; invite_status: string | null;
+  client_key: string | null; is_me: boolean; invite_email?: string | null;
+  joined_at: string | null; revoked_at: string | null;
 }
 
 const champs = 'id,title,destination,start_date,end_date,transport,mode,profile,created_at,updated_at';
 const erreurMigration = (e: unknown) => {
   if (e instanceof ErreurCompte && (e.statut === 404 || e.code === 'PGRST202' || e.code === '42703'))
-    return new ErreurCompte("La sauvegarde voyage n'est pas encore activée côté serveur. Ton voyage reste sur cet appareil, rien n'a été perdu.", e.statut, e.code);
+    return new ErreurCompte("Le partage et la sauvegarde partagée ne sont pas encore activés côté serveur. Ton voyage reste sur cet appareil, rien n'a été perdu.", e.statut, e.code);
   return e;
 };
+const migrationAbsente = (e: unknown) =>
+  e instanceof ErreurCompte && (e.statut === 404 || e.code === 'PGRST202' || e.code === '42703');
 
 export async function listerVoyages(session: SessionCompte): Promise<VoyageCompte[]> {
   try {
-    return await appelCompte<VoyageCompte[]>(
+    return await appelCompte<VoyageCompte[]>('/rest/v1/rpc/list_nomadly_trips', {
+      methode: 'POST', session, corps: {},
+    });
+  } catch (e) {
+    if (!migrationAbsente(e)) throw erreurMigration(e);
+    // Avant application du lot C : les voyages du propriétaire restent visibles.
+    const voyages = await appelCompte<VoyageCompte[]>(
       `/rest/v1/trips?owner_id=eq.${encodeURIComponent(session.user.id)}&select=${champs}&order=updated_at.desc`,
       { session },
     );
-  } catch (e) { throw erreurMigration(e); }
+    return voyages.map((v) => ({ ...v, my_role: 'owner', share_enabled: false, share_expires_at: null }));
+  }
 }
 
 export async function sauvegarderVoyage(
   session: SessionCompte, snapshot: VoyageSnapshot,
   lignes: LigneListe[], estCochee: (l: LigneListe) => boolean,
-  voyageId?: string | null,
+  voyageId?: string | null, expectedUpdatedAt?: string | null,
 ): Promise<string> {
   const propre = validerVoyageSnapshot(snapshot);
   if (!propre) throw new ErreurCompte('Voyage illisible, sauvegarde annulée sans toucher au compte.');
+  const corps = {
+    p_trip_id: voyageId || null,
+    p_title: titreVoyage(propre),
+    p_destination: propre.assistant.destination || 'Destination à définir',
+    p_start_date: propre.assistant.depart || null,
+    p_end_date: propre.assistant.retour || null,
+    p_transport: propre.universId,
+    p_mode: propre.universId,
+    p_profile: propre.assistant.profil,
+    // Jamais d'e-mail adulte dans le snapshot partagé lisible par les membres.
+    p_state: snapshotSansEmailsAdultes(propre),
+    p_packing_items: lignesVersPackingItems(lignes, estCochee),
+    p_trip_expenses: depensesVersTripExpenses(propre),
+    p_trip_participants: voyageursVersTripParticipants(propre),
+  };
   try {
     const id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
       methode: 'POST', session,
-      corps: {
-        p_trip_id: voyageId || null,
-        p_title: titreVoyage(propre),
-        p_destination: propre.assistant.destination || 'Destination à définir',
-        p_start_date: propre.assistant.depart || null,
-        p_end_date: propre.assistant.retour || null,
-        p_transport: propre.universId,
-        p_mode: propre.universId,
-        p_profile: propre.assistant.profil,
-        p_state: propre,
-        p_packing_items: lignesVersPackingItems(lignes, estCochee),
-        p_trip_expenses: depensesVersTripExpenses(propre),
-        p_trip_participants: voyageursVersTripParticipants(propre),
-      },
+      corps: { ...corps, p_expected_updated_at: expectedUpdatedAt || null },
     });
     if (!id) throw new ErreurCompte('Sauvegarde sans confirmation du serveur. Réessaie.');
     return id;
-  } catch (e) { throw erreurMigration(e); }
+  } catch (e) {
+    if (migrationAbsente(e)) {
+      // Repli lot B propriétaire seulement, avant migration lot C.
+      try {
+        const id = await appelCompte<string>('/rest/v1/rpc/save_nomadly_trip', {
+          methode: 'POST', session, corps,
+        });
+        if (id) return id;
+      } catch { /* message lot C ci-dessous */ }
+    }
+    throw erreurMigration(e);
+  }
 }
 
 export async function chargerVoyage(session: SessionCompte, id: string): Promise<{ voyage: VoyageCompte; snapshot: VoyageSnapshot }> {
   try {
-    const lignes = await appelCompte<VoyageCompte[]>(
-      `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&owner_id=eq.${encodeURIComponent(session.user.id)}&select=${champs},client_state`,
-      { session },
-    );
+    let lignes: VoyageCompte[];
+    try {
+      lignes = await appelCompte<VoyageCompte[]>(
+        `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&select=${champs},share_enabled,share_expires_at,client_state`,
+        { session },
+      );
+    } catch (e) {
+      if (!migrationAbsente(e)) throw e;
+      lignes = await appelCompte<VoyageCompte[]>(
+        `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&owner_id=eq.${encodeURIComponent(session.user.id)}&select=${champs},client_state`,
+        { session },
+      );
+      lignes = lignes.map((v) => ({ ...v, my_role: 'owner', share_enabled: false, share_expires_at: null }));
+    }
     const voyage = lignes[0];
-    const snapshot = voyage ? validerVoyageSnapshot(voyage.client_state) : null;
-    if (!voyage || !snapshot) throw new ErreurCompte('Voyage introuvable sur ton compte.');
+    let snapshot = voyage ? validerVoyageSnapshot(voyage.client_state) : null;
+    if (!voyage || !snapshot) throw new ErreurCompte('Voyage introuvable sur ton compte, ou accès révoqué.');
+    if (!voyage.my_role) {
+      const liste = await listerVoyages(session).catch(() => []);
+      voyage.my_role = liste.find((v) => v.id === id)?.my_role ?? null;
+    }
+    if (voyage.my_role === 'owner') {
+      const membres = await listerMembresVoyage(session, id).catch(() => []);
+      snapshot = fusionnerEmailsAdultesProprietaire(snapshot, membres);
+    } else {
+      snapshot = snapshotSansEmailsAdultes(snapshot);
+    }
     return { voyage, snapshot };
   } catch (e) { throw erreurMigration(e); }
 }
 
 export async function supprimerVoyage(session: SessionCompte, id: string) {
   try {
+    await appelCompte('/rest/v1/rpc/delete_nomadly_trip', {
+      methode: 'POST', session, corps: { p_trip_id: id },
+    });
+  } catch (e) {
+    if (!migrationAbsente(e)) throw erreurMigration(e);
     await appelCompte(
       `/rest/v1/trips?id=eq.${encodeURIComponent(id)}&owner_id=eq.${encodeURIComponent(session.user.id)}`,
       { methode: 'DELETE', session, entetes: { Prefer: 'return=minimal' } },
     );
+  }
+}
+
+export async function creerInvitation(session: SessionCompte, voyageId: string, jours = 7) {
+  try {
+    const lignes = await appelCompte<Array<{ code: string; expires_at: string }>>(
+      '/rest/v1/rpc/create_nomadly_invite',
+      { methode: 'POST', session, corps: { p_trip_id: voyageId, p_days: jours } },
+    );
+    if (!lignes[0]?.code) throw new ErreurCompte('Invitation sans code confirmé. Réessaie.');
+    return lignes[0];
   } catch (e) { throw erreurMigration(e); }
 }
 
-/** Export complet : voyages du propriétaire et lignes miroir associées. */
+export async function desactiverInvitation(session: SessionCompte, voyageId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/disable_nomadly_invite', {
+      methode: 'POST', session, corps: { p_trip_id: voyageId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function rejoindreVoyage(
+  session: SessionCompte, code: string, prenom: string,
+  role: RoleRejoindre, age: number | null,
+) {
+  try {
+    const lignes = await appelCompte<Array<{ trip_id: string; role: string }>>(
+      '/rest/v1/rpc/join_nomadly_trip',
+      {
+        methode: 'POST', session,
+        corps: {
+          p_code: normaliserCodeInvitation(code),
+          p_name: prenom.trim().slice(0, 30),
+          p_role: role,
+          p_age: role === 'teen' ? age : null,
+        },
+      },
+    );
+    if (!lignes[0]?.trip_id) throw new ErreurCompte('Voyage rejoint sans confirmation. Réessaie.');
+    return lignes[0];
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function listerMembresVoyage(session: SessionCompte, voyageId: string): Promise<MembreVoyage[]> {
+  try {
+    return await appelCompte<MembreVoyage[]>('/rest/v1/rpc/list_nomadly_trip_members', {
+      methode: 'POST', session, corps: { p_trip_id: voyageId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function revoquerMembre(session: SessionCompte, voyageId: string, participantId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/revoke_nomadly_member', {
+      methode: 'POST', session,
+      corps: { p_trip_id: voyageId, p_participant_id: participantId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function quitterVoyage(session: SessionCompte, voyageId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/leave_nomadly_trip', {
+      methode: 'POST', session, corps: { p_trip_id: voyageId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+/** Export : voyages propriétaire et partagés, sans code, sans identifiant de compte et sans e-mail des membres. */
 export async function exporterVoyages(session: SessionCompte) {
   const voyages = await listerVoyages(session);
   const details = [];
   for (const voyage of voyages) {
     const [charge, packing_items, trip_expenses, trip_participants] = await Promise.all([
       chargerVoyage(session, voyage.id),
-      appelCompte(`/rest/v1/packing_items?trip_id=eq.${encodeURIComponent(voyage.id)}&select=*&order=created_at.asc`, { session }),
-      appelCompte(`/rest/v1/trip_expenses?trip_id=eq.${encodeURIComponent(voyage.id)}&select=*&order=created_at.asc`, { session }),
-      appelCompte(`/rest/v1/trip_participants?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,name,role,age,setup,invite_status,noma_stars,created_at&order=created_at.asc`, { session }),
+      appelCompte(`/rest/v1/packing_items?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,title,subtitle,category,is_checked,from_noma,created_at&order=created_at.asc`, { session }),
+      appelCompte(`/rest/v1/trip_expenses?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,category,planned_amount,spent_amount,day_label,note,created_at&order=created_at.asc`, { session }),
+      appelCompte(`/rest/v1/trip_participants?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,name,role,age,setup,invite_status,noma_stars,client_key,joined_at,revoked_at,created_at&order=created_at.asc`, { session })
+        .catch(() => appelCompte(`/rest/v1/trip_participants?trip_id=eq.${encodeURIComponent(voyage.id)}&select=id,name,role,age,setup,invite_status,noma_stars,created_at&order=created_at.asc`, { session })),
     ]);
-    details.push({ ...voyage, etat: charge.snapshot, packing_items, trip_expenses, trip_participants });
+    const { client_state: _ignore, ...voyageSansEtatBrut } = voyage;
+    details.push({ ...voyageSansEtatBrut, etat: snapshotSansEmailsAdultes(charge.snapshot), packing_items, trip_expenses, trip_participants });
   }
   return details;
 }

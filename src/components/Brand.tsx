@@ -61,7 +61,7 @@ export type AssistantParents = {
   etape: number; profil: ProfilVoyage; destination: string; duree: number; lessive: 'oui' | 'non';
   depart: string; retour: string;
   adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
-  prenomsAdultes: string[]; prenomsEnfants: string[];
+  prenomsAdultes: string[]; emailsAdultes: string[]; prenomsEnfants: string[];
   animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
   conditions: { bivouac: boolean; location: boolean; etranger: boolean };
   budget: string; coches: string[];
@@ -89,7 +89,7 @@ const etatPartage: EtatPartage = {
   },
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [],
-  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
+  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], emailsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -118,6 +118,7 @@ try {
         agesEnfants: Array.isArray(a.agesEnfants) ? a.agesEnfants.filter((x) => Number.isInteger(x)).map((x) => Math.min(16, Math.max(4, x))).slice(0, 10) : [6, 12],
         bebes: Number.isInteger(a.bebes) ? Math.min(6, Math.max(0, a.bebes)) : 0,
         prenomsAdultes: Array.isArray(a.prenomsAdultes) ? a.prenomsAdultes.filter((x) => typeof x === 'string').map((x) => x.slice(0, 30)).slice(0, 10) : [],
+        emailsAdultes: Array.isArray(a.emailsAdultes) ? a.emailsAdultes.filter((x) => typeof x === 'string').map((x) => x.trim().toLowerCase().slice(0, 120)).slice(0, 10) : [],
         prenomsEnfants: Array.isArray(a.prenomsEnfants) ? a.prenomsEnfants.filter((x) => typeof x === 'string').map((x) => x.slice(0, 30)).slice(0, 10) : [],
         animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
         animalNombre: Number.isInteger(a.animalNombre) ? Math.min(6, Math.max(1, a.animalNombre)) : 1,

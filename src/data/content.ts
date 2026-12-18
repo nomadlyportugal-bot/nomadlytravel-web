@@ -77,7 +77,7 @@ export const FAQ = [
   },
   {
     q: 'Faut-il créer un compte ?',
-    r: 'Non, tu peux préparer ton voyage sans compte. Si tu en crées un, il est réel et garde ton profil privé. Sans compte, le voyage préparé reste dans cet onglet. Connecté, tu peux sauvegarder voyage, liste et budget sur ton compte et les retrouver sur tes autres appareils. Le lien copié ne contient ni destination, ni budget, ni choix.',
+    r: 'Non, tu peux préparer ton voyage sans compte. Si tu en crées un, il est réel et garde ton profil privé. Sans compte, le voyage préparé reste dans cet onglet. Connecté, tu peux sauvegarder voyage, liste et budget, les retrouver sur tes autres appareils et inviter les autres voyageurs : chacun rejoint avec son compte et son prénom, sur son téléphone. Le code d’invitation expire et ne donne aucun accès sans connexion.',
   },
   {
     q: 'Mes enfants sont-ils visibles par d\u2019autres personnes ?',

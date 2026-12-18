@@ -1,0 +1,206 @@
+import { useEffect, useState } from 'react';
+import { Check, Copy, Link2, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
+import type { SessionCompte } from '@/lib/supabase';
+import { ErreurCompte } from '@/lib/supabase';
+import {
+  creerInvitation, desactiverInvitation, listerMembresVoyage,
+  quitterVoyage, revoquerMembre, type MembreVoyage, type VoyageCompte,
+} from '@/lib/voyages';
+import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPartage } from '@/data/partage';
+
+export default function PartageVoyage({
+  session, voyage, onChanged, onLeft,
+}: {
+  session: SessionCompte;
+  voyage: VoyageCompte;
+  onChanged?: () => void;
+  onLeft?: () => void;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const [membres, setMembres] = useState<MembreVoyage[]>([]);
+  const [code, setCode] = useState('');
+  const [expireLe, setExpireLe] = useState<string | null>(voyage.share_expires_at ?? null);
+  const [actif, setActif] = useState(Boolean(voyage.share_enabled));
+  const [enCours, setEnCours] = useState('');
+  const [message, setMessage] = useState('');
+  const [erreur, setErreur] = useState('');
+  const proprietaire = peutGererPartage(voyage.my_role);
+
+  const chargerMembres = async () => {
+    setMembres(await listerMembresVoyage(session, voyage.id));
+  };
+
+  useEffect(() => {
+    if (!ouvert) return;
+    let annule = false;
+    listerMembresVoyage(session, voyage.id)
+      .then((m) => { if (!annule) setMembres(m); })
+      .catch((e) => { if (!annule) setErreur(e instanceof ErreurCompte ? e.message : 'Membres illisibles pour le moment.'); });
+    return () => { annule = true; };
+  }, [ouvert, session, voyage.id]);
+
+  async function action(cle: string, fn: () => Promise<void>) {
+    setErreur(''); setMessage(''); setEnCours(cle);
+    try { await fn(); }
+    catch (e) { setErreur(e instanceof ErreurCompte ? e.message : 'Action de partage impossible pour le moment.'); }
+    finally { setEnCours(''); }
+  }
+
+  const lien = code ? lienInvitation(window.location.origin, code) : '';
+  const copier = async (texte: string, quoi: string) => {
+    try { await navigator.clipboard.writeText(texte); setMessage(`${quoi} copié. Envoie-le seulement aux personnes du voyage.`); }
+    catch { setErreur('Copie impossible sur cet appareil. Sélectionne le texte et copie-le à la main.'); }
+  };
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[#e2d5bd] bg-[#fffdf8] p-4">
+      <button type="button" onClick={() => setOuvert((v) => !v)}
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left font-extrabold text-[#174f3a]">
+        <span className="flex items-center gap-2"><Users className="h-5 w-5" /> Partager, chacun sur son téléphone</span>
+        <span className="rounded-full bg-[#dce8dd] px-3 py-1 text-sm">{libelleRoleMembre(voyage.my_role ?? '')}</span>
+      </button>
+
+      {ouvert && (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-[#5d6d63]">
+            Chaque adulte rejoint avec prénom et e-mail de compte, chaque adolescent supervisé avec prénom et âge seulement, aucun e-mail enfant collecté dans le voyage, puis voit la même liste,
+            qui prend quoi, les coches, le budget et les propositions. Un petit de 4 à 7 ans reste
+            supervisé via les parents, sans compte autonome. Le code seul ne donne aucun accès sans connexion.
+          </p>
+          <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
+            Synchronisation à l’enregistrement et à l’actualisation, pas encore en temps réel :
+            si deux téléphones modifient en même temps, Nomadly bloque l’écrasement et demande d’actualiser.
+          </p>
+
+          {proprietaire ? (
+            <div className="mt-4 rounded-2xl bg-[#efe0c8] p-4">
+              <p className="flex items-center gap-2 font-extrabold text-[#14231d]">
+                <ShieldCheck className="h-5 w-5 text-[#174f3a]" />
+                {actif ? 'Invitation active' : 'Invitation fermée'}
+                {actif && expireLe ? ` jusqu’au ${new Date(expireLe).toLocaleDateString('fr-FR')}` : ''}
+              </p>
+              {code ? (
+                <>
+                  <label className="mt-3 block text-sm font-bold">Lien d’invitation, valable 7 jours
+                    <input readOnly value={lien} className="mt-1 w-full rounded-xl border border-[#e2d5bd] bg-white px-3 py-3 text-sm" />
+                  </label>
+                  <p className="mt-3 text-sm font-bold">Code à saisir dans Rejoindre un voyage</p>
+                  <p className="mt-1 break-all rounded-xl bg-white px-3 py-3 font-mono text-lg font-extrabold tracking-wide">
+                    {formaterCodeInvitation(code)}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onClick={() => void copier(lien, 'Lien')}
+                      className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#174f3a] px-5 font-bold text-white">
+                      <Copy className="h-4 w-4" /> Copier le lien
+                    </button>
+                    <button type="button" onClick={() => void copier(formaterCodeInvitation(code), 'Code')}
+                      className="flex min-h-[48px] items-center gap-2 rounded-full border-2 border-[#174f3a] px-5 font-bold text-[#174f3a]">
+                      <Copy className="h-4 w-4" /> Copier le code
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs font-semibold text-[#5d6d63]">
+                    Le code n’est affiché qu’ici et n’est pas conservé en clair sur le serveur. Régénérer remplace immédiatement l’ancien.
+                  </p>
+                </>
+              ) : actif ? (
+                <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
+                  Pour des raisons de sécurité, l’ancien code ne peut pas être réaffiché. Régénère-en un si tu dois le renvoyer.
+                </p>
+              ) : null}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" disabled={enCours === 'invite'}
+                  onClick={() => void action('invite', async () => {
+                    const invite = await creerInvitation(session, voyage.id, 7);
+                    setCode(invite.code); setExpireLe(invite.expires_at); setActif(true);
+                    setMessage('Nouvelle invitation créée. L’ancien lien et l’ancien code ne marchent plus.');
+                    onChanged?.();
+                  })}
+                  className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#c75b39] px-5 font-bold text-white disabled:opacity-60">
+                  <Link2 className="h-4 w-4" /> {actif ? 'Régénérer le lien et le code' : 'Créer un lien et un code'}
+                </button>
+                {actif && (
+                  <button type="button" disabled={enCours === 'disable'}
+                    onClick={() => void action('disable', async () => {
+                      await desactiverInvitation(session, voyage.id);
+                      setCode(''); setExpireLe(null); setActif(false);
+                      setMessage('Invitation fermée. Les membres déjà acceptés gardent leur accès jusqu’à révocation.');
+                      onChanged?.();
+                    })}
+                    className="min-h-[48px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] disabled:opacity-60">
+                    Fermer l’invitation
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 rounded-2xl bg-[#efe0c8] p-4">
+              <p className="font-bold text-[#14231d]">Tu participes à ce voyage partagé.</p>
+              <p className="mt-1 text-sm font-semibold text-[#5d6d63]">
+                Seul le propriétaire invite, régénère le code, révoque un membre ou supprime le voyage.
+              </p>
+              <button type="button" disabled={enCours === 'leave'}
+                onClick={() => {
+                  if (!window.confirm('Quitter ce voyage partagé ? Tu n’y auras plus accès sur ton téléphone.')) return;
+                  void action('leave', async () => {
+                    await quitterVoyage(session, voyage.id);
+                    setMessage('Tu as quitté le voyage partagé.');
+                    onLeft?.();
+                  });
+                }}
+                className="mt-3 flex min-h-[48px] items-center gap-2 rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] disabled:opacity-60">
+                <UserMinus className="h-4 w-4" /> Quitter le voyage
+              </button>
+            </div>
+          )}
+
+          <div className="mt-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-extrabold text-[#14231d]">Les gens du voyage</h3>
+              <button type="button" disabled={enCours === 'members'}
+                onClick={() => void action('members', chargerMembres)}
+                className="flex min-h-[44px] items-center gap-1 rounded-full px-3 font-bold text-[#174f3a] disabled:opacity-60">
+                <RefreshCw className="h-4 w-4" /> Actualiser
+              </button>
+            </div>
+            {membres.length === 0 ? (
+              <p className="mt-2 text-sm font-semibold text-[#5d6d63]">Aucun membre lisible pour le moment.</p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {membres.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2">
+                    <span className="min-w-0 flex-1">
+                      <strong className="block truncate text-[#14231d]">{m.name}{m.is_me ? ' (toi)' : ''}</strong>
+                      <span className="text-sm font-semibold text-[#5d6d63]">
+                        {libelleRoleMembre(m.role)}{m.age ? ` · ${m.age} ans` : ''}
+                        {m.invite_status === 'accepted' ? ' · compte relié' : m.invite_status === 'revoked' ? ' · accès révoqué' : ' · déclaré, pas encore relié'}
+                        {proprietaire && m.invite_email && (m.role === 'owner' || m.role === 'member') ? ` · ${m.invite_email}` : ''}
+                      </span>
+                    </span>
+                    {proprietaire && !m.is_me && m.invite_status === 'accepted' && (
+                      <button type="button" disabled={enCours === `revoke-${m.id}`}
+                        onClick={() => {
+                          if (!window.confirm(`Révoquer l’accès de ${m.name} à ce voyage ?`)) return;
+                          void action(`revoke-${m.id}`, async () => {
+                            await revoquerMembre(session, voyage.id, m.id);
+                            await chargerMembres();
+                            setMessage(`Accès de ${m.name} révoqué.`);
+                            onChanged?.();
+                          });
+                        }}
+                        className="min-h-[44px] rounded-full border-2 border-[#a84a2e] px-4 font-bold text-[#a84a2e] disabled:opacity-60">
+                        Révoquer
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {message && <p className="mt-3 flex items-center gap-1 text-sm font-bold text-[#174f3a]"><Check className="h-4 w-4" /> {message}</p>}
+          {erreur && <p className="mt-3 rounded-xl bg-[#f6ddd2] p-3 text-sm font-bold text-[#7a2d18]" role="alert">{erreur}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
