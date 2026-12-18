@@ -66,7 +66,7 @@ export function clesInvitationsAutomatiques(
   const vus = new Set<string>(); const cles: string[] = [];
   const ajouter = (cle: string | null, emailBrut: unknown) => {
     const email = normaliserEmailAdulte(emailBrut);
-    if (!cle || !/^adult-[1-9][0-9]*$/.test(cle) || !email || email === proprietaire || vus.has(email)) return;
+    if (!cle || !/^adult-[1-9][0-9]*$/.test(cle) || !email || email === proprietaire || vus.has(email) || cles.includes(cle)) return;
     vus.add(email); cles.push(cle);
   };
   membres.forEach((m) => {
@@ -74,5 +74,27 @@ export function clesInvitationsAutomatiques(
       ajouter(m.client_key, m.invite_email);
   });
   emailsSnapshot.forEach((email, index) => { if (index > 0) ajouter(`adult-${index}`, email); });
+  return cles;
+}
+
+/** Après sauvegarde propriétaire, l'e-mail serveur de chaque adulte
+ * déclaré doit égaler la saisie courante. Sinon l'appel d'invitation
+ * repartirait sur l'ancienne adresse en already_sent silencieux
+ * (régression F -> S du 18 déc. 22 h 28) : on le signale, on n'envoie pas. */
+export function emailsAdultesNonSynchronises(
+  membres: MembreInvitationAutomatique[],
+  emailsSnapshot: string[] = [],
+  emailProprietaire = '',
+): string[] {
+  const proprietaire = normaliserEmailAdulte(emailProprietaire);
+  const cles: string[] = [];
+  emailsSnapshot.forEach((brut, index) => {
+    if (index === 0) return;
+    const email = normaliserEmailAdulte(brut);
+    if (!email || email === proprietaire) return;
+    const cle = `adult-${index}`;
+    const membre = membres.find((m) => m.client_key === cle && m.role === 'member' && !m.is_me);
+    if (!membre || normaliserEmailAdulte(membre.invite_email) !== email) cles.push(cle);
+  });
   return cles;
 }

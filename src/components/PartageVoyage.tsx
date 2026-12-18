@@ -13,13 +13,16 @@ import { formaterCodeInvitation, libelleRoleMembre, lienInvitation, peutGererPar
 const ENVOI_EMAIL_ACTIF = true;
 
 export default function PartageVoyage({
-  session, voyage, onChanged, onLeft, refreshKey = 0,
+  session, voyage, onChanged, onLeft, onBeforeSend, refreshKey = 0,
 }: {
   session: SessionCompte;
   voyage: VoyageCompte;
   refreshKey?: number;
   onChanged?: () => void;
   onLeft?: () => void;
+  /** Sauvegarde la saisie courante avant envoi manuel. Retourne true si
+   * la sauvegarde a déjà déclenché l'invitation automatique. */
+  onBeforeSend?: () => Promise<boolean>;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [membres, setMembres] = useState<MembreVoyage[]>([]);
@@ -91,6 +94,18 @@ export default function PartageVoyage({
   };
 
   const envoyerEmails = async (clientKeys: string[], resend = false) => {
+    // Envoi manuel après modification Avec qui : sauvegarder d'abord la
+    // saisie courante, sinon le serveur envoie sur l'ancienne adresse.
+    // La sauvegarde déclenche déjà l'automatique sur la nouvelle adresse.
+    if (!resend && onBeforeSend) {
+      const dejaTraite = await onBeforeSend();
+      await chargerMembres();
+      if (dejaTraite) {
+        setMessage('Sauvegarde effectuée : invitation automatique vérifiée sur les adresses adultes courantes. Statut visible ci-dessous.');
+        onChanged?.();
+        return;
+      }
+    }
     const resultat = await envoyerInvitationsEmail(session, voyage.id, { clientKeys, resend });
     if (resultat.code) {
       setCode(resultat.code);

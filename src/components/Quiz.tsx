@@ -20,7 +20,7 @@ type Ligne = LigneListe;
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : objets imposés réglés ici par les parents, objets
   // plaisir proposés par l'enfant en mission, validés ou refusés ici.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant, snapshotVoyage, appliquerVoyage, etapes, carnet, rappelsFaits, setEtapes, setCarnet, setRappelsFaits } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, setEmailAdulte, prenom, propositions, deciderPropositionEnfant, setAgeEnfant, snapshotVoyage, appliquerVoyage, etapes, carnet, rappelsFaits, setEtapes, setCarnet, setRappelsFaits } = useExplorateurPartage();
   const { session } = useCompte();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
@@ -65,6 +65,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const objetsMission = filtrerMissionMeteo(objetsEnfant[universId], saisonHabituelle(destination, departEff).saison);
   const setUniversId = (id: UniversId) => { setUniversIdState(id); setUniversParents(id); };
   const setAdultes = (v: number) => { setAdultesState(v); setAssistant({ adultes: v }); };
+  const majEmailAdulte = (i: number, valeur: string) => setEmailAdulte(i, valeur, adultes);
   const agesEnfants = Array.from({ length: enfants }, (_, i) => assistant.agesEnfants[i] ?? (i === 0 ? 6 : 12));
   const setEnfants = (v: number) => {
     setEnfantsState(v);
@@ -143,7 +144,11 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
 
   const snapshotActuel = (): VoyageSnapshot => {
     const snap = snapshotVoyage(niveauxOuverts);
-    const emailsAdultes = Array.from({ length: adultes }, (_, i) => assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : ''));
+    const emailsDom = Array.from(document.querySelectorAll<HTMLInputElement>('[data-adulte-email]'))
+      .sort((a, b) => Number(a.dataset.adulteEmail) - Number(b.dataset.adulteEmail))
+      .map((champ) => champ.value);
+    const emailsAdultes = Array.from({ length: adultes }, (_, i) =>
+      emailsDom[i] || assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : ''));
     return { ...snap, universId, assistant: { ...snap.assistant, etape, profil, destination, depart: departEff, retour: retourEff, adultes, enfants, agesEnfants, emailsAdultes } };
   };
   const lignesPourSnapshot = (snap: VoyageSnapshot) => {
@@ -161,8 +166,8 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       : a.coches.includes(l.cle);
     return { affichees, cochee };
   };
-  const enregistrerSurCompte = async (snap = snapshotActuel(), nouvelId = false) => {
-    if (!session) return;
+  const enregistrerSurCompte = async (snap = snapshotActuel(), nouvelId = false): Promise<boolean> => {
+    if (!session) return false;
     setSauvegardeEnCours(true);
     try {
       const { affichees, cochee } = lignesPourSnapshot(snap);
@@ -186,8 +191,10 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       setPartageRefresh((n) => n + 1);
       const detailInvitations = ` ${resultatSauvegarde.invitationDiagnostic}`;
       setEnregistre(`Voyage sauvegardé à ${heure}. Les membres acceptés le retrouveront sur leur téléphone après actualisation.${detailInvitations}`);
+      return true;
     } catch (e) {
       setEnregistre(e instanceof ErreurCompte ? e.message : 'Sauvegarde compte impossible pour le moment. Ta liste locale reste intacte.');
+      return false;
     } finally { setSauvegardeEnCours(false); }
   };
   const appliquerSnapshot = (snap: VoyageSnapshot, id: string | null, version: string | null = null) => {
@@ -205,7 +212,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     if (!session) return;
     setSauvegardeEnCours(true);
     try {
-      const { voyage, snapshot } = await chargerVoyage(session, id);
+      const { voyage, snapshot } = await chargerVoyage(session, id, assistant.emailsAdultes);
       appliquerSnapshot(snapshot, id, voyage.updated_at);
       setEnregistre('Voyage partagé actualisé depuis le serveur.');
     } catch (e) {
@@ -398,9 +405,11 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                     </label>
                     <label className="block font-semibold text-[#14231d]">
                       {profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`} · e-mail d’invitation
-                      <Input type="email" value={assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : '')} maxLength={120}
+                      <Input type="email" data-adulte-email={i} value={assistant.emailsAdultes[i] || (i === 0 ? session?.user.email ?? '' : '')} maxLength={120}
                         placeholder={i === 0 && session ? 'E-mail de ton compte' : 'prenom@exemple.fr'} autoComplete="email"
-                        onChange={(e) => setAssistant({ emailsAdultes: Array.from({ length: adultes }, (_, j) => j === i ? e.target.value : assistant.emailsAdultes[j] ?? '') })}
+                        onChange={(e) => majEmailAdulte(i, e.currentTarget.value)}
+                        onInput={(e) => majEmailAdulte(i, e.currentTarget.value)}
+                        onBlur={(e) => majEmailAdulte(i, e.currentTarget.value)}
                         className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
                     </label>
                   </div>
@@ -612,6 +621,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
             {session && voyageActuel ? (
               <>
                 <PartageVoyage session={session} voyage={voyageActuel} refreshKey={partageRefresh}
+                  onBeforeSend={async () => enregistrerSurCompte(snapshotActuel())}
                   onChanged={() => { void listerVoyages(session).then(setVoyagesCompte).catch(() => undefined); }}
                   onLeft={() => {
                     setVoyageCompteId(null); setVoyageVersion(null);

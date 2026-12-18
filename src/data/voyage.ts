@@ -215,6 +215,20 @@ export function voyageursVersTripParticipants(s: VoyageSnapshot) {
 export function snapshotSansEmailsAdultes(s: VoyageSnapshot): VoyageSnapshot {
   return { ...s, assistant: { ...s.assistant, emailsAdultes: s.assistant.emailsAdultes.map(() => '') } };
 }
+/** Saisie de session prioritaire sur snapshot/serveur.
+ * Régression 18 déc. 22 h 28 : F déjà envoyé, saisie S dans Avec qui,
+ * mais snapshot encore en F au moment de sauvegarder. La session de
+ * l'onglet porte la dernière saisie valide : elle doit gagner, sinon
+ * p_trip_participants repart en F et prepare voit already_sent. */
+export function fusionnerEmailsSessionProprietaire(
+  s: VoyageSnapshot,
+  emailsSession: unknown,
+): VoyageSnapshot {
+  const session = Array.isArray(emailsSession) ? emailsSession : [];
+  const emailsAdultes = Array.from({ length: s.assistant.adultes }, (_, i) =>
+    normaliserEmailAdulte(session[i]) || normaliserEmailAdulte(s.assistant.emailsAdultes[i]));
+  return { ...s, assistant: { ...s.assistant, emailsAdultes } };
+}
 export function fusionnerEmailsAdultesProprietaire(
   s: VoyageSnapshot,
   membres: Array<{ client_key?: string | null; role?: string | null; invite_email?: string | null }>,

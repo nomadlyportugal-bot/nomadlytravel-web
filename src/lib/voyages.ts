@@ -1,11 +1,11 @@
 import { appelCompte, ErreurCompte, type SessionCompte } from './supabase';
 import {
-  depensesVersTripExpenses, fusionnerEmailsAdultesProprietaire, lignesVersPackingItems,
+  depensesVersTripExpenses, fusionnerEmailsAdultesProprietaire, fusionnerEmailsSessionProprietaire, lignesVersPackingItems,
   snapshotSansEmailsAdultes, titreVoyage, validerVoyageSnapshot,
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { clesInvitationsAutomatiques, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
+import { clesInvitationsAutomatiques, emailsAdultesNonSynchronises, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
@@ -59,6 +59,15 @@ export interface ResultatSauvegardeVoyage {
   invitationsAutomatiques: boolean;
 }
 
+/** Dernière saisie e-mails adultes de l'onglet (sessionStorage seulement).
+ * Elle doit gagner sur un snapshot encore sur l'ancienne adresse :
+ * F déjà envoyé, saisie S, sauvegarde -> payload S, jamais F. */
+function lireEmailsAdultesSession(): unknown {
+  try {
+    return JSON.parse(sessionStorage.getItem('nomadly-emails-adultes-session-v1') ?? 'null');
+  } catch { return null; }
+}
+
 export async function sauvegarderVoyage(
   session: SessionCompte, snapshot: VoyageSnapshot,
   lignes: LigneListe[], estCochee: (l: LigneListe) => boolean,
@@ -74,7 +83,12 @@ export async function sauvegarderVoyage(
   if (voyageId) {
     const voyagesAvant = await listerVoyages(session).catch(() => null);
     roleAvantSauvegarde = voyagesAvant?.find((v) => v.id === voyageId)?.my_role ?? null;
-    if (roleAvantSauvegarde === 'owner') {
+  }
+  if (roleAvantSauvegarde === 'owner') {
+    // Saisie session S prioritaire sur snapshot F, puis serveur seulement
+    // pour remplir un champ encore vide. Ordre inverse = bug F -> S.
+    propre = fusionnerEmailsSessionProprietaire(propre, lireEmailsAdultesSession());
+    if (voyageId) {
       const membresAvant = await listerMembresVoyage(session, voyageId).catch(() => []);
       propre = fusionnerEmailsAdultesProprietaire(propre, membresAvant);
     }
@@ -134,6 +148,11 @@ export async function sauvegarderVoyage(
     const diagnostic = 'Invitation automatique non lancée : membres du voyage illisibles après sauvegarde. Ouvre Partager pour envoyer manuellement.';
     return { id, invitations: null, invitationErreur: diagnostic, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
   }
+  const nonSynchronises = emailsAdultesNonSynchronises(membres, propre.assistant.emailsAdultes, emailProprietaire);
+  if (nonSynchronises.length > 0) {
+    const diagnostic = 'Invitation automatique non envoyée : la nouvelle adresse adulte saisie n’est pas encore enregistrée côté serveur. Vérifie l’e-mail dans Avec qui puis sauvegarde de nouveau, aucun envoi sur l’ancienne adresse.';
+    return { id, invitations: null, invitationErreur: diagnostic, invitationDiagnostic: diagnostic, invitationsAutomatiques: false };
+  }
   const clientKeys = clesInvitationsAutomatiques(membres, emailProprietaire, propre.assistant.emailsAdultes);
   if (clientKeys.length === 0) {
     const diagnostic = 'Aucune invitation automatique envoyée : aucun adulte éligible côté serveur. Vérifie dans Avec qui un adulte autre que toi, prénom et e-mail valide, puis sauvegarde.';
@@ -155,7 +174,7 @@ export async function sauvegarderVoyage(
   }
 }
 
-export async function chargerVoyage(session: SessionCompte, id: string): Promise<{ voyage: VoyageCompte; snapshot: VoyageSnapshot }> {
+export async function chargerVoyage(session: SessionCompte, id: string, emailsCourants: string[] = []): Promise<{ voyage: VoyageCompte; snapshot: VoyageSnapshot }> {
   try {
     let lignes: VoyageCompte[];
     try {
@@ -181,6 +200,9 @@ export async function chargerVoyage(session: SessionCompte, id: string): Promise
     if (voyage.my_role === 'owner') {
       const membres = await listerMembresVoyage(session, id).catch(() => []);
       snapshot = fusionnerEmailsAdultesProprietaire(snapshot, membres);
+      // Actualiser le même voyage ne doit pas écraser une saisie S non
+      // encore sauvegardée par l'ancienne adresse F du serveur.
+      if (emailsCourants.length) snapshot = fusionnerEmailsSessionProprietaire(snapshot, emailsCourants);
     } else {
       snapshot = snapshotSansEmailsAdultes(snapshot);
     }

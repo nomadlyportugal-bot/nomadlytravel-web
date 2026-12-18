@@ -209,6 +209,18 @@ export function useExplorateurPartage() {
       etatPartage.assistant = { ...etatPartage.assistant, ...partiel };
       notifier();
     },
+    // Mise à jour atomique depuis l'état global courant, jamais depuis
+    // une closure de rendu : changer F en S ne peut pas être écrasé par
+    // l'ancien tableau e-mails d'un autre champ ou d'un autre rendu.
+    setEmailAdulte: (index: number, valeur: string, adultes: number) => {
+      const actuels = etatPartage.assistant.emailsAdultes;
+      etatPartage.assistant = {
+        ...etatPartage.assistant,
+        emailsAdultes: Array.from({ length: Math.max(1, Math.min(10, adultes)) }, (_, j) =>
+          j === index ? valeur.slice(0, 120) : actuels[j] ?? ''),
+      };
+      notifier();
+    },
     setObjetsFaits: (univers: UniversId, faits: string[]) => {
       etatPartage.objetsFaits = { ...etatPartage.objetsFaits, [univers]: faits };
       notifier();
