@@ -125,7 +125,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
           </ul>
         )}
       </div>
-      <p className="mt-5 text-center text-sm text-[#5d6d63]">Remarque : liste gardée dans cet onglet, rien n'est envoyé.</p>
+      <p className="mt-5 text-center text-sm text-[#5d6d63]">Propositions et objets trouvés sont inclus si le voyage est sauvegardé sur le compte des parents.</p>
     </div>
   );
 }

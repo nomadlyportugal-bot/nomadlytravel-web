@@ -18,6 +18,7 @@ import {
   supprimerCompte,
   type ProfilCompte,
 } from '@/lib/supabase';
+import { chargerVoyage, exporterVoyages, listerVoyages, supprimerVoyage, type VoyageCompte } from '@/lib/voyages';
 
 /**
  * Compte réel Nomadly, lot A : inscription, confirmation, connexion,
@@ -144,8 +145,7 @@ function FormulaireCompte({ mode }: { mode: 'connexion' | 'inscription' }) {
         </p>
         <p className="mt-4 flex max-w-lg items-start gap-2 font-semibold text-[#5d6d63]">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#174f3a]" />
-          Ton profil est privé : toi seul le lis et le modifies. Le voyage que tu prépares reste
-          pour l'instant dans cet onglet, sa sauvegarde sur ton compte arrive ensuite.
+          Ton profil est privé : toi seul le lis et le modifies. Connecté, tu peux sauvegarder ton voyage, sa liste et son budget sur ton compte et les retrouver sur tes autres appareils.
         </p>
       </div>
       <form className="rounded-[2rem] border border-[#e2d5bd] bg-white p-7 shadow-sm" onSubmit={soumettre} noValidate>
@@ -311,7 +311,7 @@ export function ReinitialiserMotDePasse() {
 
 export function TableauDeBord() {
   const { configure, chargement, session, deconnecterCompte, oublierSessionLocale } = useCompte();
-  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur } = useExplorateurPartage();
+  const { explorateur, ageEnfant, setExplorateur, prenom: prenomExplorateur, setPrenom: setPrenomExplorateur, appliquerVoyage } = useExplorateurPartage();
   const naviguer = useNavigate();
   const [profil, setProfil] = useState<ProfilCompte | null>(null);
   const [nom, setNom] = useState('');
@@ -325,6 +325,18 @@ export function TableauDeBord() {
   const [enCours, setEnCours] = useState('');
   const [erreur, setErreur] = useState('');
   const [info, setInfo] = useState('');
+  const [voyages, setVoyages] = useState<VoyageCompte[]>([]);
+  const [voyagesCharges, setVoyagesCharges] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    let annule = false;
+    listerVoyages(session)
+      .then((v) => { if (!annule) setVoyages(v); })
+      .catch(() => { if (!annule) setVoyages([]); })
+      .finally(() => { if (!annule) setVoyagesCharges(true); });
+    return () => { annule = true; };
+  }, [session]);
 
   useEffect(() => {
     if (!session) return;
@@ -375,10 +387,10 @@ export function TableauDeBord() {
   }
 
   const cartes = [
-    [Compass, 'Préparer un voyage', 'Seul, à plusieurs ou en famille : destination, dates et qui prend quoi.', '/#preparer'],
-    [ListChecks, 'Ta liste', "La liste Qui prend quoi de ton voyage en cours, dans cet onglet pour l'instant.", '/#preparer'],
-    [Wallet, 'Ton budget', 'Budget par postes, prévu et dépensé, coût par voyageur.', '/#preparer'],
-    [Sparkles, 'Propositions à valider', 'En mode famille, ton enfant propose, tu valides avant que ça entre dans la liste.', '/#preparer'],
+    [Compass, 'Préparer un voyage', 'Seul, à plusieurs ou en famille : destination, dates et qui prend quoi.', '/preparer'],
+    [ListChecks, 'Ta liste', 'La liste Qui prend quoi, sauvegardée sur ton compte quand tu l’enregistres connecté.', '/preparer'],
+    [Wallet, 'Ton budget', 'Budget par postes, prévu et dépensé, coût par voyageur.', '/preparer'],
+    [Sparkles, 'Propositions à valider', 'En mode famille, ton enfant propose, tu valides avant que ça entre dans la liste.', '/preparer'],
     [Users, 'Espace enfant', 'Les missions avec Noma, seulement si tu voyages en famille.', '/espace-enfant'],
   ] as const;
 
@@ -412,16 +424,62 @@ export function TableauDeBord() {
         </button>
       </div>
 
-      <div className="mt-10 rounded-[2rem] border border-dashed border-[#e2d5bd] bg-white p-8 text-center">
-        <h2 className="font-display text-2xl font-bold">Aucun voyage sauvegardé sur ton compte pour l'instant</h2>
-        <p className="mx-auto mt-2 max-w-xl text-[#5d6d63]">
-          Ton compte est réel et ton profil est gardé. Le voyage que tu prépares reste encore dans
-          cet onglet : sa sauvegarde sur ton compte, retrouvée sur tes autres appareils, est la
-          prochaine étape.
-        </p>
-        <Link to="/#preparer" className="mt-6 inline-block rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#a84a2e]">
-          Préparer un voyage
-        </Link>
+      <div className="mt-10 rounded-[2rem] border border-[#e2d5bd] bg-white p-8">
+        <h2 className="font-display text-2xl font-bold">Tes voyages sauvegardés</h2>
+        {!voyagesCharges ? (
+          <p className="mt-2 text-[#5d6d63]">On retrouve tes voyages…</p>
+        ) : voyages.length === 0 ? (
+          <>
+            <p className="mt-2 max-w-xl text-[#5d6d63]">
+              Aucun voyage sauvegardé sur ton compte pour l'instant. Prépare un voyage, puis
+              enregistre-le connecté : liste, budget, voyageurs, animal, âges et propositions
+              seront retrouvés sur tes autres appareils.
+            </p>
+            <Link to="/preparer" className="mt-6 inline-block rounded-full bg-[#c75b39] px-8 py-4 text-lg font-bold text-[#f7f1e5] hover:bg-[#a84a2e]">
+              Préparer un voyage
+            </Link>
+          </>
+        ) : (
+          <ul className="mt-5 space-y-3">
+            {voyages.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#e2d5bd] bg-[#fffdf8] p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-[#14231d]">{v.title}</p>
+                  <p className="text-sm font-semibold text-[#5d6d63]">
+                    {v.start_date ? `Du ${v.start_date} au ${v.end_date ?? ''} · ` : ''}
+                    Sauvegardé le {new Date(v.updated_at).toLocaleDateString('fr-FR')}
+                  </p>
+                </div>
+                <button type="button" disabled={enCours === `voyage-${v.id}`}
+                  className="min-h-[52px] rounded-full bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c] disabled:opacity-60"
+                  onClick={() => void action(`voyage-${v.id}`, async () => {
+                    const { snapshot } = await chargerVoyage(session, v.id);
+                    if (!appliquerVoyage(snapshot)) throw new ErreurCompte('Voyage illisible sur ton compte.');
+                    try { localStorage.setItem('nomadly-voyage-compte-id-v1', v.id); } catch { /* ignore */ }
+                    naviguer('/preparer?etape=4');
+                  })}>
+                  Ouvrir
+                </button>
+                <button type="button" disabled={enCours === `suppr-${v.id}`}
+                  className="min-h-[52px] rounded-full border-2 border-[#a84a2e] px-5 font-bold text-[#a84a2e] hover:bg-[#f6ddd2] disabled:opacity-60"
+                  onClick={() => {
+                    if (!window.confirm(`Supprimer définitivement « ${v.title} » de ton compte ?`)) return;
+                    void action(`suppr-${v.id}`, async () => {
+                      await supprimerVoyage(session, v.id);
+                      setVoyages((liste) => liste.filter((x) => x.id !== v.id));
+                      try {
+                        if (localStorage.getItem('nomadly-voyage-compte-id-v1') === v.id)
+                          localStorage.removeItem('nomadly-voyage-compte-id-v1');
+                      } catch { /* ignore */ }
+                      setInfo('Voyage supprimé de ton compte.');
+                    });
+                  }}>
+                  Supprimer
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -493,7 +551,7 @@ export function TableauDeBord() {
           <button type="button" disabled={enCours === 'export'}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-[#174f3a] px-6 py-4 font-bold text-[#174f3a] hover:bg-[#dce8dd] disabled:opacity-60"
             onClick={() => void action('export', async () => {
-              const acceptations = await lireAcceptations(session);
+              const [acceptations, voyagesExport] = await Promise.all([lireAcceptations(session), exporterVoyages(session)]);
               const donnees = {
                 exporte_le: new Date().toISOString(),
                 compte: {
@@ -503,7 +561,8 @@ export function TableauDeBord() {
                 },
                 profil,
                 conditions_acceptees: acceptations,
-                note: "Export du compte seulement. Les voyages préparés dans l'onglet ne sont pas encore sauvegardés sur le compte.",
+                voyages: voyagesExport,
+                note: "Export du compte, du profil, des conditions acceptées et des voyages sauvegardés avec liste, budget, dépenses et voyageurs déclarés.",
               };
               const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
               const lien = document.createElement('a');
@@ -511,7 +570,7 @@ export function TableauDeBord() {
               lien.download = 'nomadly-mes-donnees.json';
               lien.click();
               URL.revokeObjectURL(lien.href);
-              setInfo('Export téléchargé : compte, profil et conditions acceptées.');
+              setInfo('Export téléchargé : compte, profil, conditions acceptées et voyages sauvegardés.');
             })}>
             <Download className="h-5 w-5" /> Télécharger mes données
           </button>
@@ -519,7 +578,7 @@ export function TableauDeBord() {
           <div className="mt-8 rounded-2xl bg-[#f6ddd2] p-5">
             <h3 className="font-display text-xl font-bold text-[#7a2d18]">Supprimer ton compte</h3>
             <p className="mt-2 text-sm font-semibold text-[#7a2d18]">
-              Définitif : compte et profil disparaissent. Redonne ton mot de passe pour confirmer
+              Définitif : compte, profil et voyages sauvegardés disparaissent. Redonne ton mot de passe pour confirmer
               que c'est bien toi.
             </p>
             <label className="mt-4 block font-bold text-[#7a2d18]">Ton mot de passe
@@ -549,7 +608,7 @@ export function TableauDeBord() {
       </div>
       <div className="mt-6 rounded-[2rem] border border-[#e2d5bd] bg-white p-7">
         <h2 className="font-display text-2xl font-bold">L'explorateur de ton enfant</h2>
-        <p className="mt-2 text-[#5d6d63]">Âge, personnage et prénom restent pour l'instant dans cet onglet, comme le voyage en préparation. Ils suivent ton enfant dans son espace et ses missions.</p>
+        <p className="mt-2 text-[#5d6d63]">Âge, personnage et prénom suivent ton enfant dans son espace et ses missions. Ils sont aussi inclus quand tu sauvegardes un voyage sur ton compte.</p>
         <div className="mt-5"><ChoixExplorateur value={explorateur} onChange={setExplorateur} compact /></div>
         <label className="mt-5 block max-w-md font-bold">Prénom de son explorateur
           <input maxLength={30} value={prenomExplorateur} onChange={(e) => setPrenomExplorateur(e.target.value)}

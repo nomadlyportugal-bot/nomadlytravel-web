@@ -1,0 +1,55 @@
+import { buildSync } from 'esbuild';
+import { mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+const out = join(mkdtempSync(join(tmpdir(), 'voyage-')), 'voyage.mjs');
+buildSync({ entryPoints: ['src/data/voyage.ts'], bundle: true, format: 'esm', outfile: out, logLevel: 'silent' });
+const { validerVoyageSnapshot, snapshotDepuisListeLocale, titreVoyage, budgetTotalVoyage,
+  lignesVersPackingItems, depensesVersTripExpenses, voyageursVersTripParticipants } = await import(out);
+let echecs = 0;
+const check = (nom, cond) => { console.log(`${cond ? 'OK ' : 'ÉCHEC'} ${nom}`); if (!cond) echecs++; };
+
+const brut = {
+  version: 1, universId: 'van', explorateur: 'fille-blonde', ageEnfant: 12, prenom: 'Lina',
+  objetsEnfant: { velo: [], van: ['Ta gourde'], rando: [] },
+  objetsFaits: { velo: [], van: ['Ta gourde'], rando: [] },
+  propositions: [{ id: 'p1', univers: 'van', objet: 'Mon livre', statut: 'attente' }],
+  niveauxOuverts: ['recommande', 'nimporte'],
+  assistant: {
+    etape: 4, profil: 'famille', destination: 'Algarve', duree: 7, lessive: 'oui',
+    depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 2,
+    agesEnfants: [6, 12], bebes: 1, animalEspece: 'chien', animalNombre: 1, conditions: { bivouac: true, location: false, etranger: true },
+    budget: '', coches: ['van|catalogue|N001'], attributions: { 'van|catalogue|N001': 'Parent 2' },
+    budgetPostes: { alimentation: '300', transport: '100,50', hebergement: '400', activites: '', imprevus: '80' },
+    depenses: [{ id: 'd1', poste: 'transport', libelle: 'Péage', montant: 25.5 }],
+  },
+};
+const snap = validerVoyageSnapshot(brut);
+check('snapshot famille bébé chien validé', Boolean(snap));
+check('niveau inconnu retiré', snap.niveauxOuverts.length === 1);
+check('titre et budget total', titreVoyage(snap).includes('Algarve') && budgetTotalVoyage(snap) === 880.5);
+check('proposition enfant conservée', snap.propositions[0].statut === 'attente');
+check('conditions bivouac étranger conservées', snap.assistant.conditions.bivouac && snap.assistant.conditions.etranger && !snap.assistant.conditions.location);
+const trip_participants = voyageursVersTripParticipants(snap);
+check('voyageurs parents petit adolescent bébé chien',
+  trip_participants.map((p) => p.role).join(',') === 'owner,adult,child,teen,baby,animal');
+check('âges trip_participants schéma complet', trip_participants[2].age === 6 && trip_participants[3].age === 12 && trip_participants[0].name === 'Parent 1' && !('sort_order' in trip_participants[5]));
+const packing_items = lignesVersPackingItems([
+  { cle: 'a', objet: 'Tente', qui: 'Parent 1', quantite: 1, enfant: false, commun: true, categorie: 'Couchage', niveau: 'essentiel' },
+  { cle: 'a', objet: 'Doublon', qui: 'Parent 2', quantite: 1, enfant: false, commun: true, categorie: 'Couchage', niveau: 'essentiel' },
+  { cle: 'b', objet: 'Ta gourde', qui: 'Enfant 1', quantite: 1, enfant: true, objetMission: 'Ta gourde', categorie: 'Mission Noma', niveau: 'essentiel' },
+], (l) => l.cle === 'a');
+check('packing_items schéma complet sans doublon, coche et mission', packing_items.length === 2 && packing_items[0].is_checked && packing_items[0].assigned_to_id === null && packing_items[0].subtitle.includes('Parent 1') && packing_items[1].from_noma && packing_items[1].subtitle.includes('Mission enfant'));
+check('trip_expenses schéma complet prévu et dépensé en euros', depensesVersTripExpenses(snap).some((d) => d.planned_amount === 100.5 && d.day_label === 'Prévu') && depensesVersTripExpenses(snap).some((d) => d.spent_amount === 25.5 && d.note === 'Péage'));
+const migre = snapshotDepuisListeLocale({
+  profil: 'seul', universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09',
+  adultes: 1, enfants: 0, agesEnfants: [], bebes: 0, animalEspece: '', animalNombre: 1,
+  coches: [], attributions: {}, budgetPostes: snap.assistant.budgetPostes, niveauxOuverts: [],
+}, snap);
+check('migration liste locale seul vélo', migre.assistant.profil === 'seul' && migre.universId === 'velo');
+check('snapshot invalide refusé', validerVoyageSnapshot({ assistant: null }) === null);
+check('bornes âges et voyageurs', validerVoyageSnapshot({
+  ...brut, ageEnfant: 99, assistant: { ...brut.assistant, adultes: 99, agesEnfants: [1, 99] },
+}).assistant.adultes === 10);
+console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests voyage passent.');
+process.exit(echecs ? 1 : 0);

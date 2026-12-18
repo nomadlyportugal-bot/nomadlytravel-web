@@ -129,6 +129,9 @@ async function appel<T>(
   return corps as T;
 }
 
+/** Appel REST authentifié réutilisé par la sauvegarde voyage du lot B. */
+export const appelCompte = appel;
+
 interface ReponseAuth {
   access_token?: string;
   refresh_token?: string;

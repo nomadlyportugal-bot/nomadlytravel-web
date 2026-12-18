@@ -34,7 +34,7 @@ export default function AppRoutes() {
         } />
         <Route path="confidentialite" element={
           <Legal titrePage="Confidentialité">
-            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Le voyage que tu prépares, sa liste et son budget restent pour l'instant dans cet onglet, le temps de la session. Une liste que tu enregistres reste sur ton appareil. Rien n'est encore sauvegardé sur ton compte. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
+            <p>Si tu crées un compte, ton adresse e-mail, ton mot de passe chiffré par le fournisseur d'authentification et ton profil privé sont enregistrés sur le serveur de compte Nomadly hébergé en Europe. Ton profil n'est lisible et modifiable que par toi. Sans compte, le voyage que tu prépares reste dans cet onglet et une liste enregistrée reste sur ton appareil. Connecté, si tu choisis de sauvegarder un voyage, sa liste, son budget, ses voyageurs déclarés, les âges des enfants, l'animal et les propositions sont enregistrés sur ton compte privé en Europe pour être retrouvés sur tes autres appareils. Le bouton de partage copie seulement l’adresse de la page, sans destination, budget ni choix.</p>
             <p>Les enfants ne sont jamais visibles par des inconnus : ils proposent des objets en mission et les parents valident avant que ça entre dans la liste.</p>
             <p>[Responsable du traitement des e-mails de la bêta à compléter]</p>
             <p>[Durée de conservation des e-mails de la bêta à compléter]</p>
@@ -42,7 +42,7 @@ export default function AppRoutes() {
         } />
         <Route path="conditions" element={
           <Legal titrePage="Conditions d'utilisation">
-            <p>Nomadly aide à préparer un voyage, seul, à plusieurs ou en famille. Le compte voyageur est réel : il garde ton profil privé. Le voyage préparé, sa liste et son budget restent pour l'instant dans l'onglet et ne sont pas encore sauvegardés sur le compte.</p>
+            <p>Nomadly aide à préparer un voyage, seul, à plusieurs ou en famille. Le compte voyageur est réel : il garde ton profil privé. Sans compte, le voyage préparé reste dans l'onglet. Connecté, tu peux le sauvegarder sur ton compte privé et le supprimer depuis ton tableau de bord.</p>
             <p>[Conditions complètes à rédiger au lancement commercial, avec l'offre premium si elle est confirmée.]</p>
           </Legal>
         } />

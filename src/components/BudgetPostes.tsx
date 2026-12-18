@@ -11,7 +11,7 @@ const nettoyerMontant = (v: string) => v.replace(/[^0-9.,]/g, '').slice(0, 12);
 /**
  * Budget par postes (Bruno point 23) : prévu par poste, dépenses pendant
  * le voyage, dépensé, reste, coût par voyageur, alerte dépassement.
- * Démonstration locale, gardée dans cet onglet, rien n'est envoyé.
+ * Budget gardé dans l'onglet, inclus dans la sauvegarde compte si tu enregistres connecté.
  */
 export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, enfants = 0, duree = 7 }: { voyageurs: number; mode?: UniversId; adultes?: number; enfants?: number; duree?: number }) {
   const { assistant, setAssistant } = useExplorateurPartage();
@@ -47,7 +47,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
       <p className="mt-1 text-sm text-[#5d6d63]">
         Nomadly te propose un budget conseillé, tu l'appliques ou tu poses le tien par poste.
         Ensuite, ajoute tes dépenses pendant le voyage, Nomadly compare le dépensé au prévu.
-        Tout est gardé dans cet onglet seulement, rien n'est envoyé.
+        Sans sauvegarde compte, tout reste dans cet onglet. Connecté, enregistrer le voyage sauvegarde aussi ce budget.
       </p>
 
 
