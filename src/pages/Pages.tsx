@@ -1,6 +1,6 @@
 import { ASSETS, NomaFamily, useExplorateurPartage } from '@/components/Brand';
 import { Link } from 'react-router-dom';
-import BetaForm from '@/components/BetaForm';
+import AccesVoyageurs from '@/components/BetaForm';
 import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
 import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
@@ -19,7 +19,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
       <section className="mx-auto max-w-6xl px-4 py-12">
         <p className="inline-block rounded-full bg-[#efe0c8] px-4 py-1 font-bold">Voyage · {u.label}</p>
         <h1 className={`${titre} mt-5 max-w-3xl`}>{u.titre}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">{u.promesse} Réponds à trois questions, ta liste répartie apparaît avant toute inscription.</p>
+        <p className="mt-4 max-w-2xl text-lg text-[#5d6d63]">{u.promesse} Réponds à trois questions, ta liste répartie apparaît, avec ou sans compte.</p>
         <div className="mt-8"><Quiz universInitial={id} /></div>
       </section>
       {enFamille && (
@@ -33,11 +33,11 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
         </div>
       </section>
       )}
-      <section id="beta" className={section}>
+      <section id="acces" className={section}>
         <div className="rounded-3xl bg-[#efe0c8] p-8">
           <h2 className="text-3xl font-extrabold">Teste avec ton vrai voyage</h2>
-          <p className="mt-3 text-lg text-[#5d6d63]">Bêta gratuite, un seul champ.</p>
-          <div className="mt-6"><BetaForm compact /></div>
+          <p className="mt-3 text-lg text-[#5d6d63]">Compte gratuit pour sauvegarder et partager, ou préparation immédiate sans compte.</p>
+          <div className="mt-6"><AccesVoyageurs compact /></div>
         </div>
       </section>
     </>
@@ -46,7 +46,7 @@ export function FamilleUnivers({ id }: { id: UniversId }) {
 
 export function Application() {
   const blocs: [string, string, string[]][] = [
-    ['Avant le voyage', 'Disponible dans le prototype', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions avec Noma le crabe : les enfants nomment leur explorateur, remplissent leur sac et gagnent des étoiles']],
+    ['Avant le voyage', 'Disponible maintenant', ['Où va-t-on : destination, dates, durée, lessive en route', 'Comment voyagez-vous : vélo, van ou camping-car, à pied, road trip', 'Avec qui : adultes, enfants, invitation par lien', 'Qui prend quoi : liste générée selon le mode de voyage, répartie par personne', 'Budget du voyage et coût par voyageur', 'Rappels 3 semaines avant, 3 jours avant, la veille', 'Missions avec Noma le crabe : les enfants nomment leur explorateur, remplissent leur sac et gagnent des étoiles']],
     ['Pendant le voyage', 'En partie V2', ['Dépenses comparées au budget prévu', 'GPS et itinéraire : étapes sur carte, consultables hors ligne (V2)', 'Coffre-fort documents chiffré sur le téléphone (V2)', 'SOS hors ligne, appel 112 et position aux proches (V2, à encadrer avec soin)']],
     ['Fin du voyage', 'V2', ['Carnet de voyage (V2)', 'Album photo imprimé (V2)', 'Préparer le deuxième voyage à partir du premier']],
     ['Plus tard', 'V3 et après', ['La tribu : rencontres entre adultes sur le même itinéraire, badges, commentaires et suggestions (V3), enfants jamais visibles', 'Lieux et activités autour de l\u2019itinéraire (V3)', 'Noma, le crabe compagnon, peluche et jeu, présenté en détail plus tard, aucun prix annoncé']],
@@ -73,9 +73,9 @@ export function Application() {
       <FutureLinks />
       <div className="mt-10"><GpsDemo compact /></div>
       <div className="mt-10"><TribuDemo compact /></div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
-        <h2 className="text-3xl font-extrabold">Rejoins la bêta voyageurs</h2>
-        <div className="mt-6"><BetaForm compact /></div>
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Crée ton compte voyageur gratuit</h2>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -109,10 +109,10 @@ export function GpsItineraire() {
           </article>
         ))}
       </div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Teste d’abord la préparation</h2>
-        <p className="mt-3 text-lg text-[#5d6d63]">Le GPS arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma, le petit crabe.</p>
-        <div className="mt-6"><BetaForm compact /></div>
+        <p className="mt-3 text-lg text-[#5d6d63]">Le GPS est prévu en V2, pas encore disponible. Aujourd'hui, tu peux déjà préparer Qui prend quoi, le budget, les rappels et, en famille, les missions avec Noma.</p>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -121,7 +121,7 @@ export function GpsItineraire() {
 export function CarnetVoyage() {
   return (
     <section className={section}>
-      <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold">V2 · Lot 1, démonstration fonctionnelle</span>
+      <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold">Prévu en V2, pas encore disponible</span>
       <h1 className={`${titre} mt-5`}>Le carnet de voyage</h1>
       <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">
         Préparer, c'est le début. Pendant le voyage, le carnet garde ce qui compte : un titre, quelques mots,
@@ -136,10 +136,10 @@ export function CarnetVoyage() {
           <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6"><h2 className="text-xl font-extrabold">{a}</h2><p className="mt-2 text-[#5d6d63]">{b}</p></article>
         ))}
       </div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Commence par préparer ton voyage</h2>
-        <p className="mt-3 text-lg text-[#5d6d63]">Le carnet arrive en V2. La bêta commence par Qui prend quoi, le budget, les rappels et les missions avec Noma.</p>
-        <div className="mt-6"><BetaForm compact /></div>
+        <p className="mt-3 text-lg text-[#5d6d63]">Le carnet est prévu en V2, pas encore disponible. Aujourd'hui, tu peux déjà préparer Qui prend quoi, le budget, les rappels et, en famille, les missions avec Noma.</p>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -156,10 +156,10 @@ export function Tribu() {
         jamais visibles, jamais contactables.
       </p>
       <div className="mt-10"><TribuDemo /></div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Commence par préparer ton voyage</h2>
-        <p className="mt-3 text-lg text-[#5d6d63]">La tribu arrive en V3. La bêta teste d’abord la préparation, là où tout commence.</p>
-        <div className="mt-6"><BetaForm compact /></div>
+        <p className="mt-3 text-lg text-[#5d6d63]">La tribu est prévue en V3, pas encore disponible. Aujourd'hui, la préparation et le partage du voyage sont déjà là.</p>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -184,12 +184,12 @@ export function Prix() {
         <article className="rounded-3xl bg-white border border-[#e2d5bd] p-8">
           <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Hypothèse à tester, rien à payer aujourd'hui</span>
           <h2 className="mt-3 text-2xl font-extrabold">Offre premium à venir</h2>
-          <p className="mt-2 text-[#5d6d63]">Pas encore de prix : l'offre sera testée avec les voyageurs de la bêta avant d'être annoncée. Confort envisagé : modèles avancés, statistiques, exports, album et souvenirs en V2.</p>
+          <p className="mt-2 text-[#5d6d63]">Pas encore de prix : l'offre sera testée avec les premiers voyageurs avant d'être annoncée. Confort envisagé : modèles avancés, statistiques, exports, album et souvenirs en V2.</p>
         </article>
       </div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
         <h2 className="text-3xl font-extrabold">Commence gratuitement</h2>
-        <div className="mt-6"><BetaForm compact /></div>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -204,9 +204,9 @@ export function APropos() {
         <p>La promesse tient en une question : qui prend quoi ? Personne n'oublie rien, personne ne porte deux fois la même chose, et les enfants participent grâce à Noma, le petit crabe compagnon, et à un explorateur que chaque enfant nomme lui-même.</p>
         <p>[Présentation des fondateurs à compléter : noms, parcours, photo. Le collègue associé de Franck n'est pas encore nommé publiquement.]</p>
       </div>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
-        <h2 className="text-3xl font-extrabold">Rejoins la bêta voyageurs</h2>
-        <div className="mt-6"><BetaForm compact /></div>
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Crée ton compte voyageur gratuit</h2>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
@@ -217,9 +217,9 @@ export function Contact() {
     <section className={section}>
       <h1 className={titre}>Contact</h1>
       <p className="mt-4 text-lg text-[#5d6d63]">Une question, un voyage à tester, un retour de voyage ? Écris-nous : <a className="font-bold text-[#174f3a]" href="mailto:nomadly.portugal@gmail.com">nomadly.portugal@gmail.com</a></p>
-      <div id="beta" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
-        <h2 className="text-3xl font-extrabold">Ou rejoins la bêta</h2>
-        <div className="mt-6"><BetaForm compact /></div>
+      <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
+        <h2 className="text-3xl font-extrabold">Ou crée ton compte gratuit</h2>
+        <div className="mt-6"><AccesVoyageurs compact /></div>
       </div>
     </section>
   );
