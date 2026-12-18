@@ -362,7 +362,7 @@ drop function if exists public.list_nomadly_trip_members(uuid);
 create or replace function public.list_nomadly_trip_members(p_trip_id uuid)
 returns table(
   id uuid, name text, role text, age integer, setup text,
-  invite_status text, client_key text, is_me boolean,
+  invite_status text, client_key text, is_me boolean, invite_email text,
   joined_at timestamptz, revoked_at timestamptz
 )
 language plpgsql
