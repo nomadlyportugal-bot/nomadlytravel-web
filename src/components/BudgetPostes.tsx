@@ -113,7 +113,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
               onChange={(e) => setAssistant({ budgetPostes: { ...budgetPostes, [l.id]: nettoyerMontant(e.target.value) } })}
               placeholder="0" className="mt-2 min-h-[48px] rounded-2xl text-base" />
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#efe0c8]" aria-hidden="true">
-              <div className={`h-full rounded-full ${l.depassement > 0 ? 'bg-[#c75b39]' : 'bg-[#174f3a]'}`}
+              <div className={`h-full rounded-full ${l.depassement > 0 ? 'bg-[#a84a2e]' : 'bg-[#174f3a]'}`}
                 style={{ width: `${l.prevu > 0 ? Math.min(100, (l.depense / l.prevu) * 100) : l.depense > 0 ? 100 : 0}%` }} />
             </div>
             <p className="mt-2 text-sm text-[#5d6d63]">

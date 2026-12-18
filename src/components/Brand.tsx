@@ -19,7 +19,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
 import { validerVoyageSnapshot, type VoyageSnapshot, type EtapeVoyage, type EntreeCarnet } from '@/data/voyage';
-import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
+import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/imageUrls';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
 
@@ -247,7 +247,7 @@ export function ChoixAgeEnfant({ compact = false }: { compact?: boolean }) {
           {Array.from({ length: 13 }, (_, i) => i + 4).map((age) => (
             <button key={age} type="button" role="radio" aria-checked={ageEnfant === age} aria-label={`${age} ans`}
               onClick={() => setAgeEnfant(age)}
-              className={`${compact ? 'h-9 min-w-9 px-2' : 'h-11 min-w-11 px-3'} rounded-full border-2 text-sm font-extrabold transition ${ageEnfant === age ? 'border-[#c75b39] bg-[#c75b39] text-white shadow' : 'border-[#e2d5bd] bg-white text-[#174f3a] hover:border-[#174f3a]'}`}>
+              className={`${compact ? 'h-9 min-w-9 px-2' : 'h-11 min-w-11 px-3'} rounded-full border-2 text-sm font-extrabold transition ${ageEnfant === age ? 'border-[#c75b39] bg-[#a84a2e] text-white shadow' : 'border-[#e2d5bd] bg-white text-[#174f3a] hover:border-[#174f3a]'}`}>
               {age}
             </button>
           ))}
@@ -269,7 +269,7 @@ export function ChoixExplorateur({ value, onChange, compact = false }: { value: 
       <p className="mt-5 text-sm font-extrabold text-[#14231d]">Choisis ton explorateur, fille ou garçon, puis donne-lui ton nom.</p>
       <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Choix de ton explorateur">
         {explorateursPourAge(ageEnfant).map((e) => (
-          <button key={e.id} type="button" role="radio" aria-checked={value === e.id} aria-label={`${e.label}, ${libelleTrancheAge(ageEnfant).toLowerCase()}`} title={e.label}
+          <button key={e.id} type="button" role="radio" aria-checked={value === e.id} aria-label={`${e.label}, ${libelleTrancheAge(ageEnfant).toLowerCase()}`}
             onClick={() => onChange(e.id)}
             className={`${compact ? 'h-16 w-14' : 'h-20 w-16'} overflow-hidden rounded-2xl border-[3px] bg-[#efe0c8] transition ${value === e.id ? 'border-[#c75b39] shadow-lg' : 'border-white opacity-80 hover:opacity-100'}`}>
             <img src={e.img} alt="" className="h-full w-full object-contain" loading="lazy" />
@@ -287,7 +287,7 @@ export function ChoixAvatarAdulte({ value, onChange }: { value: AvatarAdulteId; 
       <p className="mt-1 text-sm font-semibold text-[#5d6d63]">Il reste dans ton profil privé et te reconnaît d'une visite à l'autre.</p>
       <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Choix de ton avatar voyageur">
         {AVATARS_ADULTES.map((a) => (
-          <button key={a.id} type="button" role="radio" aria-checked={value === a.id} aria-label={a.label} title={a.label}
+          <button key={a.id} type="button" role="radio" aria-checked={value === a.id} aria-label={a.label}
             onClick={() => onChange(a.id)}
             className={`h-28 overflow-hidden rounded-2xl border-[3px] bg-[#efe0c8] px-1 pt-1 transition sm:h-32 ${value === a.id ? 'border-[#c75b39] shadow-lg' : 'border-white opacity-80 hover:opacity-100'}`}>
             <img src={a.img} alt="" className="h-full w-full object-contain object-bottom" loading="lazy" />
@@ -318,6 +318,7 @@ export function Logo2027({ clair = false }: { clair?: boolean }) {
  * dans son espace dédié. Cadrage contain strict, jamais de crop. */
 export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, nomaAnime = false }: { className?: string; avecBouton?: boolean; nomaAnime?: boolean }) {
   const [index, setIndex] = useState(0);
+  const [pause, setPause] = useState(false);
   const sceneNomaRef = useRef<HTMLDivElement>(null);
   // Bascule profondeur légère au survol ou au toucher, variables CSS seulement.
   const basculerNoma = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -334,17 +335,17 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
     sceneNomaRef.current?.style.setProperty('--noma-rx', '0deg');
   };
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (pause || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = window.setInterval(() => setIndex((i) => (i + 1) % (EXPLORATEURS.length * 2)), 2000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [pause]);
   const personnage = EXPLORATEURS[index % EXPLORATEURS.length];
   const ageHero = index < EXPLORATEURS.length ? 6 : 12;
   const actuel = { ...personnage, img: imageExplorateur(personnage, ageHero) };
   return (
     <div className={`relative mx-auto max-w-[540px] ${className}`}>
       <div className="relative h-[400px] overflow-hidden rounded-[2.5rem] bg-[#efe0c8] sm:h-[460px]" role="img"
-        aria-label="Les quatre explorateurs sans nom, petits de 4 à 7 ans puis adolescents de 8 à 16 ans, en pied, se relaient toutes les deux secondes, avec Noma le petit crabe à leurs pieds">
+        aria-label="Quatre explorateurs sans nom, petits puis adolescents, en pied avec Noma le petit crabe. À toi de nommer ton explorateur.">
         <div className="absolute right-3 top-3 z-30 rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-extrabold text-[#14231d] shadow" aria-hidden="true">★ À toi de le nommer</div>
         {/* Une seule scène, un seul sol : l'explorateur entier en pied, Noma
             petit, posé au sol à côté des chaussures, hauteur du genou au
@@ -353,7 +354,7 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
         <img key={actuel.id} src={actuel.img} alt="" loading="eager"
           className="absolute bottom-0 left-[7%] h-[97%] w-auto max-w-[72%] object-contain object-bottom drop-shadow-2xl sm:left-[15%]" />
         <div className="absolute bottom-2 left-3 z-20 flex gap-1.5" aria-hidden="true">
-          {EXPLORATEURS.flatMap((e) => [`${e.id}-petit`, `${e.id}-adolescent`]).map((cle, i) => <span key={cle} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#c75b39]' : 'w-2.5 bg-white/80'}`} />)}
+          {EXPLORATEURS.flatMap((e) => [`${e.id}-petit`, `${e.id}-adolescent`]).map((cle, i) => <span key={cle} className={`h-2.5 rounded-full ${i === index ? 'w-7 bg-[#a84a2e]' : 'w-2.5 bg-white/80'}`} />)}
         </div>
         {nomaAnime ? (
           <div ref={sceneNomaRef} className="noma-scene absolute bottom-0 right-[4%] z-20 w-[26%] max-w-[132px]"
@@ -372,11 +373,10 @@ export function DuoExplorateurNoma({ className = 'w-full', avecBouton = false, n
             className="absolute bottom-[1%] right-[5%] z-20 w-[42%] max-w-[210px] object-contain" />
         )}
       </div>
-      <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]" aria-live="polite">
-        {actuel.label}, {libelleTrancheAge(ageHero).toLowerCase()}, sans nom, en pied avec Noma le petit crabe. Les quatre personnages grandissent avec ton enfant.
-      </p>
+      <p className="mt-3 text-center text-sm font-bold text-[#5d6d63]">Quatre explorateurs sans nom, petits de 4 à 7 ans puis adolescents de 8 à 16 ans, avec Noma le petit crabe. À toi de nommer ton explorateur.</p>
+      <button type="button" onClick={() => setPause((v) => !v)} aria-pressed={pause} className="mx-auto mt-2 block rounded-full border border-[#e2d5bd] bg-white px-4 py-2 text-sm font-bold text-[#174f3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e]">{pause ? 'Reprendre le défilé des explorateurs' : 'Mettre le défilé en pause'}</button>
       {avecBouton && (
-        <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#c75b39] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#a84a2e]">
+        <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#a84a2e] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#8a3a1f]">
           🎒 Configurer mon explorateur
         </Link>
       )}

@@ -121,7 +121,7 @@ export default function EspaceEnfant() {
             <p className="mt-1 text-[#5d6d63]">L'organisateur de voyage complet, pour tous, reste côté adultes : liste répartie, budget, rappels, sauvegarde et partage du voyage. C'est là que les parents valident les objets proposés par l'enfant en mission. Petit de 4 à 7 ans via les parents ; adolescent de 8 à 16 ans membre supervisé sur son téléphone si le voyage est partagé.</p>
           </div>
           <Link to="/#preparer" className="rounded-full bg-[#174f3a] px-6 py-3.5 font-bold text-[#f7f1e5] hover:bg-[#0f3d2c]">Préparer notre voyage</Link>
-          <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#c75b39]"><Map className="h-5 w-5" /> Voir le GPS et les étapes</Link>
+          <Link to="/gps-itineraire" className="flex items-center gap-2 font-bold text-[#174f3a] hover:text-[#8a3a1f]"><Map className="h-5 w-5" /> Voir le GPS et les étapes</Link>
         </div>
         <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#5d6d63]"><Sparkles className="h-4 w-4 text-[#c75b39]" /> Noma accompagne tes missions dans Nomadly. Aucune peluche n’est vendue sur ce site.</p>
       </section>

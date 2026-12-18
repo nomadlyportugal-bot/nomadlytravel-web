@@ -174,7 +174,7 @@ export default function PartageVoyage({
                     setMessage('Nouvelle invitation créée. L’ancien lien et l’ancien code ne marchent plus.');
                     onChanged?.();
                   })}
-                  className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#c75b39] px-5 font-bold text-white disabled:opacity-60">
+                  className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#a84a2e] px-5 font-bold text-white disabled:opacity-60">
                   <Link2 className="h-4 w-4" /> {actif ? 'Régénérer le lien et le code' : 'Créer un lien et un code'}
                 </button>
                 {actif && (

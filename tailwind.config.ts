@@ -4,10 +4,30 @@ import type { Config } from "tailwindcss";
 export default {
 	darkMode: ["class"],
 	content: [
-		"./pages/**/*.{ts,tsx}",
-		"./components/**/*.{ts,tsx}",
-		"./app/**/*.{ts,tsx}",
-		"./src/**/*.{ts,tsx}",
+		"./src/App.tsx",
+		"./src/AppRoutes.tsx",
+		"./src/components/AccesVoyageurs.tsx",
+		"./src/components/BetaForm.tsx",
+		"./src/components/Brand.tsx",
+		"./src/components/BudgetPostes.tsx",
+		"./src/components/FutureFeatures.tsx",
+		"./src/components/Layout.tsx",
+		"./src/components/MissionNoma.tsx",
+		"./src/components/PartageVoyage.tsx",
+		"./src/components/Quiz.tsx",
+		"./src/components/SceneEnfant3D.tsx",
+		"./src/components/V2Lot.tsx",
+		"./src/components/VoyageReel.tsx",
+		"./src/components/ui/accordion.tsx",
+		"./src/components/ui/button.tsx",
+		"./src/components/ui/input.tsx",
+		"./src/lib/auth.tsx",
+		"./src/main.tsx",
+		"./src/pages/Account.tsx",
+		"./src/pages/EspaceEnfant.tsx",
+		"./src/pages/Home.tsx",
+		"./src/pages/Pages.tsx",
+		"./index.html",
 	],
 	prefix: "",
 	theme: {
@@ -75,8 +95,8 @@ export default {
 					primary: '#174f3a',          // Vert Nomadly principal
 					'primary-dark': '#0f3d2c',   // Vert foncé pour hover
 					'primary-light': '#dce8dd',  // Vert très clair pour fonds
-					secondary: '#c75b39',        // Orange pour accents et CTAs secondaires
-					'secondary-dark': '#a84a2e', // Orange foncé pour hover
+					secondary: '#a84a2e',        // Terracotta conforme texte et boutons
+					'secondary-dark': '#8a3a1f', // Terracotta profond pour hover
 					'text': '#14231d',           // Gris texte principal
 					'text-light': '#666666',     // Texte secondaire 
 					'background': '#FFFFFF',     // Fond blanc

@@ -590,7 +590,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                   placeholder="Ajouter un objet pour l'enfant" aria-label="Ajouter un objet pour l'enfant" className="min-h-[48px] rounded-2xl bg-white text-base" />
                 <Button type="button" disabled={!nouvelObjetEnfant.trim() || objetsMission.length >= 12}
                   onClick={() => { const v = nouvelObjetEnfant.trim(); if (v && !objetsEnfant[universId].includes(v)) setObjetsEnfant(universId, [...objetsEnfant[universId], v]); setNouvelObjetEnfant(''); }}
-                  className="min-h-[48px] shrink-0 rounded-2xl bg-[#c75b39] font-bold text-white hover:bg-[#a84a2e]">
+                  className="min-h-[48px] shrink-0 rounded-2xl bg-[#a84a2e] font-bold text-white hover:bg-[#8a3a1f]">
                   <Plus className="mr-1 h-4 w-4" /> Ajouter
                 </Button>
               </div>
@@ -619,7 +619,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                 {session
                   ? 'Sauvegarde d’abord ce voyage sur ton compte, puis invite chaque personne : elle rejoindra avec son compte et son prénom, chacun sur son téléphone.'
                   : 'Connecte-toi et sauvegarde le voyage pour inviter les autres voyageurs, chacun sur son téléphone.'}
-                {' '}Tu as reçu un code ? <a className="font-extrabold text-[#c75b39]" href="/rejoindre">Rejoindre un voyage</a>.
+                {' '}Tu as reçu un code ? <a className="font-extrabold text-[#a84a2e]" href="/rejoindre">Rejoindre un voyage</a>.
               </p>
             )}
           </div>

@@ -141,7 +141,7 @@ export function GpsReel({ compact = false }: { compact?: boolean }) {
           <button type="button" onClick={ajouter} disabled={!nom.trim()} className="mt-4 flex min-h-[52px] items-center gap-2 rounded-full bg-[#174f3a] px-6 font-bold text-white disabled:opacity-40"><Plus className="h-5 w-5" /> Ajouter l’étape</button>
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={localiser} className="flex min-h-[52px] items-center gap-2 rounded-full border-2 border-[#174f3a] px-5 font-bold text-[#174f3a]"><Navigation className="h-5 w-5" /> Ma position</button>
-            {itineraire && <a href={itineraire} target="_blank" rel="noreferrer" className="flex min-h-[52px] items-center gap-2 rounded-full bg-[#c75b39] px-5 font-bold text-white"><MapPin className="h-5 w-5" /> Ouvrir l’itinéraire</a>}
+            {itineraire && <a href={itineraire} target="_blank" rel="noreferrer" className="flex min-h-[52px] items-center gap-2 rounded-full bg-[#a84a2e] px-5 font-bold text-white"><MapPin className="h-5 w-5" /> Ouvrir l’itinéraire</a>}
             {assistant.destination && <a href={lienCarte(assistant.destination)} target="_blank" rel="noreferrer" className="flex min-h-[52px] items-center rounded-full bg-[#efe0c8] px-5 font-bold">Carte de la destination</a>}
           </div>
           {position && <p className="mt-4 rounded-2xl bg-[#dce8dd] p-4 font-semibold text-[#174f3a]" role="status">{position}</p>}
@@ -153,7 +153,7 @@ export function GpsReel({ compact = false }: { compact?: boolean }) {
           {etapes.length === 0 ? <p className="mt-4 rounded-3xl border-2 border-dashed border-[#b9d8c2] bg-white/70 p-6 text-[#5d6d63]">Aucune étape enregistrée. Ajoute ton départ, une pause et ton étape du soir.</p> : (
             <ol className="mt-4 space-y-3">{etapes.map((e, i) => (
               <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-extrabold text-white ${e.faite ? 'bg-[#c75b39]' : 'bg-[#174f3a]'}`}>{e.faite ? <Check className="h-5 w-5" /> : i + 1}</span>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-extrabold text-white ${e.faite ? 'bg-[#a84a2e]' : 'bg-[#174f3a]'}`}>{e.faite ? <Check className="h-5 w-5" /> : i + 1}</span>
                 <span className="min-w-0 flex-1"><strong className={`block ${e.faite ? 'text-[#5d6d63] line-through' : ''}`}>{e.nom}</strong><span className="text-sm font-semibold text-[#5d6d63]">{e.type}{e.date ? ` · ${new Date(`${e.date}T12:00:00`).toLocaleDateString('fr-FR')}` : ''}{e.note ? ` · ${e.note}` : ''}</span></span>
                 <a href={lienCarte(e.nom)} target="_blank" rel="noreferrer" className="font-bold text-[#174f3a]">Carte</a>
                 <button type="button" onClick={() => setEtapes(etapes.map((x) => x.id === e.id ? { ...x, faite: !x.faite } : x))} className="min-h-[44px] rounded-full border-2 border-[#174f3a] px-3 text-sm font-bold text-[#174f3a]">{e.faite ? 'Rouvrir' : 'Terminée'}</button>
@@ -193,7 +193,7 @@ export function CarnetReel() {
           <div className="mt-6 flex items-start gap-4 rounded-3xl bg-[#fff3d6] p-5">
             <NomaAvatar className="h-20 w-24 shrink-0" />
             <div><p className="font-extrabold">Le défi de Noma, le petit crabe</p><p className="mt-1 text-[#5d6d63]">{DEFIS[defi]}</p>
-              <button type="button" onClick={() => setDefi((defi + 1) % DEFIS.length)} className="mt-3 min-h-[48px] rounded-full bg-[#c75b39] px-5 font-bold text-white">Un autre défi</button>
+              <button type="button" onClick={() => setDefi((defi + 1) % DEFIS.length)} className="mt-3 min-h-[48px] rounded-full bg-[#a84a2e] px-5 font-bold text-white">Un autre défi</button>
               <Link to="/espace-enfant" className="ml-2 inline-flex min-h-[48px] items-center rounded-full border-2 border-[#c75b39] px-5 font-extrabold text-[#a84a2e]">Espace enfant</Link>
             </div>
           </div>
