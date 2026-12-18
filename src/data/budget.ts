@@ -2,7 +2,7 @@
  * Budget du voyage par postes (débrief Bruno, point 23 / A2).
  * Prévu par poste, dépenses ajoutées pendant le voyage, dépensé, reste,
  * coût par voyageur et comparaison prévu / dépensé par poste.
- * Démonstration locale : rien n'est envoyé, tout reste dans l'onglet.
+ * Local par défaut, inclus dans la sauvegarde compte du lot B.
  */
 export const POSTES = [
   { id: 'alimentation', label: 'Alimentation' },

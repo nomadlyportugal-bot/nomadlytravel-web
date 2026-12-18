@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
+import { validerVoyageSnapshot, type VoyageSnapshot } from '@/data/voyage';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -61,6 +62,7 @@ export type AssistantParents = {
   depart: string; retour: string;
   adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
   animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
+  conditions: { bivouac: boolean; location: boolean; etranger: boolean };
   budget: string; coches: string[];
   attributions: Record<string, string>;
   budgetPostes: BudgetPostes; depenses: Depense[];
@@ -86,7 +88,7 @@ const etatPartage: EtatPartage = {
   },
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [],
-  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, animalEspece: '', animalNombre: 1, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
+  assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
 // Persistance de session assumée : liste réglée par les parents, choix et
 // prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
@@ -116,6 +118,11 @@ try {
         bebes: Number.isInteger(a.bebes) ? Math.min(6, Math.max(0, a.bebes)) : 0,
         animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
         animalNombre: Number.isInteger(a.animalNombre) ? Math.min(6, Math.max(1, a.animalNombre)) : 1,
+        conditions: {
+          bivouac: a.conditions?.bivouac === true,
+          location: a.conditions?.location === true,
+          etranger: a.conditions?.etranger === true,
+        },
         budget: typeof a.budget === 'string' ? a.budget.slice(0, 20) : '',
         coches: Array.isArray(a.coches) ? a.coches.filter((o) => typeof o === 'string').slice(0, 600) : [],
         budgetPostes: Object.fromEntries(POSTES.map((p) => [p.id,
@@ -181,6 +188,26 @@ export function useExplorateurPartage() {
       etatPartage.propositions = r.propositions;
       etatPartage.objetsEnfant = { ...etatPartage.objetsEnfant, [prop.univers]: r.objetsMission };
       notifier();
+    },
+    snapshotVoyage: (niveauxOuverts: VoyageSnapshot['niveauxOuverts'] = []): VoyageSnapshot => ({
+      version: 1, universId: etatPartage.universParents, explorateur: etatPartage.explorateur,
+      ageEnfant: etatPartage.ageEnfant, prenom: etatPartage.prenom,
+      objetsEnfant: etatPartage.objetsEnfant, objetsFaits: etatPartage.objetsFaits,
+      propositions: etatPartage.propositions, assistant: etatPartage.assistant, niveauxOuverts,
+    }),
+    appliquerVoyage: (brut: unknown): VoyageSnapshot | null => {
+      const snap = validerVoyageSnapshot(brut);
+      if (!snap) return null;
+      etatPartage.explorateur = snap.explorateur as ExplorateurId;
+      etatPartage.ageEnfant = snap.ageEnfant;
+      etatPartage.prenom = snap.prenom;
+      etatPartage.universParents = snap.universId;
+      etatPartage.objetsEnfant = snap.objetsEnfant;
+      etatPartage.objetsFaits = snap.objetsFaits;
+      etatPartage.propositions = snap.propositions;
+      etatPartage.assistant = { ...snap.assistant, etape: 4 };
+      notifier();
+      return snap;
     },
     setObjetsEnfant: (univers: UniversId, objets: string[]) => {
       etatPartage.objetsEnfant = { ...etatPartage.objetsEnfant, [univers]: objets.slice(0, 12) };

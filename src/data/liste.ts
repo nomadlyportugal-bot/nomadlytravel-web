@@ -89,6 +89,7 @@ export interface ParamsListe {
   prenomExplorateur?: string;
   attributions?: Record<string, string>;
   profil?: 'seul' | 'amis' | 'famille';
+  conditions?: { bivouac?: boolean; location?: boolean; etranger?: boolean };
 }
 
 const MODE_LETTRE: Record<UniversId, string> = { velo: 'v', van: 'c', rando: 'r' };
@@ -134,7 +135,16 @@ function profilDe(p: ParamsListe): Profil {
 }
 
 /** Zéro ligne non concernée : mode, public, espèce, âge, saison. */
-function concerne(e: EntreeCatalogue, universId: UniversId, profil: Profil, saison: Saison): boolean {
+const CONDITIONS_STRUCTUREES: Record<string, 'bivouac' | 'location' | 'etranger'> = {
+  N083: 'bivouac', N306: 'bivouac', N314: 'bivouac',
+  N013: 'location',
+  N014: 'etranger', N020: 'etranger', N023: 'etranger', N213: 'etranger',
+  N322: 'etranger', N420: 'etranger', N421: 'etranger',
+};
+function concerne(e: EntreeCatalogue, universId: UniversId, profil: Profil, saison: Saison,
+  conditions?: ParamsListe['conditions']): boolean {
+  const condition = CONDITIONS_STRUCTUREES[e.id];
+  if (condition && !conditions?.[condition]) return false;
   if (!e.modes.includes(MODE_LETTRE[universId])) return false;
   if (e.condition === 'chaleur' && saison !== 'chaleur') return false;
   if (e.condition === 'froid' && saison === 'chaleur') return false;
@@ -212,7 +222,7 @@ export function genererListe(p: ParamsListe) {
     };
   };
 
-  const eligibles = CATALOGUE.filter((e) => concerne(e, p.universId, profil, saison));
+  const eligibles = CATALOGUE.filter((e) => concerne(e, p.universId, profil, saison, p.conditions));
   const parId = new Map(eligibles.map((e) => [e.id, e]));
   const lignesMission: LigneListe[] = [];
   for (let i = 0; i < profil.enfants; i += 1) {

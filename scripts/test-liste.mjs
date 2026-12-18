@@ -54,6 +54,18 @@ for (const [nom, params] of cas) {
   if (r.saison === 'froid') check('froid : pas de casquette en essentiels',
     !r.lignes.some((l) => l.objet.toLowerCase().includes('casquette')));
 }
+const sansConditions = genererListe({ ...cas[3][1] });
+const avecConditions = genererListe({ ...cas[3][1], conditions: { bivouac: true, etranger: true } });
+check('sans bivouac ni étranger, lignes structurées absentes',
+  !tousNiveaux(sansConditions).some((l) => /Petite pelle|Repas lyophilisés|Passeport européen de l'animal/.test(l.objet)));
+check('bivouac et étranger déclarés, lignes présentes',
+  tousNiveaux(avecConditions).some((l) => l.objet.includes('Petite pelle'))
+  && tousNiveaux(avecConditions).some((l) => l.objet.includes('Passeport européen de l')));
+const vanSansLocation = genererListe({ ...cas[2][1] });
+const vanLocation = genererListe({ ...cas[2][1], conditions: { location: true } });
+check('contrat location seulement si location déclarée',
+  !tousNiveaux(vanSansLocation).some((l) => l.objet.includes('Contrat de location'))
+  && tousNiveaux(vanLocation).some((l) => l.objet.includes('Contrat de location')));
 // Attribution commune réattribuable préservée
 const attr = genererListe({ ...cas[0][1], attributions: { 'velo|catalogue|N026': 'Parent 1' } });
 check('seul : jamais Parent 1, attribution Toi', (() => { const r = genererListe(cas[0][1]); return !tousNiveaux(r).some((l) => /Parent/.test(l.qui)) && r.lignes.some((l) => l.qui === 'Toi'); })());

@@ -6,13 +6,18 @@ import { UNIVERS, type UniversId } from '@/data/content';
 import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe, type Niveau } from '@/data/liste';
 import { useExplorateurPartage, type ProfilVoyage } from '@/components/Brand';
 import BudgetPostes from '@/components/BudgetPostes';
+import { useCompte } from '@/lib/auth';
+import { chargerVoyage, listerVoyages, sauvegarderVoyage, type VoyageCompte } from '@/lib/voyages';
+import { snapshotDepuisListeLocale, type VoyageSnapshot } from '@/data/voyage';
+import { ErreurCompte } from '@/lib/supabase';
 
 type Ligne = LigneListe;
 
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : objets imposés réglés ici par les parents, objets
   // plaisir proposés par l'enfant en mission, validés ou refusés ici.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant, snapshotVoyage, appliquerVoyage } = useExplorateurPartage();
+  const { session } = useCompte();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
   // démarre sur le mode de la page sans écraser la session avant interaction.
@@ -34,6 +39,12 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const [listeEnregistree, setListeEnregistree] = useState(() => {
     try { return localStorage.getItem('nomadly-liste-enregistree-v1'); } catch { return null; }
   });
+  const [voyageCompteId, setVoyageCompteId] = useState<string | null>(() => {
+    try { return localStorage.getItem('nomadly-voyage-compte-id-v1'); } catch { return null; }
+  });
+  const [voyagesCompte, setVoyagesCompte] = useState<VoyageCompte[]>([]);
+  const [sauvegardeEnCours, setSauvegardeEnCours] = useState(false);
+  const [derniereSauvegarde, setDerniereSauvegarde] = useState('');
 
   // Chaque réglage parents est écrit dans la source unique de session :
   // retour accueil, espace enfant et retour restaurent le même état.
@@ -78,19 +89,20 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     setAssistant({ coches: [], attributions: {} });
     setEtape(0);
   };
-  const enregistrerListe = () => {
+  const enregistrerListe = async () => {
     const snapshot = {
       date: new Date().toISOString(), profil, universId, destination, depart: departEff, retour: retourEff,
       adultes, enfants, agesEnfants, bebes: assistant.bebes,
-      animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre,
+      animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre, conditions: assistant.conditions,
       coches: assistant.coches, attributions: assistant.attributions,
       budgetPostes: assistant.budgetPostes, niveauxOuverts,
     };
     try {
       localStorage.setItem('nomadly-liste-enregistree-v1', JSON.stringify(snapshot));
       setListeEnregistree(JSON.stringify(snapshot));
-      setEnregistre("Liste enregistrée sur cet appareil pour la prochaine fois. Elle n'est pas encore sauvegardée sur ton compte Nomadly.");
+      setEnregistre(session ? 'Copie locale enregistrée, sauvegarde compte en cours…' : 'Liste enregistrée sur cet appareil pour la prochaine fois. Connecte-toi pour la sauvegarder aussi sur ton compte.');
     } catch { setEnregistre('Enregistrement impossible sur cet appareil.'); }
+    if (session) await enregistrerSurCompte();
   };
   const restaurerListe = () => {
     try {
@@ -103,20 +115,90 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       setAssistant({
         profil: snap.profil ?? 'famille', destination: snap.destination ?? '', depart: snap.depart ?? '', retour: snap.retour ?? '',
         adultes: snap.adultes ?? 1, enfants: snap.enfants ?? 0, agesEnfants: snap.agesEnfants ?? [],
-        bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1,
+        bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1, conditions: snap.conditions ?? assistant.conditions,
         coches: snap.coches ?? [], attributions: snap.attributions ?? {}, budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
       });
       setEtape(4);
     } catch { setEnregistre('Liste enregistrée illisible.'); }
   };
 
+  const snapshotActuel = (): VoyageSnapshot => {
+    const snap = snapshotVoyage(niveauxOuverts);
+    return { ...snap, universId, assistant: { ...snap.assistant, etape, profil, destination, depart: departEff, retour: retourEff, adultes, enfants, agesEnfants } };
+  };
+  const lignesPourSnapshot = (snap: VoyageSnapshot) => {
+    const a = snap.assistant;
+    const r = genererListe({
+      universId: snap.universId, destination: a.destination, depart: a.depart || departEff, retour: a.retour || retourEff,
+      adultes: a.adultes, enfants: a.enfants, agesEnfants: a.agesEnfants, bebes: a.bebes,
+      animal: a.animalEspece ? { espece: a.animalEspece, nombre: a.animalNombre } : null,
+      objetsEnfant: snap.objetsEnfant[snap.universId], prenomExplorateur: snap.prenom,
+      attributions: a.attributions, profil: a.profil, conditions: a.conditions,
+    });
+    const affichees = [...r.lignes, ...snap.niveauxOuverts.flatMap((n) => r.niveaux[n])];
+    const cochee = (l: Ligne) => l.enfant
+      ? (snap.objetsFaits[snap.universId] ?? []).includes(l.objetMission ?? l.objet)
+      : a.coches.includes(l.cle);
+    return { affichees, cochee };
+  };
+  const enregistrerSurCompte = async (snap = snapshotActuel(), nouvelId = false) => {
+    if (!session) return;
+    setSauvegardeEnCours(true);
+    try {
+      const { affichees, cochee } = lignesPourSnapshot(snap);
+      const id = await sauvegarderVoyage(session, snap, affichees, cochee, nouvelId ? null : voyageCompteId);
+      setVoyageCompteId(id);
+      try { localStorage.setItem('nomadly-voyage-compte-id-v1', id); } catch { /* ignore */ }
+      const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      setDerniereSauvegarde(heure);
+      setEnregistre(`Voyage sauvegardé sur ton compte à ${heure}. Tu le retrouveras sur tes autres appareils avec la même connexion.`);
+      setVoyagesCompte(await listerVoyages(session).catch(() => voyagesCompte));
+    } catch (e) {
+      setEnregistre(e instanceof ErreurCompte ? e.message : 'Sauvegarde compte impossible pour le moment. Ta liste locale reste intacte.');
+    } finally { setSauvegardeEnCours(false); }
+  };
+  const appliquerSnapshot = (snap: VoyageSnapshot, id: string | null) => {
+    appliquerVoyage(snap);
+    setDestinationState(snap.assistant.destination); setDepartState(snap.assistant.depart); setRetourState(snap.assistant.retour);
+    setUniversIdState(snap.universId); setAdultesState(snap.assistant.adultes); setEnfantsState(snap.assistant.enfants);
+    setNiveauxOuverts(snap.niveauxOuverts); setVoyageCompteId(id);
+    try { if (id) localStorage.setItem('nomadly-voyage-compte-id-v1', id); } catch { /* ignore */ }
+    setEtapeState(4);
+  };
+  const ouvrirVoyageCompte = async (id: string) => {
+    if (!session) return;
+    setSauvegardeEnCours(true);
+    try {
+      const { snapshot } = await chargerVoyage(session, id);
+      appliquerSnapshot(snapshot, id);
+      setEnregistre('Voyage retrouvé depuis ton compte.');
+    } catch (e) {
+      setEnregistre(e instanceof ErreurCompte ? e.message : 'Voyage compte illisible pour le moment.');
+    } finally { setSauvegardeEnCours(false); }
+  };
+  const migrerListeLocale = async () => {
+    if (!session || !listeEnregistree) return;
+    try {
+      const snap = snapshotDepuisListeLocale(JSON.parse(listeEnregistree), snapshotActuel());
+      if (!snap) { setEnregistre('Liste locale illisible, rien n’a été envoyé.'); return; }
+      appliquerSnapshot(snap, null);
+      await enregistrerSurCompte(snap, true);
+    } catch { setEnregistre('Migration impossible, ta liste locale reste intacte.'); }
+  };
+  useEffect(() => {
+    if (!session) { setVoyagesCompte([]); return; }
+    let annule = false;
+    listerVoyages(session).then((v) => { if (!annule) setVoyagesCompte(v); }).catch(() => { if (!annule) setVoyagesCompte([]); });
+    return () => { annule = true; };
+  }, [session]);
+
   const voyageurs = adultes + enfants + assistant.bebes;
   const { lignes, niveaux, libelleMeteo, totalCatalogue } = useMemo(() => genererListe({
     universId, destination, depart: departEff, retour: retourEff, adultes, enfants,
     agesEnfants, bebes: assistant.bebes,
     animal: assistant.animalEspece ? { espece: assistant.animalEspece, nombre: assistant.animalNombre } : null,
-    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions, profil: assistant.profil,
-  }), [universId, destination, departEff, retourEff, adultes, enfants, agesEnfants, assistant.bebes, assistant.animalEspece, assistant.animalNombre, objetsEnfant, prenom, assistant.attributions, assistant.profil]);
+    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions, profil: assistant.profil, conditions: assistant.conditions,
+  }), [universId, destination, departEff, retourEff, adultes, enfants, agesEnfants, assistant.bebes, assistant.animalEspece, assistant.animalNombre, objetsEnfant, prenom, assistant.attributions, assistant.profil, assistant.conditions]);
   const lignesAffichees = [...lignes, ...niveauxOuverts.flatMap((n) => niveaux[n])];
   const responsables = voyageurs <= 1 ? ['Toi']
     : [...Array.from({ length: adultes }, (_, i) => profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`),
@@ -165,12 +247,29 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               </button>
             ))}
           </div>
+          {voyagesCompte.length > 0 && (
+            <div className="rounded-2xl bg-[#dce8dd] px-4 py-3">
+              <p className="font-semibold text-[#14231d]">Tes voyages sauvegardés sur ton compte</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {voyagesCompte.slice(0, 6).map((v) => (
+                  <Button key={v.id} type="button" variant="outline" disabled={sauvegardeEnCours}
+                    onClick={() => void ouvrirVoyageCompte(v.id)} className="min-h-[52px] rounded-2xl bg-white">
+                    {v.title}{v.start_date ? ` · ${v.start_date}` : ''}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
           {listeEnregistree && (
             <div className="rounded-2xl bg-[#efe0c8] px-4 py-3">
               <p className="font-semibold text-[#14231d]">Tu as une liste enregistrée sur cet appareil.</p>
-              <Button type="button" variant="outline" onClick={restaurerListe} className="mt-2 min-h-[52px] rounded-2xl bg-white">Reprendre ma liste enregistrée</Button>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button type="button" variant="outline" onClick={restaurerListe} className="min-h-[52px] rounded-2xl bg-white">Reprendre ma liste enregistrée</Button>
+                {session && <Button type="button" disabled={sauvegardeEnCours} onClick={() => void migrerListeLocale()} className="min-h-[52px] rounded-2xl bg-[#174f3a] font-bold text-white hover:bg-[#0f3d2c]">La sauvegarder sur mon compte</Button>}
+              </div>
             </div>
           )}
+          {enregistre && etape === 0 && <p className="text-sm font-semibold text-[#174f3a]" role="status">{enregistre}</p>}
         </div>
       )}
 
@@ -226,6 +325,19 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               </div>
             )}
             <p className="mt-2 text-sm text-[#5d6d63]">Sans animal déclaré, aucune ligne animal. Chien et chat n'ont pas la même liste.</p>
+          </div>
+          <div>
+            <p className="font-semibold text-[#14231d]">Conditions du voyage</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {([['bivouac', 'Nuits en bivouac'], ['location', 'Véhicule ou vélo de location'], ['etranger', 'Voyage à l’étranger']] as const).map(([cle, label]) => (
+                <button key={cle} type="button" aria-pressed={assistant.conditions[cle]}
+                  className={choix(assistant.conditions[cle])}
+                  onClick={() => setAssistant({ conditions: { ...assistant.conditions, [cle]: !assistant.conditions[cle] } })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-[#5d6d63]">Seules les lignes de ces conditions entrent dans le catalogue de ta liste.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(0)} className="min-h-[52px] rounded-2xl">Retour</Button>
@@ -378,7 +490,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                   <Plus className="mr-1 h-4 w-4" /> Ajouter
                 </Button>
               </div>
-              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">Remarque : liste gardée dans cet onglet, rien n'est envoyé.</p>
+              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : le bouton enregistrer sauvegarde aussi ce voyage, sa liste, son budget et les propositions sur ton compte privé.' : 'Sans compte : liste gardée dans cet onglet ou sur cet appareil, rien n’est envoyé.'}</p>
             </div>
           )}
           <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} duree={duree} />
@@ -395,7 +507,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           </div>
           <p className="mt-4 text-sm text-[#5d6d63]">Rappels dans l'application : 3 semaines avant, 3 jours avant, la veille.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button type="button" onClick={enregistrerListe} className="min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c]">Enregistrer cette liste pour la prochaine fois</Button>
+            <Button type="button" disabled={sauvegardeEnCours} onClick={() => void enregistrerListe()} className="min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c] disabled:opacity-60">{sauvegardeEnCours ? 'Sauvegarde en cours…' : session ? (voyageCompteId ? 'Mettre à jour mon voyage sur mon compte' : 'Sauvegarder ce voyage sur mon compte') : 'Enregistrer cette liste sur cet appareil'}</Button>
             <Button variant="outline" onClick={recommencer} className="min-h-[52px] rounded-2xl">Recommencer</Button>
           </div>
           {enregistre && <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-[#174f3a]"><Check className="h-4 w-4" /> {enregistre}</p>}
