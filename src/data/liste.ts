@@ -87,6 +87,7 @@ export interface ParamsListe {
   animal?: { espece: EspeceAnimal; nombre: number } | null;
   objetsEnfant: string[];
   prenomExplorateur?: string;
+  prenomsAdultes?: string[]; prenomsEnfants?: string[];
   attributions?: Record<string, string>;
   profil?: 'seul' | 'amis' | 'famille';
   conditions?: { bivouac?: boolean; location?: boolean; etranger?: boolean };
@@ -130,7 +131,7 @@ function profilDe(p: ParamsListe): Profil {
     petits: ages.filter((a) => a <= 7).length,
     adolescents: ages.filter((a) => a >= 8).length,
     bebes, animaux, espece: p.animal?.espece ?? null,
-    voyageurs: Math.max(1, p.adultes) + p.enfants,
+    voyageurs: Math.max(1, p.adultes) + p.enfants + bebes,
   };
 }
 
@@ -156,7 +157,7 @@ function concerne(e: EntreeCatalogue, universId: UniversId, profil: Profil, sais
     case 'chien': return profil.espece === 'chien';
     case 'chat': return profil.espece === 'chat';
     case 'animal': return profil.animaux > 0;
-    case 'plusieurs': return profil.voyageurs + profil.bebes > 1;
+    case 'plusieurs': return profil.voyageurs > 1;
     default: return true;
   }
 }
@@ -164,7 +165,7 @@ function concerne(e: EntreeCatalogue, universId: UniversId, profil: Profil, sais
 function nombrePortee(e: EntreeCatalogue, profil: Profil): number {
   switch (e.portee) {
     case 'adulte': return profil.adultes + (e.public === 'adolescent' ? profil.adolescents : 0);
-    case 'voyageur': return profil.voyageurs;
+    case 'voyageur': return profil.adultes + profil.enfants;
     case 'enfant': return e.public === 'petit' ? profil.petits : e.public === 'adolescent' ? profil.adolescents : profil.enfants;
     case 'bebe': return profil.bebes;
     case 'animal': return profil.animaux;
@@ -173,7 +174,7 @@ function nombrePortee(e: EntreeCatalogue, profil: Profil): number {
 }
 
 const LIBELLE_PORTEE: Record<string, string> = {
-  commun: 'pour le groupe', adulte: 'par adulte', voyageur: 'par voyageur',
+  commun: 'pour le groupe', adulte: 'par adulte', voyageur: 'par adulte et enfant de 4 à 16 ans, bébé à part',
   enfant: 'par enfant', bebe: 'par bébé', animal: 'par animal',
 };
 
@@ -193,16 +194,21 @@ export function genererListe(p: ParamsListe) {
     if (dansMission && e.portee === 'enfant') return null;
     const cle = `${p.universId}|catalogue|${e.id}`;
     const n = nombrePortee(e, profil);
-    const base = Number.parseInt(e.quantiteBase, 10);
+    const baseExacte = e.quantiteBase.match(/^(\d+)(?:\s*\+\s*(\d+))?(?:\s|$)/);
+    const base = baseExacte ? Number(baseExacte[1]) + Number(baseExacte[2] ?? 0) : Number.NaN;
     const vetementRotation = ['N095', 'N096', 'N097', 'N102'].includes(e.id);
     let qui: string;
     let quantite: number;
     let detail: string;
     if (e.portee === 'commun') {
       const rang = compteurCommun++ % profil.adultes;
-      const defaut = profil.voyageurs + profil.bebes <= 1 ? 'Toi'
-        : p.profil === 'amis' ? `Voyageur ${rang + 1}` : `Parent ${rang + 1}`;
-      qui = p.attributions?.[cle] ?? defaut;
+      const defaut = p.prenomsAdultes?.[rang]?.trim() || (profil.voyageurs <= 1 ? 'Toi'
+        : p.profil === 'amis' ? `Voyageur ${rang + 1}` : `Parent ${rang + 1}`);
+      const responsables = profil.voyageurs <= 1 ? ['Toi']
+        : [...Array.from({ length: profil.adultes }, (_, i) => p.prenomsAdultes?.[i]?.trim() || (p.profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`)),
+           ...Array.from({ length: profil.enfants }, (_, i) => i).filter((i) => p.profil === 'famille' && (p.agesEnfants?.[i] ?? 6) >= 8).map((i) => p.prenomsEnfants?.[i]?.trim() || `Enfant ${i + 1}`)];
+      const attribue = p.attributions?.[cle];
+      qui = attribue && responsables.includes(attribue) ? attribue : defaut;
       quantite = Number.isFinite(base) ? base : 1;
       detail = `${e.quantiteBase} ${LIBELLE_PORTEE.commun}`;
     } else if (dansMission && e.portee === 'voyageur') {
@@ -210,7 +216,7 @@ export function genererListe(p: ParamsListe) {
     } else {
       qui = e.portee === 'adulte' ? 'Adultes' : e.portee === 'voyageur' ? 'Chaque voyageur'
         : e.portee === 'enfant' ? 'Enfants' : e.portee === 'bebe' ? 'Bébé' : 'Animal';
-      quantite = n;
+      quantite = vetementRotation ? n * tenues : n * (Number.isFinite(base) ? base : 1);
       detail = vetementRotation
         ? `${tenues} par personne, lessive tous les ${LESSIVE_JOURS} jours`
         : `${e.quantiteBase} ${LIBELLE_PORTEE[e.portee]}`;
@@ -226,8 +232,8 @@ export function genererListe(p: ParamsListe) {
   const parId = new Map(eligibles.map((e) => [e.id, e]));
   const lignesMission: LigneListe[] = [];
   for (let i = 0; i < profil.enfants; i += 1) {
-    const qui = i === 0 && p.prenomExplorateur?.trim()
-      ? `Enfant 1, explorateur ${p.prenomExplorateur.trim()}` : `Enfant ${i + 1}`;
+    const qui = p.prenomsEnfants?.[i]?.trim() || (i === 0 && p.prenomExplorateur?.trim()
+      ? `Enfant 1, explorateur ${p.prenomExplorateur.trim()}` : `Enfant ${i + 1}`);
     missionEnfant.forEach((objet) => lignesMission.push({
       objet, qui, quantite: 1, cle: `${p.universId}|enfant${i + 1}|${objet}`,
       enfant: true, objetMission: objet, categorie: 'Mission Noma', niveau: 'essentiel',

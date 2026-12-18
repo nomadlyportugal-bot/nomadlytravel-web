@@ -6,6 +6,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
 import { genererListe, dureeJours, filtrerMissionMeteo, saisonHabituelle, LESSIVE_JOURS, type LigneListe, type Niveau } from '@/data/liste';
 import { useExplorateurPartage, type ProfilVoyage } from '@/components/Brand';
 import BudgetPostes from '@/components/BudgetPostes';
+import MissionNoma from '@/components/MissionNoma';
 import { useCompte } from '@/lib/auth';
 import { chargerVoyage, listerVoyages, sauvegarderVoyage, type VoyageCompte } from '@/lib/voyages';
 import { snapshotDepuisListeLocale, type VoyageSnapshot } from '@/data/voyage';
@@ -24,7 +25,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const restaurerRef = useRef(restaurerSession || universParents === universInitial);
   const restaurer = restaurerRef.current;
   const paramsUrl = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [etape, setEtapeState] = useState(Math.min(4, Math.max(0, Number(paramsUrl.get('etape') ?? (restaurer ? assistant.etape : 0)) || 0)));
+  const [etape, setEtapeState] = useState(Math.min(5, Math.max(0, Number(paramsUrl.get('etape') ?? (restaurer ? assistant.etape : 0)) || 0)));
   const iso = (jours: number) => { const d = new Date(); d.setDate(d.getDate() + jours); return d.toISOString().slice(0, 10); };
   const [destination, setDestinationState] = useState(paramsUrl.get('destination') ?? assistant.destination);
   const [depart, setDepartState] = useState(paramsUrl.get('depart') ?? assistant.depart ?? '');
@@ -75,7 +76,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const choisirProfil = (pr: ProfilVoyage) => {
     if (pr === 'seul') { setAdultesState(1); setEnfantsState(0); setAssistant({ profil: pr, adultes: 1, enfants: 0, bebes: 0, coches: [], attributions: {} }); }
     else if (pr === 'amis') { const n = Math.max(2, adultes); setAdultesState(n); setEnfantsState(0); setAssistant({ profil: pr, adultes: n, enfants: 0, bebes: 0, coches: [], attributions: {} }); }
-    else { const n = enfants || 2; setEnfantsState(n); setAssistant({ profil: pr, enfants: n, agesEnfants: assistant.agesEnfants.length ? assistant.agesEnfants : [6, 12] }); }
+    else { const n = enfants || 2; const ages = Array.from({ length: n }, (_, i) => assistant.agesEnfants[i] ?? (i === 0 ? 6 : 12)); setEnfantsState(n); setAssistant({ profil: pr, enfants: n, agesEnfants: ages }); if (ages[0]) setAgeEnfant(ages[0]); }
     setNiveauxOuverts([]);
     setEtape(1);
   };
@@ -92,7 +93,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   const enregistrerListe = async () => {
     const snapshot = {
       date: new Date().toISOString(), profil, universId, destination, depart: departEff, retour: retourEff,
-      adultes, enfants, agesEnfants, bebes: assistant.bebes,
+      adultes, enfants, agesEnfants, bebes: assistant.bebes, prenomsAdultes: assistant.prenomsAdultes, prenomsEnfants: assistant.prenomsEnfants,
       animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre, conditions: assistant.conditions,
       coches: assistant.coches, attributions: assistant.attributions,
       budgetPostes: assistant.budgetPostes, niveauxOuverts,
@@ -116,9 +117,9 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         profil: snap.profil ?? 'famille', destination: snap.destination ?? '', depart: snap.depart ?? '', retour: snap.retour ?? '',
         adultes: snap.adultes ?? 1, enfants: snap.enfants ?? 0, agesEnfants: snap.agesEnfants ?? [],
         bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1, conditions: snap.conditions ?? assistant.conditions,
-        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
+        coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [], prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
       });
-      setEtape(4);
+      setEtape(5);
     } catch { setEnregistre('Liste enregistrée illisible.'); }
   };
 
@@ -133,7 +134,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       adultes: a.adultes, enfants: a.enfants, agesEnfants: a.agesEnfants, bebes: a.bebes,
       animal: a.animalEspece ? { espece: a.animalEspece, nombre: a.animalNombre } : null,
       objetsEnfant: snap.objetsEnfant[snap.universId], prenomExplorateur: snap.prenom,
-      attributions: a.attributions, profil: a.profil, conditions: a.conditions,
+      attributions: a.attributions, profil: a.profil, conditions: a.conditions, prenomsAdultes: a.prenomsAdultes, prenomsEnfants: a.prenomsEnfants,
     });
     const affichees = [...r.lignes, ...snap.niveauxOuverts.flatMap((n) => r.niveaux[n])];
     const cochee = (l: Ligne) => l.enfant
@@ -163,7 +164,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     setUniversIdState(snap.universId); setAdultesState(snap.assistant.adultes); setEnfantsState(snap.assistant.enfants);
     setNiveauxOuverts(snap.niveauxOuverts); setVoyageCompteId(id);
     try { if (id) localStorage.setItem('nomadly-voyage-compte-id-v1', id); } catch { /* ignore */ }
-    setEtapeState(4);
+    setEtapeState(5);
   };
   const ouvrirVoyageCompte = async (id: string) => {
     if (!session) return;
@@ -197,12 +198,16 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     universId, destination, depart: departEff, retour: retourEff, adultes, enfants,
     agesEnfants, bebes: assistant.bebes,
     animal: assistant.animalEspece ? { espece: assistant.animalEspece, nombre: assistant.animalNombre } : null,
-    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions, profil: assistant.profil, conditions: assistant.conditions,
-  }), [universId, destination, departEff, retourEff, adultes, enfants, agesEnfants, assistant.bebes, assistant.animalEspece, assistant.animalNombre, objetsEnfant, prenom, assistant.attributions, assistant.profil, assistant.conditions]);
+    objetsEnfant: objetsEnfant[universId], prenomExplorateur: prenom, attributions: assistant.attributions, profil: assistant.profil, conditions: assistant.conditions, prenomsAdultes: assistant.prenomsAdultes, prenomsEnfants: assistant.prenomsEnfants,
+  }), [universId, destination, departEff, retourEff, adultes, enfants, agesEnfants, assistant.bebes, assistant.animalEspece, assistant.animalNombre, objetsEnfant, prenom, assistant.attributions, assistant.profil, assistant.conditions, assistant.prenomsAdultes, assistant.prenomsEnfants]);
   const lignesAffichees = [...lignes, ...niveauxOuverts.flatMap((n) => niveaux[n])];
   const responsables = voyageurs <= 1 ? ['Toi']
-    : [...Array.from({ length: adultes }, (_, i) => profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`),
-       ...Array.from({ length: enfants }, (_, i) => `Enfant ${i + 1}`)];
+    : [...Array.from({ length: adultes }, (_, i) => assistant.prenomsAdultes[i]?.trim() || (profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`)),
+       ...agesEnfants.flatMap((age, i) => profil === 'famille' && age >= 8 ? [assistant.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`] : [])];
+  const composition = profil === 'seul' ? '1 voyageur'
+    : profil === 'amis' ? `${adultes} voyageurs`
+    : `${voyageurs} voyageurs : ${adultes} parent${adultes > 1 ? 's' : ''} / adulte${adultes > 1 ? 's' : ''} + ${enfants} enfant${enfants > 1 ? 's' : ''} de 4 à 16 ans + ${assistant.bebes} bébé${assistant.bebes > 1 ? 's' : ''} de 0 à 3 ans`;
+  const animalTexte = assistant.animalEspece ? ` + ${assistant.animalNombre} ${assistant.animalEspece}${assistant.animalNombre > 1 ? 's' : ''}` : '';
 
   // Source unique : une ligne enfant cochée ici marque l'objet trouvé dans
   // la mission enfant, et inversement. Les autres lignes vivent dans les
@@ -226,7 +231,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
   return (
     <div className="rounded-3xl bg-white border border-[#e2d5bd] p-6 shadow-sm">
       <ol className="flex flex-wrap gap-2 text-sm font-bold">
-        {(['Seul, amis ou famille ?', 'Comment voyagez-vous ?', 'Où va-t-on ?', 'Avec qui ?', 'Qui prend quoi ?'] as const).map((t, i) => (
+        {(['Seul, amis ou famille ?', 'Avec qui ?', 'Comment voyagez-vous ?', 'Où va-t-on ?', 'Moment enfant', 'Qui prend quoi ?'] as const).map((t, i) => (
           <li key={t} className={`rounded-full px-3 py-1 ${etape === i ? 'bg-[#174f3a] text-white' : 'bg-[#dce8dd] text-[#174f3a]'}`}>{i + 1}. {t}</li>
         ))}
       </ol>
@@ -273,7 +278,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         </div>
       )}
 
-      {etape === 2 && (
+      {etape === 3 && (
         <div className="mt-6 space-y-5">
           <div>
             <label htmlFor="destination" className="font-semibold text-[#14231d]">Destination</label>
@@ -291,6 +296,34 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           </div>
           <p className="text-sm font-semibold text-[#5d6d63]">Durée calculée : {duree} jours. La liste tient compte de la météo habituelle de la destination à cette période, et les quantités de vêtements partent sur une lessive tous les {LESSIVE_JOURS} jours.</p>
           <div className="flex gap-3">
+            <Button variant="outline" onClick={() => setEtape(2)} className="min-h-[52px] rounded-2xl">Retour</Button>
+            <Button onClick={() => setEtape(profil === 'famille' && enfants > 0 ? 4 : 5)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">{profil === 'famille' && enfants > 0 ? 'Moment enfant avec Noma' : 'Créer notre liste'}</Button>
+          </div>
+        </div>
+      )}
+
+      {etape === 2 && (
+        <div className="mt-6 space-y-5">
+          <p className="text-[#5d6d63]">À vélo, en van ou camping-car, en rando : on ne prépare pas un vélo comme un van. La composition déclarée à l’étape précédente sert déjà aux quantités.</p>
+          <div className="flex flex-wrap gap-3">
+            {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
+              <button key={id} type="button" className={choix(universId === id)} onClick={() => setUniversId(id)}>{id === 'velo' ? 'À vélo' : id === 'van' ? 'En van / camping-car' : 'En rando'}</button>
+            ))}
+          </div>
+          <div>
+            <p className="font-semibold text-[#14231d]">Conditions du voyage</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {([['bivouac', 'Nuits en bivouac'], ['location', 'Véhicule ou vélo de location'], ['etranger', 'Voyage à l’étranger']] as const).map(([cle, label]) => (
+                <button key={cle} type="button" aria-pressed={assistant.conditions[cle]}
+                  className={choix(assistant.conditions[cle])}
+                  onClick={() => setAssistant({ conditions: { ...assistant.conditions, [cle]: !assistant.conditions[cle] } })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-[#5d6d63]">Seules les lignes de ces conditions entrent dans le catalogue de ta liste.</p>
+          </div>
+          <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(1)} className="min-h-[52px] rounded-2xl">Retour</Button>
             <Button onClick={() => setEtape(3)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Continuer</Button>
           </div>
@@ -299,12 +332,55 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
 
       {etape === 1 && (
         <div className="mt-6 space-y-5">
-          <p className="text-[#5d6d63]">À vélo, en van ou camping-car, en rando, avec un animal si tu veux : on ne prépare pas un vélo comme un van.</p>
-          <div className="flex flex-wrap gap-3">
-            {(Object.keys(UNIVERS) as UniversId[]).map((id) => (
-              <button key={id} type="button" className={choix(universId === id)} onClick={() => setUniversId(id)}>{id === 'velo' ? 'À vélo' : id === 'van' ? 'En van / camping-car' : 'En rando'}</button>
-            ))}
-          </div>
+          {profil === 'seul' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Tu voyages seul : ta liste est pour toi, sans répartition ni mission enfant.</p>}
+          {profil === 'amis' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Entre amis : la liste se répartit entre voyageurs, sans mission enfant.</p>}
+          {((profil === 'seul' ? [] : profil === 'amis'
+            ? [['Voyageurs', adultes, setAdultes, 2]] as const
+            : [['Parents / adultes', adultes, setAdultes, 1], ['Enfants de 4 à 16 ans', enfants, setEnfants, 0], ['Bébés de 0 à 3 ans', assistant.bebes, (v: number) => setAssistant({ bebes: v }), 0]] as const)).map(([label, val, setter, min]) => (
+            <div key={label} className="flex items-center justify-between gap-4">
+              <span className="font-semibold text-[#14231d]">{label}</span>
+              <span className="flex items-center gap-3">
+                <button type="button" aria-label={`Moins : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.max(min, val - 1))}>−</button>
+                <span className="w-8 text-center text-xl font-bold">{val}</span>
+                <button type="button" aria-label={`Plus : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.min(10, val + 1))}>+</button>
+              </span>
+            </div>
+          ))}
+          {profil !== 'seul' && (
+            <div className="rounded-2xl bg-[#f7f1e5] p-4">
+              <p className="font-extrabold text-[#14231d]">Qui prend quoi ? Indique les prénoms</p>
+              <p className="mt-1 text-sm text-[#5d6d63]">Ils serviront à répartir les objets communs et le résumé par personne. Laisse vide si tu préfères Parent 1 ou Voyageur 1.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {Array.from({ length: adultes }, (_, i) => (
+                  <label key={`adulte-${i}`} className="font-semibold text-[#14231d]">
+                    {profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`}
+                    <Input value={assistant.prenomsAdultes[i] ?? ''} maxLength={30} placeholder="Prénom"
+                      onChange={(e) => setAssistant({ prenomsAdultes: Array.from({ length: adultes }, (_, j) => j === i ? e.target.value : assistant.prenomsAdultes[j] ?? '') })}
+                      className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
+                  </label>
+                ))}
+                {profil === 'famille' && Array.from({ length: enfants }, (_, i) => (
+                  <label key={`enfant-${i}`} className="font-semibold text-[#14231d]">
+                    Enfant {i + 1}
+                    <Input value={assistant.prenomsEnfants[i] ?? ''} maxLength={30} placeholder="Prénom"
+                      onChange={(e) => setAssistant({ prenomsEnfants: Array.from({ length: enfants }, (_, j) => j === i ? e.target.value : assistant.prenomsEnfants[j] ?? '') })}
+                      className="mt-1 min-h-[52px] rounded-2xl bg-white text-base" />
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+          {agesEnfants.map((age, i) => (
+            <div key={i} className="flex flex-wrap items-center justify-between gap-3">
+              <label htmlFor={`age-enfant-${i}`} className="font-semibold text-[#14231d]">
+                Âge de l'enfant {i + 1} <span className="text-sm text-[#5d6d63]">({age <= 7 ? 'petit explorateur, 4 à 7 ans' : 'adolescent, 8 à 16 ans'})</span>
+              </label>
+              <select id={`age-enfant-${i}`} value={age} onChange={(e) => setAgeEnfantIndex(i, Number(e.target.value))}
+                className="min-h-[52px] rounded-2xl border-2 border-[#e2d5bd] bg-white px-4 font-bold text-[#14231d]">
+                {Array.from({ length: 13 }, (_, j) => j + 4).map((a) => <option key={a} value={a}>{a} ans</option>)}
+              </select>
+            </div>
+          ))}
           <div>
             <p className="font-semibold text-[#14231d]">Un animal voyage avec vous ?</p>
             <div className="mt-2 flex flex-wrap gap-3" role="radiogroup" aria-label="Animal de compagnie">
@@ -326,18 +402,9 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
             )}
             <p className="mt-2 text-sm text-[#5d6d63]">Sans animal déclaré, aucune ligne animal. Chien et chat n'ont pas la même liste.</p>
           </div>
-          <div>
-            <p className="font-semibold text-[#14231d]">Conditions du voyage</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {([['bivouac', 'Nuits en bivouac'], ['location', 'Véhicule ou vélo de location'], ['etranger', 'Voyage à l’étranger']] as const).map(([cle, label]) => (
-                <button key={cle} type="button" aria-pressed={assistant.conditions[cle]}
-                  className={choix(assistant.conditions[cle])}
-                  onClick={() => setAssistant({ conditions: { ...assistant.conditions, [cle]: !assistant.conditions[cle] } })}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-sm text-[#5d6d63]">Seules les lignes de ces conditions entrent dans le catalogue de ta liste.</p>
+          <div className="rounded-2xl bg-[#dce8dd] px-4 py-3" aria-live="polite">
+            <p className="font-extrabold text-[#174f3a]">Total : {composition}{animalTexte}.</p>
+            <p className="mt-1 text-sm font-semibold text-[#14231d]">Calculs : quantités par parent / adulte, par enfant selon son âge, par bébé et par animal ; objets communs comptés une fois puis répartis. Budget conseillé : adultes en plein, enfants avec coefficients, bébé de moins de 3 ans non compté dans l’estimation.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(0)} className="min-h-[52px] rounded-2xl">Retour</Button>
@@ -346,47 +413,46 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         </div>
       )}
 
-      {etape === 3 && (
+      {etape === 4 && (
         <div className="mt-6 space-y-5">
-          {profil === 'seul' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Tu voyages seul : ta liste est pour toi, sans répartition ni mission enfant.</p>}
-          {profil === 'amis' && <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Entre amis : la liste se répartit entre voyageurs, sans mission enfant.</p>}
-          {((profil === 'seul' ? [] : profil === 'amis'
-            ? [['Voyageurs', adultes, setAdultes, 2]] as const
-            : [['Adultes', adultes, setAdultes, 1], ['Enfants de 4 à 16 ans', enfants, setEnfants, 0], ['Bébés de 0 à 3 ans', assistant.bebes, (v: number) => setAssistant({ bebes: v }), 0]] as const)).map(([label, val, setter, min]) => (
-            <div key={label} className="flex items-center justify-between gap-4">
-              <span className="font-semibold text-[#14231d]">{label}</span>
-              <span className="flex items-center gap-3">
-                <button type="button" aria-label={`Moins : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.max(min, val - 1))}>−</button>
-                <span className="w-8 text-center text-xl font-bold">{val}</span>
-                <button type="button" aria-label={`Plus : ${label}`} className="h-12 w-12 rounded-full border-2 border-[#e2d5bd] text-xl font-bold" onClick={() => setter(Math.min(10, val + 1))}>+</button>
-              </span>
-            </div>
-          ))}
-          {agesEnfants.map((age, i) => (
-            <div key={i} className="flex flex-wrap items-center justify-between gap-3">
-              <label htmlFor={`age-enfant-${i}`} className="font-semibold text-[#14231d]">
-                Âge de l'enfant {i + 1} <span className="text-sm text-[#5d6d63]">({age <= 7 ? 'petit explorateur, 4 à 7 ans' : 'adolescent, 8 à 16 ans'})</span>
-              </label>
-              <select id={`age-enfant-${i}`} value={age} onChange={(e) => setAgeEnfantIndex(i, Number(e.target.value))}
-                className="min-h-[52px] rounded-2xl border-2 border-[#e2d5bd] bg-white px-4 font-bold text-[#14231d]">
-                {Array.from({ length: 13 }, (_, j) => j + 4).map((a) => <option key={a} value={a}>{a} ans</option>)}
-              </select>
-            </div>
-          ))}
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setEtape(2)} className="min-h-[52px] rounded-2xl">Retour</Button>
-            <Button onClick={() => setEtape(4)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Créer notre liste</Button>
+          <div>
+            <h3 className="text-xl font-bold text-[#14231d]">Moment enfant, avec Noma</h3>
+            <p className="mt-1 text-[#5d6d63]">Même voyage, même liste : ton enfant choisit son explorateur selon son âge, lui donne un prénom, coche sa mission et propose des objets. Les parents valident ou refusent à l’étape suivante, et les coches se synchronisent dans les deux sens.</p>
+            <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Pas encore de compte enfant séparé ni de synchronisation sur un autre appareil pour l’enfant : pour l’instant, moment enfant dans ce voyage et cet onglet, inclus dans la sauvegarde du compte des parents si vous enregistrez connecté. Le partage enfant multi-appareils est le lot suivant, sans fausse promesse.</p>
+          </div>
+          {enfants > 0 ? <MissionNoma univers={UNIVERS[universId]} /> : <p className="rounded-2xl bg-[#dce8dd] px-4 py-3 font-semibold text-[#174f3a]">Aucun enfant de 4 à 16 ans déclaré : pas de mission Noma pour ce voyage.</p>}
+          <p className="text-sm font-semibold text-[#174f3a]" aria-live="polite">{propositions.filter((pr) => pr.univers === universId && pr.statut === 'attente').length} proposition(s) enfant en attente de validation des parents.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={() => setEtape(3)} className="min-h-[52px] rounded-2xl">Retour</Button>
+            <Button onClick={() => setEtape(5)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Voir la liste et valider côté parents</Button>
           </div>
         </div>
       )}
 
-      {etape === 4 && (
+      {etape === 5 && (
         <div className="mt-6">
           <h3 className="text-xl font-bold text-[#14231d]">Qui prend quoi ?</h3>
           <p className="mt-1 text-[#5d6d63]">
-            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {voyageurs} voyageurs. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
+            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {composition}{animalTexte}. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
           </p>
           <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle estimée, pas une prévision : {libelleMeteo}</p>
+          <div className="mt-4 rounded-3xl bg-[#dce8dd] p-4" aria-live="polite">
+            <h4 className="font-extrabold text-[#174f3a]">Qui porte quoi, en résumé</h4>
+            <p className="mt-1 text-sm font-semibold text-[#14231d]">Chaque objet ci-dessous affiche qui le prend. Les objets communs se réattribuent en un tap dans la liste ; les objets personnels sont comptés pour chaque voyageur concerné.</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {[...new Set(lignesAffichees.map((l) => l.qui))].map((qui) => {
+                const lignesQui = lignesAffichees.filter((l) => l.qui === qui);
+                const communs = lignesQui.filter((l) => l.commun).length;
+                const personnels = lignesQui.length - communs;
+                const pretesQui = lignesQui.filter(estCochee).length;
+                return (
+                  <li key={qui} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#14231d]">
+                    {qui} : {lignesQui.length} ligne{lignesQui.length > 1 ? 's' : ''} ({communs} commun{communs > 1 ? 's' : ''}, {personnels} personnel{personnels > 1 ? 's' : ''}) · {pretesQui} prête{pretesQui > 1 ? 's' : ''}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
           {(['essentiel', 'indispensable', 'recommande', 'conditions', 'confort'] as Niveau[])
             .filter((n) => n === 'essentiel' || niveauxOuverts.includes(n))
             .map((niveau) => {
@@ -493,7 +559,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : le bouton enregistrer sauvegarde aussi ce voyage, sa liste, son budget et les propositions sur ton compte privé.' : 'Sans compte : liste gardée dans cet onglet ou sur cet appareil, rien n’est envoyé.'}</p>
             </div>
           )}
-          <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} duree={duree} />
+          <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} bebes={assistant.bebes} duree={duree} />
           <div className="mt-5">
             <div className="flex flex-col justify-end gap-2">
               <Button

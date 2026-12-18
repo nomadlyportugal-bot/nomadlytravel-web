@@ -12,6 +12,7 @@ export interface AssistantSnapshot {
   etape: number; profil: ProfilVoyageSnapshot; destination: string; duree: number;
   lessive: 'oui' | 'non'; depart: string; retour: string;
   adultes: number; enfants: number; agesEnfants: number[]; bebes: number;
+  prenomsAdultes: string[]; prenomsEnfants: string[];
   animalEspece: '' | 'chien' | 'chat'; animalNombre: number;
   conditions: { bivouac: boolean; location: boolean; etranger: boolean };
   budget: string; coches: string[]; attributions: Record<string, string>;
@@ -54,6 +55,15 @@ export function validerVoyageSnapshot(brut: unknown): VoyageSnapshot | null {
       libelle: texte(d.libelle, 60, 'Dépense'),
       montant: Math.min(999999, Math.round(d.montant * 100) / 100),
     })) : [];
+  const profil = ['seul', 'amis', 'famille'].includes(a.profil) ? a.profil : 'famille';
+  const adultesBrut = entier(a.adultes, 1, 10, 1);
+  const enfantsBrut = entier(a.enfants, 0, 10, 0);
+  const bebesBrut = entier(a.bebes, 0, 6, 0);
+  const adultes = profil === 'seul' ? 1 : profil === 'amis' ? Math.max(2, adultesBrut) : adultesBrut;
+  const enfants = profil === 'famille' ? enfantsBrut : 0;
+  const agesBruts = Array.isArray(a.agesEnfants)
+    ? a.agesEnfants.filter((x: unknown) => Number.isInteger(x)).map((x: number) => Math.min(16, Math.max(4, x))) : [];
+  const agesEnfants = Array.from({ length: enfants }, (_, i) => agesBruts[i] ?? (i === 0 ? 6 : 12));
   return {
     version: 1,
     universId,
@@ -67,15 +77,15 @@ export function validerVoyageSnapshot(brut: unknown): VoyageSnapshot | null {
       ? s.niveauxOuverts.filter((n: unknown): n is Niveau => ['indispensable', 'recommande', 'conditions', 'confort'].includes(n as string)).slice(0, 4)
       : [],
     assistant: {
-      etape: entier(a.etape, 0, 4, 4),
-      profil: ['seul', 'amis', 'famille'].includes(a.profil) ? a.profil : 'famille',
+      etape: entier(a.etape, 0, 5, 5),
+      profil,
       destination: texte(a.destination, 80), duree: entier(a.duree, 1, 60, 7),
       lessive: a.lessive === 'non' ? 'non' : 'oui',
       depart: texte(a.depart, 10), retour: texte(a.retour, 10),
-      adultes: entier(a.adultes, 1, 10, 1), enfants: entier(a.enfants, 0, 10, 0),
-      agesEnfants: Array.isArray(a.agesEnfants)
-        ? a.agesEnfants.filter((x: unknown) => Number.isInteger(x)).map((x: number) => Math.min(16, Math.max(4, x))).slice(0, 10) : [],
-      bebes: entier(a.bebes, 0, 6, 0),
+      adultes, enfants, agesEnfants,
+      prenomsAdultes: Array.from({ length: adultes }, (_, i) => texte(Array.isArray(a.prenomsAdultes) ? a.prenomsAdultes[i] : '', 30)),
+      prenomsEnfants: Array.from({ length: enfants }, (_, i) => texte(Array.isArray(a.prenomsEnfants) ? a.prenomsEnfants[i] : '', 30)),
+      bebes: profil === 'famille' ? bebesBrut : 0,
       animalEspece: a.animalEspece === 'chien' || a.animalEspece === 'chat' ? a.animalEspece : '',
       animalNombre: entier(a.animalNombre, 1, 6, 1),
       conditions: {
@@ -101,8 +111,9 @@ export function snapshotDepuisListeLocale(brut: unknown, base: VoyageSnapshot): 
     niveauxOuverts: l.niveauxOuverts,
     assistant: {
       ...base.assistant,
-      etape: 4, profil: l.profil, destination: l.destination, depart: l.depart, retour: l.retour,
+      etape: 5, profil: l.profil, destination: l.destination, depart: l.depart, retour: l.retour,
       adultes: l.adultes, enfants: l.enfants, agesEnfants: l.agesEnfants, bebes: l.bebes,
+      prenomsAdultes: l.prenomsAdultes, prenomsEnfants: l.prenomsEnfants,
       animalEspece: l.animalEspece, animalNombre: l.animalNombre, conditions: l.conditions,
       coches: l.coches, attributions: l.attributions,
       budgetPostes: l.budgetPostes ?? budgetPostesVide(),
@@ -156,11 +167,11 @@ export function voyageursVersTripParticipants(s: VoyageSnapshot) {
   const ajouter = (name: string, role: string, age: number | null = null) =>
     lignes.push({ name, role, age });
   for (let i = 0; i < a.adultes; i++) ajouter(
-    a.adultes + a.enfants + a.bebes <= 1 ? 'Toi' : a.profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`,
+    a.prenomsAdultes[i]?.trim() || (a.adultes + a.enfants + a.bebes <= 1 ? 'Toi' : a.profil === 'amis' ? `Voyageur ${i + 1}` : `Parent ${i + 1}`),
     i === 0 ? 'owner' : 'adult',
   );
   for (let i = 0; i < a.enfants; i++) ajouter(
-    `Enfant ${i + 1}`, (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', a.agesEnfants[i] ?? null,
+    a.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`, (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', a.agesEnfants[i] ?? null,
   );
   for (let i = 0; i < a.bebes; i++) ajouter(`Bébé ${i + 1}`, 'baby');
   if (a.animalEspece) for (let i = 0; i < a.animalNombre; i++) ajouter(
