@@ -3,7 +3,7 @@
  * Logo : le mot Nomadly en vert, point orange. Aucun symbole inventé.
  * Noma, c'est le petit crabe orange en peluche de Franck : carapace
  * matelassée à patchs de voyage, carte roulée et appareil photo. Noma est
- * aussi un jeu, détaillé avec Franck plus tard : ici on montre le duo et
+ * aussi un jeu, ici on montre le duo et
  * l'univers, sans règles inventées, sans prix, sans promesse de vente.
  * Les explorateurs 3D, chapeau beige à badge ours et gilet kaki, forment
  * une série fournie par Franck : quatre petits de 4 à 7 ans, les mêmes
@@ -18,7 +18,7 @@ import { Link } from 'react-router-dom';
 import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
-import { validerVoyageSnapshot, type VoyageSnapshot } from '@/data/voyage';
+import { validerVoyageSnapshot, type VoyageSnapshot, type EtapeVoyage, type EntreeCarnet } from '@/data/voyage';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/images';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -52,7 +52,7 @@ export type AvatarAdulteId = (typeof AVATARS_ADULTES)[number]['id'];
 export const avatarAdulteDepuisProfil = (valeur?: string | null): AvatarAdulteId =>
   AVATARS_ADULTES.some((a) => a.id === valeur) ? (valeur as AvatarAdulteId) : AVATARS_ADULTES[0].id;
 
-/** Choix partagé dans toute la page : espace enfant, mission et inscription restent synchronisés. Rien n'est enregistré. */
+/** Choix partagé dans toute la page et enregistré sur cet appareil, sans e-mails adultes. */
 // Règle produit (décision Franck 17 déc. 2026, débrief Bruno) : l'enfant
 // propose des objets plaisir en mission, les parents valident ou refusent
 // dans leur partie. Les objets imposés par les parents ne changent pas.
@@ -74,9 +74,12 @@ type EtatPartage = {
   objetsEnfant: Record<UniversId, string[]>;
   objetsFaits: Record<UniversId, string[]>;
   propositions: Proposition[];
+  etapes: EtapeVoyage[]; carnet: EntreeCarnet[]; rappelsFaits: string[];
   assistant: AssistantParents;
 };
-const CLE_SESSION = 'nomadly-session-v1';
+const CLE_SESSION = 'nomadly-voyage-appareil';
+const CLE_SESSION_ANCIENNE = 'nomadly-voyage-appareil-v2';
+const ANCIENNE_CLE_SESSION = 'nomadly-session-v1';
 const etatPartage: EtatPartage = {
   explorateur: 'garcon-brun',
   ageEnfant: 6,
@@ -88,14 +91,14 @@ const etatPartage: EtatPartage = {
     rando: UNIVERS.rando.mission.map((m) => m.objet),
   },
   objetsFaits: { velo: [], van: [], rando: [] },
-  propositions: [],
+  propositions: [], etapes: [], carnet: [], rappelsFaits: [],
   assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], emailsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
 };
-// Persistance de session assumée : liste réglée par les parents, choix et
-// prénom de l'explorateur, objets trouvés, gardés dans cet onglet seulement
-// (sessionStorage), rien n'est envoyé ni enregistré sur un serveur.
+// Persistance appareil : voyage, étapes, carnet et rappels restent
+// disponibles hors ligne sur cet appareil. Les e-mails adultes ne sont
+// jamais persistés ici. Connecté, la sauvegarde compte synchronise le voyage.
 try {
-  const brut = sessionStorage.getItem(CLE_SESSION);
+  const brut = (localStorage.getItem(CLE_SESSION) ?? localStorage.getItem(CLE_SESSION_ANCIENNE)) ?? sessionStorage.getItem(ANCIENNE_CLE_SESSION);
   if (brut) {
     const lu = JSON.parse(brut) as Partial<EtatPartage>;
     if (lu.explorateur && EXPLORATEURS.some((e) => e.id === lu.explorateur)) etatPartage.explorateur = lu.explorateur;
@@ -144,6 +147,8 @@ try {
       };
     }
     etatPartage.propositions = propositionsValides(lu.propositions);
+    const snapReel = validerVoyageSnapshot({version:1,universId:lu.universParents,explorateur:lu.explorateur,ageEnfant:lu.ageEnfant,prenom:lu.prenom,objetsEnfant:lu.objetsEnfant,objetsFaits:lu.objetsFaits,propositions:lu.propositions,assistant:lu.assistant,niveauxOuverts:[],etapes:(lu as any).etapes,carnet:(lu as any).carnet,rappelsFaits:(lu as any).rappelsFaits});
+    if (snapReel) { etatPartage.etapes=snapReel.etapes; etatPartage.carnet=snapReel.carnet; etatPartage.rappelsFaits=snapReel.rappelsFaits; }
     (Object.keys(UNIVERS) as UniversId[]).forEach((id) => {
       const objets = lu.objetsEnfant?.[id];
       if (Array.isArray(objets) && objets.length) etatPartage.objetsEnfant[id] = objets.filter((o) => typeof o === 'string').slice(0, 12);
@@ -154,7 +159,10 @@ try {
 } catch { /* session indisponible : état en mémoire seulement */ }
 const abonnes = new Set<() => void>();
 function notifier() {
-  try { sessionStorage.setItem(CLE_SESSION, JSON.stringify(etatPartage)); } catch { /* ignore */ }
+  try {
+    const copie = { ...etatPartage, assistant: { ...etatPartage.assistant, emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => '') } };
+    localStorage.setItem(CLE_SESSION, JSON.stringify(copie));
+  } catch { /* ignore */ }
   abonnes.forEach((f) => f());
 }
 export function useExplorateurPartage() {
@@ -181,6 +189,10 @@ export function useExplorateurPartage() {
       notifier();
     },
     propositions: etatPartage.propositions,
+    etapes: etatPartage.etapes, carnet: etatPartage.carnet, rappelsFaits: etatPartage.rappelsFaits,
+    setEtapes: (etapes: EtapeVoyage[]) => { etatPartage.etapes = etapes.slice(0,50); notifier(); },
+    setCarnet: (carnet: EntreeCarnet[]) => { etatPartage.carnet = carnet.slice(0,100); notifier(); },
+    setRappelsFaits: (rappelsFaits: string[]) => { etatPartage.rappelsFaits = rappelsFaits.slice(0,100); notifier(); },
     proposerObjetEnfant: (univers: UniversId, objet: string) => {
       etatPartage.propositions = proposerObjet(etatPartage.propositions, etatPartage.objetsEnfant[univers], univers, objet);
       notifier();
@@ -197,7 +209,9 @@ export function useExplorateurPartage() {
       version: 1, universId: etatPartage.universParents, explorateur: etatPartage.explorateur,
       ageEnfant: etatPartage.ageEnfant, prenom: etatPartage.prenom,
       objetsEnfant: etatPartage.objetsEnfant, objetsFaits: etatPartage.objetsFaits,
-      propositions: etatPartage.propositions, assistant: etatPartage.assistant, niveauxOuverts,
+      propositions: etatPartage.propositions, etapes: etatPartage.etapes,
+      carnet: etatPartage.carnet, rappelsFaits: etatPartage.rappelsFaits,
+      assistant: etatPartage.assistant, niveauxOuverts,
     }),
     appliquerVoyage: (brut: unknown): VoyageSnapshot | null => {
       const snap = validerVoyageSnapshot(brut);
@@ -209,6 +223,7 @@ export function useExplorateurPartage() {
       etatPartage.objetsEnfant = snap.objetsEnfant;
       etatPartage.objetsFaits = snap.objetsFaits;
       etatPartage.propositions = snap.propositions;
+      etatPartage.etapes = snap.etapes; etatPartage.carnet = snap.carnet; etatPartage.rappelsFaits = snap.rappelsFaits;
       etatPartage.assistant = { ...snap.assistant, etape: 5 };
       notifier();
       return snap;

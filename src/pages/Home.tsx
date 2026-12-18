@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { Bike, BusFront, Footprints, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
 import Quiz from '@/components/Quiz';
 import MissionNoma from '@/components/MissionNoma';
-import AccesVoyageurs from '@/components/BetaForm';
-import { FutureLinks, GpsDemo, TribuDemo } from '@/components/FutureFeatures';
+import AccesVoyageurs from '@/components/AccesVoyageurs';
+import { GpsReel, RappelsReels } from '@/components/VoyageReel';
 import { DuoExplorateurNoma, ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -31,7 +31,7 @@ export default function Home() {
               <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
               <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#c75b39]">Comment ça marche</a>
             </div>
-            <p className="mt-5 text-[#5d6d63]">Gratuit. Prépare sans compte dans cet onglet, ou crée ton compte pour sauvegarder et partager ton voyage.</p>
+            <p className="mt-5 text-[#5d6d63]">Gratuit. Prépare sans compte, enregistré sur cet appareil, ou crée ton compte pour sauvegarder et partager ton voyage.</p>
           </div>
           <div className="relative">
             <DuoExplorateurNoma avecBouton nomaAnime className="mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px]" />
@@ -40,7 +40,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border border-[#e2d5bd] bg-white px-6 py-4 shadow-sm">
             <h2 className="font-display text-xl font-bold">Qui prend quoi ?</h2>
-            <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Exemple</span>
+            <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Répartition</span>
             {[['Tente ou abri commun','Voyageur 1'],['Trousse de secours','Voyageur 2'],['Gourde','Chaque voyageur'],['En famille : mission Noma','Enfant']].map(([objet,qui])=>(
               <span key={objet} className="flex items-center gap-2 text-sm"><span>{objet}</span><span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 font-semibold">{qui}</span></span>
             ))}
@@ -104,7 +104,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ['Gratuit', 'préparation, compte et sauvegarde'],
-            ['Sans compte possible', 'tes choix restent alors dans cet onglet'],
+            ['Sans compte possible', 'enregistré sur cet appareil'],
             ['Enfants protégés', 'jamais visibles, aucun contact inconnu'],
             ['Pour tous', 'seul, à plusieurs ou en famille, chacun voit sa part'],
           ].map(([a, b]) => (
@@ -143,12 +143,12 @@ export default function Home() {
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Pendant</p>
               <h3 className="mt-1 text-xl font-bold">Le voyage se vit ensemble</h3>
-              <p className="mt-2 text-[#5d6d63]">Budget suivi par rapport au prévu, missions des enfants en route en mode famille. Le GPS avec étapes sur carte et hors ligne est prévu en V2, la tribu des voyageurs en V3, pas encore disponibles.</p>
+              <p className="mt-2 text-[#5d6d63]">Budget suivi, étapes enregistrées, carte et itinéraire, position seulement si tu l’autorises, voyage consultable hors ligne sur cet appareil.</p>
             </article>
             <article className="rounded-3xl bg-[#f7f1e5] p-6">
               <p className="font-bold text-[#174f3a]">Après</p>
               <h3 className="mt-1 text-xl font-bold">Garder la mémoire</h3>
-              <p className="mt-2 text-[#5d6d63]">Carnet de voyage et album imprimé sont prévus en V2. Le deuxième voyage repart de tes listes et de tes habitudes.</p>
+              <p className="mt-2 text-[#5d6d63]">Carnet texte daté, enregistré sur cet appareil et dans ton compte quand tu sauvegardes.</p>
             </article>
           </div>
         </div>
@@ -156,8 +156,8 @@ export default function Home() {
 
       {/* 5. Quiz */}
       <section id="preparer" className={section}>
-        <h2 className={titre}>Essaie maintenant, avec ton vrai voyage</h2>
-        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Ton profil, ton mode de voyage, tes dates : ta liste répartie apparaît. Sans compte, tout reste dans cet onglet. Avec ton compte gratuit, tu peux ensuite sauvegarder et partager le voyage.</p>
+        <h2 className={titre}>Prépare ton voyage</h2>
+        <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Ton profil, ton mode de voyage, tes dates : ta liste répartie apparaît. Sans compte, ton voyage est enregistré sur cet appareil. Avec ton compte gratuit, tu le sauvegardes et le partages.</p>
         <div className="mt-8"><Quiz restaurerSession /></div>
       </section>
 
@@ -179,7 +179,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Noma, le crabe compagnon, présenté visuellement, jeu peluche détaillé plus tard */}
+      {/* Noma, le crabe compagnon des missions enfants */}
       <section id="noma" className="bg-[#f7f1e5]">
         <div className={`${section} grid items-center gap-10 lg:grid-cols-2`}>
           <div className="grid grid-cols-2 gap-4">
@@ -193,8 +193,7 @@ export default function Home() {
             <p className="mt-4 text-lg text-[#5d6d63]">
               Noma, c'est lui : carapace matelassée aux couleurs pastel, patchs de voyage, carte roulée sur le dos,
               petit appareil photo. Le petit crabe compagnon fait partie de l'univers enfant, aux côtés de l'explorateur que ton enfant nomme lui-même.
-              Ce n'est pas qu'une peluche, c'est aussi un jeu. On vous le présentera en détail plus tard,
-              quand tout sera prêt. Aucun prix, aucune vente annoncée pour le moment.
+Noma accompagne les missions enfants dans Nomadly. Aucune peluche n’est vendue sur ce site.
             </p>
             <ul className="mt-5 space-y-3 font-semibold">
               <li className="flex gap-2"><Sparkles className="text-[#c75b39]" /> Le duo ton explorateur et Noma, dans les missions enfants</li>
@@ -210,7 +209,7 @@ export default function Home() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             [Users, 'Réparti entre vous', 'Chaque objet a un responsable, fini les doublons.'],
-            [Wallet, 'Budget clair', 'Prévu par postes, dépenses, reste et coût par voyageur, comparés en direct.'],
+            [Wallet, 'Budget clair', 'Prévu par postes, dépenses, reste et coût par voyageur, comparés dans ton voyage.'],
             [BellRing, 'Rappels au bon moment', 'J-21 train et vélos, J-3 passeports, la veille les gourdes.'],
             [Smartphone, 'Compte gratuit', 'Sauvegarde ton voyage et partage-le, chacun sur son téléphone.'],
           ].map(([Icon, a, b]) => {
@@ -239,46 +238,32 @@ export default function Home() {
             );
           })}
         </div>
-        <p className="mt-5 text-[#5d6d63]">Avion, bateau et kayak : pas encore disponibles.</p>
       </section>
 
-      {/* 7 bis. GPS V2 et tribu V3 */}
       <section className="bg-white border-y border-[#e2d5bd]">
         <div className={section}>
-          <p className="font-extrabold uppercase tracking-wide text-[#c75b39]">Pendant et après la préparation</p>
-          <h2 className={`${titre} mt-2`}>Le GPS en V2, la tribu en V3</h2>
-          <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">
-            La préparation reste le cœur. Ensuite, l’itinéraire pourra vivre sur une carte hors ligne,
-            puis les adultes pourront rencontrer d’autres voyageurs sur le même chemin, en sécurité.
-          </p>
-          <FutureLinks />
-          <div className="mt-10"><GpsDemo compact /></div>
-          <div className="mt-10"><TribuDemo compact /></div>
+          <p className="font-extrabold uppercase tracking-wide text-[#c75b39]">Pendant le voyage</p>
+          <h2 className={`${titre} mt-2`}>Itinéraire, rappels et carnet</h2>
+          <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">Tes étapes, ta carte, tes rappels datés et tes souvenirs texte vivent dans le même voyage, sur cet appareil et dans ton compte quand tu sauvegardes.</p>
+          <div className="mt-10"><GpsReel compact /></div>
+          <div className="mt-10"><RappelsReels compact /></div>
         </div>
       </section>
 
       {/* 8. Prix */}
       <section className="bg-white border-y border-[#e2d5bd]">
         <div className={section}>
-          <h2 className={titre}>Préparer reste gratuit</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <article className="rounded-3xl border-2 border-[#174f3a] bg-[#f7f1e5] p-7">
-              <h3 className="text-xl font-bold">Gratuit</h3>
-              <p className="mt-2 text-4xl font-extrabold">0 €</p>
-              <ul className="mt-4 space-y-2 text-[#5d6d63]">
-                <li>Créer un voyage et générer la liste</li>
-                <li>Répartition entre les voyageurs</li>
-                <li>Budget et rappels</li>
-                <li>Missions avec Noma pour les enfants</li>
-              </ul>
-            </article>
-            <article className="rounded-3xl bg-[#f7f1e5] border border-[#e2d5bd] p-7">
-              <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Pas encore testée</span>
-              <h3 className="mt-3 text-xl font-bold">Offre premium à venir</h3>
-              <p className="mt-2 text-[#5d6d63]">Pas encore de prix annoncé : l'offre sera testée avec les premiers voyageurs. Rien n'est vendu aujourd'hui, et le payant ne bloquera jamais la préparation.</p>
-              <Link to="/prix" className="mt-4 inline-block font-bold text-[#174f3a]">Voir le détail des prix</Link>
-            </article>
-          </div>
+          <h2 className={titre}>Nomadly web est gratuit</h2>
+          <article className="mt-8 max-w-2xl rounded-3xl border-2 border-[#174f3a] bg-[#f7f1e5] p-7">
+            <h3 className="text-xl font-bold">Gratuit</h3>
+            <p className="mt-2 text-4xl font-extrabold">0 €</p>
+            <ul className="mt-4 space-y-2 text-[#5d6d63]">
+              <li>Créer un voyage et générer la liste</li><li>Répartition entre les voyageurs</li>
+              <li>Budget, rappels, étapes et carnet texte</li><li>Compte, sauvegarde et partage</li>
+              <li>Missions avec Noma pour les enfants</li>
+            </ul>
+            <Link to="/prix" className="mt-4 inline-block font-bold text-[#174f3a]">Voir le détail</Link>
+          </article>
         </div>
       </section>
 
@@ -295,7 +280,7 @@ export default function Home() {
         </Accordion>
         <div id="acces" className="mt-12 rounded-3xl bg-[#efe0c8] p-8">
           <h2 className="text-3xl font-extrabold">Crée ton compte voyageur gratuit</h2>
-          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Prépare ton vrai voyage, sauvegarde-le sur ton compte et partage Qui prend quoi avec les autres voyageurs.</p>
+          <p className="mt-3 max-w-2xl text-lg text-[#5d6d63]">Prépare ton voyage, sauvegarde-le sur ton compte et partage Qui prend quoi avec les autres voyageurs.</p>
           <div className="mt-6"><AccesVoyageurs compact /></div>
         </div>
       </section>

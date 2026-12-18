@@ -125,7 +125,7 @@ export default function PartageVoyage({
             supervisé via les parents, sans compte autonome. Le code seul ne donne aucun accès sans connexion.
           </p>
           <p className="mt-2 text-sm font-semibold text-[#5d6d63]">
-            Synchronisation à l’enregistrement et à l’actualisation, pas encore en temps réel :
+            Synchronisation à l’enregistrement et à l’actualisation :
             si deux téléphones modifient en même temps, Nomadly bloque l’écrasement et demande d’actualiser.
           </p>
 

@@ -8,6 +8,7 @@ import { useExplorateurPartage, type ProfilVoyage } from '@/components/Brand';
 import BudgetPostes from '@/components/BudgetPostes';
 import MissionNoma from '@/components/MissionNoma';
 import PartageVoyage from '@/components/PartageVoyage';
+import { MeteoVoyage, RappelsReels } from '@/components/VoyageReel';
 import { useCompte } from '@/lib/auth';
 import { chargerVoyage, listerVoyages, sauvegarderVoyage, type VoyageCompte } from '@/lib/voyages';
 import { snapshotDepuisListeLocale, type VoyageSnapshot } from '@/data/voyage';
@@ -19,7 +20,7 @@ type Ligne = LigneListe;
 export default function Quiz({ universInitial = 'velo', restaurerSession = false }: { universInitial?: UniversId; restaurerSession?: boolean }) {
   // Règle produit : objets imposés réglés ici par les parents, objets
   // plaisir proposés par l'enfant en mission, validés ou refusés ici.
-  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant, snapshotVoyage, appliquerVoyage } = useExplorateurPartage();
+  const { objetsEnfant, setObjetsEnfant, objetsFaits, setObjetsFaits, universParents, setUniversParents, assistant, setAssistant, prenom, propositions, deciderPropositionEnfant, setAgeEnfant, snapshotVoyage, appliquerVoyage, etapes, carnet, rappelsFaits, setEtapes, setCarnet, setRappelsFaits } = useExplorateurPartage();
   const { session } = useCompte();
   // Retour accueil : on restaure l'assistant de session. Page dédiée : on
   // restaure seulement si le mode de session est celui de la page, sinon on
@@ -102,10 +103,10 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
     }
     const snapshot = {
       date: new Date().toISOString(), profil, universId, destination, depart: departEff, retour: retourEff,
-      adultes, enfants, agesEnfants, bebes: assistant.bebes, prenomsAdultes: assistant.prenomsAdultes, emailsAdultes: assistant.emailsAdultes.map((email, i) => email || (i === 0 ? session?.user.email ?? '' : '')), prenomsEnfants: assistant.prenomsEnfants,
+      adultes, enfants, agesEnfants, bebes: assistant.bebes, prenomsAdultes: assistant.prenomsAdultes, emailsAdultes: [], prenomsEnfants: assistant.prenomsEnfants,
       animalEspece: assistant.animalEspece, animalNombre: assistant.animalNombre, conditions: assistant.conditions,
       coches: assistant.coches, attributions: assistant.attributions,
-      budgetPostes: assistant.budgetPostes, niveauxOuverts,
+      budgetPostes: assistant.budgetPostes, niveauxOuverts, etapes, carnet, rappelsFaits,
     };
     try {
       localStorage.setItem('nomadly-liste-enregistree-v1', JSON.stringify(snapshot));
@@ -128,6 +129,9 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
         bebes: snap.bebes ?? 0, animalEspece: snap.animalEspece ?? '', animalNombre: snap.animalNombre ?? 1, conditions: snap.conditions ?? assistant.conditions,
         coches: snap.coches ?? [], attributions: snap.attributions ?? {}, prenomsAdultes: snap.prenomsAdultes ?? [], emailsAdultes: snap.emailsAdultes ?? [], prenomsEnfants: snap.prenomsEnfants ?? [], budgetPostes: snap.budgetPostes ?? assistant.budgetPostes,
       });
+      if (Array.isArray(snap.etapes)) setEtapes(snap.etapes);
+      if (Array.isArray(snap.carnet)) setCarnet(snap.carnet);
+      if (Array.isArray(snap.rappelsFaits)) setRappelsFaits(snap.rappelsFaits);
       setEtape(5);
     } catch { setEnregistre('Liste enregistrée illisible.'); }
   };
@@ -468,7 +472,8 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           <p className="mt-1 text-[#5d6d63]">
             {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {composition}{animalTexte}. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
           </p>
-          <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle estimée, pas une prévision : {libelleMeteo}</p>
+          <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle de saison : {libelleMeteo}</p>
+          <div className="mt-3"><MeteoVoyage /></div>
           <div className="mt-4 rounded-3xl bg-[#dce8dd] p-4" aria-live="polite">
             <h4 className="font-extrabold text-[#174f3a]">Qui porte quoi, en résumé</h4>
             <p className="mt-1 text-sm font-semibold text-[#14231d]">Chaque objet ci-dessous affiche qui le prend. Les objets communs se réattribuent en un tap dans la liste ; les objets personnels sont comptés pour chaque voyageur concerné.</p>
@@ -589,7 +594,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                   <Plus className="mr-1 h-4 w-4" /> Ajouter
                 </Button>
               </div>
-              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : enregistrer synchronise liste, attributions, coches, budget et propositions avec les membres acceptés du voyage.' : 'Sans compte : liste gardée dans cet onglet ou sur cet appareil, rien n’est envoyé.'}</p>
+              <p className="mt-3 text-xs font-semibold text-[#5d6d63]">{session ? 'Connecté : enregistrer synchronise liste, attributions, coches, budget et propositions avec les membres acceptés du voyage.' : 'Sans compte : liste enregistrée sur cet appareil.'}</p>
             </div>
           )}
           <BudgetPostes voyageurs={voyageurs} mode={universId} adultes={adultes} enfants={enfants} bebes={assistant.bebes} duree={duree} />
@@ -601,7 +606,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
                   onLeft={() => {
                     setVoyageCompteId(null); setVoyageVersion(null);
                     setVoyagesCompte((liste) => liste.filter((v) => v.id !== voyageActuel.id));
-                    setEnregistre('Tu as quitté le voyage partagé. Ta copie locale reste dans cet onglet.');
+                    setEnregistre('Tu as quitté le voyage partagé. Ta copie reste sur cet appareil.');
                   }} />
                 <Button type="button" variant="outline" disabled={sauvegardeEnCours}
                   onClick={() => void ouvrirVoyageCompte(voyageActuel.id)}
@@ -618,7 +623,7 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
               </p>
             )}
           </div>
-          <p className="mt-4 text-sm text-[#5d6d63]">Rappels dans l'application : 3 semaines avant, 3 jours avant, la veille.</p>
+          <div className="mt-5"><RappelsReels compact /></div>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button type="button" disabled={sauvegardeEnCours} onClick={() => void enregistrerListe()} className="min-h-[52px] rounded-2xl bg-[#174f3a] px-6 font-bold text-white hover:bg-[#0f3d2c] disabled:opacity-60">{sauvegardeEnCours ? 'Sauvegarde en cours…' : session ? (voyageCompteId ? 'Mettre à jour mon voyage sur mon compte' : 'Sauvegarder ce voyage sur mon compte') : 'Enregistrer cette liste sur cet appareil'}</Button>
             <Button variant="outline" onClick={recommencer} className="min-h-[52px] rounded-2xl">Recommencer</Button>

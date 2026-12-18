@@ -47,7 +47,7 @@ export default function BudgetPostes({ voyageurs, mode = 'velo', adultes = 2, en
       <p className="mt-1 text-sm text-[#5d6d63]">
         Nomadly te propose un budget conseillé, tu l'appliques ou tu poses le tien par poste.
         Ensuite, ajoute tes dépenses pendant le voyage, Nomadly compare le dépensé au prévu.
-        Sans sauvegarde compte, tout reste dans cet onglet. Connecté, enregistrer le voyage sauvegarde aussi ce budget.
+        Sans compte, le budget est enregistré sur cet appareil. Connecté, enregistrer le voyage sauvegarde aussi ce budget.
       </p>
 
 

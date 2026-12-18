@@ -116,7 +116,7 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (code === '23502' || /not-null constraint|null value/i.test(brut))
     return 'Une information obligatoire du profil manque côté serveur. Vérifie ton prénom puis réessaie.';
   if (statut === 404 || code === 'PGRST205' || /relation.*does not exist|table.*not found/i.test(brut))
-    return "Le profil n'est pas disponible côté serveur pour le moment. Réessaie plus tard, tes informations affichées ne sont pas enregistrées.";
+    return "Le profil est indisponible côté serveur. Tes informations affichées ne sont pas enregistrées.";
   if (statut >= 500)
     return `Le serveur du compte ne répond pas correctement (${statut}). Réessaie dans quelques minutes ; ton avatar et tes informations ne sont pas encore enregistrés.`;
   return `Enregistrement du compte refusé (${statut || 'sans statut'}${code ? `, ${code}` : ''}). Réessaie ; si ça continue, transmets ce code à Nomadly.`;
@@ -127,7 +127,7 @@ async function appel<T>(
   options: { methode?: string; corps?: unknown; session?: SessionCompte | null; entetes?: Record<string, string> } = {},
 ): Promise<T> {
   if (!compteConfigure)
-    throw new ErreurCompte("Le compte n'est pas encore branché sur le serveur. Réessaie plus tard.");
+    throw new ErreurCompte("La connexion au compte est indisponible sur cet appareil.");
   let reponse: Response;
   try {
     reponse = await fetch(`${supabaseUrl}${chemin}`, {
