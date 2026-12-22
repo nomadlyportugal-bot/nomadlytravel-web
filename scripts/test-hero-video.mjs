@@ -15,12 +15,12 @@ const video = correspondance ? Buffer.from(correspondance[1], 'base64') : Buffer
 check('vidéo hero à la place du défilé image', home.includes('<VideoHeroNomadly />') && !home.includes('<DuoExplorateurNoma'));
 check('autoplay conditionnel muet boucle inline', home.includes('autoPlay={lectureAuto}') && home.includes('muted') && home.includes('loop') && home.includes('playsInline'));
 check('preload metadata seulement', home.includes('preload="metadata"'));
-check('poster image actuelle', home.includes("posterHero = '/images/petit-garcon-brun.webp'") && home.includes('poster={posterHero}'));
+check('poster plein cadre interface', home.includes("posterHero = '/images/hero-video-poster.webp'") && home.includes('poster={posterHero}') && vite.includes('/images/hero-video-poster.webp'));
 check('mouvement réduit et économie données respectés', home.includes('prefers-reduced-motion: reduce') && home.includes('saveData'));
 check('bouton pause lecture accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={enLecture}'));
-check('fallback image si erreur vidéo', home.includes('onError={() => setErreur(true)}') && home.includes('Petit explorateur Nomadly'));
+check('fallback image si erreur vidéo', home.includes('onError={() => setErreur(true)}') && home.includes('liste Nomadly Qui prend quoi'));
 check('cadrage centre mobile', home.includes('aspect-video') && home.includes('object-cover object-center'));
-check('source MP4 publique', home.includes('/videos/nomadly-hero-famille.mp4'));
+check('source MP4 publique versionnée', home.includes('/videos/nomadly-hero-famille.mp4?v=20261222-corrige'));
 check('build décode la vidéo hors bundle', vite.includes('nomadly-hero-famille.mp4') && vite.includes('videoHeroFamilleBase64'));
 check('service worker laisse passer les plages vidéo', vite.includes("u.pathname.startsWith('/videos/')"));
 check('fichier vidéo MP4 valide', video.subarray(4, 8).toString() === 'ftyp');

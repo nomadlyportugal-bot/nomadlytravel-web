@@ -74,7 +74,7 @@ function htmlRoute(base: string, route: (typeof SEO_ROUTES)[number]) {
     .replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${route.index ? "index,follow" : "noindex,nofollow"}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonique}" />`);
   const preload = route.path === "/"
-    ? '<link rel="preload" as="image" href="/images/petit-garcon-brun.webp" fetchpriority="high" />'
+    ? '<link rel="preload" as="image" href="/images/hero-video-poster.webp" fetchpriority="high" />'
     : route.path === "/espace-enfant"
       ? '<link rel="preload" as="image" href="/images/noma-compagnon.webp" fetchpriority="high" />'
       : "";
@@ -153,7 +153,7 @@ const pluginNomadly = {
     const assets = fs.existsSync(assetsDir)
       ? fs.readdirSync(assetsDir).filter((f) => /^(index|react|icones)-.*\.(js|css)$/.test(f)).map((f) => `/assets/${f}`)
       : [];
-    const shell = ["/", "/index.html", "/preparer/", "/espace-enfant/", "/manifest.webmanifest", "/favicon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/images/petit-garcon-brun.webp", "/images/noma-compagnon.webp", ...assets];
+    const shell = ["/", "/index.html", "/preparer/", "/espace-enfant/", "/manifest.webmanifest", "/favicon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/images/hero-video-poster.webp", "/images/noma-compagnon.webp", ...assets];
     const version = crypto.createHash("sha256").update(shell.join("|") + images.join("|") + correspondanceVideo[1].length + correspondanceVideo[1].slice(0, 64)).digest("hex").slice(0, 12);
     const sw = `const CACHE='nomadly-reel-${version}';const SHELL=${JSON.stringify(shell)};`
       + "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});"

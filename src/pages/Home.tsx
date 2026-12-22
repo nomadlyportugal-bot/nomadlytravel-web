@@ -13,7 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 const section = 'mx-auto max-w-6xl px-4 py-14';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
-const posterHero = '/images/petit-garcon-brun.webp';
+const posterHero = '/images/hero-video-poster.webp';
 
 /** Vidéo hero validée par Franck : la famille passe du désordre à la liste
  * Nomadly réelle, puis chacun prend ses affaires avec Noma. Lecture
@@ -46,7 +46,7 @@ function VideoHeroNomadly() {
     <figure className="mx-auto w-full max-w-[540px]">
       <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-[#efe0c8] shadow-xl ring-1 ring-[#e2d5bd]">
         {erreur ? (
-          <img src={posterHero} alt="Petit explorateur Nomadly au chapeau beige, prêt à préparer son voyage" width={960} height={540} className="h-full w-full object-contain" />
+          <img src={posterHero} alt="Main tenant un téléphone avec la liste Nomadly Qui prend quoi et les affaires réparties entre Maman, Papa et chaque voyageur" width={960} height={540} className="h-full w-full object-cover object-center" />
         ) : (
           <video
             ref={videoRef}
@@ -64,8 +64,8 @@ function VideoHeroNomadly() {
             onPause={() => setEnLecture(false)}
             onError={() => setErreur(true)}
           >
-            <source src="/videos/nomadly-hero-famille.mp4" type="video/mp4" />
-            <img src={posterHero} alt="Petit explorateur Nomadly au chapeau beige, prêt à préparer son voyage" width={960} height={540} />
+            <source src="/videos/nomadly-hero-famille.mp4?v=20261222-corrige" type="video/mp4" />
+            <img src={posterHero} alt="Main tenant un téléphone avec la liste Nomadly Qui prend quoi et les affaires réparties entre Maman, Papa et chaque voyageur" width={960} height={540} />
           </video>
         )}
         {!erreur && (

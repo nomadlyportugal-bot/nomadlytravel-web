@@ -15,6 +15,7 @@ export const avatarAdulteBrun = '/images/avatar-adulte-brun.webp';
 export const avatarAdulteBrune = '/images/avatar-adulte-brune.webp';
 export const avatarAdulteNoir = '/images/avatar-adulte-noir.webp';
 export const petitGarconBrun = '/images/petit-garcon-brun.webp';
+export const heroVideoPoster = '/images/hero-video-poster.webp';
 export const petiteFilleBrune = '/images/petite-fille-brune.webp';
 export const petiteFilleBlonde = '/images/petite-fille-blonde.webp';
 export const petitGarconNoir = '/images/petit-garcon-noir.webp';
