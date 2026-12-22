@@ -74,7 +74,7 @@ function htmlRoute(base: string, route: (typeof SEO_ROUTES)[number]) {
     .replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${route.index ? "index,follow" : "noindex,nofollow"}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonique}" />`);
   const preload = route.path === "/"
-    ? '<link rel="preload" as="image" href="/images/petite-fille-brune.webp" fetchpriority="high" /><link rel="preload" as="image" href="/images/noma-compagnon.webp" fetchpriority="high" />'
+    ? '<link rel="preload" as="image" href="/images/petit-garcon-brun.webp" fetchpriority="high" />'
     : route.path === "/espace-enfant"
       ? '<link rel="preload" as="image" href="/images/noma-compagnon.webp" fetchpriority="high" />'
       : "";
@@ -110,6 +110,12 @@ const pluginNomadly = {
       fs.writeFileSync(path.join(dossierImages, fichier), Buffer.from(correspondance[2], "base64"));
       images.push(`/images/${fichier}`);
     }
+    const sourceVideoHero = fs.readFileSync(path.resolve(__dirname, "src/assets/videoHero.ts"), "utf8");
+    const correspondanceVideo = sourceVideoHero.match(/export const videoHeroFamilleBase64 = '([^']+)';/);
+    if (!correspondanceVideo) throw new Error("Vidéo hero Nomadly introuvable dans src/assets/videoHero.ts");
+    const dossierVideos = path.join(dist, "videos");
+    fs.mkdirSync(dossierVideos, { recursive: true });
+    fs.writeFileSync(path.join(dossierVideos, "nomadly-hero-famille.mp4"), Buffer.from(correspondanceVideo[1], "base64"));
     fs.writeFileSync(path.join(dist, "og-nomadly.png"), Buffer.from(ogNomadlyPng, "base64"));
     fs.writeFileSync(path.join(dist, "icon-192.png"), Buffer.from(icon192Png, "base64"));
     fs.writeFileSync(path.join(dist, "icon-512.png"), Buffer.from(icon512Png, "base64"));
@@ -147,12 +153,12 @@ const pluginNomadly = {
     const assets = fs.existsSync(assetsDir)
       ? fs.readdirSync(assetsDir).filter((f) => /^(index|react|icones)-.*\.(js|css)$/.test(f)).map((f) => `/assets/${f}`)
       : [];
-    const shell = ["/", "/index.html", "/preparer/", "/espace-enfant/", "/manifest.webmanifest", "/favicon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/images/petite-fille-brune.webp", "/images/noma-compagnon.webp", ...assets];
-    const version = crypto.createHash("sha256").update(shell.join("|") + images.join("|")).digest("hex").slice(0, 12);
+    const shell = ["/", "/index.html", "/preparer/", "/espace-enfant/", "/manifest.webmanifest", "/favicon.png", "/icon.svg", "/icon-192.png", "/icon-512.png", "/images/petit-garcon-brun.webp", "/images/noma-compagnon.webp", ...assets];
+    const version = crypto.createHash("sha256").update(shell.join("|") + images.join("|") + correspondanceVideo[1].length + correspondanceVideo[1].slice(0, 64)).digest("hex").slice(0, 12);
     const sw = `const CACHE='nomadly-reel-${version}';const SHELL=${JSON.stringify(shell)};`
       + "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});"
       + "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});"
-      + "self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;"
+      + "self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/videos/'))return;"
       + "if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put('/index.html',c));}return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/index.html'))));return;}"
       + "e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(CACHE).then(k=>k.put(e.request,x));}return r;})))});";
     fs.writeFileSync(path.join(dist, "sw.js"), sw);

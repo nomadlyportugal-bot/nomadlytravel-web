@@ -1,18 +1,94 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bike, BusFront, Footprints, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
+import { Bike, BusFront, Footprints, Pause, Play, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
 const Quiz = lazy(() => import('@/components/Quiz'));
 const MissionNoma = lazy(() => import('@/components/MissionNoma'));
 const AccesVoyageurs = lazy(() => import('@/components/AccesVoyageurs'));
 const GpsReel = lazy(() => import('@/components/VoyageReel').then((m) => ({ default: m.GpsReel })));
 const RappelsReels = lazy(() => import('@/components/VoyageReel').then((m) => ({ default: m.RappelsReels })));
 const Chargement = () => <p className="rounded-3xl border border-[#e2d5bd] bg-white p-6 font-semibold text-[#5d6d63]">Chargement de ton voyage…</p>;
-import { DuoExplorateurNoma, ASSETS, useExplorateurPartage } from '@/components/Brand';
+import { ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const section = 'mx-auto max-w-6xl px-4 py-14';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
+const posterHero = '/images/petit-garcon-brun.webp';
+
+/** Vidéo hero validée par Franck : la famille passe du désordre à la liste
+ * Nomadly réelle, puis chacun prend ses affaires avec Noma. Lecture
+ * automatique silencieuse seulement si l'appareil ne demande ni réduction
+ * des mouvements ni économie de données ; poster et bouton restent visibles. */
+function VideoHeroNomadly() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [lectureAuto, setLectureAuto] = useState(false);
+  const [enLecture, setEnLecture] = useState(false);
+  const [erreur, setErreur] = useState(false);
+
+  useEffect(() => {
+    const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const economieDonnees = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    if (!mouvementReduit && !economieDonnees) setLectureAuto(true);
+  }, []);
+
+  useEffect(() => {
+    if (lectureAuto) void videoRef.current?.play().catch(() => setEnLecture(false));
+  }, [lectureAuto]);
+
+  const basculerLecture = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().catch(() => setEnLecture(false));
+    else video.pause();
+  };
+
+  return (
+    <figure className="mx-auto w-full max-w-[540px]">
+      <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-[#efe0c8] shadow-xl ring-1 ring-[#e2d5bd]">
+        {erreur ? (
+          <img src={posterHero} alt="Petit explorateur Nomadly au chapeau beige, prêt à préparer son voyage" width={960} height={540} className="h-full w-full object-contain" />
+        ) : (
+          <video
+            ref={videoRef}
+            className="h-full w-full object-cover object-center"
+            width={960}
+            height={540}
+            autoPlay={lectureAuto}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={posterHero}
+            aria-label="Vidéo Nomadly : une famille prépare ses bagages, consulte la liste Qui prend quoi sur Nomadly, puis part avec Noma le petit crabe"
+            onPlay={() => setEnLecture(true)}
+            onPause={() => setEnLecture(false)}
+            onError={() => setErreur(true)}
+          >
+            <source src="/videos/nomadly-hero-famille.mp4" type="video/mp4" />
+            <img src={posterHero} alt="Petit explorateur Nomadly au chapeau beige, prêt à préparer son voyage" width={960} height={540} />
+          </video>
+        )}
+        {!erreur && (
+          <button
+            type="button"
+            onClick={basculerLecture}
+            aria-label={enLecture ? 'Mettre la vidéo Nomadly en pause' : 'Lire la vidéo Nomadly'}
+            aria-pressed={enLecture}
+            className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#174f3a]/90 text-[#f7f1e5] shadow-lg transition hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none"
+          >
+            {enLecture ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />}
+          </button>
+        )}
+      </div>
+      <figcaption className="mt-3 text-center text-sm font-bold text-[#5d6d63]">
+        La liste Nomadly répartit les affaires, chacun prend les siennes, même l’enfant avec Noma.
+      </figcaption>
+      <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#a84a2e] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#8a3a1f]">
+        🎒 Configurer mon explorateur
+      </Link>
+    </figure>
+  );
+}
 
 export default function Home() {
   const { universParents } = useExplorateurPartage();
@@ -41,7 +117,7 @@ export default function Home() {
             </ul>
           </div>
           <div className="relative">
-            <DuoExplorateurNoma avecBouton nomaAnime className="mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px]" />
+            <VideoHeroNomadly />
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
