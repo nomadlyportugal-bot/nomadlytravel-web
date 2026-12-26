@@ -96,6 +96,10 @@ export function messageErreurCompte(statut: number, corps: Record<string, unknow
   if (/trip_conflict/i.test(brut)) return 'Ce voyage a été modifié sur un autre téléphone depuis que tu l’as ouvert. Actualise le voyage partagé avant de réenregistrer, pour ne pas écraser le travail des autres.';
   if (/invite expired/i.test(brut)) return 'Cette invitation a expiré. Demande un nouveau lien ou code au propriétaire du voyage.';
   if (/invite revoked/i.test(brut)) return 'Ton accès à ce voyage a été révoqué par le propriétaire. Il doit te réinviter autrement si c’était une erreur.';
+  if (/invite approval pending/i.test(brut)) return 'Demande envoyée au propriétaire du voyage. Tu auras accès seulement après son approbation.';
+  if (/invite rejected/i.test(brut)) return 'Le propriétaire du voyage a refusé cette demande. Contacte-le directement si c’est une erreur.';
+  if (/invite name mismatch|invite email mismatch/i.test(brut)) return 'Cette invitation est nominative : le prénom et, pour un adulte, l’e-mail du compte doivent correspondre à la personne invitée.';
+  if (/invite role mismatch|invite participant unavailable/i.test(brut)) return 'Cette invitation ne correspond plus au voyageur déclaré par le propriétaire. Demande-lui une nouvelle invitation nominative.';
   if (/invite invalid|invite slot unavailable/i.test(brut)) return 'Invitation invalide ou déjà remplacée. Vérifie le lien ou le code, ou demande-en un nouveau au propriétaire.';
   if (/not trip owner|owner cannot leave/i.test(brut)) return 'Seul le propriétaire du voyage peut gérer les invitations, révoquer un membre ou supprimer le voyage.';
   if (/invite_email_not_configured/i.test(brut)) return "L'envoi d'invitations par e-mail est indisponible côté serveur. Le lien et le code restent utilisables à la main.";
@@ -177,9 +181,10 @@ function versSession(r: ReponseAuth): SessionCompte | null {
 const retour = (chemin: string) =>
   typeof window === 'undefined' ? chemin : `${window.location.origin}${chemin}`;
 
-export async function inscrire(email: string, motDePasse: string, donnees: Record<string, unknown>) {
+export async function inscrire(email: string, motDePasse: string, donnees: Record<string, unknown>, retourInvitation = false) {
+  const cheminRetour = retourInvitation ? '/connexion?confirme=1&retour=/rejoindre' : '/connexion?confirme=1';
   const r = await appel<ReponseAuth>(
-    `/auth/v1/signup?redirect_to=${encodeURIComponent(retour('/connexion?confirme=1'))}`,
+    `/auth/v1/signup?redirect_to=${encodeURIComponent(retour(cheminRetour))}`,
     { methode: 'POST', corps: { email, password: motDePasse, data: donnees } },
   );
   return { session: versSession(r), utilisateur: r.user ?? null };

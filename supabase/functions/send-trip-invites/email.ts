@@ -75,9 +75,10 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
   void officialStoreUrl(input.iosAppUrl, 'ios');
   void officialStoreUrl(input.androidAppUrl, 'android');
   const subject = `${sender} t’invite à préparer ${trip} sur Nomadly`;
-  const webInstallText = 'Pour le moment, tout se passe sur nomadlytravel.com : ouvre le lien sur ton téléphone ou ton ordinateur, connecte-toi ou crée ton compte, puis rejoins le voyage pour participer à son organisation.';
+  const webInstallText = `Pour le moment, tout se passe sur nomadlytravel.com : ouvre le lien sur ton téléphone ou ton ordinateur, connecte-toi ou crée ton compte, puis demande à rejoindre le voyage. ${sender} approuvera ta demande avant que tu puisses voir le voyage et participer à son organisation.`;
+  const approvalText = `Cette invitation est personnelle, à ton prénom : ne transfère pas ce lien. Il ne donne aucun accès à lui seul : après ta demande, ${sender}, propriétaire du voyage, devra l’approuver avant que tu puisses voir le voyage.`;
 
-  const preheader = `${sender} t’invite à rejoindre « ${trip} » sur Nomadly : liste, qui prend quoi, coches et budget partagés.`;
+  const preheader = `${sender} t’invite à rejoindre « ${trip} » sur Nomadly : liste, qui prend quoi, coches et budget partagés, après son approbation.`;
   const datesLabel = dates ?? 'Dates à confirmer ensemble';
 
   const text = [
@@ -96,6 +97,8 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
     'REJOINDRE LE VOYAGE ENREGISTRÉ',
     input.joinUrl,
     '',
+    approvalText,
+    '',
     'Depuis ton téléphone ou ton ordinateur, tu pourras :',
     '- voir la checklist complète du voyage ;',
     '- décider qui prend quoi, à ton prénom ;',
@@ -106,7 +109,7 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
     'CODE DE SECOURS',
     code,
     `Lien valable jusqu’au ${expiry}. Si le bouton ne fonctionne pas, ouvre ${input.siteUrl}/rejoindre et saisis ce code.`,
-    'Le code seul ne donne aucun accès : connecte-toi ou crée ton compte avec ton prénom avant de rejoindre le voyage.',
+    `Le code seul ne donne aucun accès : connecte-toi ou crée ton compte avec ton prénom, envoie ta demande, puis attends l’approbation de ${sender} avant de voir le voyage.`,
     '',
     `${sender} a ajouté ton prénom et ton adresse adulte à son voyage sur Nomadly, c’est pour cela que tu reçois cet e-mail. Si ce n’est pas toi, ignore simplement ce message.`,
     '',
@@ -204,6 +207,7 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
           <tr>
             <td class="nomadly-pad" align="center" style="padding:28px 38px 8px">
               <a class="nomadly-cta" href="${escapeHtml(input.joinUrl)}" style="display:inline-block;padding:17px 34px;border-radius:999px;background:#174f3a;color:#ffffff;font-size:17px;line-height:1.2;font-weight:900;text-align:center;text-decoration:none">Rejoindre le voyage&nbsp;&rarr;</a>
+              <p style="margin:16px 0 0;font-size:15px;line-height:1.55;color:#42564b"><strong style="color:#174f3a">Invitation personnelle, à ton prénom.</strong> Ne transfère pas ce lien : il ne donne aucun accès à lui seul. Après ta demande, ${escapeHtml(sender)}, propriétaire du voyage, devra l’approuver avant que tu puisses voir le voyage.</p>
               <p style="margin:16px 0 0;font-size:15px;line-height:1.55;color:#5d6d63">${escapeHtml(webInstallText)}</p>
               <p style="margin:10px 0 0;font-size:15px;line-height:1.5"><a href="${escapeHtml(input.siteUrl)}" style="color:#174f3a;font-weight:800;text-decoration:underline">Ouvrir Nomadly sur le web</a></p>
             </td>
@@ -215,7 +219,7 @@ export function buildInvitationEmail(input: InvitationEmailInput) {
                   <td align="center" style="padding:20px 22px">
                     <p style="margin:0 0 8px;font-size:12px;line-height:1.4;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:#a84a2e">Code de secours</p>
                     <p class="nomadly-code" style="margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;line-height:1.3;font-weight:900;letter-spacing:.05em;color:#14231d">${escapeHtml(code)}</p>
-                    <p style="margin:12px 0 0;font-size:14px;line-height:1.55;color:#5d6d63">Si le bouton ne fonctionne pas, ouvre <strong>nomadlytravel.com/rejoindre</strong> et saisis ce code.<br>Lien valable jusqu’au <strong>${escapeHtml(expiry)}</strong>. Le code seul ne donne aucun accès : connecte-toi ou crée ton compte avec ton prénom.</p>
+                    <p style="margin:12px 0 0;font-size:14px;line-height:1.55;color:#5d6d63">Si le bouton ne fonctionne pas, ouvre <strong>nomadlytravel.com/rejoindre</strong> et saisis ce code.<br>Lien valable jusqu’au <strong>${escapeHtml(expiry)}</strong>. Le code seul ne donne aucun accès : connecte-toi ou crée ton compte avec ton prénom, envoie ta demande, puis attends l’approbation de ${escapeHtml(sender)}.</p>
                   </td>
                 </tr>
               </table>

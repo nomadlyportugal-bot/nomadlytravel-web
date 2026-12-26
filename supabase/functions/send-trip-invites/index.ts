@@ -1,4 +1,7 @@
 // Envoi des invitations e-mail Nomadly, adultes seulement.
+// Chaque destinataire reçoit son propre code nominatif : envoyer ou
+// renvoyer à l'un ne remplace que son code, jamais celui des autres.
+// Le code ne donne aucun accès : demande puis approbation du propriétaire.
 // La clé Resend et la clé service_role restent côté serveur Supabase :
 // jamais dans le client, jamais dans le dépôt, jamais dans les journaux.
 import { buildInvitationEmail } from './email.ts';
@@ -42,6 +45,13 @@ interface Recipient {
   email: string;
   name: string;
   attempt: number;
+  // Code nominatif propre à ce destinataire, généré côté serveur.
+  // Jamais de code global partagé entre destinataires.
+  invitation_id: string;
+  code: string;
+  expires_at: string;
+  role?: string;
+  invited_name?: string;
 }
 
 interface PreparedInvite {
@@ -97,18 +107,27 @@ async function completeJournal(
 }
 
 async function sendWithResend(recipient: Recipient, prepared: PreparedInvite) {
-  const joinUrl = `${SITE_URL}/rejoindre#code=${prepared.code}`;
+  // Défense : sans code nominatif valide pour ce destinataire précis,
+  // aucun e-mail ne part (journal marqué failed, renvoi possible).
+  const code = String(recipient.code ?? '').toLowerCase();
+  const expiresAt = String(recipient.expires_at ?? '');
+  if (!/^[a-f0-9]{32}$/.test(code)
+    || Number.isNaN(new Date(expiresAt).getTime())
+    || new Date(expiresAt).getTime() <= Date.now()) {
+    throw new Error('invite_code_missing');
+  }
+  const joinUrl = `${SITE_URL}/rejoindre#code=${code}`;
   const email = buildInvitationEmail({
     senderName: prepared.sender_name,
-    recipientName: recipient.name,
+    recipientName: recipient.invited_name || recipient.name,
     tripTitle: prepared.trip.title,
     destination: prepared.trip.destination,
     startDate: prepared.trip.start_date,
     endDate: prepared.trip.end_date,
     joinUrl,
     siteUrl: SITE_URL,
-    inviteCode: prepared.code ?? '',
-    expiresAt: prepared.expires_at ?? new Date(Date.now() + 7 * 86400000).toISOString(),
+    inviteCode: code,
+    expiresAt,
     iosAppUrl: IOS_APP_URL,
     androidAppUrl: ANDROID_APP_URL,
   });
@@ -206,36 +225,45 @@ Deno.serve(async (req: Request) => {
   }
 
   const results: Array<Record<string, unknown>> = [];
-  if (prepared.code && prepared.recipients.length > 0) {
-    for (const recipient of prepared.recipients) {
+  // Plus de code global : chaque destinataire part avec le sien. L'échec
+  // d'un envoi ne touche ni le code ni l'e-mail des autres destinataires.
+  // Les codes ne sont jamais renvoyés au client ni journalisés ici.
+  const codesVus = new Set<string>();
+  for (const recipient of prepared.recipients ?? []) {
+    try {
+      const code = String(recipient.code ?? '').toLowerCase();
+      if (codesVus.has(code)) throw new Error('invite_code_duplicate');
+      codesVus.add(code);
+      const providerMessageId = await sendWithResend(recipient, prepared);
+      await completeJournal(recipient.journal_id, 'sent', providerMessageId, null);
+      results.push({
+        participant_client_key: recipient.participant_client_key,
+        email: recipient.email,
+        status: 'sent',
+        invitation_id: recipient.invitation_id ?? null,
+        expires_at: recipient.expires_at ?? null,
+      });
+    } catch (error) {
+      const errorCode = error instanceof Error ? error.message : 'send_failed';
       try {
-        const providerMessageId = await sendWithResend(recipient, prepared);
-        await completeJournal(recipient.journal_id, 'sent', providerMessageId, null);
-        results.push({
-          participant_client_key: recipient.participant_client_key,
-          email: recipient.email,
-          status: 'sent',
-        });
-      } catch (error) {
-        const errorCode = error instanceof Error ? error.message : 'send_failed';
-        try {
-          await completeJournal(recipient.journal_id, 'failed', null, errorCode);
-        } catch {
-          // Le journal restera sending puis récupérable après 15 minutes.
-        }
-        results.push({
-          participant_client_key: recipient.participant_client_key,
-          email: recipient.email,
-          status: 'failed',
-          error_code: errorCode,
-        });
+        await completeJournal(recipient.journal_id, 'failed', null, errorCode);
+      } catch {
+        // Le journal restera sending puis récupérable après 15 minutes.
       }
+      results.push({
+        participant_client_key: recipient.participant_client_key,
+        email: recipient.email,
+        status: 'failed',
+        error_code: errorCode,
+        invitation_id: recipient.invitation_id ?? null,
+        expires_at: recipient.expires_at ?? null,
+      });
     }
   }
 
   return json(req, {
-    code: prepared.code,
-    expires_at: prepared.expires_at,
+    code: null,
+    expires_at: null,
     sent: results.filter((r) => r.status === 'sent').length,
     failed: results.filter((r) => r.status === 'failed').length,
     skipped: prepared.skipped,

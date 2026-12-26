@@ -126,7 +126,16 @@ export function snapshotDepuisListeLocale(brut: unknown, base: VoyageSnapshot): 
       ...base.assistant,
       etape: 5, profil: l.profil, destination: l.destination, depart: l.depart, retour: l.retour,
       adultes: l.adultes, enfants: l.enfants, agesEnfants: l.agesEnfants, bebes: l.bebes,
-      prenomsAdultes: l.prenomsAdultes, emailsAdultes: l.emailsAdultes, prenomsEnfants: l.prenomsEnfants,
+      prenomsAdultes: l.prenomsAdultes,
+      // La liste locale ne stocke volontairement aucun e-mail adulte ([]).
+      // Elle ne doit jamais écraser la saisie courante adult-1 : e-mail
+      // local valide s'il existe, sinon celui du snapshot courant.
+      emailsAdultes: Array.from(
+        { length: Math.max(base.assistant.emailsAdultes.length, Array.isArray(l.emailsAdultes) ? l.emailsAdultes.length : 0) },
+        (_, i) => normaliserEmailAdulte(Array.isArray(l.emailsAdultes) ? l.emailsAdultes[i] : '')
+          || normaliserEmailAdulte(base.assistant.emailsAdultes[i]),
+      ),
+      prenomsEnfants: l.prenomsEnfants,
       animalEspece: l.animalEspece, animalNombre: l.animalNombre, conditions: l.conditions,
       coches: l.coches, attributions: l.attributions,
       budgetPostes: l.budgetPostes ?? budgetPostesVide(),
@@ -193,7 +202,7 @@ export function voyageursVersTripParticipants(s: VoyageSnapshot) {
   );
   for (let i = 0; i < a.enfants; i++) ajouter(
     a.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`,
-    (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', `child-${i}`, a.agesEnfants[i] ?? null,
+    (a.agesEnfants[i] ?? 6) < 13 ? 'child' : 'teen', `child-${i}`, a.agesEnfants[i] ?? null,
   );
   for (let i = 0; i < a.bebes; i++) ajouter(`Bébé ${i + 1}`, 'baby', `baby-${i}`);
   if (a.animalEspece) for (let i = 0; i < a.animalNombre; i++) ajouter(
@@ -206,13 +215,30 @@ export function voyageursVersTripParticipants(s: VoyageSnapshot) {
 export function snapshotSansEmailsAdultes(s: VoyageSnapshot): VoyageSnapshot {
   return { ...s, assistant: { ...s.assistant, emailsAdultes: s.assistant.emailsAdultes.map(() => '') } };
 }
+/** Saisie de session prioritaire sur snapshot/serveur.
+ * Régression 18 déc. 22 h 28 : F déjà envoyé, saisie S dans Avec qui,
+ * mais snapshot encore en F au moment de sauvegarder. La session de
+ * l'onglet porte la dernière saisie valide : elle doit gagner, sinon
+ * p_trip_participants repart en F et prepare voit already_sent. */
+export function fusionnerEmailsSessionProprietaire(
+  s: VoyageSnapshot,
+  emailsSession: unknown,
+): VoyageSnapshot {
+  const session = Array.isArray(emailsSession) ? emailsSession : [];
+  const emailsAdultes = Array.from({ length: s.assistant.adultes }, (_, i) =>
+    normaliserEmailAdulte(session[i]) || normaliserEmailAdulte(s.assistant.emailsAdultes[i]));
+  return { ...s, assistant: { ...s.assistant, emailsAdultes } };
+}
 export function fusionnerEmailsAdultesProprietaire(
   s: VoyageSnapshot,
   membres: Array<{ client_key?: string | null; role?: string | null; invite_email?: string | null }>,
 ): VoyageSnapshot {
   const emailsAdultes = s.assistant.emailsAdultes.map((email, i) => {
     const membre = membres.find((m) => m.client_key === `adult-${i}` && (m.role === 'owner' || m.role === 'member'));
-    return normaliserEmailAdulte(membre?.invite_email) || normaliserEmailAdulte(email);
+    // Saisie courante valide prioritaire : un e-mail ressaisi ou modifié
+    // ne doit pas être remplacé par l'ancien e-mail serveur, ni par NULL.
+    // Le serveur ne sert qu'à remplir un champ local vide après actualisation.
+    return normaliserEmailAdulte(email) || normaliserEmailAdulte(membre?.invite_email);
   });
   return { ...s, assistant: { ...s.assistant, emailsAdultes } };
 }

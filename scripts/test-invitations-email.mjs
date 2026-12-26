@@ -76,5 +76,120 @@ check('statuts envoyé échec et renvoi individuel', ui.includes('e-mail envoyé
 check('logo e-mail Noma vert dly orange phrase dessous', readFileSync('supabase/functions/send-trip-invites/email.ts','utf8').includes('color:#a7d7b5">Noma</span><span style="color:#f0a35e">dly'));
 check('api Edge Function sans adresse client', api.includes('/functions/v1/send-trip-invites') && api.includes('client_keys: options.clientKeys') && !api.includes('email: options'));
 
+check('envoi automatique après sauvegarde propriétaire', api.includes('Invitation automatique après sauvegarde réussie, propriétaire seulement') && api.includes("my_role === 'owner'") && api.includes('envoyerInvitationsEmail(session, id, { clientKeys, resend: false })'));
+check('automatique éligibilité serveur après actualisation', api.includes('clesInvitationsAutomatiques(membres, emailProprietaire') && api.includes('fusionnerEmailsAdultesProprietaire(propre, membresAvant)'));
+check('diagnostic visible aucun éligible rôle inconnu échec', api.includes('aucun adulte éligible côté serveur') && api.includes('rôle propriétaire inconnu') && api.includes('invitationDiagnostic'));
+const outPartage = join(mkdtempSync(join(tmpdir(), 'invitations-partage-')), 'partage.mjs');
+buildSync({ entryPoints: ['src/data/partage.ts'], bundle: true, format: 'esm', outfile: outPartage, logLevel: 'silent' });
+const { clesInvitationsAutomatiques, emailsAdultesNonSynchronises } = await import(outPartage);
+const simulationAppel = clesInvitationsAutomatiques([
+  { role: 'owner', client_key: 'adult-0', invite_email: 'franck@exemple.fr', invite_status: 'accepted', is_me: true },
+  { role: 'member', client_key: 'adult-1', invite_email: 'ami@exemple.fr', invite_status: 'declared', is_me: false },
+  { role: 'teen', client_key: 'child-0', invite_email: 'ado@exemple.fr', invite_status: 'declared', is_me: false },
+], 'franck@exemple.fr', ['franck@exemple.fr', '']);
+check('simulation appel ami serveur malgré snapshot vide', simulationAppel.join(',') === 'adult-1');
+check('simulation aucun éligible', clesInvitationsAutomatiques([], 'franck@exemple.fr', ['franck@exemple.fr', '']).length === 0);
+check('e-mail modifié réinitialisé serveur', sql.includes("when public.trip_invite_emails.recipient_email <> excluded.recipient_email") && sql.includes("then 'pending'"));
+check('bouton manuel secours et statut visible', ui.includes('Ce bouton reste un secours') && ui.includes('refreshKey'));
+// Régression 18 déc. 22 h 07 : saisie adult-1 -> payload participants ->
+// éligibilité. Le snapshot courant porte l'e-mail, la liste locale non.
+const outVoyage = join(mkdtempSync(join(tmpdir(), 'invitations-voyage-')), 'voyage.mjs');
+buildSync({ entryPoints: ['src/data/voyage.ts'], bundle: true, format: 'esm', outfile: outVoyage, logLevel: 'silent' });
+const { validerVoyageSnapshot, snapshotDepuisListeLocale, voyageursVersTripParticipants, fusionnerEmailsSessionProprietaire } = await import(outVoyage);
+const saisieAdult1 = validerVoyageSnapshot({
+  version: 1, universId: 'velo', explorateur: 'garcon-brun', ageEnfant: 6, prenom: '',
+  objetsEnfant: { velo: [], van: [], rando: [] }, objetsFaits: { velo: [], van: [], rando: [] },
+  propositions: [], niveauxOuverts: [], etapes: [], carnet: [], rappelsFaits: [],
+  assistant: {
+    etape: 5, profil: 'amis', destination: 'Séville', duree: 7, lessive: 'oui',
+    depart: '2027-07-03', retour: '2027-07-09', adultes: 2, enfants: 0, agesEnfants: [], bebes: 0,
+    prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: ['franck@exemple.fr', 'ana@exemple.fr'],
+    prenomsEnfants: [], animalEspece: '', animalNombre: 1,
+    conditions: { bivouac: false, location: false, etranger: false },
+    budget: '', coches: [], attributions: {},
+    budgetPostes: { alimentation: '', transport: '', hebergement: '', activites: '', imprevus: '' }, depenses: [],
+  },
+});
+const payloadAdult1 = voyageursVersTripParticipants(saisieAdult1);
+check('régression saisie adult-1 payload p_trip_participants invite_email présent',
+  payloadAdult1[1].client_key === 'adult-1' && payloadAdult1[1].invite_email === 'ana@exemple.fr');
+const migreAdult1 = snapshotDepuisListeLocale({
+  profil: 'amis', universId: 'velo', destination: 'Séville', depart: '2027-07-03', retour: '2027-07-09',
+  adultes: 2, enfants: 0, agesEnfants: [], bebes: 0, animalEspece: '', animalNombre: 1,
+  prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: [], coches: [], attributions: {},
+  budgetPostes: saisieAdult1.assistant.budgetPostes, niveauxOuverts: [],
+}, saisieAdult1);
+const payloadMigre = voyageursVersTripParticipants(migreAdult1);
+check('régression adult-1 liste locale [] payload et éligibilité clé',
+  payloadMigre[1].invite_email === 'ana@exemple.fr'
+  && clesInvitationsAutomatiques([
+    { role: 'owner', client_key: 'adult-0', invite_email: 'franck@exemple.fr', invite_status: 'accepted', is_me: true },
+    { role: 'member', client_key: 'adult-1', invite_email: payloadMigre[1].invite_email, invite_status: 'declared', is_me: false },
+  ], 'franck@exemple.fr', migreAdult1.assistant.emailsAdultes).join(',') === 'adult-1');
+const brand = readFileSync('src/components/Brand.tsx', 'utf8');
+check('régression e-mails adultes session onglet survivent rechargement pas localStorage',
+  brand.includes("CLE_EMAILS_SESSION = 'nomadly-emails-adultes-session-v1'")
+  && brand.includes('sessionStorage.setItem(CLE_EMAILS_SESSION')
+  && brand.includes('sessionStorage.getItem(CLE_EMAILS_SESSION')
+  && brand.includes('emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => \'\')'));
+const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
+check('régression restaurer liste locale ne vide pas e-mails saisis',
+  quiz.includes('emailsAdultes: Array.from({ length: snap.adultes ?? adultes }')
+  && quiz.includes('assistant.emailsAdultes[i]'));
+check('régression enregistrerListe passe snapshot courant explicite',
+  quiz.includes('await enregistrerSurCompte(snapshotActuel())'));
+
+// Régression 18 déc. 22 h 28 : F déjà envoyé, Franck saisit S, sauvegarde,
+// mais les appels repartent sur F (journal recipient F, attempts 1).
+// La saisie de session S doit gagner sur un snapshot/serveur encore en F,
+// le payload adult-1 doit porter S, puis prepare réinitialise le journal
+// en pending sur S et l'envoi part sur S.
+const snapshotF = validerVoyageSnapshot({
+  ...saisieAdult1,
+  assistant: { ...saisieAdult1.assistant, emailsAdultes: ['franck@exemple.fr', 'f@exemple.fr'] },
+});
+const snapshotS = fusionnerEmailsSessionProprietaire(snapshotF, ['franck@exemple.fr', 's@exemple.fr']);
+const payloadS = voyageursVersTripParticipants(snapshotS);
+check('régression F envoyé puis saisie S session payload adult-1 S',
+  snapshotS.assistant.emailsAdultes[1] === 's@exemple.fr'
+  && payloadS[1].client_key === 'adult-1' && payloadS[1].invite_email === 's@exemple.fr');
+check('régression serveur encore F détecté avant envoi, pas already_sent silencieux',
+  emailsAdultesNonSynchronises([
+    { role: 'member', client_key: 'adult-1', invite_email: 'f@exemple.fr', invite_status: 'declared', is_me: false },
+  ], snapshotS.assistant.emailsAdultes, 'franck@exemple.fr').join(',') === 'adult-1'
+  && emailsAdultesNonSynchronises([
+    { role: 'member', client_key: 'adult-1', invite_email: 's@exemple.fr', invite_status: 'declared', is_me: false },
+  ], snapshotS.assistant.emailsAdultes, 'franck@exemple.fr').length === 0);
+check('régression clé adult-1 unique malgré serveur F et snapshot S',
+  clesInvitationsAutomatiques([
+    { role: 'member', client_key: 'adult-1', invite_email: 'f@exemple.fr', invite_status: 'declared', is_me: false },
+  ], 'franck@exemple.fr', snapshotS.assistant.emailsAdultes).join(',') === 'adult-1');
+const journalF = { recipient_email: 'f@exemple.fr', status: 'sent', attempts: 1 };
+const journalPrepareS = journalF.recipient_email !== payloadS[1].invite_email
+  ? { recipient_email: payloadS[1].invite_email, status: 'pending', attempts: journalF.attempts }
+  : journalF;
+const journalEnvoyeS = { ...journalPrepareS, status: 'sent', attempts: journalPrepareS.attempts + 1 };
+check('régression journal F sent -> prepare pending S -> envoi S attempts 2',
+  journalPrepareS.recipient_email === 's@exemple.fr' && journalPrepareS.status === 'pending'
+  && journalEnvoyeS.status === 'sent' && journalEnvoyeS.attempts === 2
+  && sql.includes("then 'pending'"));
+check('régression sauvegarde relit e-mails session avant payload',
+  api.includes('lireEmailsAdultesSession') && api.includes('fusionnerEmailsSessionProprietaire(propre, lireEmailsAdultesSession())'));
+check('régression Actualiser même voyage préserve saisie S',
+  quiz.includes('chargerVoyage(session, id, assistant.emailsAdultes)'));
+check('régression envoi manuel Partager sauvegarde saisie courante avant envoi',
+  ui.includes('onBeforeSend') && quiz.includes('onBeforeSend={async () =>'));
+check('régression input e-mail synchronisé onInput et onBlur',
+  quiz.includes('data-adulte-email={i}') && quiz.includes('onInput={(e) => majEmailAdulte(i, e.currentTarget.value)}')
+  && quiz.includes('onBlur={(e) => majEmailAdulte(i, e.currentTarget.value)}'));
+
+check('e-mail invitation personnelle approbation propriétaire', email.text.includes('Cette invitation est personnelle') && email.text.includes('approbation') && email.html.includes('ne donne aucun accès à lui seul'));
+check('edge code propre à chaque destinataire', edge.includes('recipient.code') && edge.includes('recipient.expires_at') && !edge.includes('prepared.code') && edge.includes('code: null'));
+const sqlConfiance = readFileSync('supabase/migrations/20261226_lot_confiance_invitations.sql', 'utf8');
+check('prepare code distinct par destinataire global null', sqlConfiance.includes("'invitation_id', cree.invitation_id") && sqlConfiance.includes("'code', cree.code") && sqlConfiance.includes("'code', null"));
+check('prepare renvoi B laisse A intact demande protégée', sqlConfiance.includes('renvoi à B laisse le code de A intact') && sqlConfiance.includes("'approval_pending'") && sqlConfiance.includes('demande_en_attente'));
+check('prepare aucun e-mail teen confiance', sqlConfiance.includes("role = 'teen' and invite_email is null") && sqlConfiance.includes("p.role = 'member'"));
+
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests invitations e-mail passent.');
 process.exit(echecs ? 1 : 0);
+

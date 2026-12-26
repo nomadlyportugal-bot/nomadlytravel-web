@@ -48,5 +48,15 @@ check('migration teen 13-16 consentement version date', sqlEnfants.includes('par
 check('migration ancienne jonction interne non appelable', sqlEnfants.includes('join_nomadly_trip_interne') && sqlEnfants.includes('from public, anon, authenticated'));
 check('migration propositions non-propriétaire figées', sqlEnfants.includes('Statuts existants figés') && sqlEnfants.includes('"attente"'));
 
+const sqlConfiance = readFileSync('supabase/migrations/20261226_lot_confiance_invitations.sql', 'utf8');
+check('confiance table nominative client_key hash RLS fermée', sqlConfiance.includes('create table if not exists public.trip_invitations') && sqlConfiance.includes('participant_client_key text not null') && sqlConfiance.includes('token_hash text not null unique') && sqlConfiance.includes('alter table public.trip_invitations enable row level security') && sqlConfiance.includes('revoke all on public.trip_invitations from public, anon, authenticated'));
+check('confiance expiration serveur max 7 jours', sqlConfiance.includes("expires_at <= created_at + interval '7 days'") && sqlConfiance.includes('least(7, coalesce(p_days, 7))'));
+check('confiance rôle imposé approbation avant accès', sqlConfiance.includes("status = 'approval_pending'") && sqlConfiance.includes('p_role volontairement ignoré') && sqlConfiance.includes('approve_nomadly_invite') && sqlConfiance.includes("invite_status = 'accepted'"));
+check('confiance prénom e-mail âge nominatifs', sqlConfiance.includes("raise exception 'invite name mismatch'") && sqlConfiance.includes("raise exception 'invite email mismatch'") && sqlConfiance.includes("raise exception 'teen age required'"));
+check('confiance ancien générique fermé', sqlConfiance.includes('share_enabled = false') && sqlConfiance.includes("raise exception 'generic invite closed'") && sqlConfiance.includes("raise exception 'invite participant required'"));
+check('confiance B ne remplace pas A', sqlConfiance.includes('les codes des autres participants ne bougent pas') && sqlConfiance.includes("'recipients', recipients") && sqlConfiance.includes("'code', null"));
+check('confiance sauvegarde réconcilie participants changés', sqlConfiance.includes('nomadly_reconcilier_invitations(voyage)') && sqlConfiance.includes("revoke_reason = 'participant_changed'"));
+check('confiance grants RPC exacts internes fermées', sqlConfiance.includes('grant execute on function public.request_nomadly_trip_access') && sqlConfiance.includes('revoke execute on function public.nomadly_demander_acces_interne') && sqlConfiance.includes('to service_role'));
+
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests partage passent.');
 process.exit(echecs ? 1 : 0);

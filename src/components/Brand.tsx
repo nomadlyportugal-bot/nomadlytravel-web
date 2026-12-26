@@ -20,6 +20,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
 import { validerVoyageSnapshot, type VoyageSnapshot, type EtapeVoyage, type EntreeCarnet } from '@/data/voyage';
+import { enregistrerNettoyageMemoireAppareil } from '@/lib/appareil';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/imageUrls';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -81,7 +82,13 @@ type EtatPartage = {
 const CLE_SESSION = 'nomadly-voyage-appareil';
 const CLE_SESSION_ANCIENNE = 'nomadly-voyage-appareil-v2';
 const ANCIENNE_CLE_SESSION = 'nomadly-session-v1';
-const etatPartage: EtatPartage = {
+// E-mails adultes : sessionStorage de l'onglet seulement, jamais
+// localStorage. Indispensable pour survivre à une actualisation ou au
+// rechargement forcé du service worker entre saisie et sauvegarde :
+// en mémoire seule, la saisie adult-1 disparaissait et invite_email
+// partait NULL en base (bug du 18 déc. 22 h 07).
+const CLE_EMAILS_SESSION = 'nomadly-emails-adultes-session-v1';
+const etatInitial = (): EtatPartage => ({
   explorateur: 'garcon-brun',
   ageEnfant: 6,
   prenom: '',
@@ -94,7 +101,8 @@ const etatPartage: EtatPartage = {
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [], etapes: [], carnet: [], rappelsFaits: [],
   assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], emailsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
-};
+});
+const etatPartage: EtatPartage = etatInitial();
 // Persistance appareil : voyage, étapes, carnet et rappels restent
 // disponibles hors ligne sur cet appareil. Les e-mails adultes ne sont
 // jamais persistés ici. Connecté, la sauvegarde compte synchronise le voyage.
@@ -158,14 +166,40 @@ try {
     });
   }
 } catch { /* session indisponible : état en mémoire seulement */ }
+try {
+  const emailsSession = JSON.parse(sessionStorage.getItem(CLE_EMAILS_SESSION) ?? 'null');
+  if (Array.isArray(emailsSession)) {
+    const longueur = Math.max(etatPartage.assistant.adultes, etatPartage.assistant.emailsAdultes.length, emailsSession.length);
+    etatPartage.assistant = {
+      ...etatPartage.assistant,
+      emailsAdultes: Array.from({ length: Math.min(10, longueur) }, (_, i) => {
+        const session = typeof emailsSession[i] === 'string' ? emailsSession[i].trim().toLowerCase().slice(0, 120) : '';
+        return session || etatPartage.assistant.emailsAdultes[i] || '';
+      }),
+    };
+  }
+} catch { /* sessionStorage indisponible : saisie en mémoire seulement */ }
 const abonnes = new Set<() => void>();
-function notifier() {
+function notifier(persister = true) {
+  if (!persister) { abonnes.forEach((f) => f()); return; }
   try {
     const copie = { ...etatPartage, assistant: { ...etatPartage.assistant, emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => '') } };
     localStorage.setItem(CLE_SESSION, JSON.stringify(copie));
   } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(CLE_EMAILS_SESSION, JSON.stringify(
+      etatPartage.assistant.emailsAdultes.slice(0, 10).map((e) => e.trim().toLowerCase().slice(0, 120)),
+    ));
+  } catch { /* ignore */ }
   abonnes.forEach((f) => f());
 }
+/** Déconnexion, suppression ou effacement appareil : aucun voyage, enfant,
+ * budget, carnet ni proposition ne reste en mémoire de l'onglet. */
+export function reinitialiserVoyageAppareil() {
+  Object.assign(etatPartage, etatInitial());
+  notifier(false);
+}
+enregistrerNettoyageMemoireAppareil(reinitialiserVoyageAppareil);
 export function useExplorateurPartage() {
   const [, setTick] = useState(0);
   useEffect(() => { const f = () => setTick((t) => t + 1); abonnes.add(f); return () => { abonnes.delete(f); }; }, []);
@@ -183,6 +217,18 @@ export function useExplorateurPartage() {
     assistant: etatPartage.assistant,
     setAssistant: (partiel: Partial<AssistantParents>) => {
       etatPartage.assistant = { ...etatPartage.assistant, ...partiel };
+      notifier();
+    },
+    // Mise à jour atomique depuis l'état global courant, jamais depuis
+    // une closure de rendu : changer F en S ne peut pas être écrasé par
+    // l'ancien tableau e-mails d'un autre champ ou d'un autre rendu.
+    setEmailAdulte: (index: number, valeur: string, adultes: number) => {
+      const actuels = etatPartage.assistant.emailsAdultes;
+      etatPartage.assistant = {
+        ...etatPartage.assistant,
+        emailsAdultes: Array.from({ length: Math.max(1, Math.min(10, adultes)) }, (_, j) =>
+          j === index ? valeur.slice(0, 120) : actuels[j] ?? ''),
+      };
       notifier();
     },
     setObjetsFaits: (univers: UniversId, faits: string[]) => {
@@ -299,13 +345,13 @@ export function ChoixAvatarAdulte({ value, onChange }: { value: AvatarAdulteId; 
   );
 }
 
-/** Logo Nomadly : Noma en vert, dly en orange foncé accessible,
- * phrase « Qui prend quoi ? » dessous, toujours visible en responsive. */
+/** Logo Nomadly Travel : Noma en vert du site, dly en orange du site,
+ * Travel petit et discret à côté, phrase « Qui prend quoi ? » dessous. */
 export function Logo2027({ clair = false }: { clair?: boolean }) {
   return (
-    <span className="inline-block leading-none" aria-label="Nomadly, Qui prend quoi ?">
-      <span aria-hidden="true" className="block whitespace-nowrap text-[27px] font-extrabold tracking-tight sm:text-[30px]">
-        <span className={clair ? 'text-[#a7d7b5]' : 'text-[#174f3a]'}>Noma</span><span className={clair ? 'text-[#f0a35e]' : 'text-[#a84a2e]'}>dly</span>
+    <span className="inline-block leading-none" aria-label="Nomadly Travel, Qui prend quoi ?">
+      <span aria-hidden="true" className="flex items-baseline whitespace-nowrap text-[27px] font-extrabold tracking-tight sm:text-[30px]">
+        <span className={clair ? 'text-[#a7d7b5]' : 'text-[#174f3a]'}>Noma</span><span className={clair ? 'text-[#f0a35e]' : 'text-[#a84a2e]'}>dly</span><span className={`ml-1.5 text-[11px] font-bold tracking-[0.08em] sm:text-[12px] ${clair ? 'text-[#dce8dd]' : 'text-[#5d6d63]'}`}>Travel</span>
       </span>
       <span aria-hidden="true" className={`mt-1 block whitespace-nowrap text-[10px] font-extrabold tracking-[0.08em] sm:text-[11px] ${clair ? 'text-[#efe0c8]' : 'text-[#43534a]'}`}>
         Qui prend quoi ?
