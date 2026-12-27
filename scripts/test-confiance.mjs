@@ -37,6 +37,12 @@ check('aucun repli ancien lien générique client', !voyages.includes("'/rest/v1
 const sqlConfiance = readFileSync('supabase/migrations/20261226_lot_confiance_invitations.sql', 'utf8');
 const edge = readFileSync('supabase/functions/send-trip-invites/index.ts', 'utf8');
 check('serveur expiration approbation rôles négatifs documentés', sqlConfiance.includes('Tests négatifs à jouer après application') && sqlConfiance.includes("'invite expired'") && sqlConfiance.includes("'not trip owner'") && sqlConfiance.includes("'invite approval pending'"));
+// Non-régression échec Supabase 26 déc. : pg_get_function_identity_arguments
+// canonicalise timestamptz en « timestamp with time zone », la comparaison
+// texte ne matchait jamais et la migration concluait save_nomadly_trip
+// missing alors que la fonction existait. Gardes par to_regprocedure,
+// signature exacte, alias résolus par PostgreSQL.
+check('gardes signatures to_regprocedure exactes sans comparaison texte', !sqlConfiance.includes('pg_get_function_identity_arguments(p.oid)') && !sqlConfiance.includes('p.proname') && sqlConfiance.includes("to_regprocedure('public.join_nomadly_trip_interne(text,text,text,integer)') is null") && sqlConfiance.includes("to_regprocedure('public.save_nomadly_trip_interne(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)') is null") && sqlConfiance.includes("'public.save_nomadly_trip(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)'") && sqlConfiance.includes("'public.save_nomadly_trip_protection_enfants(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)'") && sqlConfiance.includes('definition := pg_get_functiondef(fonction_save)'));
 check('edge aucun code global retour client', edge.includes('recipient.code') && !edge.includes('prepared.code') && edge.includes('code: null'));
 
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests confiance passent.');

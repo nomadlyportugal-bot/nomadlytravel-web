@@ -35,14 +35,12 @@ begin
                       and column_name = 'parental_consent_version')
      or not exists (select 1 from information_schema.tables
                     where table_schema = 'public' and table_name = 'trip_invite_emails')
-     or not exists (select 1 from pg_proc p
-                    join pg_namespace n on n.oid = p.pronamespace
-                    where n.nspname = 'public'
-                      and p.proname = 'join_nomadly_trip_interne')
-     or not exists (select 1 from pg_proc p
-                    join pg_namespace n on n.oid = p.pronamespace
-                    where n.nspname = 'public'
-                      and p.proname = 'save_nomadly_trip_interne') then
+     -- to_regprocedure résout les alias de types (timestamptz notamment)
+     -- et la signature exacte, contrairement à une comparaison de texte
+     -- avec pg_get_function_identity_arguments, qui canonicalise
+     -- timestamptz en « timestamp with time zone ».
+     or to_regprocedure('public.join_nomadly_trip_interne(text,text,text,integer)') is null
+     or to_regprocedure('public.save_nomadly_trip_interne(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)') is null then
     raise exception 'apply lot C, emails adultes, invitations email and protection enfants first';
   end if;
 end $$;
@@ -1190,26 +1188,28 @@ $$;
 -- rien : la cohérence sera revérifiée à la demande et à l'approbation.
 do $$
 declare
+  fonction_save regprocedure := to_regprocedure(
+    'public.save_nomadly_trip(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)'
+  );
   definition text;
 begin
-  select pg_get_functiondef(p.oid) into definition
-  from pg_proc p
-  join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public'
-    and p.proname = 'save_nomadly_trip'
-    and pg_get_function_identity_arguments(p.oid) =
-      'p_trip_id uuid, p_title text, p_destination text, p_start_date date, p_end_date date, p_transport text, p_mode text, p_profile text, p_state jsonb, p_packing_items jsonb, p_trip_expenses jsonb, p_trip_participants jsonb, p_expected_updated_at timestamptz';
+  -- Ne jamais comparer pg_get_function_identity_arguments à une chaîne
+  -- écrite avec l'alias timestamptz : PostgreSQL la canonicalise en
+  -- « timestamp with time zone », ce qui faisait croire à tort que la
+  -- fonction était absente. to_regprocedure résout l'alias et ne retient
+  -- que la signature exacte, noms et valeurs par défaut des arguments
+  -- indifférents.
+  if fonction_save is not null then
+    definition := pg_get_functiondef(fonction_save);
+  end if;
 
   if definition is null then
     raise exception 'save_nomadly_trip missing: apply protection enfants first';
   elsif definition like '%save_nomadly_trip_interne%'
         and definition not like '%nomadly_reconcilier_invitations%' then
-    if exists (
-      select 1 from pg_proc p
-      join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'public'
-        and p.proname = 'save_nomadly_trip_protection_enfants'
-    ) then
+    if to_regprocedure(
+      'public.save_nomadly_trip_protection_enfants(uuid,text,text,date,date,text,text,text,jsonb,jsonb,jsonb,jsonb,timestamptz)'
+    ) is not null then
       raise exception 'save_nomadly_trip_protection_enfants already exists';
     end if;
     alter function public.save_nomadly_trip(
