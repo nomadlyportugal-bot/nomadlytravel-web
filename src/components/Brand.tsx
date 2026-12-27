@@ -20,6 +20,7 @@ import { UNIVERS, type UniversId } from '@/data/content';
 import { POSTES, budgetPostesVide, type BudgetPostes, type Depense, type PosteId } from '@/data/budget';
 import { proposerObjet, deciderProposition, propositionsValides, type Proposition } from '@/data/propositions';
 import { validerVoyageSnapshot, type VoyageSnapshot, type EtapeVoyage, type EntreeCarnet } from '@/data/voyage';
+import { enregistrerNettoyageMemoireAppareil } from '@/lib/appareil';
 import { explorateurHero, explorateurMission, explorateurAvatar, exploratriceBrune, exploratriceBlonde, explorateurNoir, petitGarconBrun, petiteFilleBrune, petiteFilleBlonde, petitGarconNoir, avatarAdulteBlonde, avatarAdulteBrun, avatarAdulteBrune, avatarAdulteNoir, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail } from '@/assets/imageUrls';
 
 export const ASSETS = { explorateurHero, explorateurMission, explorateurAvatar, nomaCompagnon, nomaAvatar, pelucheBoite, patchsDetail };
@@ -87,7 +88,7 @@ const ANCIENNE_CLE_SESSION = 'nomadly-session-v1';
 // en mémoire seule, la saisie adult-1 disparaissait et invite_email
 // partait NULL en base (bug du 18 déc. 22 h 07).
 const CLE_EMAILS_SESSION = 'nomadly-emails-adultes-session-v1';
-const etatPartage: EtatPartage = {
+const etatInitial = (): EtatPartage => ({
   explorateur: 'garcon-brun',
   ageEnfant: 6,
   prenom: '',
@@ -100,7 +101,8 @@ const etatPartage: EtatPartage = {
   objetsFaits: { velo: [], van: [], rando: [] },
   propositions: [], etapes: [], carnet: [], rappelsFaits: [],
   assistant: { etape: 0, profil: 'famille', destination: '', duree: 7, lessive: 'oui', depart: '', retour: '', adultes: 2, enfants: 2, agesEnfants: [6, 12], bebes: 0, prenomsAdultes: ['', ''], emailsAdultes: ['', ''], prenomsEnfants: ['', ''], animalEspece: '', animalNombre: 1, conditions: { bivouac: false, location: false, etranger: false }, budget: '', coches: [], attributions: {}, budgetPostes: budgetPostesVide(), depenses: [] },
-};
+});
+const etatPartage: EtatPartage = etatInitial();
 // Persistance appareil : voyage, étapes, carnet et rappels restent
 // disponibles hors ligne sur cet appareil. Les e-mails adultes ne sont
 // jamais persistés ici. Connecté, la sauvegarde compte synchronise le voyage.
@@ -178,7 +180,8 @@ try {
   }
 } catch { /* sessionStorage indisponible : saisie en mémoire seulement */ }
 const abonnes = new Set<() => void>();
-function notifier() {
+function notifier(persister = true) {
+  if (!persister) { abonnes.forEach((f) => f()); return; }
   try {
     const copie = { ...etatPartage, assistant: { ...etatPartage.assistant, emailsAdultes: etatPartage.assistant.emailsAdultes.map(() => '') } };
     localStorage.setItem(CLE_SESSION, JSON.stringify(copie));
@@ -190,6 +193,13 @@ function notifier() {
   } catch { /* ignore */ }
   abonnes.forEach((f) => f());
 }
+/** Déconnexion, suppression ou effacement appareil : aucun voyage, enfant,
+ * budget, carnet ni proposition ne reste en mémoire de l'onglet. */
+export function reinitialiserVoyageAppareil() {
+  Object.assign(etatPartage, etatInitial());
+  notifier(false);
+}
+enregistrerNettoyageMemoireAppareil(reinitialiserVoyageAppareil);
 export function useExplorateurPartage() {
   const [, setTick] = useState(0);
   useEffect(() => { const f = () => setTick((t) => t + 1); abonnes.add(f); return () => { abonnes.delete(f); }; }, []);

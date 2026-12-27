@@ -32,8 +32,8 @@ check('titre et budget total', titreVoyage(snap).includes('Algarve') && budgetTo
 check('proposition enfant conservée', snap.propositions[0].statut === 'attente');
 check('conditions bivouac étranger conservées', snap.assistant.conditions.bivouac && snap.assistant.conditions.etranger && !snap.assistant.conditions.location);
 const trip_participants = voyageursVersTripParticipants(snap);
-check('voyageurs parents petit adolescent bébé chien',
-  trip_participants.map((p) => p.role).join(',') === 'owner,member,child,teen,baby,animal');
+check('voyageurs parents enfants 12 ans sans compte bébé chien',
+  trip_participants.map((p) => p.role).join(',') === 'owner,member,child,child,baby,animal');
 check('âges trip_participants schéma complet', trip_participants[2].age === 6 && trip_participants[3].age === 12 && trip_participants[0].name === 'Parent 1' && !('sort_order' in trip_participants[5]));
 const packing_items = lignesVersPackingItems([
   { cle: 'a', objet: 'Tente', qui: 'Parent 1', quantite: 1, enfant: false, commun: true, categorie: 'Couchage', niveau: 'essentiel' },
@@ -62,7 +62,9 @@ check('snapshot seul normalisé 1 voyageur sans enfant ni bébé',
 const agesCompletes = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, agesEnfants: [6] } });
 check('snapshot âges complétés pour chaque enfant', agesCompletes.assistant.agesEnfants.join(',') === '6,12');
 const prenomsSnap = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, prenomsAdultes: ['Franck', 'Ana'], prenomsEnfants: ['Lina', 'Noah'] } });
-check('participants clés stables partage', trip_participants.map((p) => p.client_key).join(',') === 'adult-0,adult-1,child-0,child-1,baby-0,animal-0' && trip_participants[0].invite_status === 'accepted' && trip_participants[1].invite_status === 'declared' && trip_participants[3].setup === 'supervised');
+check('participants clés stables partage', trip_participants.map((p) => p.client_key).join(',') === 'adult-0,adult-1,child-0,child-1,baby-0,animal-0' && trip_participants[0].invite_status === 'accepted' && trip_participants[1].invite_status === 'declared' && trip_participants[3].setup === 'parents');
+const teenSnap = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, agesEnfants: [6, 13] } });
+check('adolescent compte seulement 13 ans', voyageursVersTripParticipants(teenSnap)[3].role === 'teen' && voyageursVersTripParticipants(teenSnap)[3].setup === 'supervised');
 check('snapshot prénoms voyageurs conservés participants', prenomsSnap.assistant.prenomsAdultes.join(',') === 'Franck,Ana' && voyageursVersTripParticipants(prenomsSnap).map((x) => x.name).slice(0,4).join(',') === 'Franck,Ana,Lina,Noah');
 
 const emailsSnap = validerVoyageSnapshot({ ...brut, assistant: { ...brut.assistant, prenomsAdultes: ['Franck', 'Ana'], emailsAdultes: [' Franck@Exemple.fr ', 'ana@exemple.fr'], prenomsEnfants: ['Lina', 'Noah'] } });

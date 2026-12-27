@@ -11,6 +11,7 @@ import {
   utilisateurCourant,
   type SessionCompte,
 } from './supabase';
+import { effacerDonneesVoyageAppareil, lireRetourInvitation } from './appareil';
 
 export const VERSION_CONDITIONS = '2026-12-18';
 
@@ -18,7 +19,7 @@ interface ContexteCompte {
   configure: boolean;
   chargement: boolean;
   session: SessionCompte | null;
-  inscrireCompte: (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean) => Promise<{ confirmationRequise: boolean }>;
+  inscrireCompte: (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean, retourInvitation?: boolean) => Promise<{ confirmationRequise: boolean }>;
   connecterCompte: (email: string, motDePasse: string) => Promise<void>;
   deconnecterCompte: () => Promise<void>;
   adopterSession: (s: SessionCompte) => Promise<SessionCompte>;
@@ -90,13 +91,13 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
   }, [session, appliquer]);
 
   const inscrireCompte = useCallback(
-    async (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean) => {
+    async (email: string, motDePasse: string, prenom: string, modeFamille: boolean, ageConfirme: boolean, retourInvitation = false) => {
       const { session: nouvelle } = await inscrire(email, motDePasse, {
         first_name: prenom,
         mode_famille: modeFamille,
         terms_version: VERSION_CONDITIONS,
         age_confirme: ageConfirme,
-      });
+      }, retourInvitation || Boolean(lireRetourInvitation()));
       if (nouvelle) {
         await adopterSession(nouvelle);
         return { confirmationRequise: false };
@@ -118,6 +119,10 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
   const deconnecterCompte = useCallback(async () => {
     const actuelle = session;
     appliquer(null);
+    // Appareil partagé : voyage, enfant, budget, carnet, propositions et
+    // identifiant compte disparaissent. Seul le code d'invitation en attente
+    // reste, borné à 7 jours, pour pouvoir revenir après connexion.
+    effacerDonneesVoyageAppareil({ garderRetourInvitation: true });
     await deconnecterServeur(actuelle);
   }, [session, appliquer]);
 
@@ -132,7 +137,10 @@ export function FournisseurCompte({ children }: { children: ReactNode }) {
     return complete;
   }, [session, appliquer]);
 
-  const oublierSessionLocale = useCallback(() => appliquer(null), [appliquer]);
+  const oublierSessionLocale = useCallback(() => {
+    appliquer(null);
+    effacerDonneesVoyageAppareil();
+  }, [appliquer]);
 
   return (
     <Contexte.Provider

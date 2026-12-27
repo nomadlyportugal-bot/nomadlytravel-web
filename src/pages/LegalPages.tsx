@@ -117,7 +117,7 @@ export function Confidentialite() {
         <Liste items={[
           <><strong>Voyage sans compte, sur l’appareil :</strong> profil de voyage, destination, dates, composition du groupe, prénoms saisis, âges des enfants, animal, liste, coches, attributions, budget, dépenses, étapes, carnet, rappels, explorateur et propositions enfant. Ces données restent dans le stockage local du navigateur et servent à fournir le service demandé, y compris hors ligne après la première ouverture. Base légale : exécution des mesures demandées par l’utilisateur et, pour le stockage strictement nécessaire, fourniture du service expressément demandé.</>,
           <><strong>Compte et profil privé :</strong> adresse e-mail, mot de passe sous forme protégée par le service d’authentification, prénom, nom, ville, pays, avatar choisi, mode famille, dates de création et acceptations des conditions. Finalités : créer et sécuriser le compte, confirmer l’adresse, permettre la connexion, la réinitialisation du mot de passe, l’export et la suppression. Bases légales : exécution du contrat de service gratuit et intérêt légitime de sécurité.</>,
-          <><strong>Voyages sauvegardés et partagés :</strong> contenu du voyage, voyageurs déclarés, prénoms, âges des enfants, rôles, attributions, coches, budget, dépenses, étapes, carnet, rappels, propositions enfant, statut d’invitation et, pour les adultes seulement, adresse e-mail d’invitation déclarée par le propriétaire. Finalités : sauvegarde, accès sur plusieurs appareils, partage avec les membres acceptés et fonctionnement « Qui prend quoi ? ». Bases légales : exécution du contrat avec le titulaire du compte et intérêt légitime à permettre l’invitation des personnes choisies par le propriétaire.</>,
+          <><strong>Voyages sauvegardés et partagés :</strong> contenu du voyage, voyageurs déclarés, prénoms, âges des enfants, rôles, attributions, coches, budget, dépenses, étapes, carnet, rappels, propositions enfant, statut d’invitation nominative, demande d’accès et décision du propriétaire et, pour les adultes seulement, adresse e-mail d’invitation déclarée par le propriétaire. Finalités : sauvegarde, accès sur plusieurs appareils, partage avec les membres acceptés et fonctionnement « Qui prend quoi ? ». Bases légales : exécution du contrat avec le titulaire du compte et intérêt légitime à permettre l’invitation des personnes choisies par le propriétaire.</>,
           <><strong>Enfants :</strong> prénom ou nom donné à l’explorateur, âge ou tranche d’âge, objets proposés, objets trouvés, étoiles, patchs et niveau. Aucun e-mail d’enfant n’est demandé pour une invitation, aucune messagerie enfant n’existe, aucun profil enfant n’est public et aucune position d’enfant n’est demandée, enregistrée ou partagée. De 4 à 12 ans, aucun compte autonome : l’enfant utilise l’espace enfant via le compte du parent, qui valide ou refuse ses propositions. L’adolescent de 13 à 16 ans ne rejoint un voyage partagé que comme membre supervisé, sur invitation du propriétaire et avec consentement parental explicite enregistré avec version et date. Aucun e-mail enfant n’est collecté dans le voyage.</>,
           <><strong>Position actuelle :</strong> si tu cliques sur « Ma position » et autorises ton navigateur, tes coordonnées arrondies s’affichent sur cet écran. Elles ne sont ni enregistrées ni partagées par Nomadly. Base légale : ton consentement donné dans le navigateur, révocable dans ses réglages.</>,
           <><strong>Météo et cartes :</strong> lorsque la météo est demandée, la destination saisie et l’adresse IP de la connexion sont transmises à Open-Meteo pour obtenir les coordonnées puis la prévision. Lorsque tu ouvres un lien de carte ou d’itinéraire, les lieux saisis sont transmis à OpenStreetMap ou Google Maps. Bases légales : service demandé par l’utilisateur et intérêt légitime à fournir la fonction choisie.</>,
@@ -176,9 +176,9 @@ export function Confidentialite() {
 
       <Section titre="5. Durées de conservation">
         <Liste items={[
-          <><strong>Sur l’appareil :</strong> jusqu’à effacement par l’utilisateur, réinitialisation du voyage ou suppression du stockage du navigateur. La session connectée reste sur l’appareil jusqu’à déconnexion, expiration ou révocation.</>,
+          <><strong>Sur l’appareil :</strong> jusqu’à effacement par l’utilisateur, réinitialisation du voyage ou suppression du stockage du navigateur. À la déconnexion ou à la suppression du compte, Nomadly efface du navigateur le voyage local, les données enfant, le budget, le carnet, les propositions et l’identifiant du voyage compte. Le bouton « Effacer cet appareil » fait le même nettoyage sans supprimer le compte ni les voyages sauvegardés. Un code d’invitation en attente peut rester au maximum 7 jours sur l’appareil pour permettre le retour après inscription ou confirmation, sauf effacement manuel.</>,
           <><strong>Compte, profil et voyages sauvegardés :</strong> jusqu’à suppression du voyage ou du compte par l’utilisateur, ou jusqu’à une demande d’effacement recevable. La suppression du compte propriétaire supprime ses voyages pour tous les membres ; les participations à des voyages appartenant à d’autres sont détachées.</>,
-          <><strong>Invitations :</strong> le lien et le code expirent au plus tard 7 jours après leur génération, ou plus tôt si le propriétaire les régénère ou les ferme. Seule une empreinte du code est conservée côté serveur, jamais le code en clair.</>,
+          <><strong>Invitations :</strong> chaque invitation est nominative, liée au voyageur déclaré par le propriétaire, à son rôle et, pour un adulte, à son adresse e-mail. Le lien et le code expirent au plus tard 7 jours après leur génération, ou plus tôt si le propriétaire les régénère ou les ferme. La personne invitée demande l’accès avec son compte, puis le propriétaire approuve ou refuse avant tout accès au voyage. Seule une empreinte du code est conservée côté serveur, jamais le code en clair.</>,
           <><strong>Journal d’invitation par e-mail :</strong> le statut, la date et l’identifiant technique d’envoi sont conservés au maximum 12 mois après la dernière tentative, pour éviter les doublons et prouver l’envoi, puis supprimés lors du nettoyage périodique. Le code d’invitation n’est pas conservé en clair dans ce journal.</>,
           <><strong>Contact, assistance et demandes de droits :</strong> pendant le traitement de la demande, puis archivage limité à 3 ans lorsque cela est nécessaire pour prouver la réponse ou défendre un droit, sauf obligation légale différente.</>,
           <><strong>Journaux techniques :</strong> selon les durées de sécurité de GitHub et Supabase, limitées à ce qui est nécessaire au fonctionnement, à la prévention des abus et au diagnostic.</>,
@@ -189,15 +189,14 @@ export function Confidentialite() {
       <Section titre="6. Stockage local, cookies et hors ligne">
         <p>
           Nomadly utilise le stockage local et de session du navigateur ainsi qu’un service worker pour conserver
-          le voyage sur l’appareil, maintenir la session connectée, mémoriser le code d’invitation pendant la
-          procédure de jonction, garder les e-mails d’invitation adultes saisis pendant la session de l’onglet
+          le voyage sur l’appareil, maintenir la session connectée, mémoriser le code d’invitation nominative pendant la
+          procédure de jonction, y compris après confirmation e-mail dans un autre onglet, garder les e-mails d’invitation adultes saisis pendant la session de l’onglet
           jusqu’à la sauvegarde, et permettre la consultation hors ligne après la première ouverture. Ces stockages
           sont nécessaires aux fonctions demandées. Nomadly ne dépose pas de cookie publicitaire et n’utilise pas
           d’outil de mesure d’audience à la date de cette version.
         </p>
         <p>
-          Tu peux effacer ces données dans les réglages de ton navigateur. L’effacement peut déconnecter le compte
-          sur cet appareil et supprimer le voyage local non sauvegardé.
+          Tu peux effacer ces données avec le bouton « Effacer cet appareil » dans ton compte ou dans les réglages de ton navigateur. L’effacement peut déconnecter le compte sur cet appareil et supprimer le voyage local non sauvegardé.
         </p>
       </Section>
 
@@ -205,7 +204,7 @@ export function Confidentialite() {
         <p>
           Nomadly applique des mesures techniques et organisationnelles adaptées à sa taille et à ses risques :
           connexions chiffrées, authentification par mot de passe, règles d’accès par propriétaire et membre accepté,
-          profil privé, invitation limitée dans le temps, code d’invitation stocké sous forme d’empreinte,
+          profil privé, invitation nominative limitée dans le temps, rôle imposé par le propriétaire, approbation du propriétaire avant accès, code d’invitation stocké sous forme d’empreinte,
           révocation des membres et séparation des e-mails d’invitation adultes du contenu partagé.
         </p>
         <p>
@@ -301,11 +300,11 @@ export function ConditionsUtilisation() {
       <Section titre="4. Voyage, partage et rôles">
         <Liste items={[
           <>Sans compte, le voyage est enregistré sur l’appareil. Connecté, tu peux le sauvegarder sur ton compte et le retrouver sur tes autres appareils après actualisation.</>,
-          <>Le propriétaire d’un voyage choisit les personnes invitées, peut régénérer ou fermer le lien et le code d’invitation, révoquer un membre et supprimer le voyage. La suppression par le propriétaire supprime le voyage pour tous les membres.</>,
+          <>Le propriétaire d’un voyage choisit chaque personne invitée et son rôle, peut régénérer ou fermer son invitation nominative, approuver ou refuser sa demande d’accès, révoquer un membre et supprimer le voyage. La suppression par le propriétaire supprime le voyage pour tous les membres.</>,
           <>Chaque membre accepté voit et peut modifier le contenu partagé du voyage, notamment la liste, les attributions, les coches, le budget, les étapes, le carnet et les rappels. N’invite que des personnes de confiance.</>,
           <>Un membre peut quitter un voyage partagé. Un adolescent membre supervisé ne peut ni inviter, ni régénérer ou fermer une invitation, ni révoquer un membre, ni supprimer le voyage.</>,
           <>Le propriétaire est responsable des prénoms, e-mails d’adultes et autres informations qu’il déclare sur d’autres personnes. Il doit les informer de l’invitation et ne déclarer que les informations nécessaires.</>,
-          <>Le lien et le code d’invitation sont confidentiels, expirent au plus tard après 7 jours et ne donnent accès qu’après connexion ou création d’un compte conforme aux règles d’âge.</>,
+          <>Le lien et le code d’invitation sont nominatifs et confidentiels, expirent au plus tard après 7 jours et ne donnent aucun accès à eux seuls : la personne invitée doit se connecter avec le compte correspondant, respecter les règles d’âge et obtenir l’approbation du propriétaire.</>,
         ]} />
       </Section>
 

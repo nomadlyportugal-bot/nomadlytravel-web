@@ -183,6 +183,13 @@ check('régression input e-mail synchronisé onInput et onBlur',
   quiz.includes('data-adulte-email={i}') && quiz.includes('onInput={(e) => majEmailAdulte(i, e.currentTarget.value)}')
   && quiz.includes('onBlur={(e) => majEmailAdulte(i, e.currentTarget.value)}'));
 
+check('e-mail invitation personnelle approbation propriétaire', email.text.includes('Cette invitation est personnelle') && email.text.includes('approbation') && email.html.includes('ne donne aucun accès à lui seul'));
+check('edge code propre à chaque destinataire', edge.includes('recipient.code') && edge.includes('recipient.expires_at') && !edge.includes('prepared.code') && edge.includes('code: null'));
+const sqlConfiance = readFileSync('supabase/migrations/20261226_lot_confiance_invitations.sql', 'utf8');
+check('prepare code distinct par destinataire global null', sqlConfiance.includes("'invitation_id', cree.invitation_id") && sqlConfiance.includes("'code', cree.code") && sqlConfiance.includes("'code', null"));
+check('prepare renvoi B laisse A intact demande protégée', sqlConfiance.includes('renvoi à B laisse le code de A intact') && sqlConfiance.includes("'approval_pending'") && sqlConfiance.includes('demande_en_attente'));
+check('prepare aucun e-mail teen confiance', sqlConfiance.includes("role = 'teen' and invite_email is null") && sqlConfiance.includes("p.role = 'member'"));
+
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTous les tests invitations e-mail passent.');
 process.exit(echecs ? 1 : 0);
 

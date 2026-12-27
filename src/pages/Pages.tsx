@@ -95,7 +95,7 @@ export function CarnetVoyage() {
       <p className="mt-4 max-w-3xl text-lg text-[#5d6d63]">Un titre, quelques mots, une date et une humeur. Les défis de Noma aident les enfants à raconter aussi. Le carnet est enregistré sur cet appareil et dans ton compte quand tu sauvegardes.</p>
       <div className="mt-10"><CarnetReel /></div>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {[['Pendant le voyage', 'Un souvenir par jour suffit, même court.'], ['Les enfants racontent', 'Défis Noma et mots à eux, dans le voyage familial, jamais visibles par des inconnus.'], ['Partagé seulement avec ton groupe', 'Les membres acceptés du voyage voient le carnet sauvegardé sur le compte.']].map(([a,b]) => (
+        {[['Pendant le voyage', 'Un souvenir par jour suffit, même court.'], ['Les enfants racontent', 'Défis Noma et mots à eux, dans le voyage familial, sans profil public ni contact inconnu, visibles seulement par les membres acceptés du voyage.'], ['Partagé seulement avec ton groupe', 'Les membres acceptés du voyage voient le carnet sauvegardé sur le compte.']].map(([a,b]) => (
           <article key={a} className="rounded-3xl bg-white border border-[#e2d5bd] p-6"><h2 className="text-xl font-extrabold">{a}</h2><p className="mt-2 text-[#5d6d63]">{b}</p></article>
         ))}
       </div>

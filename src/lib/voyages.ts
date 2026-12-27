@@ -5,7 +5,7 @@ import {
   voyageursVersTripParticipants, type VoyageSnapshot,
 } from '@/data/voyage';
 import type { LigneListe } from '@/data/liste';
-import { clesInvitationsAutomatiques, emailsAdultesNonSynchronises, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL, type RoleRejoindre } from '@/data/partage';
+import { clesInvitationsAutomatiques, emailsAdultesNonSynchronises, normaliserCodeInvitation, VERSION_CONSENTEMENT_PARENTAL } from '@/data/partage';
 
 export interface VoyageCompte {
   id: string; title: string; destination: string;
@@ -224,14 +224,80 @@ export async function supprimerVoyage(session: SessionCompte, id: string) {
   }
 }
 
-export async function creerInvitation(session: SessionCompte, voyageId: string, jours = 7) {
+export interface InvitationVoyage {
+  id: string;
+  trip_id: string;
+  participant_client_key: string;
+  invited_name: string;
+  role: 'member' | 'teen' | string;
+  invited_email?: string | null;
+  invited_age?: number | null;
+  status: 'pending' | 'approval_pending' | 'approved' | 'rejected' | 'revoked' | 'expired' | string;
+  expires_at: string;
+  requested_name?: string | null;
+  requested_at?: string | null;
+  decided_at?: string | null;
+  created_at?: string;
+}
+
+export interface ApercuInvitation {
+  status: string;
+  invited_name: string;
+  role: 'member' | 'teen' | string;
+  age: number | null;
+  expires_at: string;
+  owner_name: string | null;
+  trip_title: string | null;
+}
+
+export async function creerInvitationParticipant(
+  session: SessionCompte, voyageId: string, clientKey: string, jours = 7,
+) {
   try {
-    const lignes = await appelCompte<Array<{ code: string; expires_at: string }>>(
-      '/rest/v1/rpc/create_nomadly_invite',
-      { methode: 'POST', session, corps: { p_trip_id: voyageId, p_days: jours } },
-    );
-    if (!lignes[0]?.code) throw new ErreurCompte('Invitation sans code confirmé. Réessaie.');
+    const lignes = await appelCompte<Array<{
+      invitation_id: string; code: string; expires_at: string;
+      participant_client_key: string; invited_name: string; role: string;
+    }>>('/rest/v1/rpc/create_nomadly_participant_invite', {
+      methode: 'POST', session,
+      corps: { p_trip_id: voyageId, p_client_key: clientKey, p_days: Math.min(7, Math.max(1, jours)) },
+    });
+    if (!lignes[0]?.code) throw new ErreurCompte('Invitation nominative sans code confirmé. Réessaie.');
     return lignes[0];
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function listerInvitationsVoyage(session: SessionCompte, voyageId: string): Promise<InvitationVoyage[]> {
+  try {
+    return await appelCompte<InvitationVoyage[]>('/rest/v1/rpc/list_nomadly_trip_invitations', {
+      methode: 'POST', session, corps: { p_trip_id: voyageId },
+    });
+  } catch (e) {
+    if (migrationAbsente(e)) return [];
+    throw erreurMigration(e);
+  }
+}
+
+export async function approuverInvitation(session: SessionCompte, invitationId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/approve_nomadly_invite', {
+      methode: 'POST', session, corps: { p_invitation_id: invitationId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function refuserInvitation(session: SessionCompte, invitationId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/reject_nomadly_invite', {
+      methode: 'POST', session, corps: { p_invitation_id: invitationId },
+    });
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export async function revoquerInvitation(session: SessionCompte, invitationId: string) {
+  try {
+    await appelCompte('/rest/v1/rpc/revoke_nomadly_invite', {
+      methode: 'POST', session, corps: { p_invitation_id: invitationId },
+    });
   } catch (e) { throw erreurMigration(e); }
 }
 
@@ -243,40 +309,46 @@ export async function desactiverInvitation(session: SessionCompte, voyageId: str
   } catch (e) { throw erreurMigration(e); }
 }
 
-export async function rejoindreVoyage(
-  session: SessionCompte, code: string, prenom: string,
-  role: RoleRejoindre, age: number | null, consentementParental = false,
-) {
+export async function apercuInvitation(session: SessionCompte, code: string): Promise<ApercuInvitation> {
   try {
-    const lignes = await appelCompte<Array<{ trip_id: string; role: string }>>(
-      '/rest/v1/rpc/join_nomadly_trip',
+    const lignes = await appelCompte<ApercuInvitation[]>('/rest/v1/rpc/preview_nomadly_invite', {
+      methode: 'POST', session, corps: { p_code: normaliserCodeInvitation(code) },
+    });
+    if (!lignes[0]) throw new ErreurCompte('Invitation introuvable ou expirée. Demande un nouveau lien nominatif au propriétaire.');
+    return lignes[0];
+  } catch (e) { throw erreurMigration(e); }
+}
+
+export interface ResultatDemandeAcces {
+  trip_id: string | null;
+  status: 'approval_pending' | 'accepted' | string;
+  role: string;
+}
+
+/** Le rôle n'est jamais choisi par l'arrivant : il vient de l'invitation
+ * nominative créée par le propriétaire. La demande ne donne aucun accès
+ * avant approbation du propriétaire. */
+export async function demanderAccesVoyage(
+  session: SessionCompte, code: string, prenom: string,
+  age: number | null, consentementParental = false,
+): Promise<ResultatDemandeAcces> {
+  try {
+    const lignes = await appelCompte<ResultatDemandeAcces[]>(
+      '/rest/v1/rpc/request_nomadly_trip_access',
       {
         methode: 'POST', session,
         corps: {
           p_code: normaliserCodeInvitation(code),
           p_name: prenom.trim().slice(0, 30),
-          p_role: role,
-          p_age: role === 'teen' ? age : null,
-          p_parental_consent: role === 'teen' ? consentementParental : false,
-          p_parental_consent_version: role === 'teen' ? VERSION_CONSENTEMENT_PARENTAL : null,
+          p_age: age,
+          p_parental_consent: consentementParental,
+          p_parental_consent_version: consentementParental ? VERSION_CONSENTEMENT_PARENTAL : null,
         },
       },
     );
-    if (!lignes[0]?.trip_id) throw new ErreurCompte('Voyage rejoint sans confirmation. Réessaie.');
+    if (!lignes[0]?.status) throw new ErreurCompte('Demande d’accès sans confirmation. Réessaie.');
     return lignes[0];
-  } catch (e) {
-    if (migrationAbsente(e) && role === 'teen')
-      throw new ErreurCompte('La protection adolescent renforcée est en cours d’activation côté serveur. Aucun compte adolescent ne peut rejoindre tant qu’elle n’est pas active. De 4 à 12 ans, mission via le compte du parent.');
-    if (migrationAbsente(e) && role === 'member') {
-      const lignes = await appelCompte<Array<{ trip_id: string; role: string }>>(
-        '/rest/v1/rpc/join_nomadly_trip',
-        { methode: 'POST', session, corps: { p_code: normaliserCodeInvitation(code), p_name: prenom.trim().slice(0, 30), p_role: role, p_age: null } },
-      );
-      if (!lignes[0]?.trip_id) throw new ErreurCompte('Voyage rejoint sans confirmation. Réessaie.');
-      return lignes[0];
-    }
-    throw erreurMigration(e);
-  }
+  } catch (e) { throw erreurMigration(e); }
 }
 
 export interface StatutInvitationEmail {

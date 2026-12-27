@@ -202,7 +202,7 @@ export function voyageursVersTripParticipants(s: VoyageSnapshot) {
   );
   for (let i = 0; i < a.enfants; i++) ajouter(
     a.prenomsEnfants[i]?.trim() || `Enfant ${i + 1}`,
-    (a.agesEnfants[i] ?? 6) <= 7 ? 'child' : 'teen', `child-${i}`, a.agesEnfants[i] ?? null,
+    (a.agesEnfants[i] ?? 6) < 13 ? 'child' : 'teen', `child-${i}`, a.agesEnfants[i] ?? null,
   );
   for (let i = 0; i < a.bebes; i++) ajouter(`Bébé ${i + 1}`, 'baby', `baby-${i}`);
   if (a.animalEspece) for (let i = 0; i < a.animalNombre; i++) ajouter(
