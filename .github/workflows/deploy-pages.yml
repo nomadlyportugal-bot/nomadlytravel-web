@@ -31,6 +31,19 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      # CI bloquante : aucun build ni déploiement si un test ou le
+      # typecheck échoue. Même job que le build, avant lui ; le job
+      # deploy dépend de build, donc rien ne part en ligne en échec.
+      - name: Typecheck
+        run: npx tsc --noEmit --pretty false
+
+      - name: Tests
+        run: |
+          for f in scripts/test-*.mjs; do
+            echo "== $f"
+            node "$f"
+          done
+
       - name: Build
         env:
           VITE_SUPABASE_PROJECT_ID: kgbhugupimefusruyydl
