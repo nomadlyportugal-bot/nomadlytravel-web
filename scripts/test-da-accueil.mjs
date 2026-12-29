@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+let ok=true; const check=(n,c)=>{console.log(`${c?'OK':'ÉCHEC'} ${n}`); if(!c)ok=false};
+const home=readFileSync('src/pages/Home.tsx','utf8'), layout=readFileSync('src/components/Layout.tsx','utf8'), css=readFileSync('src/index.css','utf8');
+check('slogan simple et sous-titre court', home.includes('Qui prend') && home.includes('La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.'));
+check('vidéo existante centrale', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
+check('hero reconstruit en code sans image reference', home.includes('CompositionHero') && home.includes('AVATARS_ADULTES[1].img') && home.includes('AVATARS_ADULTES[2].img') && home.includes('sceneOrganique') && home.includes('<ApercuSmartphone />') && home.includes('<VideoHeroNomadly />') && home.includes('EXPLORATEURS[0].imgPetit') && home.includes('ASSETS.nomaCompagnon') && !home.includes('hero-famille-nomadly'));
+check('palette Nomadly conservée', ['#174f3a','#c75b39','#f7f1e5'].every(c=>home.includes(c)));
+check('fonctionnalités liens réels', ['/preparer','/espace-enfant','/gps-itineraire','/carnet-voyage','/prix'].every(c=>home.includes(`'${c}'`)||home.includes(`to="${c}"`)));
+check('header integre logo conserve', layout.includes('<Logo2027 />') && layout.includes('bg-[#f7f1e5]/95') && !layout.includes('rounded-[1.75rem] border'));
+check('animations douces réduites si demandé', css.includes('@keyframes da-rise') && css.includes('prefers-reduced-motion: reduce'));
+if(!ok)process.exit(1); console.log('DA accueil OK');
+
+check('transition ondulee avantages dessous', home.includes('viewBox="0 0 1440 90"') && home.indexOf('id="avantages"') > home.indexOf('1440 90'));
+check('six expériences liens réels', ['Préparer','Qui prend quoi ?','Espace enfant','GPS','Carnet','Prix'].every(c=>home.includes(`'${c}'`)));
+check('famille proposition validation', home.includes('Ton enfant propose des objets') && home.includes('Tu valides avant'));
+check('comment ça marche trois étapes', ['Crée ton voyage','Invite les voyageurs','Chacun coche sa part'].every(c=>home.includes(c)));
+check('prix gratuit faq courte cta final', home.includes('Nomadly web est gratuit') && home.includes('FAQ.slice(0, 4)') && home.includes('CTA final'));
+check('mobile cta pouce personnages entiers', home.includes('min-h-14 w-full') && !home.includes('-left-1') && !home.includes('-right-1'));
+check('avantages quatre blocs', ['Voyagez l’esprit léger','Partez en toute sérénité','Pour tous les voyageurs','Partout dans le monde'].every(c=>home.includes(c)));
+check('ordre maquette', home.indexOf('id="avantages"') < home.indexOf('Voyagez l’esprit léger') && home.indexOf('Voyagez l’esprit léger') < home.lastIndexOf('ListeVivanteHero />') && home.lastIndexOf('ListeVivanteHero />') < home.indexOf("'Espace enfant'") && home.indexOf("'Espace enfant'") < home.indexOf('Les enfants préparent avec Noma') && home.indexOf('Les enfants préparent avec Noma') < home.indexOf('Comment ça marche') && home.indexOf('Comment ça marche') < home.indexOf('<h2 className={titre}>Nomadly web est gratuit'));
+if(!ok)process.exit(1); console.log('Maquette accueil OK');
