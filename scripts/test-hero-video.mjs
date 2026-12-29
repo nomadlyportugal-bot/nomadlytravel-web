@@ -7,6 +7,7 @@ const check = (nom, condition) => {
 };
 
 const home = readFileSync('src/pages/Home.tsx', 'utf8');
+const css = readFileSync('src/index.css', 'utf8');
 const vite = readFileSync('vite.config.ts', 'utf8');
 const sourceVideo = readFileSync('src/assets/videoHero.ts', 'utf8');
 const correspondance = sourceVideo.match(/export const videoHeroFamilleBase64 = '([^']+)';/);
@@ -18,8 +19,8 @@ check('preload metadata lecture fiable', home.includes('preload="metadata"') && 
 check('poster plein cadre interface', home.includes("posterHero = '/images/hero-video-poster.webp'") && home.includes('poster={posterHero}') && vite.includes('/images/hero-video-poster.webp'));
 check('mouvement réduit et économie données respectés', home.includes('prefers-reduced-motion: reduce') && home.includes('saveData'));
 check('bouton pause lecture accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={enLecture}'));
-check('fallback image si erreur vidéo', home.includes('onError={() => setErreur(true)}') && home.includes('liste Nomadly Qui prend quoi'));
-check('cadrage centre mobile', home.includes('aspect-video') && home.includes('object-cover object-center'));
+check('fallback image si erreur vidéo', home.includes('onError={() => setErreur(true)}') && home.includes('Liste Nomadly Qui prend quoi'));
+check('cadrage centre mobile', css.includes('.hero-phone-screen') && css.includes('object-fit: cover') && css.includes('matrix3d'));
 check('source MP4 publique versionnée', home.includes('/videos/nomadly-hero-famille.mp4?v=20261222-corrige'));
 check('build décode la vidéo hors bundle', vite.includes('nomadly-hero-famille.mp4') && vite.includes('videoHeroFamilleBase64'));
 check('service worker laisse passer les plages vidéo', vite.includes("u.pathname.startsWith('/videos/')"));
