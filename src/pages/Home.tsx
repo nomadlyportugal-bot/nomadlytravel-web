@@ -129,29 +129,29 @@ export default function Home() {
   return (
     <>
       {/* Hero DA : vidéo centrale, personnages existants, slogan simple. */}
-      <section className="relative overflow-hidden bg-[#fdf3e4] text-[#143c2e]">
-        <div className="relative mx-auto grid max-w-[1672px] items-center gap-6 px-4 pb-4 pt-6 sm:px-6 lg:grid-cols-[0.62fr_1fr] lg:gap-0 lg:pb-0 lg:pl-14 lg:pr-0 lg:pt-4">
-          <div className="da-rise">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#c75b39]/40 bg-white/70 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#a84a2e] shadow-sm"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> Seul · En groupe · En famille</p>
-            <h1 className="mt-6 whitespace-nowrap font-display text-[2.65rem] font-black leading-none tracking-[-0.03em] text-[#0f5a3c] sm:text-6xl lg:text-[4.4rem]">Qui prend <span className="text-[#e0531c]">quoi&nbsp;?</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d4f45] sm:text-xl">La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.</p>
-            <div className="mt-8">
+      <section className="hero-page">
+        <div className="hero-wrap">
+          <div className="da-rise hero-txt">
+            <p className="hero-badge inline-flex items-center gap-2 rounded-full border border-[#c75b39]/40 bg-white/70 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#a84a2e] shadow-sm"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> Seul · En groupe · En famille</p>
+            <h1 className="hero-title mt-6 whitespace-nowrap text-[2.65rem] font-black leading-none tracking-[-0.03em] text-[#0f5a3c] sm:text-6xl lg:text-[4.4rem]">Qui prend <span className="text-[#e0531c]">quoi&nbsp;?</span></h1>
+            <p className="hero-sub mt-6 max-w-xl text-lg leading-relaxed text-[#3d4f45] sm:text-xl">La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.</p>
+            <div className="hero-cta mt-8">
               <Link to="/preparer" className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#174f3a] px-8 py-4 sm:inline-flex sm:w-auto text-lg font-extrabold text-[#f7f1e5] shadow-xl shadow-[#174f3a]/25 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">Créer ma liste gratuite <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" /></Link>
             </div>
-            <ul className="mt-7 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
-              <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 shadow-sm ring-1 ring-[#e2d5bd]"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Gratuit</li>
-              <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 shadow-sm ring-1 ring-[#e2d5bd]"><Users className="h-4 w-4" aria-hidden="true" /> Sans compte possible</li>
-              <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 shadow-sm ring-1 ring-[#e2d5bd]"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Enfants jamais visibles par des inconnus</li>
+            <ul className="hero-pills mt-7 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
+              <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Gratuit</li>
+              <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><Users className="h-4 w-4" aria-hidden="true" /> Sans compte possible</li>
+              <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Enfants jamais visibles par des inconnus</li>
             </ul>
           </div>
-          <div className="da-rise-2 relative"><CompositionHero /></div>
+          <CompositionHero />
         </div>
-        <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="relative block h-14 w-full text-[#fffdf8] sm:h-20"><path d="M0 52 C240 8 420 88 720 52 C1020 16 1200 82 1440 38 V90 H0Z" fill="currentColor"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="hero-wave relative block h-14 w-full text-[#fffdf8] sm:h-20"><path d="M0 52 C240 8 420 88 720 52 C1020 16 1200 82 1440 38 V90 H0Z" fill="currentColor"/></svg>
       </section>
 
 
       <section id="avantages" className="bg-[#fffdf8]" aria-label="Avantages Nomadly">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-[1672px] gap-6 px-4 py-6 lg:py-[1.5cqw] text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {[
             [Globe,'Voyagez l’esprit léger','Une checklist complète et fiable'],
             [Heart,'Partez en toute sérénité','Fini les oublis, vive les vacances !'],
@@ -159,7 +159,7 @@ export default function Home() {
             [Plane,'Partout dans le monde','De nouvelles aventures vous attendent'],
           ].map(([Icon,a,b])=>{const I=Icon as typeof Globe;return (
             <article key={a as string} className="px-4 lg:border-l lg:border-[#e2d5bd] lg:first:border-l-0">
-              <I className="mx-auto h-10 w-10 text-[#174f3a]" aria-hidden="true" />
+              <I className="mx-auto h-8 w-8 text-[#174f3a]" aria-hidden="true" />
               <h2 className="mt-3 font-display text-xl font-extrabold">{a as string}</h2>
               <p className="mt-1 text-sm text-[#5d6d63]">{b as string}</p>
             </article>)})}
