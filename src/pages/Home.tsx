@@ -127,13 +127,11 @@ export default function Home() {
               <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 shadow-sm ring-1 ring-[#e2d5bd]"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Enfants jamais visibles par des inconnus</li>
             </ul>
           </div>
-          <div className="da-rise-2 relative px-2 pb-16 pt-8 sm:px-8 lg:pb-20">
-            <img src={AVATARS_ADULTES[1].img} alt="" aria-hidden="true" width={220} height={220} className="da-drift absolute left-0 top-0 z-10 w-24 object-contain drop-shadow-xl sm:w-32" />
-            <img src={EXPLORATEURS[0].imgPetit} alt="" aria-hidden="true" width={220} height={220} className="absolute right-0 top-2 z-10 w-24 object-contain drop-shadow-xl sm:w-32" />
-            <VideoHeroNomadly />
-            <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe compagnon de Nomadly" width={240} height={240} className="absolute bottom-0 left-1/2 z-10 w-28 -translate-x-1/2 object-contain drop-shadow-xl sm:w-36" />
+          <div className="da-rise-2 relative">
+            <img src="/images/hero-famille-nomadly.webp" alt="Famille Nomadly en voyage, parents et enfants autour du téléphone Qui prend quoi, monuments et mer en arrière-plan" width={1224} height={845} className="w-full rounded-[2.5rem] object-cover shadow-[0_30px_70px_rgba(20,35,29,0.22)] ring-8 ring-white/80" />
           </div>
         </div>
+        <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-6"><VideoHeroNomadly /></div>
         <div className="relative border-y border-[#e2d5bd] bg-[#174f3a] text-[#f7f1e5]">
           <p className="mx-auto max-w-7xl px-4 py-6 text-center font-display text-2xl font-extrabold sm:px-6 sm:text-3xl">Moins de stress, moins d’oublis, plus de voyages.</p>
         </div>
