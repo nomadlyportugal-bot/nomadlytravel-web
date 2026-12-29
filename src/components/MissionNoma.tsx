@@ -54,7 +54,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
         {Array.from({ length: total }).map((_, i) => (
           <Star key={i} className={i < trouves.length ? 'h-6 w-6 fill-[#e9b44c] text-[#e9b44c]' : 'h-6 w-6 text-[#dce8dd]'} />
         ))}
-        <span className="ml-2 text-sm font-semibold text-[#14231d]">{trouves.length} sur {total} étoiles</span>
+        <span className="ml-2 text-sm font-semibold text-[#14231d]">{trouves.length} sur {total} étoile{trouves.length > 1 ? 's' : ''}</span>
       </div>
       <div className="mt-4 flex items-center gap-3">
         <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-b-2xl rounded-t-lg border-2 border-[#a84a2e] bg-white" aria-hidden="true">
@@ -88,7 +88,7 @@ export default function MissionNoma({ univers, sansConfiguration = false }: { un
       )}
       {fini && (
         <div className="mt-6 text-center">
-          <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {progression.etoiles} étoiles gagnées avec Noma, niveau {progression.niveau}.</p>
+          <p className="text-2xl font-bold text-[#174f3a]">{prenomExplorateur.trim() ? `${prenomExplorateur.trim()} a son sac plein` : "Sac plein"}, {progression.etoiles} étoile{progression.etoiles > 1 ? 's' : ''} gagnée{progression.etoiles > 1 ? 's' : ''} avec Noma, niveau {progression.niveau}.</p>
           <p className="mt-3 text-[#14231d]">Tes parents sont heureux de découvrir le résultat de tes missions ! Personne d'autre ne le voit.</p>
           <Button onClick={rejouer} variant="outline" className="mt-5 min-h-[52px] rounded-2xl border-[#174f3a] text-[#174f3a]">
             <RotateCcw className="mr-2 h-4 w-4" /> Rejouer

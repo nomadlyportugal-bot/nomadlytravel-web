@@ -138,7 +138,7 @@ export default function Layout() {
               <CircleUserRound className="h-5 w-5" aria-hidden="true" focusable="false" /> <span className="hidden xl:inline">Compte</span>
             </Link>
             <Link to="/preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-3 py-3 text-sm font-extrabold text-[#f7f1e5] shadow-lg shadow-[#174f3a]/20 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f1e5] lg:px-6">
-              Préparer notre voyage
+              Créer notre liste gratuite
             </Link>
           </div>
         </div>
@@ -184,6 +184,7 @@ export default function Layout() {
           </div>
           <nav aria-label="Voyager" className="flex flex-col gap-3">
             <p className="font-display text-lg font-bold">Voyager</p>
+            <Link to="/preparer" className="flex items-center gap-2 hover:text-[#8a3a1f] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1f]"><ListChecks className="h-4 w-4" aria-hidden="true" focusable="false" /> Préparer</Link>
             <Link to="/famille-velo" className="flex items-center gap-2 hover:text-[#8a3a1f] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1f]"><Bike className="h-4 w-4" aria-hidden="true" focusable="false" /> À vélo</Link>
             <Link to="/famille-van" className="flex items-center gap-2 hover:text-[#8a3a1f] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1f]"><BusFront className="h-4 w-4" aria-hidden="true" focusable="false" /> En van</Link>
             <Link to="/famille-rando" className="flex items-center gap-2 hover:text-[#8a3a1f] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8a3a1f]"><Footprints className="h-4 w-4" aria-hidden="true" focusable="false" /> En rando</Link>
