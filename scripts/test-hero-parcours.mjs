@@ -1,0 +1,17 @@
+import { readFileSync } from 'node:fs';
+let ok = true;
+const check = (nom, condition) => { console.log(`${condition ? 'OK' : 'ÉCHEC'} ${nom}`); if (!condition) ok = false; };
+const home = readFileSync('src/pages/Home.tsx', 'utf8');
+const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
+check('titre tension chargeur', home.includes('Qui prend le chargeur ?') && home.includes('fini les doublons et les oublis'));
+check('vidéo hero conservée âme accueil', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
+check('liste vivante interactive sous hero', home.includes('ListeVivanteHero') && home.includes('aria-pressed={attributions[objet] === r}') && home.includes('progressbar'));
+check('CTA principal unique hero', (home.match(/Créer ma liste gratuite/g) ?? []).length === 1 && !home.includes('Préparer notre voyage'));
+check('famille Noma dessous', home.indexOf('ListeVivanteHero />') < home.indexOf('Les enfants préparent avec Noma'));
+check('accueil raccourci liens réels conservés', !home.includes('GpsReel compact') && home.includes('/gps-itineraire') && home.includes('/carnet-voyage') && home.includes('/prix'));
+check('étapes précédentes cliquables', quiz.includes('disabled={i >= etape}') && quiz.includes('onClick={() => setEtape(i)}'));
+check('modifier visible depuis liste', quiz.includes('aria-label="Modifier le voyage"') && quiz.includes("['Destination et dates', 3]"));
+check('dates non préremplies silencieusement', quiz.includes('value={depart}') && quiz.includes('value={retour}') && quiz.includes('rien n’est prérempli à ta place'));
+check('chemin rapide mode vers liste', quiz.includes('Voir ma liste') && quiz.includes('Ajouter destination et dates'));
+if (!ok) process.exit(1);
+console.log('Hero et parcours OK');

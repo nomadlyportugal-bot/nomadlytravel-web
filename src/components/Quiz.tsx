@@ -274,9 +274,14 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
 
   return (
     <div className="rounded-3xl bg-white border border-[#e2d5bd] p-6 shadow-sm">
-      <ol className="flex flex-wrap gap-2 text-sm font-bold">
+      <ol className="flex flex-wrap gap-2 text-sm font-bold" aria-label="Étapes du parcours, retour possible aux étapes précédentes">
         {(['Seul, amis ou famille ?', 'Avec qui ?', 'Comment voyagez-vous ?', 'Où va-t-on ?', 'Moment enfant', 'Qui prend quoi ?'] as const).map((t, i) => (
-          <li key={t} className={`rounded-full px-3 py-1 ${etape === i ? 'bg-[#174f3a] text-white' : 'bg-[#dce8dd] text-[#174f3a]'}`}>{i + 1}. {t}</li>
+          <li key={t}>
+            <button type="button" disabled={i >= etape} onClick={() => setEtape(i)} aria-current={etape === i ? 'step' : undefined}
+              className={`min-h-[44px] rounded-full px-3 py-1 ${etape === i ? 'bg-[#174f3a] text-white' : i < etape ? 'bg-[#dce8dd] text-[#174f3a] underline underline-offset-2 hover:bg-[#c9dccb]' : 'bg-[#efe0c8] text-[#5d6d63]'}`}>
+              {i + 1}. {t}
+            </button>
+          </li>
         ))}
       </ol>
 
@@ -325,20 +330,20 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       {etape === 3 && (
         <div className="mt-6 space-y-5">
           <div>
-            <label htmlFor="destination" className="font-semibold text-[#14231d]">Destination</label>
+            <label htmlFor="destination" className="font-semibold text-[#14231d]">Destination (optionnel)</label>
             <Input id="destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Où partez-vous ?" maxLength={80} className="mt-2 min-h-[56px] rounded-2xl text-base" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="depart" className="font-semibold text-[#14231d]">Date de départ</label>
-              <Input id="depart" type="date" value={departEff} onChange={(e) => setDepart(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
+              <label htmlFor="depart" className="font-semibold text-[#14231d]">Date de départ (optionnel)</label>
+              <Input id="depart" type="date" value={depart} onChange={(e) => setDepart(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
             </div>
             <div>
-              <label htmlFor="retour" className="font-semibold text-[#14231d]">Date de retour</label>
-              <Input id="retour" type="date" value={retourEff} min={departEff} onChange={(e) => setRetour(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
+              <label htmlFor="retour" className="font-semibold text-[#14231d]">Date de retour (optionnel)</label>
+              <Input id="retour" type="date" value={retour} min={depart || undefined} onChange={(e) => setRetour(e.target.value)} className="mt-2 min-h-[56px] rounded-2xl text-base" />
             </div>
           </div>
-          <p className="text-sm font-semibold text-[#5d6d63]">Durée calculée : {duree} jours. La liste tient compte de la météo habituelle de la destination à cette période, et les quantités de vêtements partent sur une lessive tous les {LESSIVE_JOURS} jours.</p>
+          <p className="text-sm font-semibold text-[#5d6d63]">{depart && retour ? `Durée calculée : ${duree} jours.` : 'Dates laissées vides : estimation de 7 jours pour les quantités, à confirmer avant départ, rien n’est prérempli à ta place.'} La liste tient compte de la météo habituelle de la destination à cette période, et les quantités de vêtements partent sur une lessive tous les {LESSIVE_JOURS} jours.</p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(2)} className="min-h-[52px] rounded-2xl">Retour</Button>
             <Button onClick={() => setEtape(profil === 'famille' && enfants > 0 ? 4 : 5)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">{profil === 'famille' && enfants > 0 ? 'Moment enfant avec Noma' : 'Créer notre liste'}</Button>
@@ -369,7 +374,8 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setEtape(1)} className="min-h-[52px] rounded-2xl">Retour</Button>
-            <Button onClick={() => setEtape(3)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Continuer</Button>
+            <Button onClick={() => setEtape(profil === 'famille' && enfants > 0 ? 4 : 5)} className="min-h-[56px] rounded-2xl bg-[#174f3a] px-8 font-bold text-white hover:bg-[#0f3d2c]">Voir ma liste</Button>
+            <Button variant="outline" onClick={() => setEtape(3)} className="min-h-[52px] rounded-2xl">Ajouter destination et dates</Button>
           </div>
         </div>
       )}
@@ -487,8 +493,14 @@ export default function Quiz({ universInitial = 'velo', restaurerSession = false
       {etape === 5 && (
         <div className="mt-6">
           <h3 className="text-xl font-bold text-[#14231d]">Qui prend quoi ?</h3>
+          <nav className="mt-3 flex flex-wrap gap-2" aria-label="Modifier le voyage">
+            <span className="py-2 text-sm font-extrabold text-[#5d6d63]">Modifier :</span>
+            {([['Profil', 0], ['Avec qui', 1], ['Mode de voyage', 2], ['Destination et dates', 3], ...(profil === 'famille' && enfants > 0 ? [['Moment enfant', 4] as [string, number]] : [])] as [string, number][]).map(([label, cible]) => (
+              <button key={label} type="button" onClick={() => setEtape(cible)} className="min-h-[44px] rounded-full border-2 border-[#174f3a] bg-white px-4 text-sm font-bold text-[#174f3a] hover:bg-[#dce8dd]">{label}</button>
+            ))}
+          </nav>
           <p className="mt-1 text-[#5d6d63]">
-            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, du {departEff} au {retourEff}, {duree} jours, {composition}{animalTexte}. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
+            {UNIVERS[universId].label}{destination ? ` vers ${destination}` : ''}, {depart && retour ? `du ${depart} au ${retour}, ${duree} jours` : 'dates à confirmer, estimation 7 jours'}, {composition}{animalTexte}. {prets} sur {lignesAffichees.length} éléments prêts. Liste courte d'abord : {lignes.length} essentiels de votre profil, sur {totalCatalogue} éléments du catalogue qui vous concernent.
           </p>
           <p className="mt-2 rounded-2xl bg-[#efe0c8] px-4 py-3 text-sm font-semibold text-[#14231d]">Météo habituelle de saison : {libelleMeteo}</p>
           <div className="mt-3"><MeteoVoyage /></div>

@@ -1,81 +1,57 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bike, BusFront, Footprints, Pause, Play, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles } from 'lucide-react';
+import { Bike, BusFront, Footprints, Pause, Play, ShieldCheck, Smartphone, Users, Wallet, BellRing, Sparkles, Check } from 'lucide-react';
 const Quiz = lazy(() => import('@/components/Quiz'));
 const MissionNoma = lazy(() => import('@/components/MissionNoma'));
 const AccesVoyageurs = lazy(() => import('@/components/AccesVoyageurs'));
-const GpsReel = lazy(() => import('@/components/VoyageReel').then((m) => ({ default: m.GpsReel })));
-const RappelsReels = lazy(() => import('@/components/VoyageReel').then((m) => ({ default: m.RappelsReels })));
 const Chargement = () => <p className="rounded-3xl border border-[#e2d5bd] bg-white p-6 font-semibold text-[#5d6d63]">Chargement de ton voyage…</p>;
 import { ASSETS, useExplorateurPartage } from '@/components/Brand';
 import { UNIVERS, FAQ } from '@/data/content';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
-const section = 'mx-auto max-w-6xl px-4 py-14';
+const section = 'mx-auto max-w-6xl px-4 py-10';
 const titre = 'font-display text-4xl font-bold text-[#14231d] sm:text-5xl';
 const posterHero = '/images/hero-video-poster.webp';
 
-/** Vidéo hero validée par Franck : la famille passe du désordre à la liste
- * Nomadly réelle, puis chacun prend ses affaires avec Noma. Lecture
- * automatique silencieuse seulement si l'appareil ne demande ni réduction
- * des mouvements ni économie de données ; poster et bouton restent visibles. */
+/** Vidéo hero : âme de la page accueil, décision Franck 29 déc. 2026.
+ * Lecture automatique silencieuse seulement si l'appareil ne demande ni
+ * réduction des mouvements ni économie de données ; poster et bouton
+ * restent visibles. La preuve liste vivante vit sous le hero. */
 function VideoHeroNomadly() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [lectureAuto, setLectureAuto] = useState(false);
   const [enLecture, setEnLecture] = useState(false);
   const [erreur, setErreur] = useState(false);
-
   useEffect(() => {
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const economieDonnees = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     if (!mouvementReduit && !economieDonnees) setLectureAuto(true);
   }, []);
-
-  useEffect(() => {
-    if (lectureAuto) void videoRef.current?.play().catch(() => setEnLecture(false));
-  }, [lectureAuto]);
-
+  useEffect(() => { if (lectureAuto) void videoRef.current?.play().catch(() => setEnLecture(false)); }, [lectureAuto]);
   const basculerLecture = () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) void video.play().catch(() => setEnLecture(false));
     else video.pause();
   };
-
   return (
     <figure className="mx-auto w-full max-w-[540px]">
       <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-[#efe0c8] shadow-xl ring-1 ring-[#e2d5bd]">
         {erreur ? (
           <img src={posterHero} alt="Main tenant un téléphone avec la liste Nomadly Qui prend quoi et les affaires réparties entre Maman, Papa et chaque voyageur" width={960} height={540} className="h-full w-full object-cover object-center" />
         ) : (
-          <video
-            ref={videoRef}
-            className="h-full w-full object-cover object-center"
-            width={960}
-            height={540}
-            autoPlay={lectureAuto}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={posterHero}
+          <video ref={videoRef} className="h-full w-full object-cover object-center" width={960} height={540}
+            autoPlay={lectureAuto} muted loop playsInline preload="metadata" poster={posterHero}
             aria-label="Vidéo Nomadly : une famille prépare ses bagages, consulte la liste Qui prend quoi sur Nomadly, puis part avec Noma le petit crabe"
-            onPlay={() => setEnLecture(true)}
-            onPause={() => setEnLecture(false)}
-            onError={() => setErreur(true)}
-          >
+            onPlay={() => setEnLecture(true)} onPause={() => setEnLecture(false)} onError={() => setErreur(true)}>
             <source src="/videos/nomadly-hero-famille.mp4?v=20261222-corrige" type="video/mp4" />
             <img src={posterHero} alt="Main tenant un téléphone avec la liste Nomadly Qui prend quoi et les affaires réparties entre Maman, Papa et chaque voyageur" width={960} height={540} />
           </video>
         )}
         {!erreur && (
-          <button
-            type="button"
-            onClick={basculerLecture}
-            aria-label={enLecture ? 'Mettre la vidéo Nomadly en pause' : 'Lire la vidéo Nomadly'}
-            aria-pressed={enLecture}
-            className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#174f3a]/90 text-[#f7f1e5] shadow-lg transition hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none"
-          >
+          <button type="button" onClick={basculerLecture}
+            aria-label={enLecture ? 'Mettre la vidéo Nomadly en pause' : 'Lire la vidéo Nomadly'} aria-pressed={enLecture}
+            className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#174f3a]/90 text-[#f7f1e5] shadow-lg transition hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none">
             {enLecture ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="ml-0.5 h-5 w-5" aria-hidden="true" />}
           </button>
         )}
@@ -83,9 +59,48 @@ function VideoHeroNomadly() {
       <figcaption className="mt-3 text-center text-sm font-bold text-[#5d6d63]">
         La liste Nomadly répartit les affaires, chacun prend les siennes, même l’enfant avec Noma.
       </figcaption>
-      <Link to="/espace-enfant" className="mx-auto mt-3 block w-fit rounded-full bg-[#a84a2e] px-7 py-3.5 text-base font-extrabold text-[#f7f1e5] shadow-lg hover:bg-[#8a3a1f]">
-        🎒 Configurer mon explorateur
-      </Link>
+    </figure>
+  );
+}
+
+/** Preuve produit sous le hero : mini-liste Qui prend quoi réellement
+ * interactive. Aucune donnée envoyée ni enregistrée, aucun nom inventé :
+ * l'utilisateur attribue chaque objet en un tap et voit la progression. */
+function ListeVivanteHero() {
+  const objets = ['Chargeur', 'Tente ou abri commun', 'Trousse de secours'];
+  const responsables = ['Toi', 'Autre voyageur', 'Chaque voyageur'];
+  const [attributions, setAttributions] = useState<Record<string, string>>({});
+  const prets = objets.filter((o) => attributions[o]).length;
+  return (
+    <figure className="mx-auto w-full max-w-[540px] rounded-[2rem] border border-[#e2d5bd] bg-white p-5 shadow-xl sm:p-6" aria-label="Exemple interactif Qui prend quoi">
+      <figcaption className="flex items-center justify-between gap-3">
+        <span className="font-display text-2xl font-bold text-[#14231d]">Qui prend quoi ?</span>
+        <span className="rounded-full bg-[#dce8dd] px-3 py-1 text-sm font-extrabold text-[#174f3a]" aria-live="polite">{prets} sur {objets.length} répartis</span>
+      </figcaption>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#efe0c8]" role="progressbar" aria-valuemin={0} aria-valuemax={objets.length} aria-valuenow={prets} aria-label="Objets répartis">
+        <div className="h-full rounded-full bg-[#174f3a] transition-all motion-reduce:transition-none" style={{ width: `${(prets / objets.length) * 100}%` }} />
+      </div>
+      <ul className="mt-4 space-y-3">
+        {objets.map((objet) => (
+          <li key={objet} className="rounded-2xl bg-[#f7f1e5] p-3">
+            <p className="flex items-center gap-2 font-bold text-[#14231d]">
+              {attributions[objet] ? <Check className="h-5 w-5 shrink-0 text-[#174f3a]" aria-hidden="true" /> : null}
+              {objet}
+              {attributions[objet] ? <span className="ml-auto rounded-full bg-[#efe0c8] px-3 py-1 text-sm font-extrabold">{attributions[objet]}</span> : null}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`Qui prend ${objet} ?`}>
+              {responsables.map((r) => (
+                <button key={r} type="button" aria-pressed={attributions[objet] === r}
+                  onClick={() => setAttributions((a) => ({ ...a, [objet]: r }))}
+                  className={`min-h-[44px] rounded-full border-2 px-4 text-sm font-bold ${attributions[objet] === r ? 'border-[#174f3a] bg-[#dce8dd] text-[#174f3a]' : 'border-[#e2d5bd] bg-white text-[#14231d] hover:border-[#174f3a]'}`}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm font-semibold text-[#5d6d63]">Tape un responsable : dans ton vrai voyage, chacun voit sa part sur son téléphone.</p>
     </figure>
   );
 }
@@ -99,58 +114,34 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-10 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
             <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Seul · En groupe · En famille</p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl"><span className="text-[#c75b39]">Qui prend quoi ?</span> La checklist complète de ton voyage, simple à répartir.</h1>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl"><span className="text-[#c75b39]">Qui prend le chargeur ?</span> Qui prend quoi, fini les doublons et les oublis.</h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
-              Seul, en groupe entre amis ou en famille, à vélo, en van ou camping-car, en rando, avec un animal si tu veux.
-              Tu dis qui voyage et comment, Nomadly te donne la liste courte de ton profil, répartie entre les voyageurs,
-              avec un budget conseillé. En famille seulement, chaque enfant prépare aussi son sac avec Noma.
+              « Moi, je croyais que c’était toi. » Nomadly crée la checklist complète de ton voyage et la répartit entre les voyageurs, chacun sur son téléphone. Seul, en groupe ou en famille, à vélo, en van ou en rando.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link to="/preparer" className="rounded-full bg-[#174f3a] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#0f3d2c] motion-reduce:transition-none motion-reduce:hover:scale-100">Préparer notre voyage</Link>
-              <Link to="/espace-enfant" className="rounded-full border-2 border-[#c75b39] bg-[#fff3d6] px-6 py-3.5 font-extrabold text-[#a84a2e] hover:bg-[#e9b44c] hover:text-[#14231d]">⭐ Espace enfant</Link>
-              <a href="#comment" className="font-bold text-[#0e3a45] underline underline-offset-4 hover:text-[#8a3a1f]">Comment ça marche</a>
+            <div className="mt-5">
+              <Link to="/preparer" className="inline-block rounded-full bg-[#174f3a] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#0f3d2c] motion-reduce:transition-none motion-reduce:hover:scale-100">Créer ma liste gratuite</Link>
             </div>
             <ul className="mt-5 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
               <li className="rounded-full bg-[#dce8dd] px-3 py-1.5">Gratuit</li>
               <li className="rounded-full bg-[#dce8dd] px-3 py-1.5">Sans compte possible</li>
-              <li className="rounded-full bg-[#dce8dd] px-3 py-1.5">Enfants jamais visibles</li>
+              <li className="rounded-full bg-[#dce8dd] px-3 py-1.5">Enfants jamais visibles par des inconnus</li>
             </ul>
           </div>
           <div className="relative">
             <VideoHeroNomadly />
           </div>
         </div>
-        <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border border-[#e2d5bd] bg-white px-6 py-4 shadow-sm">
-            <h2 className="font-display text-xl font-bold">Qui prend quoi ?</h2>
-            <span className="rounded-full bg-[#e9b44c] px-3 py-1 text-sm font-bold">Répartition</span>
-            {[['Tente ou abri commun','Voyageur 1'],['Trousse de secours','Voyageur 2'],['Gourde','Chaque voyageur'],['En famille : mission Noma','Enfant']].map(([objet,qui])=>(
-              <span key={objet} className="flex items-center gap-2 text-sm"><span>{objet}</span><span className="whitespace-nowrap rounded-full bg-[#efe0c8] px-3 py-1 font-semibold">{qui}</span></span>
-            ))}
-          </div>
-        </div>
       </section>
 
-
-      {/* Dualité Nomadly : mode parents sérieux, mode Noma gaming */}
+      {/* Preuve liste vivante, sous le hero vidéo */}
       <section className="bg-[#f7f1e5]">
-        <div className="mx-auto grid max-w-7xl gap-5 px-4 py-14 sm:px-6 lg:grid-cols-2">
-          <article className="rounded-[2rem] border-2 border-[#0e3a45] bg-white p-8 text-[#14231d]">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0e3a45]">Pour tous les voyageurs</p>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Pour tous les voyageurs, et un mode famille avec Noma</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Seul, en couple, entre amis ou en famille : checklist répartie, budget, rappels, sauvegarde et partage du voyage. Tu gardes la main sur tout, sans penser à tout tout seul.</p>
-            <ul className="mt-6 space-y-2.5 font-semibold">
-              <li>Qui prend quoi, sans doublon ni oubli</li>
-              <li>Budget conseillé selon ton voyage, puis suivi par postes : prévu, dépenses, reste et coût par voyageur</li>
-              <li>Checklists personnalisables pour chacun, même pour le chien ou le chat</li>
-            </ul>
-          </article>
-          <article className="rounded-[2rem] border-2 border-dashed border-[#c75b39] bg-[#fff3d6] p-8">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#a84a2e]">Mode famille · Noma</p>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Prépare le voyage avec Noma</h2>
-            <p className="mt-4 text-lg text-[#5d6d63]">Nomme ton explorateur et démarre les missions avec ton compagnon Noma, le petit crabe. Petit de 4 à 7 ans ou adolescent de 8 à 16 ans, ton explorateur n'a pas de nom : chaque enfant le nomme lui-même, ou il prend son nom.</p>
-            <Link to="/espace-enfant" className="mt-6 inline-block rounded-full bg-[#a84a2e] px-6 py-3 font-extrabold text-[#f7f1e5] hover:bg-[#8a3a1f]">Entrer dans l'espace enfant</Link>
-          </article>
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-12 sm:px-6 lg:grid-cols-2">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#a84a2e]">Essaie la répartition</p>
+            <h2 className={`${titre} mt-3`}>Un tap, un responsable, zéro doublon.</h2>
+            <p className="mt-4 text-lg text-[#5d6d63]">C’est le cœur de Nomadly : chaque objet commun a un prénom dessus avant le départ. Dans ton voyage, la liste complète se génère selon ton profil, puis chacun coche sa part sur son téléphone.</p>
+          </div>
+          <ListeVivanteHero />
         </div>
       </section>
 
@@ -285,10 +276,13 @@ export default function Home() {
       <section className="bg-white border-y border-[#e2d5bd]">
         <div className={section}>
           <p className="font-extrabold uppercase tracking-wide text-[#a84a2e]">Pendant le voyage</p>
-          <h2 className={`${titre} mt-2`}>Itinéraire et rappels</h2>
-          <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">Tes étapes, ta carte et tes rappels datés vivent dans le même voyage. <Link to="/carnet-voyage" className="font-bold text-[#174f3a] underline underline-offset-4">Ouvrir le carnet de voyage</Link> pour garder aussi les souvenirs.</p>
-          <div className="mt-10"><Suspense fallback={<Chargement />}><GpsReel compact /></Suspense></div>
-          <div className="mt-10"><Suspense fallback={<Chargement />}><RappelsReels compact /></Suspense></div>
+          <h2 className={`${titre} mt-2`}>Itinéraire, rappels et carnet</h2>
+          <p className="mt-3 max-w-3xl text-lg text-[#5d6d63]">Tes étapes, ta carte, tes rappels datés et ton carnet vivent dans le même voyage, consultable hors ligne sur cet appareil après première ouverture.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/gps-itineraire" className="rounded-full bg-[#174f3a] px-6 py-3 font-extrabold text-[#f7f1e5] hover:bg-[#0f3d2c]">Itinéraire et carte</Link>
+            <Link to="/carnet-voyage" className="rounded-full border-2 border-[#174f3a] bg-white px-6 py-3 font-extrabold text-[#174f3a] hover:bg-[#dce8dd]">Carnet de voyage</Link>
+            <Link to="/application" className="rounded-full border-2 border-[#e2d5bd] bg-white px-6 py-3 font-extrabold text-[#14231d] hover:border-[#174f3a]">Découvrir l’application web</Link>
+          </div>
         </div>
       </section>
 
