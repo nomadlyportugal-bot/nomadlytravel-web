@@ -9,3 +9,12 @@ check('fonctionnalités liens réels', ['/preparer','/espace-enfant','/gps-itine
 check('header moderne logo conservé', layout.includes('<Logo2027 />') && layout.includes('backdrop-blur-xl'));
 check('animations douces réduites si demandé', css.includes('@keyframes da-rise') && css.includes('prefers-reduced-motion: reduce'));
 if(!ok)process.exit(1); console.log('DA accueil OK');
+
+check('bande promesse exacte', home.includes('Moins de stress, moins d’oublis, plus de voyages.'));
+check('six expériences liens réels', ['Préparer','Qui prend quoi ?','Espace enfant','GPS','Carnet','Prix'].every(c=>home.includes(`'${c}'`)));
+check('famille proposition validation', home.includes('Ton enfant propose des objets') && home.includes('Tu valides avant'));
+check('comment ça marche trois étapes', ['Crée ton voyage','Invite les voyageurs','Chacun coche sa part'].every(c=>home.includes(c)));
+check('prix gratuit faq courte cta final', home.includes('Nomadly web est gratuit') && home.includes('FAQ.slice(0, 4)') && home.includes('CTA final'));
+check('mobile cta pouce personnages entiers', home.includes('min-h-14 w-full') && !home.includes('-left-1') && !home.includes('-right-1'));
+check('ordre maquette', home.indexOf('Moins de stress') < home.lastIndexOf('ListeVivanteHero />') && home.lastIndexOf('ListeVivanteHero />') < home.indexOf("'Espace enfant'") && home.indexOf("'Espace enfant'") < home.indexOf('Les enfants préparent avec Noma') && home.indexOf('Les enfants préparent avec Noma') < home.indexOf('Comment ça marche') && home.indexOf('Comment ça marche') < home.indexOf('<h2 className={titre}>Nomadly web est gratuit'));
+if(!ok)process.exit(1); console.log('Maquette accueil OK');

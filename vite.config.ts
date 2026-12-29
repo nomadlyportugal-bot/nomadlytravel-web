@@ -49,7 +49,7 @@ function donneesStructurees(pathname: string) {
   if (pathname === "/") {
     graphe.push({
       "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({
+      mainEntity: FAQ.slice(0, 4).map((f) => ({
         "@type": "Question",
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.r },

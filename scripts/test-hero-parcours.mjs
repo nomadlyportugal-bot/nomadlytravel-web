@@ -6,7 +6,7 @@ const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
 check('titre simple', home.includes('Qui prend quoi ?') && home.includes('Fini les doublons et les oublis') && !home.includes('Qui prend le chargeur'));
 check('vidéo hero conservée âme accueil', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
 check('liste vivante interactive sous hero', home.includes('ListeVivanteHero') && home.includes('aria-pressed={attributions[objet] === r}') && home.includes('progressbar'));
-check('CTA principal unique hero', (home.match(/Créer ma liste gratuite/g) ?? []).length === 1 && !home.includes('Préparer notre voyage'));
+check('CTA hero et final seulement', (home.match(/Créer ma liste gratuite/g) ?? []).length === 2 && !home.includes('Préparer notre voyage'));
 check('famille Noma dessous', home.indexOf('ListeVivanteHero />') < home.indexOf('Les enfants préparent avec Noma'));
 check('accueil raccourci liens réels conservés', !home.includes('GpsReel compact') && home.includes('/gps-itineraire') && home.includes('/carnet-voyage') && home.includes('/prix'));
 check('étapes précédentes cliquables', quiz.includes('disabled={i >= etape}') && quiz.includes('onClick={() => setEtape(i)}'));
