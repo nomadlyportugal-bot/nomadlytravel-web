@@ -44,7 +44,7 @@
     font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   .font-display {
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 }
@@ -73,4 +73,19 @@
   .noma-etoile { animation: none; }
   .noma-etoile { opacity: 0.7; }
   .noma-bascule { transform: none; transition: none; }
+}
+
+/* DA accueil 29 déc. : mouvement doux, identité inchangée. */
+@keyframes da-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes da-drift { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes da-route { to { stroke-dashoffset: -28; } }
+.da-rise { animation: da-rise .7s ease-out both; }
+.da-rise-2 { animation: da-rise .7s .12s ease-out both; }
+.da-drift { animation: da-drift 6s ease-in-out infinite; }
+.da-route { stroke-dasharray: 7 7; animation: da-route 2.4s linear infinite; }
+.da-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.da-card:hover { transform: translateY(-4px); box-shadow: 0 22px 45px rgba(20,35,29,.13); }
+@media (prefers-reduced-motion: reduce) {
+  .da-rise,.da-rise-2,.da-drift,.da-route { animation: none; }
+  .da-card { transition: none; } .da-card:hover { transform: none; }
 }

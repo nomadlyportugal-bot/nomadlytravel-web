@@ -24,7 +24,7 @@ assert.match(layout, /aria-controls="preparer-panneau"/);
 assert.match(layout, /boutonPreparerRef\.current\?\.focus\(\)/);
 assert.doesNotMatch(layout, /aria-haspopup/);
 assert.match(home, /Qui prend quoi \?/);
-assert.ok((home.match(/<section/g) || []).length <= 11, 'accueil simplifié');
+assert.ok((home.match(/<section/g) || []).length <= 12, 'accueil DA fonctionnalités sans duplication');
 assert.doesNotMatch(home, /pelucheBoite/);
 assert.match(brand, /text-\[#174f3a\][^>]*>Noma<\/span><span className=\{clair \? 'text-\[#f0a35e\]' : 'text-\[#a84a2e\]'\}>dly/);
 assert.match(brand, /ml-1\.5 text-\[11px\][^>]*>Travel<\/span>/);

@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+let ok=true; const check=(n,c)=>{console.log(`${c?'OK':'ÉCHEC'} ${n}`); if(!c)ok=false};
+const home=readFileSync('src/pages/Home.tsx','utf8'), layout=readFileSync('src/components/Layout.tsx','utf8'), css=readFileSync('src/index.css','utf8');
+check('slogan simple et sous-titre court', home.includes('Qui prend') && home.includes('La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.'));
+check('vidéo existante centrale', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
+check('personnages existants seulement', home.includes('AVATARS_ADULTES[1].img') && home.includes('EXPLORATEURS[0].imgPetit') && home.includes('ASSETS.nomaCompagnon'));
+check('palette Nomadly conservée', ['#174f3a','#c75b39','#f7f1e5'].every(c=>home.includes(c)));
+check('fonctionnalités liens réels', ['/preparer','/espace-enfant','/gps-itineraire','/carnet-voyage','/prix'].every(c=>home.includes(`'${c}'`)||home.includes(`to="${c}"`)));
+check('header moderne logo conservé', layout.includes('<Logo2027 />') && layout.includes('backdrop-blur-xl'));
+check('animations douces réduites si demandé', css.includes('@keyframes da-rise') && css.includes('prefers-reduced-motion: reduce'));
+if(!ok)process.exit(1); console.log('DA accueil OK');
