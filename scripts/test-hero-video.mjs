@@ -14,7 +14,7 @@ const video = correspondance ? Buffer.from(correspondance[1], 'base64') : Buffer
 
 check('vidéo hero à la place du défilé image', home.includes('<VideoHeroNomadly />') && !home.includes('<DuoExplorateurNoma'));
 check('autoplay muet boucle inline', home.includes('autoPlay muted') && home.includes('muted') && home.includes('loop') && home.includes('playsInline'));
-check('preload auto lecture fiable', home.includes('preload="auto"') && home.includes('onCanPlay'));
+check('preload metadata lecture fiable', home.includes('preload="metadata"') && home.includes('onCanPlay'));
 check('poster plein cadre interface', home.includes("posterHero = '/images/hero-video-poster.webp'") && home.includes('poster={posterHero}') && vite.includes('/images/hero-video-poster.webp'));
 check('mouvement réduit et économie données respectés', home.includes('prefers-reduced-motion: reduce') && home.includes('saveData'));
 check('bouton pause lecture accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={enLecture}'));
