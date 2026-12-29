@@ -95,8 +95,8 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-[#f7f1e5] text-[#14231d]">
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#174f3a] focus:px-5 focus:py-3 focus:font-bold focus:text-white">Aller au contenu</a>
-      <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[1.75rem] border border-[#e2d5bd]/90 bg-[#fffdf8]/90 px-4 py-2.5 shadow-[0_14px_40px_rgba(20,35,29,0.10)] backdrop-blur-xl sm:px-5">
+      <header className="sticky top-0 z-40 bg-[#f7f1e5]/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Nomadly, accueil" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f1e5]"><Logo2027 /></Link>
           <nav className="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-7" aria-label="Navigation principale">
             <div ref={menuRef} className="relative"

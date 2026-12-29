@@ -3,10 +3,10 @@ let ok=true; const check=(n,c)=>{console.log(`${c?'OK':'ÉCHEC'} ${n}`); if(!c)o
 const home=readFileSync('src/pages/Home.tsx','utf8'), layout=readFileSync('src/components/Layout.tsx','utf8'), css=readFileSync('src/index.css','utf8');
 check('slogan simple et sous-titre court', home.includes('Qui prend') && home.includes('La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.'));
 check('vidéo existante centrale', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
-check('hero reconstruit en code sans image reference', home.includes('CompositionHero') && home.includes('AVATARS_ADULTES[1].img') && home.includes('EXPLORATEURS[0].imgPetit') && home.includes('ASSETS.nomaCompagnon') && !home.includes('hero-famille-nomadly'));
+check('hero reconstruit en code sans image reference', home.includes('CompositionHero') && home.includes('AVATARS_ADULTES[1].img') && home.includes('AVATARS_ADULTES[2].img') && home.includes('tablette') && home.includes('EXPLORATEURS[0].imgPetit') && home.includes('ASSETS.nomaCompagnon') && !home.includes('hero-famille-nomadly'));
 check('palette Nomadly conservée', ['#174f3a','#c75b39','#f7f1e5'].every(c=>home.includes(c)));
 check('fonctionnalités liens réels', ['/preparer','/espace-enfant','/gps-itineraire','/carnet-voyage','/prix'].every(c=>home.includes(`'${c}'`)||home.includes(`to="${c}"`)));
-check('header moderne logo conservé', layout.includes('<Logo2027 />') && layout.includes('backdrop-blur-xl'));
+check('header integre logo conserve', layout.includes('<Logo2027 />') && layout.includes('bg-[#f7f1e5]/95') && !layout.includes('rounded-[1.75rem] border'));
 check('animations douces réduites si demandé', css.includes('@keyframes da-rise') && css.includes('prefers-reduced-motion: reduce'));
 if(!ok)process.exit(1); console.log('DA accueil OK');
 

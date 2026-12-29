@@ -35,7 +35,7 @@ function VideoHeroNomadly() {
   };
   return (
     <figure className="relative mx-auto w-full max-w-[640px]">
-      <div className="relative aspect-video overflow-hidden rounded-[2.5rem] bg-[#efe0c8] shadow-[0_30px_70px_rgba(20,35,29,0.22)] ring-8 ring-white/80">
+      <div className="relative aspect-video overflow-hidden rounded-[1.35rem] bg-[#efe0c8]">
         {erreur ? (
           <img src={posterHero} alt="Main tenant un téléphone avec la liste Nomadly Qui prend quoi et les affaires réparties entre Maman, Papa et chaque voyageur" width={960} height={540} className="h-full w-full object-cover object-center" />
         ) : (
@@ -55,32 +55,36 @@ function VideoHeroNomadly() {
           </button>
         )}
       </div>
-      <figcaption className="mt-3 text-center text-sm font-bold text-[#5d6d63]">
-        La liste Nomadly répartit les affaires, chacun prend les siennes, même l’enfant avec Noma.
-      </figcaption>
     </figure>
   );
 }
 
 
-/** Hero droite reconstruit en code : vidéo originale majeure et visible,
- * décor SVG, personnages originaux autour sans masquer la vidéo. */
+/** Hero droite : famille autour d'une grande tablette inclinée où tourne
+ * la vidéo originale. Personnages aux bords, écran jamais recouvert. */
 function CompositionHero() {
   return (
-    <div className="relative mx-auto w-full max-w-[720px] overflow-hidden rounded-[2.5rem] bg-[#dce8dd] px-4 pb-20 pt-10 shadow-[0_30px_70px_rgba(20,35,29,0.20)] ring-8 ring-white/80 sm:px-10 sm:pb-24">
-      <svg aria-hidden="true" viewBox="0 0 680 510" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <rect width="680" height="510" fill="#dce8dd"/><circle cx="590" cy="70" r="52" fill="#fff3d6"/>
-        <path d="M0 420 Q150 375 300 415 T680 405 V510 H0Z" fill="#9fc6bd"/>
-        <path d="M45 120 C180 35 360 105 500 30" fill="none" stroke="#c75b39" strokeWidth="4" strokeDasharray="3 12" strokeLinecap="round"/>
-        <g transform="translate(492 18) rotate(18)" fill="#174f3a"><path d="M0 14 L44 0 L30 16 L46 24 L18 25 L10 40 L4 25 L-14 22Z"/></g>
-        <path d="M55 430 C62 350 58 300 45 255" fill="none" stroke="#8a5a35" strokeWidth="12" strokeLinecap="round"/>
-        <g fill="none" stroke="#174f3a" strokeWidth="9" strokeLinecap="round"><path d="M45 255 Q5 220 -25 235"/><path d="M45 255 Q25 200 -5 190"/><path d="M45 255 Q75 200 115 195"/><path d="M45 255 Q95 235 125 255"/></g>
-        <g stroke="#5d6d63" strokeWidth="6" fill="none" strokeLinecap="round"><path d="M590 430 L620 250 L650 430"/><path d="M600 365 H640M606 315 H634"/></g>
+    <div className="relative mx-auto min-h-[430px] w-full max-w-[760px] overflow-hidden rounded-[2.5rem] shadow-[0_30px_70px_rgba(20,35,29,0.18)] ring-1 ring-white/70 sm:min-h-[520px]" aria-label="Famille Nomadly montrant la vidéo sur une tablette">
+      <svg aria-hidden="true" viewBox="0 0 760 540" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="cielNomadly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3ef"/><stop offset=".62" stopColor="#e8f3ec"/><stop offset="1" stopColor="#f7f1e5"/></linearGradient></defs>
+        <rect width="760" height="540" fill="url(#cielNomadly)"/><circle cx="650" cy="72" r="46" fill="#fff3d6"/>
+        <path d="M0 430 Q170 385 340 425 T760 415 V540 H0Z" fill="#8fc7c9"/>
+        <path d="M0 478 Q220 440 430 472 T760 462 V540 H0Z" fill="#f2dfbd"/>
+        <path d="M80 128 C230 45 430 112 590 38" fill="none" stroke="#c75b39" strokeWidth="4" strokeDasharray="3 12" strokeLinecap="round"/>
+        <g transform="translate(585 22) rotate(16)" fill="#174f3a"><path d="M0 14 L46 0 L31 17 L48 25 L18 26 L10 42 L4 26 L-15 22Z"/></g>
+        <path d="M58 455 C66 365 62 305 48 258" fill="none" stroke="#8a5a35" strokeWidth="13" strokeLinecap="round"/>
+        <g fill="none" stroke="#174f3a" strokeWidth="10" strokeLinecap="round"><path d="M48 258 Q5 222 -28 238"/><path d="M48 258 Q28 200 -4 190"/><path d="M48 258 Q78 202 120 196"/><path d="M48 258 Q100 238 132 260"/></g>
+        <g stroke="#5d6d63" strokeWidth="6" fill="none" strokeLinecap="round"><path d="M665 452 L698 252 L731 452"/><path d="M677 378 H719M684 322 H712M690 282 H706"/></g>
+        <g fill="#c75b39"><path d="M610 452 l18-34 18 34Z"/><path d="M640 452 l14-26 14 26Z"/></g>
       </svg>
-      <div className="relative z-10"><VideoHeroNomadly /></div>
-      <img src={AVATARS_ADULTES[1].img} alt="Papa explorateur Nomadly" width={180} height={260} className="absolute bottom-0 left-1 z-20 h-32 w-auto object-contain drop-shadow-xl sm:h-40" />
-      <img src={EXPLORATEURS[0].imgPetit} alt="Petit explorateur Nomadly" width={160} height={220} className="absolute bottom-0 right-2 z-20 h-28 w-auto object-contain drop-shadow-xl sm:h-36" />
-      <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe Nomadly" width={140} height={140} className="absolute bottom-1 left-[22%] z-20 h-20 w-auto object-contain drop-shadow-lg sm:h-24" />
+      <div className="absolute left-[17%] right-[17%] top-[13%] z-10 -rotate-2 rounded-[2rem] border-[10px] border-[#14231d] bg-[#14231d] p-1.5 shadow-[0_28px_55px_rgba(20,35,29,0.35)] sm:left-[18%] sm:right-[18%]">
+        <span aria-hidden="true" className="absolute left-1/2 top-[3px] z-20 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white/70" />
+        <VideoHeroNomadly />
+      </div>
+      <img src={AVATARS_ADULTES[1].img} alt="Papa explorateur Nomadly montrant la tablette" width={220} height={320} className="absolute bottom-0 left-0 z-20 h-52 w-auto object-contain drop-shadow-2xl sm:h-72" />
+      <img src={AVATARS_ADULTES[2].img} alt="Maman exploratrice Nomadly montrant la tablette" width={220} height={320} className="absolute bottom-0 right-0 z-20 h-52 w-auto object-contain drop-shadow-2xl sm:h-72" />
+      <img src={EXPLORATEURS[0].imgPetit} alt="Petit explorateur Nomadly" width={180} height={250} className="absolute bottom-0 left-[13%] z-30 h-36 w-auto object-contain drop-shadow-2xl sm:h-48" />
+      <img src={ASSETS.nomaCompagnon} alt="Noma, le petit crabe Nomadly" width={160} height={160} className="absolute bottom-1 right-[13%] z-30 h-24 w-auto object-contain drop-shadow-xl sm:h-32" />
     </div>
   );
 }
@@ -162,13 +166,13 @@ export default function Home() {
         <div aria-hidden="true" className="absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-[#dce8dd]" />
         <div aria-hidden="true" className="absolute -left-40 top-72 h-80 w-80 rounded-full bg-[#efe0c8]" />
         <svg aria-hidden="true" className="absolute left-[42%] top-24 hidden h-40 w-72 text-[#c75b39]/60 lg:block" viewBox="0 0 300 160" fill="none"><path className="da-route" d="M8 138 C90 30 190 150 292 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><circle cx="292" cy="24" r="6" fill="currentColor"/></svg>
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:pb-20 lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:pb-16 lg:pt-10">
           <div className="da-rise">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#c75b39]/40 bg-white/70 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#a84a2e] shadow-sm"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> Seul · En groupe · En famille</p>
-            <h1 className="mt-6 font-display text-6xl font-black leading-[0.95] tracking-[-0.04em] sm:text-7xl lg:text-8xl">Qui prend <span className="text-[#c75b39]">quoi&nbsp;?</span></h1>
+            <h1 className="mt-6 whitespace-nowrap font-display text-[2.65rem] font-black leading-none tracking-[-0.03em] text-[#174f3a] sm:text-6xl lg:text-[4.2rem]">Qui prend <span className="text-[#c75b39]">quoi&nbsp;?</span></h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d4f45] sm:text-xl">La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.</p>
             <div className="mt-8">
-              <Link to="/preparer" className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#174f3a] px-8 py-4 sm:inline-flex sm:w-auto text-lg font-extrabold text-[#f7f1e5] shadow-xl shadow-[#174f3a]/25 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">Préparer mon voyage <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" /></Link><a href="#avantages" className="ml-0 mt-4 inline-flex min-h-11 items-center font-extrabold text-[#174f3a] underline decoration-[#c75b39] decoration-2 underline-offset-4 sm:ml-5 sm:mt-0">Découvrir Nomadly</a>
+              <Link to="/preparer" className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#174f3a] px-8 py-4 sm:inline-flex sm:w-auto text-lg font-extrabold text-[#f7f1e5] shadow-xl shadow-[#174f3a]/25 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">Créer ma liste gratuite <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" /></Link>
             </div>
             <ul className="mt-7 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
               <li className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 shadow-sm ring-1 ring-[#e2d5bd]"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Gratuit</li>
