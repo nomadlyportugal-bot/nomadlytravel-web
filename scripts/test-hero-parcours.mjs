@@ -3,7 +3,7 @@ let ok = true;
 const check = (nom, condition) => { console.log(`${condition ? 'OK' : 'ÉCHEC'} ${nom}`); if (!condition) ok = false; };
 const home = readFileSync('src/pages/Home.tsx', 'utf8');
 const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
-check('titre tension chargeur', home.includes('Qui prend le chargeur ?') && home.includes('fini les doublons et les oublis'));
+check('titre simple', home.includes('Qui prend quoi ?') && home.includes('Fini les doublons et les oublis') && !home.includes('Qui prend le chargeur'));
 check('vidéo hero conservée âme accueil', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4'));
 check('liste vivante interactive sous hero', home.includes('ListeVivanteHero') && home.includes('aria-pressed={attributions[objet] === r}') && home.includes('progressbar'));
 check('CTA principal unique hero', (home.match(/Créer ma liste gratuite/g) ?? []).length === 1 && !home.includes('Préparer notre voyage'));

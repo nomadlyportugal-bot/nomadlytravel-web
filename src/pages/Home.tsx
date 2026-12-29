@@ -114,9 +114,9 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-10 pt-6 sm:px-6 md:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-12">
           <div>
             <p className="inline-block rounded-full border border-[#c75b39]/50 bg-white/60 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.14em] text-[#a84a2e]">Seul · En groupe · En famille</p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl"><span className="text-[#c75b39]">Qui prend le chargeur ?</span> Qui prend quoi, fini les doublons et les oublis.</h1>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl"><span className="text-[#c75b39]">Qui prend quoi ?</span></h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3d4f45] sm:text-lg">
-              « Moi, je croyais que c’était toi. » Nomadly crée la checklist complète de ton voyage et la répartit entre les voyageurs, chacun sur son téléphone. Seul, en groupe ou en famille, à vélo, en van ou en rando.
+              La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.
             </p>
             <div className="mt-5">
               <Link to="/preparer" className="inline-block rounded-full bg-[#174f3a] px-9 py-4 text-lg font-extrabold text-[#f7f1e5] shadow-xl transition hover:scale-[1.03] hover:bg-[#0f3d2c] motion-reduce:transition-none motion-reduce:hover:scale-100">Créer ma liste gratuite</Link>
