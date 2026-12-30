@@ -126,13 +126,13 @@ export default function Home() {
           </div>
           <CompositionHero />
         </div>
-        <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="hero-wave relative block h-14 w-full text-[#fffdf8] sm:h-20"><path d="M0 52 C240 8 420 88 720 52 C1020 16 1200 82 1440 38 V90 H0Z" fill="currentColor"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="hero-wave relative block h-8 w-full text-[#fffdf8] sm:h-12"><path d="M0 52 C240 8 420 88 720 52 C1020 16 1200 82 1440 38 V90 H0Z" fill="currentColor"/></svg>
       </section>
 
 
       {/* Démo de répartition */}
       <section className="bg-[#fffdf8]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-2">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#a84a2e]">Essaie la répartition</p>
             <h2 className={`${titre} mt-4`}>Un tap, un responsable, zéro doublon.</h2>
