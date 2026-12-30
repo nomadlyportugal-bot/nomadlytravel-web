@@ -20,7 +20,7 @@ check('image Franck nouveau nom anti-cache', home.includes('/images/hero-famille
 check('mouvement réduit respecté', css.includes('prefers-reduced-motion: reduce'));
 check('bouton pause vidéo accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={pause}'));
 check('poster secours vidéo', home.includes('onError') && home.includes('/images/hero-video-poster.webp'));
-check('cadrage vidéo iPad', css.includes('.hero-tablette') && css.includes('object-fit:cover') && css.includes('aspect-ratio:1672/720'));
+check('cadrage vidéo iPad', css.includes('.hero-tablette') && css.includes('object-fit:cover') && css.includes('aspect-ratio:1672/680'));
 check('vidéo originale jamais retirée', home.includes('/videos/nomadly-hero-famille.mp4?v=20261222-corrige'));
 check('build décode la vidéo hors bundle', vite.includes('nomadly-hero-famille.mp4') && vite.includes('videoHeroFamilleBase64'));
 check('service worker laisse passer les plages vidéo', vite.includes("u.pathname.startsWith('/videos/')"));

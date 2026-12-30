@@ -138,7 +138,7 @@ export default function Layout() {
               <CircleUserRound className="h-5 w-5" aria-hidden="true" focusable="false" /> <span className="hidden xl:inline">Compte</span>
             </Link>
             <Link to="/preparer" className="whitespace-nowrap rounded-full bg-[#174f3a] px-3 py-3 text-sm font-extrabold text-[#f7f1e5] shadow-lg shadow-[#174f3a]/20 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f1e5] lg:px-6">
-              Créer notre liste gratuite
+              Préparer notre voyage
             </Link>
           </div>
         </div>

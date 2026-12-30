@@ -49,7 +49,7 @@ function CompositionHero() {
     const art = artRef.current, stage = stageRef.current;
     if (!art || !stage) return;
     const observer = new ResizeObserver(() => {
-      stage.style.transform = `scale(${(art.clientWidth / 1672) * (window.matchMedia('(min-width: 1024px)').matches ? 0.76 : 1)})`;
+      stage.style.transform = `scale(${(art.clientWidth / 1672) * (window.matchMedia('(min-width: 1024px)').matches ? 0.68 : 1)})`;
     });
     observer.observe(art);
     return () => observer.disconnect();
@@ -115,9 +115,9 @@ export default function Home() {
           <div className="da-rise hero-txt">
             <p className="hero-badge inline-flex items-center gap-2 rounded-full border border-[#c75b39]/40 bg-white/70 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#a84a2e] shadow-sm"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> Seul · En groupe · En famille</p>
             <h1 className="hero-title mt-6 whitespace-nowrap text-[2.65rem] font-black leading-none tracking-[-0.03em] text-[#0f5a3c] sm:text-6xl lg:text-[4.4rem]">Qui prend <span className="text-[#e0531c]">quoi&nbsp;?</span></h1>
-            <p className="hero-sub mt-10 max-w-xl text-lg leading-relaxed text-[#3d4f45] sm:text-xl">Une seule liste pour toute la famille. Chacun sait ce qu’il emporte.</p>
+            <p className="hero-sub mt-10 max-w-xl text-lg leading-relaxed text-[#3d4f45] sm:text-xl">La checklist de ton voyage, répartie entre les voyageurs. Fini les doublons et les oublis.</p>
             <div className="hero-cta mt-8">
-              <Link to="/preparer" className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#174f3a] px-8 py-4 sm:inline-flex sm:w-auto text-lg font-extrabold text-[#f7f1e5] shadow-xl shadow-[#174f3a]/25 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">Créer notre liste gratuite <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" /></Link>
+              <Link to="/preparer" className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#174f3a] px-8 py-4 sm:inline-flex sm:w-auto text-lg font-extrabold text-[#f7f1e5] shadow-xl shadow-[#174f3a]/25 transition hover:-translate-y-0.5 hover:bg-[#0f3d2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a84a2e] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0">Créer ma liste gratuite <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" /></Link>
             </div>
             <ul className="hero-pills mt-7 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
               <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Gratuit</li>
@@ -133,7 +133,7 @@ export default function Home() {
 
       {/* Quatre bénéfices maquette, sous le hero */}
       <section className="bg-[#fffdf8]" aria-label="Les bénéfices Nomadly">
-        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-12">
+        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-10">
           {[
             [Globe, 'Voyagez l’esprit léger', 'Une checklist complète et fiable'],
             [Heart, 'Partez en toute sérénité', 'Fini les oublis, vive les vacances !'],
@@ -226,7 +226,7 @@ export default function Home() {
         <div className="mx-auto max-w-4xl px-4 py-14 text-center sm:px-6 sm:py-20">
           <h2 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">Qui prend quoi ?</h2>
           <p className="mt-4 text-lg text-[#dce8dd]">Répartis-la entre les voyageurs avant de partir.</p>
-          <Link to="/preparer" className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#f7f1e5] px-8 py-4 text-lg font-extrabold text-[#174f3a] shadow-xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c75b39] focus-visible:ring-offset-2 focus-visible:ring-offset-[#174f3a] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:inline-flex sm:w-auto">Créer notre liste gratuite <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
+          <Link to="/preparer" className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-[#f7f1e5] px-8 py-4 text-lg font-extrabold text-[#174f3a] shadow-xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c75b39] focus-visible:ring-offset-2 focus-visible:ring-offset-[#174f3a] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:inline-flex sm:w-auto">Créer ma liste gratuite <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
         </div>
       </section>
     </>

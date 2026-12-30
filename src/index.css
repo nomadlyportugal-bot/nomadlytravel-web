@@ -107,11 +107,11 @@
 .hero-title{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08!important;padding-bottom:.08em}
 .hero-wave{position:absolute;left:0;bottom:-1px;z-index:3;pointer-events:none}
 @media(min-width:1024px){
-.hero-wrap{aspect-ratio:1672/720}
+.hero-wrap{aspect-ratio:1672/680}
 .hero-art{position:absolute;inset:0;width:100%}
-.hero-stage{left:24%;top:0}
+.hero-stage{left:31%;top:2%}
 .hero-wrap::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(253,243,228,.97) 0%,rgba(253,243,228,.88) 30%,rgba(253,243,228,.35) 43%,rgba(253,243,228,0) 54%)}
-.hero-txt{position:absolute;left:3.2cqw;top:4.6cqw;padding:0;width:40cqw;background:none}
+.hero-txt{position:absolute;left:3.2cqw;top:3.8cqw;padding:0;width:40cqw;background:none}
 .hero-badge{font-size:.82cqw!important;padding:.45cqw .9cqw!important}
 .hero-title{font-size:4.25cqw!important;margin-top:.65cqw!important}
 .hero-sub{font-size:1.22cqw!important;line-height:1.35!important;margin-top:.8cqw!important;max-width:34cqw}
