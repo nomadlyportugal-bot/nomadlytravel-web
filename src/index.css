@@ -95,8 +95,8 @@
 .hero-art { position: relative; width: 140%; margin-left: -40%; aspect-ratio: 1032 / 645; overflow: hidden; }
 @media (min-width: 1024px) { .hero-art { width: 100%; margin-left: 0; } }
 .hero-stage { position: absolute; left: 0; top: 0; width: 1032px; height: 645px; transform-origin: 0 0; }
-.hero-stage > img { display: block; width: 640px; height: 645px; object-fit: cover; object-position: left center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
-.hero-tablette { position: absolute; left: 540px; top: 150px; width: 470px; height: 355px; border: 14px solid #111814; border-radius: 28px; overflow: hidden; background: #000; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(20,35,29,.35); }
+.hero-stage { background: linear-gradient(180deg,#8fd0f2 0%,#bfe7f7 42%,#7fc7dd 68%,#3d9db8 100%); } .hero-stage > img { display: block; width: 560px; height: 645px; object-fit: cover; object-position: left center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
+.hero-tablette { position: absolute; left: 500px; top: 215px; width: 500px; height: 375px; border: 14px solid #111814; border-radius: 28px; overflow: hidden; background: #000; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(20,35,29,.35); }
 .hero-tablette video, .hero-tablette > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-tablette-bouton { position: absolute; left: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgba(15, 90, 60, 0.92); color: #fdf3e4; box-shadow: 0 10px 24px rgba(20, 35, 29, 0.35); }
 .hero-tablette-bouton svg { width: 24px; height: 24px; }
@@ -107,7 +107,7 @@
 .hero-txt{position:relative;z-index:2;padding:6.5rem 1rem 1rem}
 .hero-title{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.02em}
 @media(min-width:1024px){
-.hero-wrap{aspect-ratio:1672/560}
+.hero-wrap{aspect-ratio:1672/540}
 .hero-art{position:absolute;right:0;top:0;width:61.72%;margin:0}
 .hero-txt{position:absolute;left:3.2cqw;top:9.2cqw;padding:0;width:38cqw}
 .hero-badge{font-size:1cqw!important;padding:.5cqw 1cqw!important}
