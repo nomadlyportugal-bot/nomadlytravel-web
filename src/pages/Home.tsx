@@ -9,34 +9,39 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 const section = 'mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20';
 const titre = 'font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-[#14231d] sm:text-5xl';
 
-/** Vidéo hero : âme de la page accueil, décision Franck 29 déc. 2026.
- * Lecture automatique silencieuse seulement si l'appareil ne demande ni
- * réduction des mouvements ni économie de données ; poster et bouton
- * restent visibles. La preuve liste vivante vit sous le hero. */
-function DemoTelephoneNomadly() {
+/** Vidéo originale Nomadly, âme de la page d’accueil, décision stricte
+ * de Franck : ne jamais la retirer ni la remplacer par une démo. Elle
+ * tourne dans la tablette montrée par la famille, en lecture automatique
+ * silencieuse, avec poster de secours et bouton pause discret. */
+function VideoHeroNomadly() {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [pause, setPause] = useState(false);
+  const [erreur, setErreur] = useState(false);
+  const basculer = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) { void video.play().catch(() => setPause(true)); setPause(false); }
+    else { video.pause(); setPause(true); }
+  };
   return (
-    <div className={`hero-phone-screen ${pause ? 'demo-pause' : ''}`} aria-label="Démo Nomadly : Passeports ajouté, attribué à Papa, puis coché">
-      <div className="demo-app">
-        <div className="demo-head"><strong>Nomadly</strong><span>Qui prend quoi ?</span></div>
-        <div className="demo-counter"><span className="demo-count demo-count-0">0 sur 3 répartis</span><span className="demo-count demo-count-1">1 sur 3 répartis</span><span className="demo-count demo-count-2">1 sur 3 prêts</span></div>
-        <div className="demo-progress"><i /></div>
-        <div className="demo-row demo-row-maman"><span className="demo-check" /><b>Trousse de secours</b><em>Maman</em></div>
-        <div className="demo-row demo-row-passeports"><span className="demo-check"><Check aria-hidden="true" /></span><b>Passeports</b><em className="demo-papa">Papa</em></div>
-        <div className="demo-row demo-row-chargeur"><span className="demo-check" /><b>Chargeur</b><em>À répartir</em></div>
-        <div className="demo-add">+ Ajouter Passeports</div>
-      </div>
-      <button type="button" onClick={() => setPause(!pause)} aria-label={pause ? 'Relancer la démo Nomadly' : 'Mettre la démo Nomadly en pause'} aria-pressed={pause} className="hero-phone-bouton">
-        {pause ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      </button>
+    <div className="hero-tablette">
+      {erreur ? (
+        <img src="/images/hero-video-poster.webp" alt="Famille Nomadly préparant son voyage" width={300} height={640} />
+      ) : (
+        <video ref={videoRef} src="/videos/nomadly-hero-famille.mp4?v=20261222-corrige" poster="/images/hero-video-poster.webp" width={960} height={540} autoPlay muted loop playsInline preload="auto" aria-label="Vidéo originale Nomadly : la famille prépare son voyage" onCanPlay={(e) => { if (!pause) void e.currentTarget.play().catch(() => {}); }} onError={() => setErreur(true)} />
+      )}
+      {!erreur ? (
+        <button type="button" onClick={basculer} aria-label={pause ? 'Relancer la vidéo Nomadly' : 'Mettre la vidéo Nomadly en pause'} aria-pressed={pause} className="hero-tablette-bouton">
+          {pause ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
+      ) : null}
     </div>
   );
 }
 
 
 /** Hero droite, méthode maquette : scène famille recadrée, vidéo
- * originale Nomadly en perspective dans l'écran du téléphone tenu
- * par la famille. Stage 1032x645 mis à l'échelle du conteneur. */
+ * originale Nomadly dans la grande tablette montrée par la famille. Stage 1032x645 mis à l'échelle du conteneur. */
 function CompositionHero() {
   const artRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -50,10 +55,10 @@ function CompositionHero() {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={artRef} className="hero-art" aria-label="Famille Nomadly en voyage montrant le téléphone Qui prend quoi">
+    <div ref={artRef} className="hero-art" aria-label="Famille Nomadly en voyage montrant la tablette Qui prend quoi">
       <div ref={stageRef} className="hero-stage">
         <img src="/images/hero-scene-famille.webp" alt="Famille en voyage montrant l’application Nomadly" width={1032} height={645} fetchPriority="high" />
-        <DemoTelephoneNomadly />
+        <VideoHeroNomadly />
       </div>
     </div>
   );

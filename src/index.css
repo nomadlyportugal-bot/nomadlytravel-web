@@ -96,11 +96,11 @@
 @media (min-width: 1024px) { .hero-art { width: 100%; margin-left: 0; } }
 .hero-stage { position: absolute; left: 0; top: 0; width: 1032px; height: 645px; transform-origin: 0 0; }
 .hero-stage > img { display: block; width: 1032px; height: 645px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
-.hero-phone-screen { position: absolute; left: 0; top: 0; width: 300px; height: 640px; border-radius: 38px; overflow: hidden; background: #fffdf8; transform-origin: 0 0; transform: matrix3d(0.57532443, 0.02959916, 0, -0.00009715, -0.25591114, 0.46260023, 0, -0.00025090, 0, 0, 1, 0, 607, 195, 0, 1); }
-.hero-phone-screen video, .hero-phone-screen > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hero-phone-bouton { position: absolute; left: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgba(15, 90, 60, 0.92); color: #fdf3e4; box-shadow: 0 10px 24px rgba(20, 35, 29, 0.35); }
-.hero-phone-bouton svg { width: 24px; height: 24px; }
-.hero-phone-bouton:focus-visible { outline: 3px solid #e0531c; outline-offset: 2px; }
+.hero-tablette { position: absolute; left: 565px; top: 170px; width: 430px; height: 330px; border: 14px solid #111814; border-radius: 28px; overflow: hidden; background: #000; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(20,35,29,.35); }
+.hero-tablette video, .hero-tablette > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-tablette-bouton { position: absolute; left: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgba(15, 90, 60, 0.92); color: #fdf3e4; box-shadow: 0 10px 24px rgba(20, 35, 29, 0.35); }
+.hero-tablette-bouton svg { width: 24px; height: 24px; }
+.hero-tablette-bouton:focus-visible { outline: 3px solid #e0531c; outline-offset: 2px; }
 
 .hero-page{container-type:inline-size;position:relative;overflow:hidden;background:#fdf3e4;color:#143c2e}
 .hero-wrap{position:relative;max-width:1672px;margin:auto}
@@ -118,28 +118,6 @@
 .hero-pills li{border-radius:1.2cqw!important;padding:.75cqw .9cqw!important;line-height:1.15}
 .hero-wave{position:absolute;left:0;right:0;bottom:-1px;height:3.2cqw!important}
 }
-.demo-app{height:100%;background:#fffdf8;color:#143c2e;padding:34px 24px;font-family:"Nunito Sans",sans-serif}
-.demo-head strong{display:block;font-size:34px;color:#0f5a3c}.demo-head span{font-size:24px;font-weight:800}
-.demo-counter{position:relative;height:42px;margin-top:28px;background:#dcebdd;border-radius:999px;font-size:20px;font-weight:900;color:#174f3a}
-.demo-count{position:absolute;inset:8px 0;text-align:center;opacity:0;animation:demo-count 7s infinite}
-.demo-count-0{animation-delay:0s}.demo-count-1{animation-delay:0s}.demo-count-2{animation-delay:0s}
-.demo-progress{height:12px;background:#efe0c8;border-radius:99px;overflow:hidden;margin:18px 0 26px}.demo-progress i{display:block;height:100%;width:33%;background:#174f3a;border-radius:99px;animation:demo-progress 7s infinite}
-.demo-row{display:flex;align-items:center;gap:14px;background:#f7f1e5;border-radius:22px;padding:20px 18px;margin-bottom:16px;font-size:22px}
-.demo-row b{flex:1}.demo-row em{font-style:normal;background:#efe0c8;border-radius:99px;padding:7px 12px;font-size:17px;font-weight:900}
-.demo-check{width:30px;height:30px;border:3px solid #174f3a;border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;flex:none}.demo-check svg{width:22px;height:22px;opacity:0;animation:demo-check 7s infinite}
-.demo-row-passeports{opacity:0;transform:translateY(18px);animation:demo-add-row 7s infinite}.demo-papa{opacity:0;transform:scale(.7);animation:demo-papa 7s infinite}
-.demo-add{margin-top:24px;text-align:center;background:#174f3a;color:#fdf3e4;border-radius:99px;padding:18px;font-size:22px;font-weight:900;animation:demo-button 7s infinite}
-.demo-pause *{animation-play-state:paused!important}
-@keyframes demo-button{0%,18%{opacity:1;transform:scale(1)}24%,88%{opacity:.25;transform:scale(.97)}100%{opacity:1}}
-@keyframes demo-add-row{0%,20%{opacity:0;transform:translateY(18px)}30%,92%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes demo-papa{0%,42%{opacity:0;transform:scale(.7)}52%,92%{opacity:1;transform:scale(1)}100%{opacity:0}}
-@keyframes demo-check{0%,64%{opacity:0}74%,92%{opacity:1}100%{opacity:0}}
-@keyframes demo-progress{0%,42%{width:33%}52%,100%{width:66%}}
-@keyframes demo-count{0%,42%{opacity:0}52%,92%{opacity:1}100%{opacity:0}}
-.demo-count-0{animation-name:demo-count0}.demo-count-2{animation-name:demo-count2}
-@keyframes demo-count0{0%,42%{opacity:1}52%,100%{opacity:0}}
-@keyframes demo-count2{0%,64%{opacity:0}74%,92%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.demo-app *{animation:none!important}.demo-row-passeports,.demo-papa,.demo-check svg,.demo-count-2{opacity:1!important;transform:none!important}.demo-count-0,.demo-count-1{opacity:0!important}.demo-progress i{width:66%}}
 
 /* Titres accueil : aucun chevauchement */
 .hero-title{line-height:1.08!important;padding-bottom:.08em}
