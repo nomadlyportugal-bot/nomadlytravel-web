@@ -105,16 +105,17 @@
 .hero-tablette-bouton:focus-visible{outline:3px solid #e0531c;outline-offset:2px}
 .hero-txt{position:relative;z-index:2;padding:6.5rem 1rem 1.5rem;background:linear-gradient(180deg,#fdf3e4 78%,rgba(253,243,228,0))}
 .hero-title{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08!important;padding-bottom:.08em}
-.hero-wave{display:none}
+.hero-wave{position:absolute;left:0;bottom:-1px;z-index:3;pointer-events:none}
 @media(min-width:1024px){
-.hero-wrap{aspect-ratio:1672/941}
+.hero-wrap{aspect-ratio:1672/720}
 .hero-art{position:absolute;inset:0;width:100%}
+.hero-stage{left:24%;top:0}
 .hero-wrap::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(253,243,228,.97) 0%,rgba(253,243,228,.88) 30%,rgba(253,243,228,.35) 43%,rgba(253,243,228,0) 54%)}
-.hero-txt{position:absolute;left:3.2cqw;top:8.2cqw;padding:0;width:39cqw;background:none}
+.hero-txt{position:absolute;left:3.2cqw;top:4.6cqw;padding:0;width:40cqw;background:none}
 .hero-badge{font-size:.82cqw!important;padding:.45cqw .9cqw!important}
-.hero-title{font-size:4.55cqw!important;margin-top:.7cqw!important}
-.hero-sub{font-size:1.32cqw!important;line-height:1.35!important;margin-top:1cqw!important;max-width:33cqw}
-.hero-cta{margin-top:1.7cqw!important}.hero-cta a{font-size:1.45cqw!important;padding:1.15cqw 2.1cqw!important;min-height:0!important}
-.hero-pills{position:relative;z-index:3;display:flex!important;flex-wrap:nowrap!important;gap:.7cqw!important;margin-top:1.1cqw!important;font-size:.8cqw!important}
-.hero-pills li{border-radius:9999px!important;padding:.65cqw .9cqw!important;line-height:1.15;white-space:nowrap}
+.hero-title{font-size:4.25cqw!important;margin-top:.65cqw!important}
+.hero-sub{font-size:1.22cqw!important;line-height:1.35!important;margin-top:.8cqw!important;max-width:34cqw}
+.hero-cta{margin-top:1.35cqw!important}.hero-cta a{font-size:1.32cqw!important;padding:1cqw 2cqw!important;min-height:0!important}
+.hero-pills{position:relative;z-index:3;display:flex!important;flex-wrap:wrap!important;gap:.55cqw!important;margin-top:.95cqw!important;font-size:.76cqw!important;max-width:40cqw}
+.hero-pills li{border-radius:1cqw!important;padding:.6cqw .85cqw!important;line-height:1.15;white-space:normal}.hero-pills li:last-child{max-width:15.5cqw}
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pause, Play, ShieldCheck, Users, Check, ArrowRight, Star } from 'lucide-react';
+import { Pause, Play, ShieldCheck, Users, Check, ArrowRight, Star, Globe, Heart, Plane } from 'lucide-react';
 const AccesVoyageurs = lazy(() => import('@/components/AccesVoyageurs'));
 const Chargement = () => <p className="rounded-3xl border border-[#e2d5bd] bg-white p-6 font-semibold text-[#5d6d63]">Chargement de ton voyage…</p>;
 import { FAQ } from '@/data/content';
@@ -49,7 +49,7 @@ function CompositionHero() {
     const art = artRef.current, stage = stageRef.current;
     if (!art || !stage) return;
     const observer = new ResizeObserver(() => {
-      stage.style.transform = `scale(${art.clientWidth / 1672})`;
+      stage.style.transform = `scale(${(art.clientWidth / 1672) * (window.matchMedia('(min-width: 1024px)').matches ? 0.76 : 1)})`;
     });
     observer.observe(art);
     return () => observer.disconnect();
@@ -122,6 +122,7 @@ export default function Home() {
             <ul className="hero-pills mt-7 flex flex-wrap gap-2 text-sm font-bold text-[#174f3a]" aria-label="Conditions d’utilisation">
               <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Gratuit</li>
               <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><Users className="h-4 w-4" aria-hidden="true" /> Sans compte possible</li>
+              <li className="inline-flex items-center gap-2 rounded-full bg-[#dcebdd] px-3.5 py-2"><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" /> Enfants jamais visibles par des inconnus</li>
             </ul>
           </div>
           <CompositionHero />
@@ -129,6 +130,27 @@ export default function Home() {
         <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="hero-wave relative block h-8 w-full text-[#fffdf8] sm:h-12"><path d="M0 52 C240 8 420 88 720 52 C1020 16 1200 82 1440 38 V90 H0Z" fill="currentColor"/></svg>
       </section>
 
+
+      {/* Quatre bénéfices maquette, sous le hero */}
+      <section className="bg-[#fffdf8]" aria-label="Les bénéfices Nomadly">
+        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-12">
+          {[
+            [Globe, 'Voyagez l’esprit léger', 'Une checklist complète et fiable'],
+            [Heart, 'Partez en toute sérénité', 'Fini les oublis, vive les vacances !'],
+            [Users, 'Pour tous les voyageurs', 'En famille, entre amis ou en solo'],
+            [Plane, 'Partout dans le monde', 'De nouvelles aventures vous attendent'],
+          ].map(([Icone, titreBenefice, texte]) => {
+            const IconeBenefice = Icone as typeof Globe;
+            return (
+              <li key={titreBenefice as string} className="px-4 lg:border-l lg:border-[#e2d5bd] lg:first:border-l-0">
+                <IconeBenefice className="mx-auto h-9 w-9 text-[#174f3a]" strokeWidth={1.6} aria-hidden="true" />
+                <h2 className="mt-4 font-display text-[1.65rem] font-extrabold leading-tight text-[#14231d]">{titreBenefice as string}</h2>
+                <p className="mt-2 leading-relaxed text-[#5d6d63]">{texte as string}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       {/* Démo de répartition */}
       <section className="bg-[#fffdf8]">
