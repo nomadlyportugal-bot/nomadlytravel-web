@@ -41,7 +41,7 @@ function VideoHeroNomadly() {
 
 
 /** Hero droite, méthode maquette : scène famille recadrée, vidéo
- * originale Nomadly dans la grande tablette montrée par la famille. Stage panoramique 1672x656 mis à l'échelle du conteneur. */
+ * originale Nomadly dans la grande tablette montrée par la famille. Stage pleine largeur 1672x941 mis à l'échelle du conteneur. */
 function CompositionHero() {
   const artRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -57,7 +57,7 @@ function CompositionHero() {
   return (
     <div ref={artRef} className="hero-art" aria-label="Famille Nomadly en voyage montrant la tablette Qui prend quoi">
       <div ref={stageRef} className="hero-stage">
-        <img src="/images/hero-scene-famille.webp" alt="Famille en voyage montrant l’application Nomadly" width={1672} height={656} fetchPriority="high" />
+        <img src="/images/hero-scene-famille.webp" alt="Famille en voyage montrant l’application Nomadly" width={1672} height={941} fetchPriority="high" />
         <VideoHeroNomadly />
       </div>
     </div>
