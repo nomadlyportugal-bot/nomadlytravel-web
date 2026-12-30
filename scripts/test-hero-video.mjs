@@ -15,7 +15,7 @@ const video = correspondance ? Buffer.from(correspondance[1], 'base64') : Buffer
 
 check('vidéo originale téléphone hero', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4') && home.includes('autoPlay') && home.includes('muted') && home.includes('loop') && home.includes('playsInline') && home.includes('hero-video-poster') && !home.includes('DemoTelephoneNomadly'));
 check('aucune démo HTML téléphone', !home.includes('DemoTelephoneNomadly') && !css.includes('.demo-app'));
-check('vidéo calée écran tablette image Franck', css.includes('left:51.8%') && css.includes('top:42%') && css.includes('width:29.5%') && css.includes('height:47%') && css.includes('border-radius:12px'));
+check('vidéo calée écran tablette image Franck', css.includes('left:54.8%') && css.includes('top:48.5%') && css.includes('width:29%') && css.includes('height:49%') && css.includes('border-radius:12px'));
 check('image Franck nouveau nom anti-cache', home.includes('/images/hero-famille-tablette-franck2.webp') && !home.includes('/images/hero-scene-famille.webp'));
 check('mouvement réduit respecté', css.includes('prefers-reduced-motion: reduce'));
 check('bouton pause vidéo accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={pause}'));
