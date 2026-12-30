@@ -91,32 +91,30 @@
   .da-card { transition: none; } .da-card:hover { transform: none; }
 }
 
-/* Hero maquette : scène famille droite, vidéo en perspective téléphone. */
-.hero-art { position: relative; width: 100%; margin: 0; aspect-ratio: 1672 / 941; overflow: hidden; }
-.hero-stage { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; }
-.hero-stage > img { display: block; width: 1672px; height: 941px; object-fit: contain; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%); mask-image: linear-gradient(90deg, transparent, #000 4%); }
-.hero-tablette { position: absolute; left: 56.1%; top: 45.2%; width: 25.5%; height: 37.3%; border: 0; border-radius: 18px; overflow: hidden; background: #000; transform: rotate(1.2deg); }
-.hero-tablette video, .hero-tablette > img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: inherit; }
-.hero-tablette-bouton { position: absolute; left: 14px; bottom: 14px; width: 52px; height: 52px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgba(15, 90, 60, 0.92); color: #fdf3e4; box-shadow: 0 10px 24px rgba(20, 35, 29, 0.35); }
-.hero-tablette-bouton svg { width: 24px; height: 24px; }
-.hero-tablette-bouton:focus-visible { outline: 3px solid #e0531c; outline-offset: 2px; }
-
-.hero-page{container-type:inline-size;position:relative;overflow:hidden;background:linear-gradient(90deg,#fdf3e4 0 42%,#a8d8f0 58% 100%);color:#143c2e}
+/* Hero maquette panoramique : image pleine largeur 1672x656, texte gauche
+   sur fondu crème, menu intégré au ciel, vidéo originale dans l’iPad. */
+.hero-page{container-type:inline-size;position:relative;overflow:hidden;background:#fdf3e4;color:#143c2e}
 .hero-wrap{position:relative;max-width:1672px;margin:auto}
-.hero-txt{position:relative;z-index:2;padding:6.5rem 1rem 1rem}
-.hero-title{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.02em}
+.hero-art{position:relative;width:100%;margin:0;aspect-ratio:1672/656;overflow:hidden}
+.hero-stage{position:absolute;left:0;top:0;width:1672px;height:656px;transform-origin:0 0}
+.hero-stage>img{display:block;width:1672px;height:656px;object-fit:cover}
+.hero-tablette{position:absolute;left:66.8%;top:64.5%;width:15.5%;height:33%;border:0;border-radius:12px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 2px rgba(0,0,0,.85)}
+.hero-tablette video,.hero-tablette>img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:inherit}
+.hero-tablette-bouton{position:absolute;left:12px;bottom:12px;width:48px;height:48px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(15,90,60,.92);color:#fdf3e4;box-shadow:0 10px 24px rgba(20,35,29,.35)}
+.hero-tablette-bouton svg{width:22px;height:22px}
+.hero-tablette-bouton:focus-visible{outline:3px solid #e0531c;outline-offset:2px}
+.hero-txt{position:relative;z-index:2;padding:6.5rem 1rem 1.5rem;background:linear-gradient(180deg,#fdf3e4 78%,rgba(253,243,228,0))}
+.hero-title{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08!important;padding-bottom:.08em}
+.hero-wave{display:none}
 @media(min-width:1024px){
-.hero-wrap{aspect-ratio:1672/560}
-.hero-art{position:absolute;right:0;top:0;width:58%;margin:0}
-.hero-txt{position:absolute;left:3.2cqw;top:7.4cqw;padding:0;width:38cqw}
-.hero-badge{font-size:1cqw!important;padding:.5cqw 1cqw!important}
-.hero-title{font-size:4.7cqw!important;margin-top:.6cqw!important}
-.hero-sub{font-size:1.4cqw!important;line-height:1.35!important;margin-top:1.2cqw!important;max-width:34cqw}
-.hero-cta{margin-top:2cqw!important}.hero-cta a{font-size:1.55cqw!important;padding:1.3cqw 2.3cqw!important;min-height:0!important}
-.hero-pills{position:relative;z-index:3;display:grid!important;grid-template-columns:auto auto 1fr;flex-wrap:nowrap!important;gap:.9cqw!important;margin-top:1.2cqw!important;font-size:.82cqw!important}
-.hero-pills li{border-radius:1.2cqw!important;padding:.75cqw .9cqw!important;line-height:1.15}
-.hero-wave{position:absolute;left:0;right:0;bottom:-1px;height:2cqw!important;z-index:1}
+.hero-wrap{aspect-ratio:1672/656}
+.hero-art{position:absolute;inset:0;width:100%}
+.hero-wrap::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(253,243,228,.97) 0%,rgba(253,243,228,.88) 30%,rgba(253,243,228,.35) 43%,rgba(253,243,228,0) 54%)}
+.hero-txt{position:absolute;left:3.2cqw;top:8.2cqw;padding:0;width:39cqw;background:none}
+.hero-badge{font-size:.82cqw!important;padding:.45cqw .9cqw!important}
+.hero-title{font-size:4.55cqw!important;margin-top:.7cqw!important}
+.hero-sub{font-size:1.32cqw!important;line-height:1.35!important;margin-top:1cqw!important;max-width:33cqw}
+.hero-cta{margin-top:1.7cqw!important}.hero-cta a{font-size:1.45cqw!important;padding:1.15cqw 2.1cqw!important;min-height:0!important}
+.hero-pills{position:relative;z-index:3;display:flex!important;flex-wrap:nowrap!important;gap:.7cqw!important;margin-top:1.1cqw!important;font-size:.8cqw!important}
+.hero-pills li{border-radius:9999px!important;padding:.65cqw .9cqw!important;line-height:1.15;white-space:nowrap}
 }
-
-/* Titres accueil : aucun chevauchement */
-.hero-title{line-height:1.08!important;padding-bottom:.08em}

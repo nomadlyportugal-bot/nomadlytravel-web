@@ -15,11 +15,11 @@ const video = correspondance ? Buffer.from(correspondance[1], 'base64') : Buffer
 
 check('vidéo originale téléphone hero', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4') && home.includes('autoPlay') && home.includes('muted') && home.includes('loop') && home.includes('playsInline') && home.includes('hero-video-poster') && !home.includes('DemoTelephoneNomadly'));
 check('aucune démo HTML téléphone', !home.includes('DemoTelephoneNomadly') && !css.includes('.demo-app'));
-check('inclinaison téléphone', css.includes('rotate(1.2deg)'));
+check('vidéo calée écran iPad panel', css.includes('left:66.8%') && css.includes('top:64.5%') && css.includes('width:15.5%') && css.includes('height:33%'));
 check('mouvement réduit respecté', css.includes('prefers-reduced-motion: reduce'));
 check('bouton pause vidéo accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={pause}'));
 check('poster secours vidéo', home.includes('onError') && home.includes('/images/hero-video-poster.webp'));
-check('cadrage centre mobile', css.includes('.hero-tablette') && css.includes('object-fit: cover') && css.includes('rotate(1.2deg)'));
+check('cadrage vidéo iPad', css.includes('.hero-tablette') && css.includes('object-fit:cover') && css.includes('aspect-ratio:1672/656'));
 check('vidéo originale jamais retirée', home.includes('/videos/nomadly-hero-famille.mp4?v=20261222-corrige'));
 check('build décode la vidéo hors bundle', vite.includes('nomadly-hero-famille.mp4') && vite.includes('videoHeroFamilleBase64'));
 check('service worker laisse passer les plages vidéo', vite.includes("u.pathname.startsWith('/videos/')"));
