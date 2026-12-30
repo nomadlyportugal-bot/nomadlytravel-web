@@ -15,6 +15,7 @@ check('bénéfices maquette sous hero avant démo', home.includes('Voyagez l’e
 check('boutons et sous-titre maquette', layout.includes('Préparer notre voyage') && (home.match(/Créer ma liste gratuite/g) ?? []).length === 2 && !home.includes('Créer notre liste gratuite'));
 check('badges maquette complets', home.includes('Gratuit') && home.includes('Sans compte possible') && home.includes('Enfants jamais visibles par des inconnus'));
 check('scène hero entière compacte droite', css.includes('.hero-stage{left:31%;top:2%}') && home.includes('? 0.68 : 1'));
+check('badge hero sous slogan logo et bénéfices maquette lisibles', css.includes('top:5.1cqw') && home.includes('text-[clamp(1.2rem,1.45vw,1.55rem)]') && home.includes('h-8 w-8') && !home.includes('text-[1.65rem]'));
 check('aperçu enfant bouton', home.includes('Ton enfant prépare avec Noma') && home.includes('Découvrir l’Espace enfant'));
 check('trois étapes', ['Crée ta liste','Répartis','Chacun coche sa part'].every(c=>home.includes(c)));
 check('prix gratuit faq courte cta final', home.includes('Nomadly web est gratuit') && home.includes('FAQ.slice(0, 4)') && home.includes('CTA final'));

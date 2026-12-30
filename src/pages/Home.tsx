@@ -133,7 +133,7 @@ export default function Home() {
 
       {/* Quatre bénéfices maquette, sous le hero */}
       <section className="bg-[#fffdf8]" aria-label="Les bénéfices Nomadly">
-        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-10">
+        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-8">
           {[
             [Globe, 'Voyagez l’esprit léger', 'Une checklist complète et fiable'],
             [Heart, 'Partez en toute sérénité', 'Fini les oublis, vive les vacances !'],
@@ -143,9 +143,9 @@ export default function Home() {
             const IconeBenefice = Icone as typeof Globe;
             return (
               <li key={titreBenefice as string} className="px-4 lg:border-l lg:border-[#e2d5bd] lg:first:border-l-0">
-                <IconeBenefice className="mx-auto h-9 w-9 text-[#174f3a]" strokeWidth={1.6} aria-hidden="true" />
-                <h2 className="mt-4 font-display text-[1.65rem] font-extrabold leading-tight text-[#14231d]">{titreBenefice as string}</h2>
-                <p className="mt-2 leading-relaxed text-[#5d6d63]">{texte as string}</p>
+                <IconeBenefice className="mx-auto h-8 w-8 text-[#174f3a]" strokeWidth={1.6} aria-hidden="true" />
+                <h2 className="mt-3 font-display text-[clamp(1.2rem,1.45vw,1.55rem)] font-extrabold leading-[1.15] text-[#14231d]">{titreBenefice as string}</h2>
+                <p className="mt-1.5 text-[clamp(0.9rem,1vw,1rem)] leading-relaxed text-[#5d6d63]">{texte as string}</p>
               </li>
             );
           })}
