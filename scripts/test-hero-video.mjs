@@ -15,8 +15,8 @@ const video = correspondance ? Buffer.from(correspondance[1], 'base64') : Buffer
 
 check('vidéo originale téléphone hero', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4') && home.includes('autoPlay') && home.includes('muted') && home.includes('loop') && home.includes('playsInline') && home.includes('hero-video-poster') && !home.includes('DemoTelephoneNomadly'));
 check('aucune démo HTML téléphone', !home.includes('DemoTelephoneNomadly') && !css.includes('.demo-app'));
-check('vidéo calée écran tablette image Franck', css.includes('left:54.8%') && css.includes('top:48.5%') && css.includes('width:29%') && css.includes('height:49%') && css.includes('border-radius:12px'));
-check('image Franck nouveau nom anti-cache', home.includes('/images/hero-famille-tablette-franck2.webp') && !home.includes('/images/hero-scene-famille.webp'));
+check('vidéo calée écran tablette image Franck', css.includes('left:51%') && css.includes('top:41%') && css.includes('width:31%') && css.includes('height:50%') && css.includes('z-index:1') && css.includes('.hero-image-transparente') && css.includes('z-index:2') && css.includes('pointer-events:none') && home.indexOf('<VideoHeroNomadly />') < home.indexOf('hero-image-transparente') && css.includes('border-radius:12px'));
+check('image Franck nouveau nom anti-cache', home.includes('/images/hero-famille-tablette-franck4.webp') && !home.includes('/images/hero-scene-famille.webp'));
 check('mouvement réduit respecté', css.includes('prefers-reduced-motion: reduce'));
 check('bouton pause vidéo accessible', home.includes('Mettre la vidéo Nomadly en pause') && home.includes('aria-pressed={pause}'));
 check('poster secours vidéo', home.includes('onError') && home.includes('/images/hero-video-poster.webp'));
