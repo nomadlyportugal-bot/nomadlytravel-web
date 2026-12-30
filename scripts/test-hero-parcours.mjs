@@ -4,7 +4,7 @@ const check = (nom, condition) => { console.log(`${condition ? 'OK' : 'ÉCHEC'} 
 const home = readFileSync('src/pages/Home.tsx', 'utf8');
 const quiz = readFileSync('src/components/Quiz.tsx', 'utf8');
 check('titre simple', home.includes('Qui prend quoi ?') && home.includes('Une seule liste pour toute la famille') && !home.includes('Qui prend le chargeur'));
-check('vidéo hero conservée âme accueil', home.includes('<DemoTelephoneNomadly />') && home.includes('Passeports') && home.includes('Papa'));
+check('vidéo hero conservée âme accueil', home.includes('<VideoHeroNomadly />') && home.includes('/videos/nomadly-hero-famille.mp4') && home.includes('autoPlay') && home.includes('muted') && home.includes('loop') && home.includes('playsInline') && home.includes('hero-video-poster') && !home.includes('DemoTelephoneNomadly'));
 check('liste vivante interactive sous hero', home.includes('ListeVivanteHero') && home.includes('aria-pressed={attributions[objet] === r}') && home.includes('progressbar'));
 check('CTA hero et final seulement', (home.match(/Créer notre liste gratuite/g) ?? []).length === 2 && (home.match(/Préparer notre voyage/g) ?? []).length === 0);
 check('aperçu enfant après étapes', home.indexOf('Trois étapes') < home.indexOf('Ton enfant prépare avec Noma'));
