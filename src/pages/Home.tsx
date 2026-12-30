@@ -57,7 +57,7 @@ function CompositionHero() {
   return (
     <div ref={artRef} className="hero-art" aria-label="Famille Nomadly en voyage montrant la tablette Qui prend quoi">
       <div ref={stageRef} className="hero-stage">
-        <img src="/images/hero-scene-famille.webp" alt="Famille en voyage montrant l’application Nomadly" width={1672} height={941} fetchPriority="high" />
+        <img src="/images/hero-famille-tablette-franck.webp" alt="Famille en voyage montrant l’application Nomadly" width={1672} height={941} fetchPriority="high" />
         <VideoHeroNomadly />
       </div>
     </div>
