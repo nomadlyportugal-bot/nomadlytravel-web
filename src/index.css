@@ -98,7 +98,7 @@
 .hero-art{position:relative;width:100%;margin:0;aspect-ratio:1672/941;overflow:hidden}
 .hero-stage{position:absolute;left:0;top:0;width:1672px;height:941px;transform-origin:0 0}
 .hero-stage>img{display:block;width:1672px;height:941px;object-fit:cover}
-.hero-tablette{position:absolute;left:55.5%;top:49.5%;width:21.5%;height:39%;border:0;border-radius:10px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 3px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.55)}
+.hero-tablette{position:absolute;left:62.5%;top:63%;width:21%;height:35%;border:0;border-radius:10px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 3px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.55)}
 .hero-tablette video,.hero-tablette>img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:inherit}
 .hero-tablette-bouton{position:absolute;left:12px;bottom:12px;width:48px;height:48px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(15,90,60,.92);color:#fdf3e4;box-shadow:0 10px 24px rgba(20,35,29,.35)}
 .hero-tablette-bouton svg{width:22px;height:22px}
