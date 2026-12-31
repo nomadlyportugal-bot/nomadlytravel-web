@@ -16,6 +16,7 @@ check('boutons et sous-titre maquette', layout.includes('Préparer notre voyage'
 check('badges maquette complets', home.includes('Gratuit') && home.includes('Sans compte possible') && home.includes('Enfants jamais visibles par des inconnus'));
 check('scène hero entière compacte droite', css.includes('.hero-stage{left:26%;top:-1cqw}') && home.includes('? 0.70 : 1.32') && css.includes('left:-32%'));
 check('badge hero sous slogan logo et bénéfices maquette lisibles', css.includes('top:6.3cqw') && css.includes('font-size:5.55cqw') && css.includes('font-size:1.55cqw') && home.includes('text-[clamp(1.35rem,1.65vw,1.85rem)]') && home.includes('h-9 w-9') && !home.includes('text-[1.65rem]'));
+check('identité hero ciel vague organique accents', home.includes('hero-sky') && home.includes('hero-spark-a') && css.includes('linear-gradient(145deg,#dff3fb') && css.includes('border-radius:52% 0 0 46%') && css.includes('text-decoration-color:#c75b39') && css.includes('box-shadow:0 16px 34px'));
 check('aperçu enfant bouton', home.includes('Ton enfant prépare avec Noma') && home.includes('Découvrir l’Espace enfant'));
 check('trois étapes', ['Crée ta liste','Répartis','Chacun coche sa part'].every(c=>home.includes(c)));
 check('prix gratuit faq courte cta final', home.includes('Nomadly web est gratuit') && home.includes('FAQ.slice(0, 4)') && home.includes('CTA final'));

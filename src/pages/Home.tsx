@@ -112,6 +112,7 @@ export default function Home() {
       {/* Hero DA : vidéo centrale, personnages existants, slogan simple. */}
       <section className="hero-page">
         <div className="hero-wrap">
+          <div className="hero-sky" aria-hidden="true"><span className="hero-spark hero-spark-a" /><span className="hero-spark hero-spark-b" /><span className="hero-spark hero-spark-c" /></div>
           <div className="da-rise hero-txt">
             <p className="hero-badge inline-flex items-center gap-2 rounded-full border border-[#c75b39]/40 bg-white/70 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#a84a2e] shadow-sm"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> Seul · En groupe · En famille</p>
             <h1 className="hero-title mt-6 whitespace-nowrap text-[2.65rem] font-black leading-none tracking-[-0.03em] text-[#0f5a3c] sm:text-6xl lg:text-[4.4rem]">Qui prend <span className="text-[#e0531c]">quoi&nbsp;?</span></h1>
