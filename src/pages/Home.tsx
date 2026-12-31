@@ -49,7 +49,7 @@ function CompositionHero() {
     const art = artRef.current, stage = stageRef.current;
     if (!art || !stage) return;
     const observer = new ResizeObserver(() => {
-      stage.style.transform = `scale(${(art.clientWidth / 1672) * (window.matchMedia('(min-width: 1024px)').matches ? 0.68 : 1)})`;
+      stage.style.transform = `scale(${(art.clientWidth / 1672) * (window.matchMedia('(min-width: 1024px)').matches ? 0.70 : 1.32)})`;
     });
     observer.observe(art);
     return () => observer.disconnect();
@@ -133,7 +133,7 @@ export default function Home() {
 
       {/* Quatre bénéfices maquette, sous le hero */}
       <section className="bg-[#fffdf8]" aria-label="Les bénéfices Nomadly">
-        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-8">
+        <ul className="mx-auto grid max-w-[1600px] grid-cols-1 gap-5 px-4 py-6 text-center sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-7">
           {[
             [Globe, 'Voyagez l’esprit léger', 'Une checklist complète et fiable'],
             [Heart, 'Partez en toute sérénité', 'Fini les oublis, vive les vacances !'],
@@ -143,9 +143,9 @@ export default function Home() {
             const IconeBenefice = Icone as typeof Globe;
             return (
               <li key={titreBenefice as string} className="px-4 lg:border-l lg:border-[#e2d5bd] lg:first:border-l-0">
-                <IconeBenefice className="mx-auto h-8 w-8 text-[#174f3a]" strokeWidth={1.6} aria-hidden="true" />
-                <h2 className="mt-3 font-display text-[clamp(1.2rem,1.45vw,1.55rem)] font-extrabold leading-[1.15] text-[#14231d]">{titreBenefice as string}</h2>
-                <p className="mt-1.5 text-[clamp(0.9rem,1vw,1rem)] leading-relaxed text-[#5d6d63]">{texte as string}</p>
+                <IconeBenefice className="mx-auto h-9 w-9 text-[#174f3a]" strokeWidth={1.6} aria-hidden="true" />
+                <h2 className="mt-3 font-display text-[clamp(1.35rem,1.65vw,1.85rem)] font-extrabold leading-[1.15] text-[#14231d]">{titreBenefice as string}</h2>
+                <p className="mt-1.5 text-[clamp(0.95rem,1.05vw,1.08rem)] leading-relaxed text-[#5d6d63]">{texte as string}</p>
               </li>
             );
           })}
